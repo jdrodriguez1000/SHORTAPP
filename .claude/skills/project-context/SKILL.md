@@ -9,10 +9,10 @@ description: Shared context of this project — product summary, domain glossary
 > Molde de VEGU 2.0: se llena en la Fase 0 (T-001) y se amplía con cada slice (el glosario crece cuando aparece un término nuevo). Lo marcado `COMPLETAR AL DECIDIR:` es del stack: se llena cuando el Manager decide esa pieza (D-XXX), no antes.
 
 ## 1. El producto
-- **Qué es:** COMPLETAR: tipo de aplicación (web, móvil, CLI, API…) y en qué dispositivos se usa.
-- **Para quién:** COMPLETAR: usuarios (uno solo, un equipo, público) y su contexto (país, idioma, moneda si aplica).
-- **Problema que resuelve:** COMPLETAR: en una o dos líneas.
-- **Qué no hará:** COMPLETAR: lo que queda fuera del proyecto.
+- **Qué es:** app web publicada en internet con dos partes: un **panel** privado (crear, buscar, editar, inhabilitar y restaurar enlaces) y la **redirección** pública de cada enlace corto. Se usa sobre todo en el portátil (Windows) y a veces en el celular.
+- **Para quién:** un **único usuario**, el dueño, en Colombia, en español. Las personas a quienes él les comparte un enlace corto solo lo abren; no entran al panel.
+- **Problema que resuelve:** las direcciones web largas son incómodas de guardar, encontrar y compartir; ShortApp las acorta, las guarda con una descripción y permite encontrarlas, abrirlas o copiarlas en segundos.
+- **Qué no hará:** varios usuarios o registro de cuentas; códigos cortos personalizados; editar la dirección corta; borrar enlaces definitivamente; estadísticas de clics; etiquetas o categorías; códigos QR; importar favoritos; app móvil nativa; respaldos o exportación (por ahora); historial de cambios (solo fecha de creación y de última modificación).
 - Se construye por **vertical slices**, en el orden de `_project/roadmap.md` y con sus **reglas de tamaño y valor**.
 - Si el usuario **aprende mientras se construye** (perfil en `AGENTS.md`), todo lo que entregues debe poder explicarse en lenguaje sencillo.
 
@@ -21,20 +21,32 @@ Usa **siempre** estos nombres en código, tablas, rutas y pruebas. Si necesitas 
 
 | Término (pantalla) | En código | Significado |
 |---|---|---|
-| COMPLETAR: término del dominio | COMPLETAR: `nombreEnCodigo` | COMPLETAR: qué significa y dónde vive |
+| Enlace | `link` | Registro con dirección larga, código corto y descripción; tabla `links` |
+| Dirección larga | `longUrl` | Dirección web original (`http`/`https`); editable y única entre todos los enlaces |
+| Código corto | `shortCode` | Identificador aleatorio que genera la app; nunca se edita ni se reutiliza |
+| Dirección corta | `shortUrl` | Dominio de la app + `/` + código corto; se calcula, no se guarda aparte |
+| Descripción | `description` | Texto corto obligatorio para encontrar el enlace; editable |
+| Activo / Inhabilitado | `isActive` | Estado del enlace; inhabilitar no borra, oculta del listado y la redirección muestra "Enlace inhabilitado" |
+| Inhabilitar / Restaurar | `disableLink` / `restoreLink` | Cambiar el estado de un enlace |
+| Fecha de creación / de última modificación | `createdAt` / `updatedAt` | Se guardan en UTC y se muestran en hora de Bogotá |
+| Panel | `admin` | Parte privada de la app, solo para el dueño con sesión iniciada |
+| Redirección | `redirect` | Parte pública: abrir la dirección corta lleva a la dirección larga |
+| Código de acceso | `accessCode` | Código de un solo uso enviado por correo para iniciar sesión |
+| Correo autorizado | `authorizedEmail` | El único correo que puede pedir códigos de acceso; se configura como variable de entorno |
+| Sesión | `session` | Acceso al panel después de validar el código de acceso; vence sola |
 
-**IDs del catálogo:** si el producto tiene catálogo (`_project/catalog.md`), sus IDs son estables y neutros; un registro se **inactiva**, no se borra.
+**Sin catálogo:** el producto no tiene datos maestros; los enlaces los crea el usuario.
 
 ## 3. Reglas técnicas (duras, en `_persistence/constraints.md` → Técnicas)
-- **Idioma del código:** COMPLETAR: p. ej. inglés en el código (archivos, variables, tablas, agentes, skills) y el idioma del usuario solo en el texto que ve.
+- **Idioma del código:** inglés en el código (archivos, variables, tablas, rutas, pruebas); español de Colombia solo en el texto que ve el usuario.
 - **Stack:** COMPLETAR AL DECIDIR: lenguaje, framework, base de datos, autenticación, estilos, alojamiento y repositorio. Carpeta del código: COMPLETAR AL DECIDIR.
 - **Pruebas:** COMPLETAR AL DECIDIR: herramienta de unitarias e integración, de punta a punta (E2E) y de CI, y los comandos para correrlas (revisión estática, unitarias, E2E de un archivo). Al decidirlos, se copian también a las guardas del coder y del tester (`.claude/agents/`).
-- COMPLETAR: otras reglas duras del proyecto (p. ej. cómo se guarda el dinero, zona horaria de las fechas, quién puede ver qué), cada una con su `C-XXX`.
+- Reglas duras del dominio y técnicas: en `_persistence/constraints.md` (dirección larga única y válida, código corto inmutable, sin borrado, un solo correo autorizado, fechas en UTC, secretos fuera del código).
 - Antes de usar una librería, verifica su **documentación vigente**, sin datos sensibles en la consulta.
 
 ## 4. Flujo de agentes
 architect → designer → **aprobación del usuario** → planner → **aprobación** → coder (TDD) → tester → breaker-user ∥ breaker-code (el Manager clasifica sus hallazgos) → reviewer ∥ security (+ revisión visual del designer) → verificación del Manager → aceptación del usuario → producción. A pedido, con aprobación del usuario: **debugger** para un fallo sin causa clara.
-- Qué revisiones corren en cada entrega lo decide su **nivel de riesgo** (`.claude/rules/risk-levels.md`). Los agentes que este proyecto no usa se quitan de este flujo en la Fase 0: COMPLETAR: agentes que no se usan, o "Todos se usan".
+- Qué revisiones corren en cada entrega lo decide su **nivel de riesgo** (`.claude/rules/risk-levels.md`). Los agentes que este proyecto no usa se quitan de este flujo en la Fase 0: Todos se usan (el proyecto tiene pantallas).
 - El **Manager** (sesión principal) es el único que escribe en `_persistence/` y registra decisiones, lecciones y deuda técnica.
 - Cada agente escribe **solo en su zona**; los hooks de `.claude/hooks/` lo hacen cumplir.
 - Cada entrega termina en `_project/slices/VS-XXX/reports/<agent>.md` con `STATUS: DONE` o `STATUS: BLOCKED — <qué necesita>`.
@@ -49,7 +61,6 @@ architect → designer → **aprobación del usuario** → planner → **aprobac
 | Valores del dominio | `_persistence/assumptions.md` |
 | Reglas que no se pueden violar | `_persistence/constraints.md` (por tema) |
 | Errores y aciertos previos | `_persistence/lessons.md` (por categoría) |
-| Catálogo de datos maestros | `_project/catalog.md` |
 | Orden de las slices | `_project/roadmap.md` |
 | Plantilla de feature, DoR y DoD | `_project/templates/feature.md` |
 | Definición de una slice y sus features | `_project/slices/VS-XXX.md`, `_project/features/F-XXX.md` |

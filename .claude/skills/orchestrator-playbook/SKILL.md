@@ -77,7 +77,7 @@ description: Operating manual for the project's main session (the Manager) — s
 - Entre etapas, **explica** al usuario qué se entregó y qué sigue. No encadenes etapas sin que el usuario lo vea.
 
 ## 3. Lanzar un agente en Herdr
-Comprueba que estás en Herdr (`HERDR_ENV=1`). Usa siempre JSON y lee los IDs de las respuestas; nunca los adivines. Si el proyecto no usa Herdr: COMPLETAR: cómo se lanza un agente (p. ej. `claude --agent <agente>` en otra terminal) y se borra esta sección.
+Comprueba que estás en Herdr (`HERDR_ENV=1`). Usa siempre JSON y lee los IDs de las respuestas; nunca los adivines. Este proyecto usa Herdr (D-002).
 1. **Pane a la derecha, sin quitarle el foco al usuario**, en la carpeta que corresponde a la etapa:
    ```bash
    herdr pane split --current --direction right --cwd "<carpeta>" --no-focus

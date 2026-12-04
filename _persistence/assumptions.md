@@ -1,6 +1,6 @@
 # Supuestos del proyecto
-**Última actualización:** COMPLETAR: AAAA-MM-DD
-**Último ID usado:** A-000
+**Última actualización:** 2026-12-04
+**Último ID usado:** A-009
 
 > **Reglas del archivo:**
 > - Un supuesto es un **valor del dominio** que se usa sin estar confirmado (una tasa, un límite, un plazo). Las decisiones de diseño o técnicas van en `decisions.md`.
@@ -11,6 +11,19 @@
 > - Antes de usar o proponer un valor, revisar si ya existe; nunca inventar uno distinto al vigente.
 > - Supuestos con `Revisar el` vencido se reportan en `progress.md` como pendientes.
 
-## COMPLETAR: nombre de la primera categoría de supuestos del dominio
+## Enlaces
 | ID | Supuesto | Valor | Unidad | Fuente | Fecha | Estado | Confianza | Revisar el | Dónde se usa |
 |---|---|---|---|---|---|---|---|---|---|
+| A-001 | Longitud del código corto | 6 | caracteres | Usuario aceptó la referencia del Manager | 2026-12-04 | Validado | Alta | 2027-06-04 | C-003 |
+| A-002 | Caracteres del código corto | letras a-z, A-Z y dígitos 0-9 (62 posibles) | — | Referencia del Manager | 2026-12-04 | Propuesto | Media | 2027-06-04 | C-003 |
+| A-003 | Largo máximo de la descripción | 150 | caracteres | Usuario aceptó la referencia del Manager | 2026-12-04 | Validado | Alta | 2027-06-04 | C-004 |
+| A-009 | Largo máximo de la dirección larga | 2048 | caracteres | Referencia del Manager (límite práctico habitual de los navegadores) | 2026-12-04 | Propuesto | Media | 2027-06-04 | C-001 |
+| A-004 | Enlaces por página | 10 | enlaces | Usuario aceptó la referencia del Manager | 2026-12-04 | Validado | Alta | 2027-06-04 | C-008, C-009 |
+
+## Acceso
+| ID | Supuesto | Valor | Unidad | Fuente | Fecha | Estado | Confianza | Revisar el | Dónde se usa |
+|---|---|---|---|---|---|---|---|---|---|
+| A-005 | Formato del código de acceso | 6 | dígitos | Usuario aceptó la referencia del Manager | 2026-12-04 | Validado | Alta | 2027-06-04 | C-011 |
+| A-006 | Vigencia del código de acceso | 10 | minutos | Usuario aceptó la referencia del Manager | 2026-12-04 | Validado | Alta | 2027-06-04 | C-011 |
+| A-007 | Duración de la sesión antes de pedir un código nuevo | 7 | días | Usuario aceptó la referencia del Manager | 2026-12-04 | Validado | Alta | 2027-06-04 | C-011 |
+| A-008 | Intentos fallidos antes de bloquear y duración del bloqueo | 5 intentos → 15 minutos | intentos / minutos | Usuario aceptó la referencia del Manager | 2026-12-04 | Validado | Alta | 2027-06-04 | C-011 |

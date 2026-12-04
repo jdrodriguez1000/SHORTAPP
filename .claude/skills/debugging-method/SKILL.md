@@ -39,7 +39,6 @@ Un fallo cumple un disparador si es: **(a)** sin explicación al primer intento 
 | Un servicio "no existe" (`ENOTFOUND`) | DNS de la red local; probar con otro servidor DNS | — |
 | Cortes con una base remota en pruebas de integración | Red o tiempos de espera cortos; no es defecto de la app hasta demostrarlo | — |
 | Falla una vez y luego pasa tres | Intermitencia sin cerrar: llevar el conteo, no darla por resuelta | — |
-| COMPLETAR: cada causa nueva confirmada en un `DBG-XXX` del proyecto | | |
 
 ## 6. Veredicto y de quién es el arreglo
 - **Causa confirmada** (con prueba en rojo) · **Causa probable** (con el siguiente experimento que la confirmaría) · **No reproducido** (con lo que se intentó y cuántas corridas).

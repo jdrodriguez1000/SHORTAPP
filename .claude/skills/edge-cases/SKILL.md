@@ -19,7 +19,7 @@ description: Shared catalog of the project's edge cases — boundary-value and e
 ## 2. Bordes con regla aún sin definir (preguntar antes de probar)
 | Borde | Por qué es un problema |
 |---|---|
-| COMPLETAR: un borde del dominio cuyo resultado nadie ha decidido | COMPLETAR: qué puede salir mal si cada uno lo resuelve a su manera |
+| _(ninguno por ahora)_ | |
 
 > Cuando el usuario define una regla, se registra en la memoria y la fila sale de esta tabla hacia la sección que corresponda.
 
@@ -29,7 +29,11 @@ description: Shared catalog of the project's edge cases — boundary-value and e
 - **Exactitud:** si una regla pide valores exactos, ninguna operación produce decimales sueltos y **la suma de las partes es igual al total**. Un reparto con residuo necesita una regla de redondeo decidida.
 - **Entrada del usuario:** con y sin separadores de miles, con símbolo, con espacios, con el separador decimal de su región y el de otra, letras, vacío y solo espacios.
 - **Salida:** el formato de la región del usuario, incluidos cero y negativos; ojo con los espacios que no se parten que ponen las funciones estándar de formato.
-- COMPLETAR: bordes de los valores propios del dominio (monedas, unidades, porcentajes).
+- **Descripción** (máximo en A-003): vacía, solo espacios, 1 carácter, máximo − 1, máximo y máximo + 1; con espacios al inicio o al final.
+- **Dirección larga** (máximo en A-009): máximo − 1, máximo y máximo + 1; sin esquema (`ejemplo.com`), con esquema no web (`ftp://`, `javascript:`), con espacios dentro, solo el esquema (`https://`).
+- **Paginación** (tamaño en A-004): 0 enlaces, exactamente una página, una página + 1, la última página con un solo enlace, pedir una página que no existe (0, negativa, mayor que la última, texto); inhabilitar el único enlace de la última página.
+- **Código corto** (A-001, A-002): distingue mayúsculas (`aB3xY9` ≠ `ab3xy9`); un código con un carácter de más o de menos, o con caracteres fuera de A-002, se trata como "no encontrado".
+- **Código de acceso** (A-005): 5 dígitos, 7 dígitos, letras, espacios, vacío, con ceros a la izquierda (`012345`).
 
 ## 4. Fechas y tiempo (zona horaria del usuario, en `AGENTS.md`)
 - **Cambio de día y de mes:** un evento a las 11:30 p. m. del último día del mes en la zona del usuario puede ser ya el día siguiente en UTC. Debe quedar en el **día y el mes del usuario**.
@@ -39,19 +43,31 @@ description: Shared catalog of the project's edge cases — boundary-value and e
 - **Festivos y días hábiles**, si una regla depende de ellos.
 - Primer y último día del periodo, y el **periodo en curso frente a uno cerrado** (¿se puede editar uno cerrado?).
 - **Tiempo límite:** una prueba de "en N s o menos" lleva también la cota inferior que fija el plan (la espera mínima); la superior sola deja pasar un tiempo límite de cero.
-- COMPLETAR: periodos y calendarios propios del dominio.
+- **Bogotá no tiene horario de verano** (UTC−5 todo el año): un enlace creado a las 11:30 p. m. hora de Bogotá muestra esa fecha, no la del día siguiente en UTC.
+- **Vigencia del código de acceso** (A-006): usarlo justo antes, exactamente al vencer y justo después.
+- **Duración de la sesión** (A-007) y **bloqueo por intentos** (A-008): justo antes y justo después del vencimiento; el intento 4, 5 y 6; un intento correcto durante el bloqueo no entra.
+- **Fecha de última modificación:** cambia al editar, inhabilitar y restaurar; no cambia al solo abrir o copiar.
 
 ## 5. Reglas del dominio (una prueba por restricción dura)
 | Restricción | Bordes a probar |
 |---|---|
-| COMPLETAR: `C-XXX` y su nombre | COMPLETAR: límite − 1, límite y límite + 1; el caso que agota todo; el caso que no debe activar la regla |
+| C-001 Dirección larga válida | `http://` y `https://` válidos; sin esquema, con otro esquema o mal formada se rechazan, al crear y al editar |
+| C-002 · C-015 Sin direcciones repetidas | Repetir una activa, repetir una **inhabilitada**, repetir con mayúsculas en el dominio, con `/` final o con espacios (se rechaza); `http` frente a `https`, con y sin `www.`, y otra ruta o parámetro (se acepta); editar un enlace poniéndole la dirección de otro (se rechaza); editar un enlace sin cambiar su propia dirección (se acepta) |
+| C-003 Código corto inmutable y único | No hay forma de editarlo (ni en pantalla ni en el servidor); si el código generado ya existe, se genera otro; uno de un enlace inhabilitado no se reutiliza |
+| C-004 Descripción obligatoria | Vacía y solo espacios se rechazan; ver límites en la sección 3 |
+| C-005 · C-006 Sin borrado; inhabilitados aparte | Cancelar la confirmación no inhabilita; inhabilitado no aparece en el listado ni en la búsqueda, sí en su vista; restaurado vuelve con el mismo código corto y sus datos |
+| C-007 Redirección de inhabilitado o inexistente | Inhabilitado muestra "Enlace inhabilitado"; inexistente muestra "Enlace no encontrado"; al restaurarlo vuelve a redirigir |
+| C-008 Búsqueda | Parcial, sin mayúsculas ni tildes (`bogota` encuentra "Bogotá"); un enlace que coincide en la descripción y en la dirección aparece una sola vez, en el primer grupo; caracteres especiales (`%`, `_`, `'`) se buscan como texto; búsqueda vacía o solo espacios muestra todos |
+| C-017 Inhabilitado no se edita | La vista de inhabilitados no ofrece editar; editar un inhabilitado directo en el servidor se rechaza; al restaurarlo, sí se edita |
+| C-009 Paginación | Ver la sección 3; cambiar la búsqueda vuelve a la página 1 |
+| C-011 · C-012 Acceso | Otro correo no recibe código (y la pantalla no revela si el correo existe); código vencido o ya usado se rechaza; tras pedir uno nuevo, el anterior se rechaza (C-016); sin sesión, todo menos la redirección pide entrar; la redirección funciona sin sesión |
 
 ## 6. Catálogo y datos
 - **Nombres repetidos en grupos distintos:** la app debe distinguirlos siempre, también al buscar y al mostrar.
 - **Registro inactivo:** no recibe datos nuevos, pero su historial se conserva y se sigue viendo.
 - **Textos:** tildes, ñ, mayúsculas y minúsculas, espacios al inicio o al final, nombres muy largos, emojis.
 - **IDs estables:** renombrar no cambia el ID ni rompe el historial.
-- COMPLETAR: bordes de los datos maestros del proyecto.
+- No hay datos maestros (catálogo): los enlaces los crea el usuario.
 
 ## 7. Uso de la app
 - **Doble clic o doble envío:** se registra **una sola** vez.

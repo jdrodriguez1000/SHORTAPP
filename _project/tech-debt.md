@@ -1,5 +1,5 @@
 # Deuda técnica
-**Última actualización:** COMPLETAR: AAAA-MM-DD
+**Última actualización:** 2026-12-04
 **Último ID usado:** DT-000
 
 > **Reglas del archivo:**
