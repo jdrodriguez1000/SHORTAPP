@@ -1,5 +1,5 @@
 # Roadmap de vertical slices
-**Última actualización:** 2026-12-04
+**Última actualización:** 2026-12-06
 
 > **Reglas del archivo:**
 > - Lista ordenada de vertical slices (`VS-XXX`) por valor para el usuario; la define el usuario con el Manager.
@@ -30,7 +30,7 @@
 ## Bloque A — Gestionar mis enlaces
 | Slice | Nombre | Qué puede hacer el usuario al terminarla | Fuera a propósito | Reglas | Depende de | Estado |
 |---|---|---|---|---|---|---|
-| VS-001 | Acortar y abrir un enlace (**walking skeleton**) | Desde el panel publicado en Vercel (protegido por ahora con una clave temporal), acortar una dirección larga con su descripción, copiar la dirección corta y abrirla desde cualquier dispositivo | Acceso por código de correo (VS-002), listado, búsqueda, editar, inhabilitar | C-001 a C-004, C-012 a C-015, A-001 a A-003, A-009; protección temporal (D-003) en lugar de C-011 | — | Por definir |
+| VS-001 | Acortar y abrir un enlace (**walking skeleton**) | Desde el panel publicado en Vercel (protegido por ahora con una clave temporal), acortar una dirección larga con su descripción, copiar la dirección corta y abrirla desde cualquier dispositivo | Acceso por código de correo (VS-002), listado, búsqueda, editar, inhabilitar | C-001 a C-004, C-007 (solo "Enlace no encontrado"), C-012 a C-015, A-001 a A-003, A-009; protección temporal (D-003) en lugar de C-011 | — | Definida |
 | VS-002 | Entrar con código por correo | Entrar al panel con el código de un solo uso que llega a su Gmail; la clave temporal de VS-001 se retira | Varios usuarios | C-011, C-012, C-016, A-005 a A-008 | VS-001 | Por definir |
 | VS-003 | Ver mis enlaces | Ver sus enlaces activos paginados, del más reciente al más antiguo, con los botones **Abrir** y **Copiar** | Búsqueda | C-009, C-014, A-004 | VS-002 | Por definir |
 | VS-004 | Buscar enlaces | Buscar por la descripción y la dirección larga, con resultados paginados | — | C-008, C-009 | VS-003 | Por definir |
