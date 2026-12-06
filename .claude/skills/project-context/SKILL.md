@@ -31,6 +31,8 @@ Usa **siempre** estos nombres en código, tablas, rutas y pruebas. Si necesitas 
 | Fecha de creación / de última modificación | `createdAt` / `updatedAt` | Se guardan en UTC y se muestran en hora de Bogotá |
 | Panel | `admin` | Parte privada de la app, solo para el dueño con sesión iniciada |
 | Redirección | `redirect` | Parte pública: abrir la dirección corta lleva a la dirección larga |
+| Enlace no encontrado | `notFound` | Página pública para un código sin enlace (C-007); no redirige |
+| Usuario y clave temporales | `adminUser` / `adminKey` | Protección del panel solo en VS-001 (D-003, D-005); en variables de entorno; se retiran en VS-002 |
 | Código de acceso | `accessCode` | Código de un solo uso enviado por correo para iniciar sesión |
 | Correo autorizado | `authorizedEmail` | El único correo que puede pedir códigos de acceso; se configura como variable de entorno |
 | Sesión | `session` | Acceso al panel después de validar el código de acceso; vence sola |

@@ -1,6 +1,6 @@
 # Lecciones aprendidas
-**Última actualización:** 2026-12-04
-**Último ID usado:** L-001
+**Última actualización:** 2026-12-06
+**Último ID usado:** L-004
 
 > **Reglas del archivo:**
 > - Dos capas: índice por categoría (una línea `L-XXX — lección` por vigente, máx. ~40 líneas) + registro completo (solo se agrega).
@@ -18,10 +18,13 @@
 - L-001 — Preguntar cómo se usa algo, no solo dónde "corre": "solo en mi PC" escondía que los enlaces se comparten y se abren en el celular. → VEGU
 
 ### Herramienta
+- L-002 — Insertar texto con caracteres especiales (`&`, `/`) en archivos con Python, no con `sed`: el `&` del reemplazo se vuelve el texto encontrado.
 
 ### Datos y supuestos
 
 ### Proceso y memoria
+- L-003 — Pedir al designer que sus maquetas acepten `?estado=&ancho=&modo=` en la dirección, para que el Manager tome las capturas sin tocar sus archivos. → VEGU
+- L-004 — Contrastar lo que escribe un agente sobre el uso (dispositivo, tono) con lo que dijo el usuario en la Fase 0, y preguntar ante respuestas que se contradicen. → VEGU
 
 ## Registro completo
 
@@ -34,3 +37,33 @@
 - **Cómo aplicarla:** ante cada restricción de plataforma o acceso, pedir 1 o 2 escenarios reales de uso y contrastarlos.
 - **Estado:** Vigente
 - **Relacionada con:** D-004, C-012 → VEGU
+
+### L-002 — 2026-12-06 — `sed` corrompe reemplazos que llevan `&`
+- **Categoría:** Herramienta
+- **Etapa:** Construcción
+- **Qué pasó:** al inyectar un script en una copia de la maqueta con `sed "s#</body>#...#"`, cada `&&` del script se convirtió en `</body></body>` (en `sed`, `&` en el reemplazo es el texto encontrado) y las 61 capturas salieron con el estado por defecto.
+- **Lección:** para insertar bloques de código o texto con caracteres especiales, usar un script de Python que lea y escriba el archivo.
+- **Por qué importa:** el error es silencioso: el comando termina bien y el resultado se ve "casi" correcto.
+- **Cómo aplicarla:** `sed` solo para reemplazos cortos sin `&`, `\` ni el separador; lo demás con Python (`python -I`), y revisar el archivo resultante antes de usarlo.
+- **Estado:** Vigente
+- **Relacionada con:** —
+
+### L-003 — 2026-12-06 — Maquetas que se puedan capturar sin clics
+- **Categoría:** Proceso y memoria
+- **Etapa:** Construcción
+- **Qué pasó:** las maquetas de F-001 y F-002 cambian de estado, ancho y modo solo con botones; para las 61 capturas pedidas hubo que hacer copias con un script añadido que leía esos valores de la dirección.
+- **Lección:** el paquete del designer (trabajo B) debe pedir que la maqueta acepte el estado, el ancho y el modo como parámetros de la dirección.
+- **Por qué importa:** el Manager toma las capturas con el navegador sin pantalla (sin clics); con parámetros, cada captura es un solo comando y no se tocan archivos del designer.
+- **Cómo aplicarla:** agregarlo al paquete del designer en VS-002 y, si funciona, proponerlo como punto de su lista.
+- **Estado:** Vigente
+- **Relacionada con:** D-007 → VEGU
+
+### L-004 — 2026-12-06 — Contrastar con la Fase 0 y aclarar contradicciones
+- **Categoría:** Proceso y memoria
+- **Etapa:** Construcción
+- **Qué pasó:** el architect escribió "celular primero" en F-001, aunque en la Fase 0 el usuario dijo que usa el panel sobre todo en el portátil; el usuario lo confirmó como portátil (D-006). Además, dos respuestas del usuario sobre la página "No se pudo abrir el enlace" se podían leer al revés; se preguntó antes de escribir la aprobación.
+- **Lección:** al revisar un entregable, comparar lo que dice sobre el uso (dispositivo, tono, alcance) con `project-context`; y ante respuestas que se contradicen, preguntar con dos opciones concretas en lugar de elegir.
+- **Por qué importa:** un supuesto de uso equivocado cambia todo el diseño; una aprobación mal interpretada cambia el alcance sin que el usuario lo sepa.
+- **Cómo aplicarla:** en la verificación de cada autorrevisión, un vistazo a dispositivo, tono y alcance contra la Fase 0; aprobaciones ambiguas → pregunta A/B.
+- **Estado:** Vigente
+- **Relacionada con:** D-006, PI-1 → VEGU

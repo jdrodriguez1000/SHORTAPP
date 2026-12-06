@@ -3,6 +3,14 @@
 Versionado `X.YYY.ZZZ`: **X** mayor (cambio que rompe lo anterior: plataforma o metodología) · **YYY** menor (funcionalidad nueva compatible) · **ZZZ** parche (correcciones y ajustes). Al subir un número, los de la derecha vuelven a cero. `0.YYY.ZZZ` = en construcción; `1.000.000` = primera versión de uso real: VS-001 a VS-006 terminadas y en producción.
 Solo versionan los cambios al producto (catálogo, reglas o app); los cambios a la memoria del agente no. Cada versión lleva etiqueta git `vX.YYY.ZZZ`. Lo más reciente va arriba.
 
+## [0.003.000] — 2026-12-06
+### Agregado
+- Definición de VS-001 "Acortar y abrir un enlace": features F-001 y F-002, 18 criterios, 57 casos de prueba y esbozo de 10 pasos.
+- Sistema de diseño v1 "Grafito" (`_project/design-system.md`): claro y oscuro, portátil primero, trato de usted; maquetas de F-001 y F-002.
+- Regla C-018: la redirección es temporal (el navegador no la guarda para siempre).
+### Cambiado
+- C-001, C-004 y C-015 precisadas: limpieza de espacios, tabuladores y saltos de línea en los extremos; dirección con espacios en medio inválida; máximos contados después de limpiar; barra final ignorada también antes de parámetros.
+
 ## [0.002.000] — 2026-12-04
 ### Agregado
 - Definición del producto (Fase 0): identidad, glosario, reglas del dominio (C-001 a C-017), valores (A-001 a A-009), casos borde y roadmap de 6 slices.
