@@ -3,6 +3,11 @@
 Versionado `X.YYY.ZZZ`: **X** mayor (cambio que rompe lo anterior: plataforma o metodología) · **YYY** menor (funcionalidad nueva compatible) · **ZZZ** parche (correcciones y ajustes). Al subir un número, los de la derecha vuelven a cero. `0.YYY.ZZZ` = en construcción; `1.000.000` = primera versión de uso real: VS-001 a VS-006 terminadas y en producción.
 Solo versionan los cambios al producto (catálogo, reglas o app); los cambios a la memoria del agente no. Cada versión lleva etiqueta git `vX.YYY.ZZZ`. Lo más reciente va arriba.
 
+## [0.004.000] — 2026-12-06
+### Agregado
+- Plan de trabajo de VS-001 aprobado (`_project/slices/VS-001/plan.md`): 10 pasos en 8 lotes, contratos del servidor y textos exactos.
+- Stack confirmado (D-008 a D-015): Next.js 16 + TypeScript en `web/`, PostgreSQL en Neon con Drizzle, Vitest + PGlite, Playwright, GitHub Actions, CSS propio; alojamiento en Vercel.
+
 ## [0.003.000] — 2026-12-06
 ### Agregado
 - Definición de VS-001 "Acortar y abrir un enlace": features F-001 y F-002, 18 criterios, 57 casos de prueba y esbozo de 10 pasos.

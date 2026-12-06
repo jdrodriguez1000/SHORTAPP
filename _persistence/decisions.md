@@ -1,6 +1,6 @@
 # Decisiones del proyecto
 **Última actualización:** 2026-12-06
-**Último ID usado:** D-007
+**Último ID usado:** D-015
 
 > **Reglas del archivo:**
 > - Dos capas: (1) *Índice de decisiones vigentes*, una línea `D-XXX — decisión`, máx. ~30 líneas, se lee al inicio; (2) *Registro completo*, se consulta por demanda, siempre antes que el resto de la memoria fría.
@@ -13,10 +13,17 @@
 - D-001 — Repositorio en GitHub (`jdrodriguez1000/SHORTAPP`, público), rama `main`; cada cierre hace commit y push.
 - D-002 — Los agentes se lanzan en paneles de Herdr.
 - D-003 — VS-001 protege el panel con una clave temporal (autenticación básica, en variable de entorno); se retira en VS-002 con el código por correo.
-- D-004 — Stack preferido (por confirmar al planear VS-001): React + TypeScript, Node.js + TypeScript, PostgreSQL, alojado en Vercel (subdominio gratuito).
 - D-005 — La clave temporal de VS-001 (D-003) es autenticación básica con **usuario y clave**, los dos en variables de entorno.
 - D-006 — El dispositivo principal es **siempre el portátil** (Windows, navegador) en todas las pantallas, incluida la redirección pública; el celular funciona sin desbordes desde 320 px.
 - D-007 — Sistema de diseño = alternativa C "Grafito" (`_project/design-system.md` v1): modo claro y oscuro según el sistema, letra del sistema, trato de **usted**.
+- D-008 — Stack confirmado: Next.js 16.4.5 (React + Node.js, TypeScript, App Router) en `web/`; código de la app = `web/src/` + `web/public/styles.css`; alojado en Vercel (Root Directory `web`).
+- D-009 — Datos: PostgreSQL en Neon Free (ramas `main`, `preview`, `dev`) con Drizzle ORM + drizzle-kit y `pg`; migraciones automáticas en cada despliegue (`vercel-build`).
+- D-010 — Pruebas y CI: Vitest 5 + PGlite; Playwright 1.64 en Chromium de escritorio 1366×768; GitHub Actions con PostgreSQL 17. Mutación: se decide al cerrar VS-001.
+- D-011 — Estilos con CSS propio (`web/public/styles.css`, tokens de "Grafito"), sin librería.
+- D-012 — Contratos del servidor: código de error en inglés y texto en español solo en pantalla (`texts.ts`); redirección 307 + `Cache-Control: no-store`; `updatedAt` = `createdAt` al crear.
+- D-013 — Publicación: `/` muestra solo la cabecera "ShortApp"; protección de Vercel desactivada en las previsualizaciones.
+- D-014 — Página de avance en GitHub Pages (`https://jdrodriguez1000.github.io/SHORTAPP/`), publicada por un workflow que sube solo `_project/status.html`.
+- D-015 — El coder no instala dependencias nuevas (su guarda solo permite `npm ci`); cada dependencia nueva es decisión del usuario y la instala el Manager.
 
 ## Registro completo (memoria fría — consultar por demanda)
 
@@ -45,7 +52,7 @@
 - **Decisión:** preferencia del usuario: frontend React + TypeScript, backend Node.js + TypeScript, base de datos PostgreSQL, alojamiento en Vercel con subdominio gratuito. Se confirma o ajusta (con documentación vigente y planes gratuitos) al planear VS-001; ahí se llenan los `COMPLETAR AL DECIDIR:`.
 - **Razón:** el usuario conoce o quiere aprender ese stack y ya usa Vercel.
 - **Alternativas descartadas:** app local en el PC (no permite compartir enlaces ni abrirlos en el celular).
-- **Estado:** Vigente
+- **Estado:** Reemplazada por D-008 (2026-12-06)
 - **Relacionada con:** D-001, C-013
 
 ### D-005 — 2026-12-06 — Usuario y clave temporales en el entorno
@@ -68,3 +75,59 @@
 - **Alternativas descartadas:** A (menos elegante), B (botón cercano al verde de éxito); letra descargada (agrega una descarga); trato de tú.
 - **Estado:** Vigente
 - **Relacionada con:** D-006, `_project/design-system.md`, `_project/design/sistema/`
+
+### D-008 — 2026-12-06 — Stack confirmado de ShortApp
+- **Decisión:** Next.js 16.4.5 (App Router, carpeta `src/`, TypeScript), que une el frontend en React + TypeScript y el backend en Node.js + TypeScript en un solo proyecto, dentro de la carpeta `web/`. "Código de la app" = `web/src/` (sin `*.test.ts`) + `web/public/styles.css`. Alojamiento en Vercel (plan Hobby, subdominio gratuito, Root Directory = `web`). Node.js: la LTS por defecto de Vercel, fijada en `engines` en P-1. Navegadores: las dos últimas versiones de Chrome y Edge (Windows), Chrome Android y Safari iOS. Versiones verificadas con Context7 por el planner (reporte de VS-001).
+- **Razón:** cumple la preferencia del usuario (D-004) con un solo proyecto que Vercel publica sin configuración.
+- **Alternativas descartadas:** Vite + React con funciones de Vercel aparte (dos proyectos); React Router 7; código en la raíz del repositorio.
+- **Estado:** Vigente
+- **Relacionada con:** D-004, D-001, plan de VS-001 §2.1
+
+### D-009 — 2026-12-06 — Base de datos y migraciones
+- **Decisión:** PostgreSQL en Neon (plan Free), con ramas `main` (producción), `preview` (previsualizaciones) y `dev` (portátil). Acceso con Drizzle ORM 0.45.x + drizzle-kit 0.31.x y el controlador `pg` con `attachDatabasePool` de `@vercel/functions`. Las migraciones se generan con etiqueta (`drizzle-kit generate --name=<etiqueta>`), se versionan en `web/drizzle/`, nunca se editan una vez aplicadas y se aplican solas en cada despliegue (`vercel-build`: `drizzle-kit migrate && next build`), cada entorno en su rama.
+- **Razón:** gratis, bases separadas por entorno y migraciones SQL legibles para el usuario.
+- **Alternativas descartadas:** Supabase, Prisma Postgres; Prisma, `node-pg-migrate`; migraciones a mano por el Manager.
+- **Estado:** Vigente
+- **Relacionada con:** D-008, C-013, plan de VS-001 P-5
+
+### D-010 — 2026-12-06 — Pruebas y CI
+- **Decisión:** Vitest 5.0.3 para unitarias e integración, con PGlite 0.6.x (PostgreSQL en memoria, mismas migraciones que producción); Playwright 1.64.1 para E2E en un solo dispositivo, Chromium de escritorio 1366 × 768; CI en GitHub Actions con PostgreSQL 17 de servicio. La herramienta de mutación se decide al cerrar VS-001; mientras tanto, el reviewer aplica la prueba del saboteador.
+- **Razón:** pruebas sin internet ni Docker en Windows; el portátil es el dispositivo principal (D-006); Actions es gratis en repositorio público.
+- **Alternativas descartadas:** base de Neon para pruebas; Docker; varios navegadores en las E2E.
+- **Estado:** Vigente
+- **Relacionada con:** D-006, D-008, D-009
+
+### D-011 — 2026-12-06 — Estilos con CSS propio
+- **Decisión:** un solo archivo `web/public/styles.css` con los tokens de `design-system.md` como variables CSS, compartido por la pantalla de React y las páginas que arma el servidor; se apaga la regla de ESLint `@next/next/no-css-tags` con su explicación.
+- **Razón:** una sola fuente de tokens, sin pasos de compilación de CSS.
+- **Alternativas descartadas:** Tailwind; CSS Modules (no sirve para las páginas HTML del servidor).
+- **Estado:** Vigente
+- **Relacionada con:** D-007, D-008
+
+### D-012 — 2026-12-06 — Contratos del servidor
+- **Decisión:** las respuestas del servidor llevan código HTTP y un código de error en inglés (`UNAUTHORIZED`, `VALIDATION_FAILED`, `INVALID_FORMAT`, `TOO_LONG`, `REQUIRED`, `DUPLICATE_LONG_URL`, `INVALID_BODY`, `INTERNAL_ERROR`); el texto en español vive solo en la pantalla (`web/src/ui/texts.ts`). La redirección es 307 con `Cache-Control: no-store` (C-018). Al crear un enlace, `updatedAt` = `createdAt` (mismo instante). Detalle en el plan de VS-001 §5.4.
+- **Razón:** cumple `engineering-proyecto.md` (código exacto en el servidor) y deja los textos en un solo archivo; 307 + `no-store` evita que la redirección se guarde.
+- **Alternativas descartadas:** mensajes en español desde el servidor; 302 sin cabecera de caché; `updatedAt` vacío al crear.
+- **Estado:** Vigente
+- **Relacionada con:** C-010, C-018, F-001, F-002
+
+### D-013 — 2026-12-06 — Página de inicio y protección de Vercel
+- **Decisión:** la página de inicio (`/`) muestra solo la cabecera "ShortApp" (pestaña `ShortApp`), revisada por el designer en la revisión visual. La protección de Vercel (Deployment Protection) se desactiva en las previsualizaciones.
+- **Razón:** que `/` lleve al panel mostraría la ventana de clave a cualquiera; con la protección activa, el celular no abre la previsualización y el panel pediría dos ingresos. El panel ya tiene su clave y la redirección es pública (C-012).
+- **Alternativas descartadas:** `/` → `/admin`; mantener la protección con el secreto de bypass para las E2E.
+- **Estado:** Vigente
+- **Relacionada con:** D-003, D-005, C-012
+
+### D-014 — 2026-12-06 — Página de avance en GitHub Pages
+- **Decisión:** `_project/status.html` se publica en GitHub Pages (`https://jdrodriguez1000.github.io/SHORTAPP/`) con un workflow propio (`.github/workflows/status-page.yml`) que sube solo ese archivo cuando cambia en `main`. La app sigue en Vercel.
+- **Razón:** gratis por ser repositorio público, separada del producto y se actualiza con el push del cierre.
+- **Alternativas descartadas:** `/status.html` dentro de la app; proyecto de Vercel aparte.
+- **Estado:** Vigente
+- **Relacionada con:** D-001, C-013
+
+### D-015 — 2026-12-06 — El coder no instala dependencias nuevas
+- **Decisión:** la guarda del coder permite `npm ci` pero no `npm install`; toda dependencia nueva se aprueba como decisión y la instala el Manager, con auditoría antes y después.
+- **Razón:** agregar dependencias es riesgo Alto (`risk-levels.md`); así ninguna entra sin aprobación.
+- **Alternativas descartadas:** permitir `npm install` al coder (propuesta del planner).
+- **Estado:** Vigente
+- **Relacionada con:** D-008, plan de VS-001 §2.6

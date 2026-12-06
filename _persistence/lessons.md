@@ -1,6 +1,6 @@
 # Lecciones aprendidas
 **Última actualización:** 2026-12-06
-**Último ID usado:** L-004
+**Último ID usado:** L-006
 
 > **Reglas del archivo:**
 > - Dos capas: índice por categoría (una línea `L-XXX — lección` por vigente, máx. ~40 líneas) + registro completo (solo se agrega).
@@ -18,12 +18,14 @@
 - L-001 — Preguntar cómo se usa algo, no solo dónde "corre": "solo en mi PC" escondía que los enlaces se comparten y se abren en el celular. → VEGU
 
 ### Herramienta
+- L-005 — `create-next-app` de Next.js 16 ofrece crear su propio `AGENTS.md`: en un proyecto VEGU se responde **No** (chocaría con el `AGENTS.md` del proyecto). → VEGU
 - L-002 — Insertar texto con caracteres especiales (`&`, `/`) en archivos con Python, no con `sed`: el `&` del reemplazo se vuelve el texto encontrado.
 
 ### Datos y supuestos
 
 ### Proceso y memoria
 - L-003 — Pedir al designer que sus maquetas acepten `?estado=&ancho=&modo=` en la dirección, para que el Manager tome las capturas sin tocar sus archivos. → VEGU
+- L-006 — Un agente puede cerrar con `STATUS: BLOCKED` cuando lo único pendiente son decisiones del usuario (su regla dice `DONE`): el Manager lee el reporte y verifica en disco, no se guía solo por el estado. → VEGU
 - L-004 — Contrastar lo que escribe un agente sobre el uso (dispositivo, tono) con lo que dijo el usuario en la Fase 0, y preguntar ante respuestas que se contradicen. → VEGU
 
 ## Registro completo
@@ -67,3 +69,23 @@
 - **Cómo aplicarla:** en la verificación de cada autorrevisión, un vistazo a dispositivo, tono y alcance contra la Fase 0; aprobaciones ambiguas → pregunta A/B.
 - **Estado:** Vigente
 - **Relacionada con:** D-006, PI-1 → VEGU
+
+### L-005 — 2026-12-06 — `create-next-app` y el `AGENTS.md` del proyecto
+- **Categoría:** Herramienta
+- **Etapa:** Construcción
+- **Qué pasó:** al verificar la documentación vigente, el planner encontró que `create-next-app` 16 pregunta si crea un `AGENTS.md` propio.
+- **Lección:** en un proyecto VEGU, responder **No**; si lo crea dentro de `web/`, borrarlo antes del commit.
+- **Por qué importa:** dos `AGENTS.md` darían instrucciones distintas a los agentes.
+- **Cómo aplicarla:** en la preparación de VS-001 (plan §2.5, paso 2) y en cualquier proyecto nuevo con Next.js.
+- **Estado:** Vigente
+- **Relacionada con:** D-008, plan de VS-001 §2.5 → VEGU
+
+### L-006 — 2026-12-06 — El estado del reporte no reemplaza la lectura
+- **Categoría:** Proceso y memoria
+- **Etapa:** Construcción
+- **Qué pasó:** el planner terminó con `STATUS: BLOCKED` aunque el plan estaba completo y solo faltaban decisiones del usuario, que según su regla de terminado era `STATUS: DONE`.
+- **Lección:** el Manager lee el reporte completo y verifica los puntos en disco antes de tratar un `BLOCKED` como bloqueo real.
+- **Por qué importa:** un `BLOCKED` mal leído devolvería al agente un trabajo que ya estaba bien, gastando una sesión.
+- **Cómo aplicarla:** ante `BLOCKED`, separar "error del agente" de "decisión del usuario"; si se repite, ajustar la regla de terminado del planner en la retrospectiva de VS-001.
+- **Estado:** Vigente
+- **Relacionada con:** orchestrator-playbook §2 etapa 4a → VEGU

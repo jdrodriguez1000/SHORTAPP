@@ -1,6 +1,6 @@
 # Tareas del proyecto
 **Última actualización:** 2026-12-06
-**Último ID usado:** T-002
+**Último ID usado:** T-003
 
 > **Reglas del archivo:**
 > - Cada tarea: `ID (T-XXX)` · `Tarea` · `Prioridad` (Alta / Media / Baja) · `Estado` · `Depende de` · `Nota`. Estados: `Backlog`, `In Progress`, `Completed`, `Suspended`, `Cancelled`.
@@ -14,8 +14,10 @@
 | ID | Tarea | Prioridad | Estado | Depende de |
 |---|---|---|---|---|
 | T-002 | VS-001 — Acortar y abrir un enlace (walking skeleton) | Alta | In Progress | — |
+| T-003 | Página de avance `_project/status.html` publicada en GitHub Pages | Media | Backlog | — |
 
 ## Detalle
 | ID | Tarea | Prioridad | Estado | Depende de | Nota |
 |---|---|---|---|---|---|
-| T-002 | VS-001 — Acortar y abrir un enlace (walking skeleton) | Alta | In Progress | — | DoR cumplido 2026-12-06: definición (F-001, F-002, 18 CA, 57 TC, esbozo de 10 pasos) y diseño (D-007) aprobados. Sigue el **planner**: confirma el stack de D-004 con documentación vigente y planes gratuitos, detalla los 10 pasos en lotes y llena los `COMPLETAR AL DECIDIR:` (incluida la página de avance `_project/status.html`). Luego coder… Panel con usuario y clave temporales (D-003, D-005) |
+| T-002 | VS-001 — Acortar y abrir un enlace (walking skeleton) | Alta | In Progress | — | Plan aprobado 2026-12-06 (`_project/slices/VS-001/plan.md`, 8 lotes; stack D-008 a D-015). Sigue: llenar `COMPLETAR AL DECIDIR:`, etapa 6 (rama y carpeta) y preparación §2.5; luego tester A del lote 1 → coder. Panel con usuario y clave temporales (D-003, D-005) |
+| T-003 | Página de avance `_project/status.html` publicada en GitHub Pages | Media | Backlog | — | D-014: workflow `.github/workflows/status-page.yml` que publica solo ese archivo; colores de "Grafito" (D-007); se actualiza en cada cierre |

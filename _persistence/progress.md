@@ -1,26 +1,29 @@
 # Progreso del proyecto
-**Última actualización:** 2026-12-06 · **Versión del producto:** 0.003.000
+**Última actualización:** 2026-12-06 · **Versión del producto:** 0.004.000
 
 > **Reglas del archivo:** gerencial, no acumulativo: se **reemplaza** en cada cierre (historial en git). Máx. **50 líneas**. Estructura fija: Última actualización · Dónde estamos · Última sesión · En curso · Próximos pasos (desde `tasks.md`) · Bloqueos / pendientes del usuario.
 
 ## Dónde estamos
-- **Fase actual:** slice 1 de 6, **VS-001** "Acortar y abrir un enlace" (walking skeleton): **lista para planear** (DoR cumplido 2026-12-06). Aún no hay código.
+- **Fase actual:** slice 1 de 6, **VS-001** "Acortar y abrir un enlace" (walking skeleton): **plan aprobado** (2026-12-06). Siguiente etapa: 6 (rama y carpeta de la slice) + preparación del plan §2.5. Aún no hay código.
 - **Producto:** ShortApp, acortador de enlaces personal en internet (panel privado, redirección pública). Roadmap de 6 slices en `_project/roadmap.md`.
 
-## Última sesión (2026-12-06)
-- **Architect:** definió VS-001 → F-001 Acortar un enlace y F-002 Abrir un enlace corto; 18 criterios (CA-1 a CA-18), 57 casos (TC-001 a TC-057), esbozo de 10 pasos (P-1 a P-10). El usuario aceptó sus 9 recomendaciones. Commit `ac1011c`.
-- **Designer:** 3 alternativas → el usuario eligió **C "Grafito"** (D-007); `_project/design-system.md` v1 y maquetas en `_project/design/F-001/` y `F-002/`. El Manager revisó 61 capturas (1440 a 320 px, claro y oscuro). Commit `d6cf2a3`.
-- Decisiones nuevas: D-005 (usuario y clave temporales en el entorno), D-006 (portátil primero, siempre), D-007 (sistema de diseño). Restricción nueva C-018 (redirección temporal) y precisiones en C-001, C-004 y C-015.
-- La página "No se pudo abrir el enlace" (error del servidor al redirigir) se queda en VS-001.
+## Última sesión (2026-12-06, tarde)
+- **Planner:** plan en `_project/slices/VS-001/plan.md`: 10 pasos del esbozo en **8 lotes** (~0 a ~170 líneas), contratos HTTP exactos (§5.4), textos (§6), trazabilidad de los 57 TC (§7). El Manager verificó los 16 puntos en disco: todos confirmados.
+- El usuario aceptó todas las recomendaciones → **D-008 a D-015** (stack Next.js 16 en `web/`, Neon + Drizzle, Vitest + PGlite, Playwright, GitHub Actions, CSS propio, contratos del servidor, `/` solo cabecera, protección de Vercel apagada en previews, página de avance en GitHub Pages, coder sin `npm install`). D-004 reemplazada por D-008.
+- Plan aprobado. Lecciones L-005 y L-006.
 
 ## En curso
-- T-002 (VS-001): etapa 4 del flujo, **planner**, sin lanzar.
+- T-002 (VS-001): etapa 6, sin empezar. Pane del planner cerrado.
 
 ## Próximos pasos (desde tasks.md)
-1. **Lanzar al planner** (Herdr, carpeta principal) con: VS-001, F-001, F-002, esbozo aprobado (detallar esos 10 pasos sin agregar ni juntar) y stack preferido D-004. Pedidos al plan: respuesta exacta del rechazo sin clave (CA-2), de la redirección temporal (CA-18), errores por campo (F-001 estado 9), valor de `updatedAt` al crear (C-010), que ningún `shortCode` tape una ruta de la app.
-2. Verificar sus 16 puntos (etapa 4a) y pedir la aprobación del plan; registrar como decisión cada dependencia nueva.
-3. Decidir dónde se publica la página de avance `_project/status.html` (aún no existe).
+1. **Llenar los `COMPLETAR AL DECIDIR:`** ya decididos (D-008 a D-015) en `AGENTS.md`, `orchestrator-playbook`, `engineering-proyecto.md`, `project-context` (agregar término "Dirección normalizada" → `normalizedUrl`), `roadmap.md` regla 6 y las guardas de coder y tester (plan §2.6). Es riesgo Alto (cadena de entrega): mostrar el diff al usuario.
+2. **Etapa 6:** `git worktree add ../SHORTAPP-VS-001 -b feature/VS-001-acortar-y-abrir main`.
+3. **Preparación (plan §2.5), en modo tutor:** `create-next-app@16.4.5 web` (AGENTS.md: **No**, L-005), `!.env.example`, Vitest y Playwright (auditoría antes/después), configs de §5.6, commit `chore(VS-001)`, verificar Actions, pruebas de humo R-4 (portapapeles) y R-5 (caché de redirección).
+4. Lanzar al **tester** (trabajo A, lote 1: SMOKE-1) y luego al coder.
+5. Crear `_project/status.html` y publicarla en GitHub Pages (T-003, D-014).
 
 ## Bloqueos / pendientes del usuario
-- Para construir VS-001 hará falta acceso a su cuenta de Vercel (y a la base de datos que elija el plan).
-- Borde que espera (VS-005): caracteres invisibles en los extremos de la dirección o la descripción.
+- Lote 1: importar el repositorio en Vercel (Root Directory = `web`) y apagar Deployment Protection en previews.
+- Lote 2: elegir usuario y clave temporales y ponerlos en Vercel y `web/.env.local` (sin dictarlos en el chat).
+- Lote 4: crear cuenta Neon Free, proyecto `shortapp` y ramas `preview` y `dev`.
+- Borde que espera (VS-005): caracteres invisibles en extremos; comportamientos provisionales R-10 del plan. Propuesto por el planner: rutas de varios segmentos (`/a/b`) → borde que espera (VS-006), para el architect.
