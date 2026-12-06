@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShortApp · Maqueta F-002 — Abrir un enlace corto</title>
+<style>
+/* ============================================================
+   TOKENS — copia de _project/design-system.md (alternativa C "Grafito")
+   ============================================================ */
+.theme-light {
+  --color-bg: #FFFFFF; --color-surface: #FAFAFA; --color-text: #18181B; --color-text-muted: #52525B;
+  --color-border: #E4E4E7; --color-focus-ring: #6D28D9;
+}
+.theme-dark {
+  --color-bg: #09090B; --color-surface: #18181B; --color-text: #FAFAFA; --color-text-muted: #A1A1AA;
+  --color-border: #27272A; --color-focus-ring: #A78BFA;
+}
+.theme-light, .theme-dark {
+  --font-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-sans);
+  --text-sm: 0.875rem; --text-base: 1rem; --text-lg: 1.125rem; --text-xl: 1.375rem; --text-2xl: 1.75rem;
+  --weight-semibold: 600; --weight-title: 600;
+  --tracking-title: -0.02em; --leading-tight: 1.2; --leading-normal: 1.5;
+  --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px; --space-7: 48px;
+  --border-width: 1px; --width-message: 480px;
+}
+
+/* ============================================================
+   COMPONENTES (solo tokens): AppHeader sin sección + MessagePage
+   ============================================================ */
+.app { background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans);
+  font-size: var(--text-base); line-height: var(--leading-normal); min-height: 100%; }
+.app *, .app *::before, .app *::after { box-sizing: border-box; }
+.app-header { display: flex; align-items: baseline; gap: var(--space-3);
+  padding: var(--space-4) var(--space-5); border-bottom: var(--border-width) solid var(--color-border); }
+.brand { font-family: var(--font-display); font-size: var(--text-lg); font-weight: var(--weight-semibold); letter-spacing: var(--tracking-title); }
+.message-page { max-width: var(--width-message); margin: 0 auto; display: grid; gap: var(--space-3);
+  padding: var(--space-7) var(--space-5); }
+.title { margin: 0; font-family: var(--font-display); font-size: var(--text-2xl); font-weight: var(--weight-title);
+  line-height: var(--leading-tight); letter-spacing: var(--tracking-title); }
+.lead { margin: 0; color: var(--color-text-muted); }
+
+/* Reglas de celular (< 640 px). En el código: @media (max-width: 639px). */
+@container (max-width: 639px) {
+  .app-header { padding: var(--space-3) var(--space-4); }
+  .message-page { padding: var(--space-6) var(--space-4); }
+  .title { font-size: var(--text-xl); }
+}
+
+/* ============================================================
+   VISOR (no es parte del diseño)
+   ============================================================ */
+body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: #D4D4D8; color: #18181B; }
+.viewer-bar { position: sticky; top: 0; left: 0; z-index: 5; padding: 10px 20px; background: #18181B; color: #FAFAFA; display: grid; gap: 8px; }
+.viewer-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.viewer-row strong { min-width: 70px; font-size: 13px; }
+.viewer-bar h1 { margin: 0; font-size: 16px; }
+.viewer-bar button { min-height: 32px; padding: 0 10px; border-radius: 6px; border: 1px solid #A1A1AA;
+  background: transparent; color: #FAFAFA; font: inherit; font-size: 13px; cursor: pointer; }
+.viewer-bar button[aria-pressed="true"] { background: #FAFAFA; color: #18181B; }
+.viewer-bar button:focus-visible { outline: 2px solid #FAFAFA; outline-offset: 2px; }
+.viewer-stage { padding: 16px 20px 40px; }
+.viewer-info { margin: 0 0 8px; font-size: 13px; color: #27272A; max-width: 1100px; }
+.device { container-type: inline-size; overflow: auto; outline: 1px solid #52525B; border-radius: 6px; }
+.viewer-note { padding: 32px; font: 15px/1.5 "Segoe UI", sans-serif; color: #3F3F46; background: #F4F4F5; height: 100%; }
+</style>
+</head>
+<body>
+
+<div class="viewer-bar">
+  <h1>Maqueta F-002 — Abrir un enlace corto</h1>
+  <div class="viewer-row" id="row-state"><strong>Estado</strong></div>
+  <div class="viewer-row" id="row-width"><strong>Ancho</strong></div>
+  <div class="viewer-row" id="row-mode"><strong>Modo</strong></div>
+</div>
+
+<div class="viewer-stage">
+  <p class="viewer-info" id="info"></p>
+  <div class="device" id="device"></div>
+</div>
+
+<script>
+/* ---------- Textos exactos (iguales a F-002 §5.3) ---------- */
+const T = {
+  notFoundTitle: 'Enlace no encontrado',
+  notFoundText: 'La dirección corta que abrió no existe. Revise que esté completa y escrita igual, con las mismas mayúsculas y minúsculas.',
+  failTitle: 'No se pudo abrir el enlace',
+  failText: 'Hubo un problema temporal. Inténtelo de nuevo en unos minutos.'
+};
+function messagePage(title, text) {
+  return `<div class="app"><header class="app-header"><span class="brand">ShortApp</span></header>
+    <main class="message-page"><h1 class="title">${title}</h1><p class="lead">${text}</p></main></div>`;
+}
+const STATES = [
+  { n: 1, name: 'Redirección', why: 'Abrir la dirección corta de un enlace guardado (CA-16, CA-18).',
+    html: () => '<div class="viewer-note"><strong>Sin pantalla propia.</strong> El navegador va directo a la dirección larga guardada. Esta nota es del visor, no es una pantalla de la app.</div>' },
+  { n: 2, name: 'Enlace no encontrado', why: 'Código sin enlace: otro código, otras mayúsculas, uno de más o de menos, o un carácter no permitido (CA-17). No redirige y no pide clave.',
+    html: () => messagePage(T.notFoundTitle, T.notFoundText) },
+  { n: 3, name: 'Error al abrir', why: 'El servidor no puede consultar el almacén de enlaces (falla inesperada).',
+    html: () => messagePage(T.failTitle, T.failText) }
+];
+const WIDTHS = [[1440, 900], [1366, 768], [1024, 768], [640, 900], [390, 844], [320, 568]];
+const view = { state: 1, width: 0, mode: 'claro' };
+
+function render() {
+  const st = STATES[view.state], [w, h] = WIDTHS[view.width];
+  const dev = document.getElementById('device');
+  dev.className = 'device ' + (view.mode === 'claro' ? 'theme-light' : 'theme-dark');
+  dev.style.width = w + 'px'; dev.style.height = h + 'px';
+  dev.innerHTML = st.html();
+  document.getElementById('info').textContent = `Estado ${st.n} · ${st.name} — ${st.why}  |  Marco ${w} × ${h} px, modo ${view.mode}.`;
+  document.querySelectorAll('[data-k]').forEach(b => b.setAttribute('aria-pressed', String(view[b.dataset.k] == b.dataset.v)));
+}
+function addButtons(rowId, key, items) {
+  const row = document.getElementById(rowId);
+  items.forEach(([v, label]) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.dataset.k = key; b.dataset.v = v; b.textContent = label;
+    b.addEventListener('click', () => { view[key] = key === 'mode' ? v : Number(v); render(); });
+    row.appendChild(b);
+  });
+}
+addButtons('row-state', 'state', STATES.map((s, i) => [i, s.n + ' · ' + s.name]));
+addButtons('row-width', 'width', WIDTHS.map(([w, h], i) => [i, w + ' × ' + h]));
+addButtons('row-mode', 'mode', [['claro', 'Claro'], ['oscuro', 'Oscuro']]);
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShortApp · Maqueta F-001 — Acortar un enlace</title>
+<style>
+/* ============================================================
+   TOKENS — copia de _project/design-system.md (alternativa C "Grafito")
+   ============================================================ */
+.theme-light {
+  --color-bg: #FFFFFF; --color-surface: #FAFAFA; --color-text: #18181B; --color-text-muted: #52525B;
+  --color-border: #E4E4E7; --color-border-input: #71717A;
+  --color-primary: #18181B; --color-primary-hover: #3F3F46; --color-primary-foreground: #FFFFFF;
+  --color-danger: #B91C1C; --color-danger-surface: #FEF2F2; --color-danger-border: #FCA5A5;
+  --color-warning-text: #92400E; --color-warning-surface: #FFFBEB; --color-warning-border: #F59E0B;
+  --color-success: #15803D; --color-focus-ring: #6D28D9; --shadow-card: none;
+}
+.theme-dark {
+  --color-bg: #09090B; --color-surface: #18181B; --color-text: #FAFAFA; --color-text-muted: #A1A1AA;
+  --color-border: #27272A; --color-border-input: #71717A;
+  --color-primary: #FAFAFA; --color-primary-hover: #E4E4E7; --color-primary-foreground: #18181B;
+  --color-danger: #F87171; --color-danger-surface: #450A0A; --color-danger-border: #991B1B;
+  --color-warning-text: #FCD34D; --color-warning-surface: #422006; --color-warning-border: #B45309;
+  --color-success: #4ADE80; --color-focus-ring: #A78BFA; --shadow-card: none;
+}
+.theme-light, .theme-dark {
+  --font-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-sans);
+  --font-mono: "Cascadia Mono", Consolas, ui-monospace, "SF Mono", Menlo, monospace;
+  --text-sm: 0.875rem; --text-base: 1rem; --text-lg: 1.125rem; --text-xl: 1.375rem; --text-2xl: 1.75rem;
+  --weight-regular: 400; --weight-semibold: 600; --weight-title: 600;
+  --tracking-title: -0.02em; --leading-tight: 1.2; --leading-normal: 1.5;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px; --space-7: 48px;
+  --radius-sm: 4px; --radius-md: 6px; --radius-lg: 8px;
+  --border-width: 1px; --border-width-strong: 2px; --border-width-accent: 4px;
+  --focus-ring-width: 2px; --focus-ring-offset: 2px;
+  --size-control: 44px; --size-icon: 20px; --width-content: 640px; --width-message: 480px;
+}
+
+/* ============================================================
+   COMPONENTES (solo tokens)
+   ============================================================ */
+.app { background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans);
+  font-size: var(--text-base); line-height: var(--leading-normal); min-height: 100%; }
+.app *, .app *::before, .app *::after { box-sizing: border-box; }
+.app-header { display: flex; align-items: baseline; gap: var(--space-3);
+  padding: var(--space-4) var(--space-5); border-bottom: var(--border-width) solid var(--color-border); }
+.brand { font-family: var(--font-display); font-size: var(--text-lg); font-weight: var(--weight-semibold); letter-spacing: var(--tracking-title); }
+.header-meta { font-size: var(--text-sm); color: var(--color-text-muted); }
+.app-main { max-width: var(--width-content); margin: 0 auto; display: grid; gap: var(--space-5);
+  padding: var(--space-6) var(--space-5) var(--space-7); }
+.message-page { max-width: var(--width-message); margin: 0 auto; display: grid; gap: var(--space-3);
+  padding: var(--space-7) var(--space-5); }
+.intro { display: grid; gap: var(--space-2); }
+.title { margin: 0; font-family: var(--font-display); font-size: var(--text-2xl); font-weight: var(--weight-title);
+  line-height: var(--leading-tight); letter-spacing: var(--tracking-title); }
+.lead { margin: 0; color: var(--color-text-muted); }
+.card { background: var(--color-surface); border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-card); padding: var(--space-5); display: grid; gap: var(--space-4); }
+.field { display: grid; gap: var(--space-2); }
+.field-label { font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+.input { width: 100%; min-height: var(--size-control); padding: 0 var(--space-3); font: inherit;
+  color: var(--color-text); background: var(--color-bg);
+  border: var(--border-width) solid var(--color-border-input); border-radius: var(--radius-md); }
+.input[aria-invalid="true"] { border: var(--border-width-strong) solid var(--color-danger); }
+.input:focus-visible, .input.is-focus { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: var(--focus-ring-offset); }
+.field-help { margin: 0; font-size: var(--text-sm); color: var(--color-text-muted); }
+.field-error { margin: 0; display: flex; align-items: flex-start; gap: var(--space-2);
+  font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--color-danger); }
+.icon { width: var(--size-icon); height: var(--size-icon); flex: none; }
+.actions { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.btn { min-height: var(--size-control); padding: 0 var(--space-5); display: inline-flex; align-items: center; justify-content: center;
+  gap: var(--space-2); font: inherit; font-weight: var(--weight-semibold); border: none; border-radius: var(--radius-md); cursor: pointer; }
+.btn-primary { background: var(--color-primary); color: var(--color-primary-foreground); }
+.btn-primary:hover { background: var(--color-primary-hover); }
+.btn:focus-visible, .btn.is-focus { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: var(--focus-ring-offset); }
+.btn[aria-busy="true"] { cursor: progress; }
+.spinner { width: var(--size-icon); height: var(--size-icon); border-radius: 50%;
+  border: var(--border-width-strong) solid currentColor; border-top-color: transparent; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; border-top-color: currentColor; } }
+.alert { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-4);
+  border-radius: var(--radius-md); border: var(--border-width) solid; border-left-width: var(--border-width-accent); }
+.alert p { margin: 0; }
+.alert-warning { background: var(--color-warning-surface); color: var(--color-warning-text); border-color: var(--color-warning-border); }
+.alert-danger { background: var(--color-danger-surface); color: var(--color-danger); border-color: var(--color-danger-border); }
+.result-title { margin: 0; display: flex; align-items: center; gap: var(--space-2);
+  font-size: var(--text-lg); font-weight: var(--weight-semibold); }
+.result-title .icon { color: var(--color-success); }
+.result-label { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--color-text-muted); }
+.result-block { display: grid; gap: var(--space-2); }
+.result-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
+.short-url { font-family: var(--font-mono); font-size: var(--text-xl); font-weight: var(--weight-semibold); overflow-wrap: anywhere; min-width: 0; }
+.result-desc { margin: 0; overflow-wrap: break-word; }
+.copy-status { margin: 0; display: flex; align-items: center; gap: var(--space-2);
+  font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--color-success); }
+.copy-status:empty { display: none; }
+
+/* Reglas de celular (< 640 px). En el código serán @media (max-width: 639px);
+   en la maqueta son @container para que respondan al ancho del marco. */
+@container (max-width: 639px) {
+  .app-header { padding: var(--space-3) var(--space-4); }
+  .app-main { padding: var(--space-5) var(--space-4) var(--space-6); }
+  .message-page { padding: var(--space-6) var(--space-4); }
+  .card { padding: var(--space-4); }
+  .title { font-size: var(--text-xl); }
+  .short-url { font-size: var(--text-lg); }
+  .result-row { flex-direction: column; align-items: stretch; }
+  .btn-block-mobile { width: 100%; }
+}
+
+/* ============================================================
+   VISOR (no es parte del diseño)
+   ============================================================ */
+body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: #D4D4D8; color: #18181B; }
+.viewer-bar { position: sticky; top: 0; left: 0; z-index: 5; padding: 10px 20px; background: #18181B; color: #FAFAFA; display: grid; gap: 8px; }
+.viewer-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.viewer-row strong { min-width: 70px; font-size: 13px; }
+.viewer-bar h1 { margin: 0; font-size: 16px; }
+.viewer-bar button { min-height: 32px; padding: 0 10px; border-radius: 6px; border: 1px solid #A1A1AA;
+  background: transparent; color: #FAFAFA; font: inherit; font-size: 13px; cursor: pointer; }
+.viewer-bar button[aria-pressed="true"] { background: #FAFAFA; color: #18181B; }
+.viewer-bar button:focus-visible { outline: 2px solid #FAFAFA; outline-offset: 2px; }
+.viewer-stage { padding: 16px 20px 40px; }
+.viewer-info { margin: 0 0 8px; font-size: 13px; color: #27272A; max-width: 1100px; }
+.device { container-type: inline-size; overflow: auto; outline: 1px solid #52525B; border-radius: 6px; }
+/* Ilustración de la ventana del navegador: NO es diseño nuestro */
+.native-backdrop { min-height: 100%; background: rgba(0,0,0,.35); display: flex; justify-content: center; padding-top: 24px; }
+.native-dialog { width: min(420px, calc(100% - 24px)); align-self: flex-start; background: #FFFFFF; color: #202124; border-radius: 8px;
+  padding: 20px; font: 14px/1.4 "Segoe UI", Arial, sans-serif; box-shadow: 0 8px 28px rgba(0,0,0,.3); display: grid; gap: 10px; }
+.native-dialog h2 { margin: 0; font-size: 18px; font-weight: 400; }
+.native-dialog input { height: 32px; border: 1px solid #80868B; border-radius: 4px; padding: 0 8px; }
+.native-dialog .n-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.native-dialog .n-actions span { padding: 6px 14px; border-radius: 4px; border: 1px solid #80868B; }
+.native-dialog .n-actions span:first-child { background: #1A73E8; color: #FFFFFF; border-color: #1A73E8; }
+.native-note { margin: 0; font-size: 12px; color: #5F6368; font-style: italic; }
+</style>
+</head>
+<body>
+
+<div class="viewer-bar">
+  <h1>Maqueta F-001 — Acortar un enlace</h1>
+  <div class="viewer-row" id="row-state"><strong>Estado</strong></div>
+  <div class="viewer-row" id="row-width"><strong>Ancho</strong></div>
+  <div class="viewer-row" id="row-mode"><strong>Modo</strong></div>
+</div>
+
+<div class="viewer-stage">
+  <p class="viewer-info" id="info"></p>
+  <div class="device" id="device"></div>
+</div>
+
+<script>
+/* ---------- Textos exactos (iguales a F-001 §5.3) ---------- */
+const T = {
+  section: 'Panel',
+  title: 'Acortar un enlace',
+  lead: 'Escriba la dirección larga y una descripción. ShortApp le entrega una dirección corta para copiar y compartir.',
+  urlLabel: 'Dirección larga',
+  urlHelp: 'Debe empezar por http:// o https://',
+  descLabel: 'Descripción',
+  descHelp: 'Obligatoria, hasta 150 caracteres',
+  submit: 'Acortar',
+  sending: 'Acortando…',
+  urlInvalid: 'La dirección larga no es válida. Debe empezar por http:// o https://, tener un dominio como ejemplo.com y no tener espacios.',
+  urlTooLong: 'La dirección larga es demasiado larga. El máximo es 2048 caracteres.',
+  descRequired: 'La descripción es obligatoria.',
+  descTooLong: 'La descripción es demasiado larga. El máximo es 150 caracteres.',
+  dupStrong: 'Esta dirección larga ya está guardada.',
+  dupRest: 'No se creó un enlace nuevo.',
+  fail: 'No se pudo crear el enlace. Revise su conexión e inténtelo de nuevo.',
+  resultTitle: 'Enlace creado',
+  shortLabel: 'Dirección corta',
+  copy: 'Copiar',
+  copied: 'Dirección corta copiada.',
+  savedDescLabel: 'Descripción',
+  deniedTitle: 'Acceso restringido',
+  deniedText: 'Para entrar al panel se necesitan el usuario y la clave. Recargue la página para volver a intentarlo.'
+};
+
+/* ---------- Datos de ejemplo ---------- */
+const SHORT = 'https://shortapp.vercel.app/aB3xY9';
+const LONG = 'https://www.eltiempo.com/bogota/movilidad/nuevas-rutas-de-transmilenio-para-2027-845123';
+const DESC = 'Noticia: nuevas rutas de TransMilenio para 2027';
+const LONG_2100 = 'https://ejemplo.com/informes/' + 'seccion-del-informe-anual/'.repeat(80);
+const DESC_151 = 'Notas de la reunión de planeación del proyecto con el equipo de diseño, '.repeat(3).slice(0, 151);
+
+const ICON = {
+  error: '<svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 5.5v5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14.2" r="1.2" fill="currentColor"/></svg>',
+  warning: '<svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5 18.5 17h-17z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 7.5v4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14.4" r="1.1" fill="currentColor"/></svg>',
+  check: '<svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m6 10.2 2.7 2.7L14 7.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+function field(o) {
+  const described = o.id + '-help' + (o.error ? ' ' + o.id + '-error' : '');
+  return `<div class="field">
+    <label class="field-label" for="${o.id}">${o.label}</label>
+    <input class="input${o.focus ? ' is-focus' : ''}" id="${o.id}" type="text" ${o.attrs} value="${esc(o.value || '')}"${o.error ? ' aria-invalid="true"' : ''} aria-describedby="${described}">
+    <p class="field-help" id="${o.id}-help">${o.help}</p>
+    ${o.error ? `<p class="field-error" id="${o.id}-error">${ICON.error}<span>${o.error}</span></p>` : ''}
+  </div>`;
+}
+
+function panel(s) {
+  const e = s.errors || {};
+  const submit = s.busy
+    ? `<button class="btn btn-primary btn-block-mobile is-focus" type="submit" aria-busy="true" aria-disabled="true"><span class="spinner" aria-hidden="true"></span>${T.sending}</button>`
+    : `<button class="btn btn-primary btn-block-mobile${s.focus === 'submit' ? ' is-focus' : ''}" type="submit">${T.submit}</button>`;
+  let after = '';
+  if (s.alert === 'dup') after = `<div class="alert alert-warning" role="status">${ICON.warning}<p><strong>${T.dupStrong}</strong> ${T.dupRest}</p></div>`;
+  if (s.alert === 'fail') after = `<div class="alert alert-danger" role="alert">${ICON.error}<p>${T.fail}</p></div>`;
+  if (s.result) after = `<section class="card" aria-labelledby="result-title">
+      <h2 class="result-title" id="result-title">${ICON.check}${T.resultTitle}</h2>
+      <div class="result-block">
+        <p class="result-label" id="short-label">${T.shortLabel}</p>
+        <div class="result-row">
+          <span class="short-url" id="short-url">${SHORT}</span>
+          <button class="btn btn-primary btn-block-mobile is-focus" type="button" data-copy aria-describedby="short-url">${T.copy}</button>
+        </div>
+        <p class="copy-status" role="status">${s.copied ? ICON.check + '<span>' + T.copied + '</span>' : ''}</p>
+      </div>
+      <div class="result-block">
+        <p class="result-label">${T.savedDescLabel}</p>
+        <p class="result-desc">${esc(DESC)}</p>
+      </div>
+    </section>`;
+  return `<div class="app">
+    <header class="app-header"><span class="brand">ShortApp</span><span class="header-meta">${T.section}</span></header>
+    <main class="app-main">
+      <div class="intro"><h1 class="title">${T.title}</h1><p class="lead">${T.lead}</p></div>
+      <form class="card" novalidate onsubmit="return false">
+        ${field({ id: 'longUrl', label: T.urlLabel, help: T.urlHelp, value: s.url, error: e.url, focus: s.focus === 'url',
+          attrs: 'inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="next"' })}
+        ${field({ id: 'description', label: T.descLabel, help: T.descHelp, value: s.desc, error: e.desc, focus: s.focus === 'desc',
+          attrs: 'enterkeyhint="go"' })}
+        <div class="actions">${submit}</div>
+      </form>
+      ${after}
+    </main>
+  </div>`;
+}
+
+function messagePage(title, text) {
+  return `<div class="app"><header class="app-header"><span class="brand">ShortApp</span></header>
+    <main class="message-page"><h1 class="title">${title}</h1><p class="lead">${text}</p></main></div>`;
+}
+
+function nativeDialog() {
+  return `<div class="app" style="height:100%"><div class="native-backdrop"><div class="native-dialog" role="img" aria-label="Ilustración de la ventana del navegador">
+    <h2>Iniciar sesión</h2>
+    <div>https://shortapp.vercel.app</div>
+    <input value="" placeholder="Nombre de usuario" disabled>
+    <input value="" placeholder="Contraseña" disabled>
+    <div class="n-actions"><span>Iniciar sesión</span><span>Cancelar</span></div>
+    <p class="native-note">Ilustración aproximada: esta ventana la dibuja el navegador. Su aspecto y sus textos no los controla ShortApp.</p>
+  </div></div></div>`;
+}
+
+/* ---------- Estados (iguales a F-001 §5.2) ---------- */
+const STATES = [
+  { n: 1, name: 'Ventana del navegador', why: 'Abrir el panel sin usuario y clave, o con unos distintos a los configurados (CA-1).', html: nativeDialog },
+  { n: 2, name: 'Acceso restringido', why: 'Pulsar Cancelar en la ventana del navegador.', html: () => messagePage(T.deniedTitle, T.deniedText) },
+  { n: 3, name: 'Vacío', why: 'Entrar al panel con el usuario y la clave correctos. Foco en "Dirección larga".', html: () => panel({ focus: 'url' }) },
+  { n: 4, name: 'Enviando', why: 'Pulsar Acortar (o Enter en "Descripción"). El botón no acepta otro clic.', html: () => panel({ url: LONG, desc: DESC, busy: true }) },
+  { n: 5, name: 'Error: dirección inválida', why: 'Formato inválido o vacía (CA-5). Foco en "Dirección larga".', html: () => panel({ url: 'ejemplo.com/pagina', desc: DESC, errors: { url: T.urlInvalid }, focus: 'url' }) },
+  { n: 6, name: 'Error: dirección demasiado larga', why: 'Más de 2048 caracteres con formato válido (CA-6). Foco en "Dirección larga".', html: () => panel({ url: LONG_2100, desc: DESC, errors: { url: T.urlTooLong }, focus: 'url' }) },
+  { n: 7, name: 'Error: descripción vacía', why: 'Descripción vacía o solo espacios (CA-7). Foco en "Descripción".', html: () => panel({ url: LONG, desc: '', errors: { desc: T.descRequired }, focus: 'desc' }) },
+  { n: 8, name: 'Error: descripción demasiado larga', why: 'Más de 150 caracteres (CA-8). Foco en "Descripción".', html: () => panel({ url: LONG, desc: DESC_151, errors: { desc: T.descTooLong }, focus: 'desc' }) },
+  { n: 9, name: 'Error en los dos campos', why: 'Los dos campos fallan a la vez. Foco en el primero con error.', html: () => panel({ url: '', desc: '', errors: { url: T.urlInvalid, desc: T.descRequired }, focus: 'url' }) },
+  { n: 10, name: 'Aviso: dirección repetida', why: 'La dirección normalizada ya existe (CA-9). Foco en "Dirección larga".', html: () => panel({ url: LONG, desc: DESC, alert: 'dup', focus: 'url' }) },
+  { n: 11, name: 'Error general', why: 'Error inesperado del servidor o sin conexión. Foco en Acortar.', html: () => panel({ url: LONG, desc: DESC, alert: 'fail', focus: 'submit' }) },
+  { n: 12, name: 'Éxito', why: 'El enlace se creó (CA-3). Campos vacíos; foco en Copiar. Pulse Copiar para pasar al estado 13.', html: () => panel({ result: true }) },
+  { n: 13, name: 'Copiada', why: 'Pulsar Copiar y que el portapapeles acepte el texto (CA-4).', html: () => panel({ result: true, copied: true }) }
+];
+const WIDTHS = [[1440, 900], [1366, 768], [1024, 768], [640, 900], [390, 844], [320, 568]];
+const view = { state: 2, width: 0, mode: 'claro' };
+
+function render() {
+  const st = STATES[view.state], [w, h] = WIDTHS[view.width];
+  const dev = document.getElementById('device');
+  dev.className = 'device ' + (view.mode === 'claro' ? 'theme-light' : 'theme-dark');
+  dev.style.width = w + 'px'; dev.style.height = h + 'px';
+  dev.innerHTML = st.html();
+  document.getElementById('info').textContent = `Estado ${st.n} · ${st.name} — ${st.why}  |  Marco ${w} × ${h} px, modo ${view.mode}. El contorno violeta marca dónde queda el foco.`;
+  document.querySelectorAll('[data-k]').forEach(b => b.setAttribute('aria-pressed', String(view[b.dataset.k] == b.dataset.v)));
+}
+function addButtons(rowId, key, items) {
+  const row = document.getElementById(rowId);
+  items.forEach(([v, label]) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.dataset.k = key; b.dataset.v = v; b.textContent = label;
+    b.addEventListener('click', () => { view[key] = key === 'mode' ? v : Number(v); render(); });
+    row.appendChild(b);
+  });
+}
+addButtons('row-state', 'state', STATES.map((s, i) => [i, s.n + ' · ' + s.name]));
+addButtons('row-width', 'width', WIDTHS.map(([w, h], i) => [i, w + ' × ' + h]));
+addButtons('row-mode', 'mode', [['claro', 'Claro'], ['oscuro', 'Oscuro']]);
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-copy]');
+  if (!b) return;
+  if (navigator.clipboard) navigator.clipboard.writeText(SHORT).catch(() => {});
+  view.state = STATES.findIndex(s => s.n === 13); render();
+});
+render();
+</script>
+</body>
+</html>

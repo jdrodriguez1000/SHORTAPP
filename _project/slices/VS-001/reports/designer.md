@@ -1,0 +1,158 @@
+# Trabajo A — alternativas
+**Fecha:** 2026-12-06 · **Trabajo:** Sistema de diseño (primera parte: alternativas para elegir)
+
+## Resumen
+Tres alternativas concretas de sistema de diseño, cada una en modo claro y oscuro, con la paleta como tokens por uso, la tipografía, los espacios y formas, y las mismas cuatro muestras de componentes (botón principal y su estado "enviando", campo con error, aviso y tarjeta de resultado con **Copiar**). Cada alternativa trae su tabla de contraste calculado (15 pares × 2 modos). Todas cumplen WCAG AA. No escribí `_project/design-system.md` ni la sección 5 de las features: eso viene cuando el usuario elija.
+
+## Archivos creados o modificados
+- `_project/design/sistema/alternativa-a.html`: **Azul tinta**. Grises azulados fríos, botón azul y letra del sistema. Es la opción más conocida y "segura".
+- `_project/design/sistema/alternativa-b.html`: **Piedra y petróleo**. Grises cálidos, botón verde petróleo, títulos con serifa (Georgia) y esquinas más redondeadas. Tiene un aire editorial.
+- `_project/design/sistema/alternativa-c.html`: **Grafito**. Blanco, negro y grises neutros. El botón principal es negro en modo claro y blanco en modo oscuro. El color se reserva para los estados (error, aviso, éxito) y para el foco violeta. Es la más sobria.
+- `_project/slices/VS-001/reports/designer.md`: este reporte.
+
+## Cómo revisar
+- Abra los tres archivos en el navegador del portátil, uno tras otro, con la ventana maximizada. Cada uno abre en **"Lado a lado"** (claro a la izquierda, oscuro a la derecha). Arriba hay botones para ver **"Solo claro"** o **"Solo oscuro"** a todo el ancho.
+- Para comparar, mire en las tres:
+  1. **El botón "Acortar"**: ¿se ve claramente como la acción principal?
+  2. **El campo "Descripción" con error**: el borde rojo, el icono y el mensaje.
+  3. **El aviso ámbar** ("Esta dirección ya está guardada.").
+  4. **La tarjeta de resultado**: pulse **Copiar**. Aparece la confirmación en verde y la dirección queda copiada de verdad, así que puede pegarla.
+  5. **El modo oscuro**: ¿le resulta cómodo y elegante?
+- Pase con la tecla **Tab** por los campos y botones para ver el **anillo de foco**, el contorno que muestra dónde está el cursor del teclado. El campo "Dirección larga" ya lo muestra fijo como ejemplo.
+- Debajo de las muestras está la ficha de cada alternativa: la idea, la tabla de tokens con su muestra de color, la tabla de contraste y la tipografía.
+- En la vista "Lado a lado", cada mitad es más angosta que la pantalla real, así que el botón **Copiar** **puede** pasar debajo de la dirección corta. En "Solo claro" o "Solo oscuro" cabe al lado. Las dos formas son válidas, y el comportamiento final en el celular se define en la segunda parte.
+- Los textos de las muestras son **de ejemplo** y están escritos sin tú ni usted. Los textos exactos se fijan en la sección 5 de cada feature.
+
+## Hallazgos (solo en revisión visual)
+No aplica (trabajo A).
+
+## Preguntas para el usuario
+- **¿Cuál alternativa elige: A, B o C?** También puede combinarlas, por ejemplo la paleta de una con la tipografía de otra.
+  - **Mi recomendación: C "Grafito".** Es la que mejor responde a "sobrio pero elegante". Como el resto de la pantalla es neutro, un error en rojo o un aviso en ámbar saltan a la vista de inmediato. El modo oscuro queda muy limpio y es la que mejor se ve en los dos modos.
+  - **Su contra:** tiene poca personalidad de color. El botón principal se distingue por ser negro (o blanco en modo oscuro), no por un color de marca. A algunas personas les parece "demasiado seria".
+  - **Si prefiere algo con más carácter:** la **B**. Su contra es que el verde petróleo del botón se parece al verde de "éxito". Nunca se confunden en el significado, porque la confirmación siempre lleva ✓ y texto, pero a simple vista son de la misma familia.
+  - **La A** es la opción más segura y familiar, pero también la menos elegante.
+- **Letra del sistema o letra descargada:** las tres usan las letras que ya trae el computador (Segoe UI y Consolas en Windows, sus equivalentes en Mac). Así cargan al instante y no dependen de un servicio externo. La contra es que la letra se ve un poco distinta en Windows, en Mac y en el celular. **Recomiendo la letra del sistema.** Si prefiere una letra idéntica en todos los equipos (por ejemplo, Inter), se puede, pero agrega una descarga.
+- **Para adelantar la segunda parte:** ¿cómo prefiere que la app le hable, de **tú** ("Escribe una descripción") o de **usted** ("Escriba una descripción")? **Recomiendo tú**, porque la app es personal y solo la usa usted. Esto fija el tono de todos los mensajes.
+
+## Decisiones o lecciones propuestas
+- **Propuesta de decisión (cuando el usuario elija):** "Sistema de diseño de ShortApp = alternativa X, con modo claro y oscuro, el portátil como dispositivo principal (el celular sin desbordes) y la letra del sistema". Razón: es la base de `_project/design-system.md` y de todas las pantallas.
+- **Propuesta:** la dirección corta siempre se muestra en letra de ancho fijo. Razón: los códigos distinguen mayúsculas (`aB3xY9` ≠ `ab3xy9`, C-003), y en esa letra `l`, `I`, `1`, `0` y `O` no se confunden. Aplica el principio "el dato importante siempre legible".
+- **Nota para la segunda parte:** la §5 de F-001 dice "Celular primero" y la de F-002 dice que la página se abre "casi siempre en el celular". Las corregiré a "portátil primero, celular sin desbordes", según la preferencia del usuario del 2026-12-06.
+
+## Autorrevisión
+**Trabajo:** A (primera parte: alternativas) · **Rondas:** 1 (ronda única)
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | Todas las secciones obligatorias del skill design-system | ✅ en lo que pide esta primera parte | Cada alternativa cubre lo que el paquete pide para elegir: tokens de color (§2), tipografía (§3), espacios y formas (§4), muestra de componentes (§5) y accesibilidad aplicada (foco, 44 px, etiquetas, nunca solo color). Principios, valores del dominio, navegación, textos e historial son de la segunda parte, cuando se escriba `design-system.md` (el paquete prohíbe escribirlo ahora). |
+| 2 | Cada color tiene su versión clara y oscura | ✅ | Los 15 tokens de color de cada archivo tienen valor en `.theme-light` y en `.theme-dark`, y aparecen en las columnas "Claro" y "Oscuro" de la tabla de tokens. |
+| 3 | Cada par de texto y fondo tiene su contraste calculado | ✅ | 15 pares × 2 modos × 3 alternativas, calculados con la fórmula de luminancia de WCAG 2 y redondeados hacia abajo. Mínimos: texto 4,5:1 y bordes o foco 3:1. El par más justo es `border-input`/`surface` en C oscuro: 3,6 frente a 3. En texto, el más justo es `success`/`surface` en A claro: 4,7 frente a 4,5. Los cálculos son a mano: **sugiero que el Manager verifique 2 o 3 pares con una herramienta de contraste**. `border` y `warning-border` son decorativos y quedan declarados sin mínimo. |
+| 4 | El usuario elige entre alternativas concretas, no sobre una descripción | ✅ (pendiente de su elección) | Tres maquetas HTML que se pueden abrir, con los dos modos y componentes que responden a los clics. La elección queda en "Preguntas para el usuario". |
+
+**Otros controles hechos:**
+- Las tres maquetas usan solo tokens en sus componentes. Los valores escritos a mano están solo en el bloque "VISOR", que no es parte del diseño, y en las muestras de color de la ficha.
+- Los estados nunca se marcan solo con color: el error lleva icono y texto, el aviso lleva icono triangular y texto, y la confirmación lleva ✓ y texto.
+- Todos los controles tienen 44 px de alto mínimo.
+- Todos los campos tienen etiqueta visible, y el error está enlazado al campo con `aria-describedby`.
+- La rueda de "enviando" se queda quieta si el sistema pide reducir el movimiento.
+
+**Lo que no pude verificar:** no puedo tomar capturas. El Manager debe tomarlas en el portátil, al menos de "Lado a lado" en cada alternativa, para confirmar cómo se ven la letra y el foco en Windows.
+
+STATUS: DONE
+
+# Trabajo A — sistema de diseño
+**Fecha:** 2026-12-06 · **Trabajo:** Sistema de diseño
+
+## Resumen
+Escribí `_project/design-system.md` a partir de la alternativa C "Grafito", que el usuario eligió tal cual. Incluye modo claro y oscuro (la app sigue el modo del sistema), letra del sistema con ancho fijo para la dirección corta, trato de usted y el portátil como dispositivo principal, con el celular desde 320 px. Tiene las 10 secciones obligatorias. Agregué lo mínimo que piden F-001 y F-002: los tokens `danger-surface` y `danger-border` (error general), `width-message`, y los componentes `ShortUrlResult` y `MessagePage`. Las alternativas A, B y C siguen en `_project/design/sistema/`, sin cambios.
+
+## Archivos creados o modificados
+- `_project/design-system.md`: el sistema de diseño completo (versión 1).
+
+## Cómo revisar
+- Lea `_project/design-system.md`. Lo nuevo frente a la alternativa C que vio:
+  1. La tabla de **anchos** (sección 1): tres tramos y en qué ancho se comprueba cada uno.
+  2. El **error general** en rojo (`danger-surface`).
+  3. Los **valores del dominio** (sección 6): la dirección corta nunca se recorta, y los campos sin límite de caracteres escondido.
+  4. Los **textos** (sección 8): usted y los verbos de toda la app.
+
+## Hallazgos (solo en revisión visual)
+No aplica.
+
+## Preguntas para el usuario
+- **¿Aprueba el sistema de diseño?** Hay una decisión que tomé y conviene confirmar: la app **sigue el modo claro u oscuro del sistema** y no tiene interruptor propio. Es lo más simple. Si quiere un interruptor dentro de la app, sería una funcionalidad nueva para otra slice.
+
+## Decisiones o lecciones propuestas
+- **D-propuesta:** "Sistema de diseño = alternativa C 'Grafito' (`_project/design-system.md` v1): claro y oscuro según el sistema, letra del sistema, trato de usted, portátil primero y celular desde 320 px". Razón: elección del usuario del 2026-12-06.
+- **Para el stack (D-004):** la columna "base en la librería" de los componentes queda "Por decidir". Se completa cuando el planner confirme la librería.
+
+## Autorrevisión
+**Trabajo:** A · **Rondas:** 1 (ronda única)
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | Todas las secciones obligatorias del skill | ✅ | Secciones 1 a 10 en el orden del skill: principios, tokens, tipografía, espacios y formas, componentes, valores del dominio, navegación, textos, accesibilidad e historial |
+| 2 | Cada color en claro y oscuro | ✅ | Los 17 tokens de la tabla de la sección 2 tienen columna "Claro" y "Oscuro" |
+| 3 | Contraste calculado de cada par | ✅ | Columna "Contraste verificado" con la cifra por par y por modo. Pares nuevos: `danger`/`danger-surface` 5,9 (claro) y 5,8 (oscuro), con #FEF2F2 (L 0,910) y #450A0A (L 0,015). Estos dos **no** están entre los 9 que verificó el Manager: conviene comprobarlos |
+| 4 | El usuario eligió entre alternativas concretas | ✅ | Eligió la C a partir de las maquetas `alternativa-a/b/c.html` (2026-12-06) |
+
+# Trabajo B — F-001 y F-002
+**Fecha:** 2026-12-06 · **Trabajo:** Diseño de feature
+
+## Resumen
+Completé la sección 5 de F-001 (13 estados) y de F-002 (3 estados). Cada estado tiene su disparador, el foco, los textos exactos de usted para CA-4 a CA-9 y CA-17, los anchos comprobados y las transiciones con su prueba. La ventana de usuario y clave queda descrita como **ventana propia del navegador**. Hice las dos maquetas, con selector de estado, de ancho (1440, 1366, 1024, 640, 390 y 320) y de modo. En las dos features, "Celular primero" quedó corregido por "portátil primero; celular sin desbordes". No toqué las secciones 1 a 4 ni 6 a 9.
+
+## Archivos creados o modificados
+- `_project/features/F-001.md`: solo la §5 (5.1 a 5.7).
+- `_project/features/F-002.md`: solo la §5 (5.1 a 5.7).
+- `_project/design/F-001/mockup.html`: 13 estados, 6 tamaños y 2 modos. **Copiar** copia de verdad y pasa al estado 13.
+- `_project/design/F-002/mockup.html`: 3 estados, 6 tamaños y 2 modos.
+
+## Cómo revisar
+- Abra cada maqueta en el navegador del portátil. Arriba hay tres filas de botones: **Estado**, **Ancho** y **Modo**. El contorno violeta marca dónde queda el foco en cada estado.
+- **Capturas que pido al Manager:**
+  - **F-001:** los 13 estados en **1440 × 900, modo claro**. Los estados 3, 5, 9, 10, 12 y 13 también en **1440 × 900, modo oscuro**; en **1024 × 768**, claro (los dos casos posibles de **Copiar**: al lado o debajo); en **640 × 900**, claro; y en **320 × 568**, claro y oscuro. El estado 12 también en **1366 × 768**, claro, para ver si el resultado queda bajo el borde de la ventana. El estado 6 en **320 × 568**, para confirmar que la dirección de más de 2048 caracteres no desborda.
+  - **F-002:** los estados 2 y 3 en **1440 × 900**, **1024 × 768**, **640 × 900** y **320 × 568**, en claro y en oscuro.
+  - En cada captura de 320, compruebe que no hay barra de desplazamiento horizontal dentro del marco.
+- **Qué mirar:** que los textos se lean completos, que la dirección corta pase de línea sin "…" en 320, y que en celular **Acortar** y **Copiar** vayan a todo el ancho.
+
+## Hallazgos (solo en revisión visual)
+No aplica.
+
+## Preguntas para el usuario
+- **Página "Acceso restringido" (F-001, estado 2):** aparece si pulsa **Cancelar** en la ventana de usuario y clave. ¿Le parece bien el texto? Recomiendo dejarlo así; desaparece en VS-002, cuando llegue el código por correo.
+- **Página "No se pudo abrir el enlace" (F-002, estado 3):** es el estado de error que pide el sistema de diseño, para cuando el servidor falla. **Recomiendo construirla en esta slice**, porque es muy pequeña. Su contra es que suma algo al plan; si prefiere, pasa a "Bordes que esperan".
+- **Enter en "Dirección larga" pasa a "Descripción" sin enviar.** Así, si pega la dirección y pulsa Enter, no recibe un error de "descripción obligatoria". ¿Lo aprueba? Recomiendo sí.
+
+## Decisiones o lecciones propuestas
+- **Para el planner** (no es decisión mía, lo anoto en el diseño):
+  1. El servidor debe devolver el error de **cada campo**, para poder mostrar los dos a la vez (estado 9).
+  2. El botón **Acortar** no acepta otro clic mientras envía (estado 4). Esto toca el borde que espera "Doble clic en Acortar": evita el segundo envío desde la pantalla, pero **no** resuelve qué se ve si de todos modos llegan dos.
+  3. El estado 11 (error general) conserva lo escrito. Esto responde en parte el borde "Acortar sin conexión": lo escrito no se pierde.
+  4. Si copiar falla, no se muestra la confirmación (el borde sigue en VS-003).
+- **Lección propuesta:** en las maquetas, usar reglas de **contenedor** (`@container`) en lugar de `@media`, para que el marco de cada ancho se comporte como la pantalla real dentro de la misma ventana. El código usará `@media (max-width: 639px)`.
+
+## Autorrevisión
+**Trabajo:** B · **Rondas:** 2 · **Ronda 1:** 1 ❌ → faltaba decir qué pasa con los mensajes mientras el usuario corrige; agregado en F-001 §5.2 ("siguen visibles mientras escribe; desaparecen al pulsar Acortar"). · **Ronda 2:** 0 ❌
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | Cada CA visible tiene su elemento o estado | ✅ | CA-1 → estados 1 y 2 · CA-3 → estado 12 · CA-4 → estado 13 · CA-5 → 5 · CA-6 → 6 · CA-7 → 7 · CA-8 → 8 · CA-9 → 10 · CA-14 → formulario sin campo de código (§5.1) · CA-16 y CA-18 → F-002 estado 1 (sin pantalla) · CA-17 → F-002 estado 2. CA-2, 10, 11, 12, 13 y 15 no se ven en pantalla |
+| 2 | Todos los estados con disparador y dibujo | ✅ | F-001 §5.2: 13 filas con "Qué lo provoca" y "Dónde está dibujado" (vacío = 3, enviando/cargando = 4, error = 5 a 9 y 11, éxito = 12 y 13, propios = 1, 2 y 10). F-002 §5.2: 3 filas; vacío y cargando declarados "no aplican" con su motivo |
+| 3 | Textos exactos, con tildes, y coinciden con los CA | ✅ | Búsqueda de los 12 textos de error, aviso y confirmación en las maquetas y en §5.3: idénticos (F-001 mockup, líneas 163 a 179; F-002 mockup, líneas 87 y 88). Todos en usted ("Escriba", "Revise", "Recargue", "Inténtelo") |
+| 4 | Mismo verbo para la misma acción | ✅ | No hay features aprobadas antes. Verbos fijados en design-system §8: Acortar, Copiar (y los reservados). En las maquetas solo aparecen "Acortar", "Acortando…" y "Copiar" |
+| 5 | Solo tokens en la maqueta | ✅ | Los componentes usan solo `var(--…)`. Lo escrito a mano está solo en el bloque "VISOR" y en la **ilustración de la ventana del navegador** (que no es diseño nuestro, marcada así). Dos valores de forma sin token, a propósito: `border-radius: 50%` de la rueda de carga (círculo) y su giro de 0,8 s |
+| 6 | Contraste, zonas táctiles, etiquetas, nunca solo color, foco | ✅ | Par nuevo `danger`/`danger-surface`: 5,9 (claro) y 5,8 (oscuro), frente a 4,5. Los demás pares son los ya aprobados. Controles: 2 campos y 2 botones con `size-control` de 44 px. Etiquetas `<label for>` en los 2 campos. Error, aviso y confirmación con icono y texto. Anillo `focus-ring` en campos y botones |
+| 7 | Cuentas de "cabe" en el más angosto de cada tramo | ✅ | F-001 §5.5 y F-002 §5.5: 1024 y 640 (542 px útiles en la tarjeta, la dirección corta ocupa entre 411 y 449 px y **Copiar** unos 100 px) y 320 (254 px útiles: la dirección corta pasa a 2 líneas; botones a todo el ancho) |
+| 8 | Lo que depende del ancho de la letra dice "puede" con los dos casos | ✅ | Copiar al lado o debajo en 1024 y 640 (Consolas o Cascadia, y dominio real). "Enlace no encontrado" en 1 o 2 líneas en 320. Resultado bajo el borde de la ventana en 1366 × 768 |
+| 9 | Cada transición con su comprobación | ✅ | F-001 §5.6: 6 transiciones con prueba E2E o captura. F-002 §5.6: 3 |
+| 10 | Lo que solo confirma el dispositivo real, listado | ✅ | F-001 §5.7 (letra, foco, ventana del navegador, teclado de dirección web sin mayúscula inicial, Enter "Siguiente" y "Ir", cierre del teclado, copiar en el celular, modo oscuro) y F-002 §5.7 |
+| 11 | Formato de los valores del dominio | ✅ | Dirección corta completa con `https://`, en `font-mono`, sin recortar (design-system §6). Límites "150" y "2048" tal cual. No se muestran fechas en VS-001 |
+| 12 | Componentes nuevos en design-system.md y avisados | ✅ | `ShortUrlResult`, `MessagePage`, `Alert` `danger` y los tokens `danger-surface`, `danger-border` y `width-message`, en design-system §2, §4, §5 y §10 (historial) |
+| 13 | Solo edité §5; nada fuera de la slice | ✅ | Las ediciones reemplazan solo el bloque de §5 de cada feature. Lo que podría verse como agregado (página "Acceso restringido" y "No se pudo abrir el enlace") son estados de pantallas que ya están en la slice, y quedan como preguntas al usuario y al planner |
+| 14 | Línea `Aprobación del diseño: Pendiente` | ✅ | F-001 línea 38 y F-002 línea 28 |
+| 15 | ¿El tester y el coder pueden trabajar sin preguntarme? | ✅ | Sí, en cada estado: disparador, qué se ve, foco y texto exacto. Atributos de los campos (`novalidate`, sin `maxlength`, `inputmode`, `enterkeyhint`). Comportamiento de Enter, cuándo desaparecen los mensajes y qué pasa si copiar falla. Lo que no puedo fijar (la respuesta del servidor con el error por campo) quedó como pedido al planner |
+| 16 | Prueba del usuario real | ✅ | F-001: "El dueño pega la dirección, pulsa Enter, escribe la descripción, pulsa Enter y luego Copiar: 4 acciones, porque el foco lo lleva solo". Principio 2 (tarea frecuente en pocos pasos). F-002: "Quien abre un código equivocado lee en una línea qué pasó y que revise las mayúsculas". Principio 5 (nada ambiguo) |
+
+STATUS: DONE

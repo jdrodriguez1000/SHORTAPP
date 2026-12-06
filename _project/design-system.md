@@ -1,0 +1,133 @@
+# Sistema de diseño — ShortApp
+
+**Versión:** 1 · **Aprobado:** alternativa C "Grafito" (usuario, 2026-12-06) · **Referencia visual:** `_project/design/sistema/alternativa-c.html`
+
+> Este archivo es la **única fuente** de valores visuales (colores, letra, espacios, componentes, textos). El **cómo** se usa está en la skill `design-system`. Los componentes se nombran en inglés (idioma del código); los textos de pantalla, en español de Colombia y de **usted**.
+> La librería de componentes y estilos aún no está decidida (D-004): la columna "base en la librería" se completa cuando se decida.
+
+## 1. Principios
+1. **Portátil primero.** El dispositivo principal es el **portátil** (Windows, navegador) para todas las pantallas, también las públicas. El celular es secundario: todo funciona en él, sin desplazamiento horizontal, desde **320 px** de ancho.
+2. **La tarea frecuente en pocos pasos.** Acortar es pegar la dirección, escribir la descripción, pulsar **Acortar** y pulsar **Copiar**. Nada se interpone.
+3. **El dato importante, siempre legible.** La dirección corta se muestra completa, en letra de ancho fijo y nunca recortada.
+4. **Sobrio y neutro: el color significa algo.** La pantalla es blanca, negra y gris. El color aparece solo para un estado (rojo para error, ámbar para aviso, verde para confirmación) o para el foco (violeta).
+5. **Nada ambiguo.** Cada estado se dice con texto y con icono, nunca solo con color. Cada mensaje dice qué pasó y, si no es obvio, qué hacer.
+6. **Claro y oscuro.** La app sigue el modo del sistema operativo o del navegador (`prefers-color-scheme`). No hay interruptor dentro de la app; si un día se quiere, se pide como funcionalidad.
+
+### Anchos (tramos)
+| Tramo | Ancho de ventana | Referencias | Ancho más angosto (donde se comprueba que cabe) |
+|---|---|---|---|
+| Portátil | ≥ 1024 px | 1440 × 900 y 1366 × 768 | 1024 px |
+| Intermedio | 640 a 1023 px | ventana del navegador a media pantalla | 640 px |
+| Celular | 320 a 639 px | 390 × 844 | 320 px |
+
+- El contenido del panel ocupa una columna centrada de **640 px como máximo** (`width-content`) en los tramos portátil e intermedio.
+- **Por debajo de 640 px** se aplican las reglas de celular: márgenes de `space-4`, tarjetas con relleno `space-4`, título en `text-xl`, dirección corta en `text-lg` y botones de acción a todo el ancho.
+
+## 2. Tokens de color
+Contraste calculado con la fórmula de WCAG 2 y redondeado hacia abajo. Mínimos: **4,5:1** para el texto y **3:1** para los bordes de controles y el foco. El Manager verificó 9 pares con herramienta el 2026-12-06 y coinciden con esta tabla.
+
+| Token | Uso | Claro | Oscuro | Contraste verificado (claro · oscuro) |
+|---|---|---|---|---|
+| `bg` | Fondo de página y de campos | #FFFFFF | #09090B | — (fondo) |
+| `surface` | Fondo de tarjetas | #FAFAFA | #18181B | — (fondo) |
+| `text` | Texto principal | #18181B | #FAFAFA | `bg` 17,7 · 19,0 — `surface` 16,9 · 16,9 |
+| `text-muted` | Ayudas, etiquetas secundarias, textos de apoyo | #52525B | #A1A1AA | `bg` 7,7 · 7,7 — `surface` 7,4 · 6,9 |
+| `border` | Bordes decorativos (tarjetas, separadores) | #E4E4E7 | #27272A | decorativo, sin mínimo |
+| `border-input` | Borde de los campos | #71717A | #71717A | `bg` 4,8 · 4,1 — `surface` 4,6 · 3,6 (mín. 3) |
+| `primary` | Fondo del botón principal | #18181B | #FAFAFA | — |
+| `primary-hover` | Botón principal con el mouse encima | #3F3F46 | #E4E4E7 | — |
+| `primary-foreground` | Texto del botón principal | #FFFFFF | #18181B | `primary` 17,7 · 16,9 — `primary-hover` 10,4 · 13,9 |
+| `danger` | Texto e icono de error; borde del campo con error | #B91C1C | #F87171 | `bg` 6,4 · 7,1 — `surface` 6,1 · 6,4 — `danger-surface` 5,9 · 5,8 |
+| `danger-surface` | Fondo del aviso de error general | #FEF2F2 | #450A0A | — (fondo) |
+| `danger-border` | Borde del aviso de error (decorativo) | #FCA5A5 | #991B1B | decorativo, sin mínimo |
+| `warning-text` | Texto e icono del aviso | #92400E | #FCD34D | `warning-surface` 6,8 · 10,1 |
+| `warning-surface` | Fondo del aviso | #FFFBEB | #422006 | — (fondo) |
+| `warning-border` | Borde del aviso (decorativo) | #F59E0B | #B45309 | decorativo, sin mínimo |
+| `success` | Texto e icono de confirmación | #15803D | #4ADE80 | `bg` 5,0 · 11,4 — `surface` 4,8 · 10,1 |
+| `focus-ring` | Anillo de foco (teclado) | #6D28D9 | #A78BFA | `bg` 7,1 · 7,3 — `surface` 6,8 · 6,5 (mín. 3) |
+
+- `danger-surface` y `danger-border` se agregaron al pasar la alternativa C a este sistema (2026-12-06), para el aviso de error general (por ejemplo, cuando falla la conexión). Sus pares no están entre los 9 que verificó el Manager.
+- **Sombras:** `shadow-card: none` en los dos modos. Las tarjetas se separan del fondo solo con un borde fino (`border`).
+
+## 3. Tipografía
+| Token | Valor | Uso |
+|---|---|---|
+| `font-sans` | `"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif` | Todo el texto (la letra del sistema: Segoe UI en Windows, San Francisco en Mac y Roboto en Android) |
+| `font-display` | = `font-sans` | Títulos y marca |
+| `font-mono` | `"Cascadia Mono", Consolas, ui-monospace, "SF Mono", Menlo, monospace` | Dirección corta (y código corto si se muestra solo) |
+| `text-sm` | 14 px (0,875 rem) | Etiquetas de campo, ayudas, errores, confirmaciones |
+| `text-base` | 16 px (1 rem) | Cuerpo y campos (16 px evita que el celular agrande la página al escribir) |
+| `text-lg` | 18 px (1,125 rem) | Marca, títulos de tarjeta, dirección corta en celular |
+| `text-xl` | 22 px (1,375 rem) | Dirección corta en portátil, título de página en celular |
+| `text-2xl` | 28 px (1,75 rem) | Título de página en portátil |
+| `weight-regular` / `weight-semibold` / `weight-title` | 400 / 600 / 600 | Cuerpo / etiquetas, botones, errores / títulos |
+| `tracking-title` | −0,02 em | Títulos y marca |
+| `leading-tight` / `leading-normal` | 1,2 / 1,5 | Títulos / cuerpo |
+
+## 4. Espacios y formas
+- **Escala de espacios (4 px):** `space-1` 4 · `space-2` 8 · `space-3` 12 · `space-4` 16 · `space-5` 24 · `space-6` 32 · `space-7` 48.
+- **Esquinas:** `radius-sm` 4 px (pequeños) · `radius-md` 6 px (campos, botones, avisos) · `radius-lg` 8 px (tarjetas).
+- **Bordes:** `border-width` 1 px · `border-width-strong` 2 px (campo con error, rueda de carga) · `border-width-accent` 4 px (franja izquierda de los avisos).
+- **Foco:** `focus-ring-width` 2 px · `focus-ring-offset` 2 px.
+- **Medidas:** `size-control` 44 px (alto mínimo de campos y botones) · `size-icon` 20 px · `width-content` 640 px (columna del panel) · `width-message` 480 px (columna de las páginas de mensaje).
+- **Sombras:** ninguna (`shadow-card: none`).
+
+## 5. Componentes
+| Componente | Base en la librería | Variantes | Cuándo se usa |
+|---|---|---|---|
+| `AppHeader` | Por decidir (D-004) | con sección ("Panel") · sin sección (páginas públicas) | Barra superior con la marca "ShortApp" |
+| `PageTitle` | Por decidir | — | Título `h1` de la pantalla, con texto de apoyo opcional (`text-muted`) |
+| `Card` | Por decidir | — | Agrupa un formulario o un resultado: `surface`, borde `border`, `radius-lg` y relleno `space-5` (`space-4` en celular) |
+| `TextField` | Por decidir | normal · con foco · con error | Campo con etiqueta visible arriba, ayuda abajo y error debajo de la ayuda. Con error: borde `danger` de 2 px, `aria-invalid="true"` y mensaje con icono enlazado por `aria-describedby` |
+| `Button` | Por decidir | `primary` · estado enviando | Una acción principal por tarjeta. Enviando: rueda de carga + texto en gerundio (p. ej. "Acortando…"), `aria-busy="true"` y no acepta otro clic |
+| `Spinner` | Por decidir | — | Rueda de carga dentro de un botón; se queda quieta si el sistema pide reducir el movimiento |
+| `Alert` | Por decidir | `warning` (`role="status"`) · `danger` (`role="alert"`) | Mensaje de toda la pantalla, no de un campo: icono + texto, franja izquierda de 4 px |
+| `ShortUrlResult` | Propio (sobre `Card` y `Button`) | sin copiar · copiada | Resultado de acortar: título con icono de éxito, dirección corta en `font-mono`, botón **Copiar** y confirmación `role="status"` |
+| `MessagePage` | Propio | — | Página pública de un solo mensaje (p. ej. "Enlace no encontrado"): `AppHeader` sin sección + `PageTitle` + texto, en una columna de `width-message` |
+
+Iconos: trazos simples de 20 px que toman el color del texto (`currentColor`): error (círculo con "!"), aviso (triángulo con "!") y éxito (círculo con ✓). Siempre `aria-hidden="true"`, porque el texto de al lado ya dice lo mismo.
+
+## 6. Valores del dominio
+| Valor | Cómo se muestra | Cómo se ingresa |
+|---|---|---|
+| Dirección corta (`shortUrl`) | Completa, con `https://`: dirección pública de la app + `/` + código. Va en `font-mono` y `weight-semibold`, `text-xl` (`text-lg` en celular). **Nunca se recorta con "…"**: si no cabe, pasa a la línea siguiente en cualquier carácter. Respeta mayúsculas y minúsculas | No se ingresa (la genera la app) |
+| Código corto (`shortCode`) | Dentro de la dirección corta; si alguna vez se muestra solo, en `font-mono` | No se ingresa (C-003) |
+| Dirección larga (`longUrl`) | Tal como se guardó. Si se muestra (VS-003 en adelante), en `text-sm`, pasando de línea en cualquier carácter | Campo de texto de una línea: `type="text"`, `inputmode="url"`, `autocomplete="off"`, `autocapitalize="none"`, `spellcheck="false"`. **Sin `maxlength`**: el límite se avisa con mensaje, nunca recortando en silencio. El formulario lleva `novalidate`, para que los mensajes del navegador no tapen los de la app |
+| Descripción (`description`) | Tal como se guardó, en texto normal; pasa de línea por palabras | Campo de texto de una línea (`type="text"`), sin `maxlength`, por la misma razón |
+| Fechas (`createdAt`, `updatedAt`) | `DD/MM/AAAA HH:mm` (24 h), en hora de Bogotá (`America/Bogota`), con **una sola función** `formatDateTime`. Ejemplo: `31/12/2026 23:30`. Se muestran desde VS-003 | No se ingresan |
+| Límites en los mensajes (150, 2048) | Cifras fijas escritas tal cual en el texto aprobado, sin separador de miles: "150", "2048" | — |
+
+No hay valores en cero ni negativos, ni moneda.
+
+## 7. Navegación
+- **Panel (VS-001):** una sola pantalla, "Acortar un enlace", bajo `AppHeader` con la sección "Panel". No hay menú. Cuando lleguen más pantallas (VS-003 en adelante), su navegación se diseña y se agrega aquí.
+- **Páginas públicas** ("Enlace no encontrado" y, en VS-006, "Enlace inhabilitado"): `MessagePage`, sin enlaces al panel ni a otras páginas.
+- **Acceso al panel (VS-001):** lo pide la ventana propia del navegador (autenticación básica, D-003). Esa ventana no es parte de este sistema: su aspecto y sus textos los pone el navegador.
+- En portátil y celular la estructura es la misma; solo cambian los márgenes y los tamaños (sección 1, Anchos).
+
+## 8. Textos
+- **Trato de usted**, en español de Colombia: "Escriba", "Revise", "inténtelo".
+- **Verbos de las acciones** (el mismo en toda la app): **Acortar**, **Copiar**. Reservados para las siguientes slices: **Abrir**, **Buscar**, **Guardar**, **Inhabilitar**, **Restaurar** y **Cancelar**.
+- **Botones:** un verbo en infinitivo, sin punto. **Mientras se envía:** el gerundio con puntos suspensivos de un solo carácter ("Acortando…").
+- **Títulos:** sin punto final. **Ayudas de campo:** frase corta, sin punto final.
+- **Mensajes de error:** frase completa con punto final. Dicen qué pasó y, si no es obvio, qué hacer ("La dirección larga no es válida. Debe empezar por…"). No culpan al usuario y no muestran códigos técnicos.
+- **Confirmaciones:** breves, con punto final ("Dirección corta copiada.").
+- Los textos de cada pantalla son **exactos** y viven en la sección 5 de su feature.
+
+## 9. Accesibilidad (mínimos del proyecto)
+- Contraste **WCAG AA**: 4,5:1 para el texto y 3:1 para bordes de controles, iconos y foco. Todos los pares de la sección 2 lo cumplen.
+- Zonas de clic o toque de al menos **44 × 44 px** (`size-control`).
+- Todo campo con **etiqueta visible** (`<label>`), y su ayuda y su error enlazados con `aria-describedby`.
+- **Nunca solo color:** error, aviso y confirmación llevan icono y texto. El campo con error, además, cambia su borde a 2 px.
+- **Foco visible:** anillo de 2 px en `focus-ring`, separado 2 px, en todo control que se alcance con Tab.
+- **Foco guiado:** después de una acción, el foco va adonde sigue el trabajo. Lo que define cada feature en su sección 5.
+- Avisos y confirmaciones se anuncian al lector de pantalla con `role="status"`; los errores generales, con `role="alert"`.
+- Idioma de la página `lang="es-CO"`. Cada página tiene un `<title>` propio.
+- Con el movimiento reducido activado en el sistema, nada gira ni se anima.
+- La página se puede ampliar al 200 % sin perder contenido ni crear desplazamiento horizontal.
+
+## 10. Historial
+| Fecha | Cambio | Motivo |
+|---|---|---|
+| 2026-12-06 | Creación a partir de la alternativa C "Grafito": modo claro y oscuro, letra del sistema, trato de usted, portátil primero | Elección del usuario entre las alternativas A, B y C (VS-001) |
+| 2026-12-06 | Se agregan `danger-surface`, `danger-border`, `width-message` y los componentes `ShortUrlResult` y `MessagePage` | Los necesitan el error general de F-001 y las páginas públicas de F-002 |

@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShortApp · Sistema de diseño · Alternativa C — Grafito</title>
+<style>
+/* ============================================================
+   TOKENS DE LA ALTERNATIVA C — "Grafito"
+   Estos nombres son los mismos que tendrá el código.
+   ============================================================ */
+.theme-light {
+  --color-bg: #FFFFFF;
+  --color-surface: #FAFAFA;
+  --color-text: #18181B;
+  --color-text-muted: #52525B;
+  --color-border: #E4E4E7;
+  --color-border-input: #71717A;
+  --color-primary: #18181B;
+  --color-primary-hover: #3F3F46;
+  --color-primary-foreground: #FFFFFF;
+  --color-danger: #B91C1C;
+  --color-warning-text: #92400E;
+  --color-warning-surface: #FFFBEB;
+  --color-warning-border: #F59E0B;
+  --color-success: #15803D;
+  --color-focus-ring: #6D28D9;
+  --shadow-card: none;
+}
+.theme-dark {
+  --color-bg: #09090B;
+  --color-surface: #18181B;
+  --color-text: #FAFAFA;
+  --color-text-muted: #A1A1AA;
+  --color-border: #27272A;
+  --color-border-input: #71717A;
+  --color-primary: #FAFAFA;
+  --color-primary-hover: #E4E4E7;
+  --color-primary-foreground: #18181B;
+  --color-danger: #F87171;
+  --color-warning-text: #FCD34D;
+  --color-warning-surface: #422006;
+  --color-warning-border: #B45309;
+  --color-success: #4ADE80;
+  --color-focus-ring: #A78BFA;
+  --shadow-card: none;
+}
+.theme-light, .theme-dark {
+  /* Tipografía: letra del sistema, títulos más apretados; ancho fijo para datos */
+  --font-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-sans);
+  --font-mono: "Cascadia Mono", Consolas, ui-monospace, "SF Mono", Menlo, monospace;
+  --text-sm: 0.875rem;   /* 14 px — ayuda, errores, etiquetas */
+  --text-base: 1rem;     /* 16 px — cuerpo y campos */
+  --text-lg: 1.125rem;   /* 18 px — marca */
+  --text-xl: 1.375rem;   /* 22 px — dirección corta (dato destacado) */
+  --text-2xl: 1.75rem;   /* 28 px — título de pantalla */
+  --weight-regular: 400;
+  --weight-semibold: 600;
+  --weight-title: 600;
+  --tracking-title: -0.02em;
+  --leading-tight: 1.2;
+  --leading-normal: 1.5;
+  /* Espacios (escala de 4 px) */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 24px; --space-6: 32px; --space-7: 48px;
+  /* Formas */
+  --radius-sm: 4px; --radius-md: 6px; --radius-lg: 8px;
+  --border-width: 1px; --border-width-strong: 2px; --border-width-accent: 4px;
+  --focus-ring-width: 2px; --focus-ring-offset: 2px;
+  --size-control: 44px;
+  --size-icon: 20px;
+  --width-content: 640px;
+}
+
+/* ============================================================
+   COMPONENTES (solo usan tokens)
+   ============================================================ */
+.app { background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans);
+  font-size: var(--text-base); line-height: var(--leading-normal); min-height: 100%; }
+.app *, .app *::before, .app *::after { box-sizing: border-box; }
+.app-header { display: flex; align-items: baseline; gap: var(--space-3);
+  padding: var(--space-4) var(--space-5); border-bottom: var(--border-width) solid var(--color-border); }
+.brand { font-family: var(--font-display); font-size: var(--text-lg); font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-title); }
+.header-meta { font-size: var(--text-sm); color: var(--color-text-muted); }
+.app-main { max-width: var(--width-content); margin: 0 auto; display: grid; gap: var(--space-5);
+  padding: var(--space-6) var(--space-5) var(--space-7); }
+.intro { display: grid; gap: var(--space-2); }
+.title { margin: 0; font-family: var(--font-display); font-size: var(--text-2xl); font-weight: var(--weight-title);
+  line-height: var(--leading-tight); letter-spacing: var(--tracking-title); }
+.lead { margin: 0; color: var(--color-text-muted); }
+.caption { margin: 0 0 var(--space-2); font-size: var(--text-sm); color: var(--color-text-muted); }
+.card { background: var(--color-surface); border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-card); padding: var(--space-5);
+  display: grid; gap: var(--space-4); }
+.field { display: grid; gap: var(--space-2); }
+.field-label { font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+.input { width: 100%; min-height: var(--size-control); padding: 0 var(--space-3); font: inherit;
+  color: var(--color-text); background: var(--color-bg);
+  border: var(--border-width) solid var(--color-border-input); border-radius: var(--radius-md); }
+.input[aria-invalid="true"] { border: var(--border-width-strong) solid var(--color-danger); }
+.input:focus-visible, .input.is-focus { outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset); }
+.field-help { margin: 0; font-size: var(--text-sm); color: var(--color-text-muted); }
+.field-error { margin: 0; display: flex; align-items: center; gap: var(--space-2);
+  font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--color-danger); }
+.icon { width: var(--size-icon); height: var(--size-icon); flex: none; }
+.actions { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.btn { min-height: var(--size-control); padding: 0 var(--space-5); display: inline-flex; align-items: center;
+  gap: var(--space-2); font: inherit; font-weight: var(--weight-semibold); border: none;
+  border-radius: var(--radius-md); cursor: pointer; }
+.btn-primary { background: var(--color-primary); color: var(--color-primary-foreground); }
+.btn-primary:hover { background: var(--color-primary-hover); }
+.btn:focus-visible, .btn.is-focus { outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset); }
+.btn[aria-busy="true"] { cursor: progress; }
+.spinner { width: var(--size-icon); height: var(--size-icon); border-radius: 50%;
+  border: var(--border-width-strong) solid currentColor; border-top-color: transparent;
+  animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; border-top-color: currentColor; } }
+.alert { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-4);
+  border-radius: var(--radius-md); border: var(--border-width) solid; border-left-width: var(--border-width-accent); }
+.alert p { margin: 0; }
+.alert-warning { background: var(--color-warning-surface); color: var(--color-warning-text);
+  border-color: var(--color-warning-border); }
+.result-label { margin: 0; font-size: var(--text-sm); color: var(--color-text-muted); }
+.result-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
+.short-url { font-family: var(--font-mono); font-size: var(--text-xl); font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere; }
+.result-desc { margin: 0; color: var(--color-text-muted); }
+.copy-status { margin: 0; display: flex; align-items: center; gap: var(--space-2);
+  font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--color-success); }
+.copy-status[hidden] { display: none; }
+
+/* ============================================================
+   VISOR (no es parte del diseño: solo enmarca las muestras)
+   ============================================================ */
+body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: #D4D4D8; color: #18181B; }
+.viewer-bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+  padding: 12px 24px; background: #18181B; color: #FAFAFA; }
+.viewer-bar h2 { margin: 0 16px 0 0; font-size: 16px; }
+.viewer-bar button { min-height: 36px; padding: 0 14px; border-radius: 6px; border: 1px solid #A1A1AA;
+  background: transparent; color: #FAFAFA; font: inherit; cursor: pointer; }
+.viewer-bar button[aria-pressed="true"] { background: #FAFAFA; color: #18181B; }
+.viewer-bar button:focus-visible { outline: 2px solid #FAFAFA; outline-offset: 2px; }
+.viewer-frames { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 16px 24px; }
+body[data-view="claro"] .viewer-frames, body[data-view="oscuro"] .viewer-frames { grid-template-columns: 1fr; }
+body[data-view="claro"] .frame-dark, body[data-view="oscuro"] .frame-light { display: none; }
+.frame-title { margin: 0 0 6px; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: #3F3F46; }
+.frame { border-radius: 8px; overflow: hidden; outline: 1px solid #A1A1AA; }
+.sheet { margin: 8px 24px 32px; padding: 24px 28px; background: #FFFFFF; border-radius: 8px; line-height: 1.5; }
+.sheet h2 { margin: 24px 0 8px; font-size: 18px; } .sheet h2:first-child { margin-top: 0; }
+.sheet table { border-collapse: collapse; width: 100%; font-size: 14px; }
+.sheet th, .sheet td { text-align: left; padding: 6px 10px; border-bottom: 1px solid #E4E4E7; vertical-align: middle; }
+.sheet th { background: #F4F4F5; }
+.sw { display: inline-block; width: 18px; height: 18px; border-radius: 4px; outline: 1px solid #A1A1AA; vertical-align: middle; margin-right: 6px; }
+.ok { color: #15803D; font-weight: 600; }
+code { font-family: Consolas, monospace; font-size: 13px; }
+</style>
+</head>
+<body data-view="lado">
+
+<div class="viewer-bar" role="toolbar" aria-label="Modo de vista">
+  <h2>Alternativa C — Grafito</h2>
+  <button type="button" data-view-btn="lado" aria-pressed="true">Lado a lado</button>
+  <button type="button" data-view-btn="claro" aria-pressed="false">Solo claro</button>
+  <button type="button" data-view-btn="oscuro" aria-pressed="false">Solo oscuro</button>
+</div>
+
+<div class="viewer-frames">
+  <div class="frame-light"><p class="frame-title">Modo claro</p><div class="frame theme-light" data-frame="claro"></div></div>
+  <div class="frame-dark"><p class="frame-title">Modo oscuro</p><div class="frame theme-dark" data-frame="oscuro"></div></div>
+</div>
+
+<div class="sheet">
+  <h2>Idea de la alternativa</h2>
+  <p><strong>Blanco, negro y grises neutros</strong>: el botón principal es casi negro en modo claro y casi blanco en modo oscuro. El color se reserva <strong>solo para lo que importa</strong>: rojo para errores, ámbar para avisos, verde para confirmaciones y un violeta discreto para el anillo de foco (el contorno que aparece al moverse con la tecla Tab). Es la más sobria: esquinas poco redondeadas, sin sombras, títulos apretados. Dirección corta en letra de ancho fijo para distinguir <code>l</code>, <code>I</code>, <code>1</code>, <code>0</code> y <code>O</code>.</p>
+
+  <h2>Tokens de color</h2>
+  <table>
+    <thead><tr><th>Token</th><th>Uso</th><th>Claro</th><th>Oscuro</th></tr></thead>
+    <tbody>
+      <tr><td><code>bg</code></td><td>Fondo de la página y de los campos</td><td><span class="sw" style="background:#FFFFFF"></span>#FFFFFF</td><td><span class="sw" style="background:#09090B"></span>#09090B</td></tr>
+      <tr><td><code>surface</code></td><td>Fondo de tarjetas</td><td><span class="sw" style="background:#FAFAFA"></span>#FAFAFA</td><td><span class="sw" style="background:#18181B"></span>#18181B</td></tr>
+      <tr><td><code>text</code></td><td>Texto principal</td><td><span class="sw" style="background:#18181B"></span>#18181B</td><td><span class="sw" style="background:#FAFAFA"></span>#FAFAFA</td></tr>
+      <tr><td><code>text-muted</code></td><td>Ayudas, etiquetas secundarias</td><td><span class="sw" style="background:#52525B"></span>#52525B</td><td><span class="sw" style="background:#A1A1AA"></span>#A1A1AA</td></tr>
+      <tr><td><code>border</code></td><td>Bordes decorativos (tarjetas, separadores)</td><td><span class="sw" style="background:#E4E4E7"></span>#E4E4E7</td><td><span class="sw" style="background:#27272A"></span>#27272A</td></tr>
+      <tr><td><code>border-input</code></td><td>Borde de los campos</td><td><span class="sw" style="background:#71717A"></span>#71717A</td><td><span class="sw" style="background:#71717A"></span>#71717A</td></tr>
+      <tr><td><code>primary</code></td><td>Botón principal</td><td><span class="sw" style="background:#18181B"></span>#18181B</td><td><span class="sw" style="background:#FAFAFA"></span>#FAFAFA</td></tr>
+      <tr><td><code>primary-hover</code></td><td>Botón principal con el mouse encima</td><td><span class="sw" style="background:#3F3F46"></span>#3F3F46</td><td><span class="sw" style="background:#E4E4E7"></span>#E4E4E7</td></tr>
+      <tr><td><code>primary-foreground</code></td><td>Texto sobre el botón principal</td><td><span class="sw" style="background:#FFFFFF"></span>#FFFFFF</td><td><span class="sw" style="background:#18181B"></span>#18181B</td></tr>
+      <tr><td><code>danger</code></td><td>Mensajes de error y borde del campo con error</td><td><span class="sw" style="background:#B91C1C"></span>#B91C1C</td><td><span class="sw" style="background:#F87171"></span>#F87171</td></tr>
+      <tr><td><code>warning-text</code></td><td>Texto e icono del aviso</td><td><span class="sw" style="background:#92400E"></span>#92400E</td><td><span class="sw" style="background:#FCD34D"></span>#FCD34D</td></tr>
+      <tr><td><code>warning-surface</code></td><td>Fondo del aviso</td><td><span class="sw" style="background:#FFFBEB"></span>#FFFBEB</td><td><span class="sw" style="background:#422006"></span>#422006</td></tr>
+      <tr><td><code>warning-border</code></td><td>Borde del aviso (decorativo)</td><td><span class="sw" style="background:#F59E0B"></span>#F59E0B</td><td><span class="sw" style="background:#B45309"></span>#B45309</td></tr>
+      <tr><td><code>success</code></td><td>Confirmaciones (p. ej. "copiada")</td><td><span class="sw" style="background:#15803D"></span>#15803D</td><td><span class="sw" style="background:#4ADE80"></span>#4ADE80</td></tr>
+      <tr><td><code>focus-ring</code></td><td>Anillo de foco al navegar con teclado</td><td><span class="sw" style="background:#6D28D9"></span>#6D28D9</td><td><span class="sw" style="background:#A78BFA"></span>#A78BFA</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Contraste calculado (fórmula WCAG 2, redondeado hacia abajo)</h2>
+  <table>
+    <thead><tr><th>Par (primer plano / fondo)</th><th>Mínimo</th><th>Claro</th><th>Oscuro</th></tr></thead>
+    <tbody>
+      <tr><td><code>text</code> / <code>bg</code></td><td>4,5</td><td class="ok">17,7 ✓</td><td class="ok">19,0 ✓</td></tr>
+      <tr><td><code>text</code> / <code>surface</code></td><td>4,5</td><td class="ok">16,9 ✓</td><td class="ok">16,9 ✓</td></tr>
+      <tr><td><code>text-muted</code> / <code>bg</code></td><td>4,5</td><td class="ok">7,7 ✓</td><td class="ok">7,7 ✓</td></tr>
+      <tr><td><code>text-muted</code> / <code>surface</code></td><td>4,5</td><td class="ok">7,4 ✓</td><td class="ok">6,9 ✓</td></tr>
+      <tr><td><code>primary-foreground</code> / <code>primary</code></td><td>4,5</td><td class="ok">17,7 ✓</td><td class="ok">16,9 ✓</td></tr>
+      <tr><td><code>primary-foreground</code> / <code>primary-hover</code></td><td>4,5</td><td class="ok">10,4 ✓</td><td class="ok">13,9 ✓</td></tr>
+      <tr><td><code>border-input</code> / <code>bg</code></td><td>3</td><td class="ok">4,8 ✓</td><td class="ok">4,1 ✓</td></tr>
+      <tr><td><code>border-input</code> / <code>surface</code></td><td>3</td><td class="ok">4,6 ✓</td><td class="ok">3,6 ✓</td></tr>
+      <tr><td><code>danger</code> / <code>bg</code></td><td>4,5</td><td class="ok">6,4 ✓</td><td class="ok">7,1 ✓</td></tr>
+      <tr><td><code>danger</code> / <code>surface</code></td><td>4,5</td><td class="ok">6,1 ✓</td><td class="ok">6,4 ✓</td></tr>
+      <tr><td><code>warning-text</code> / <code>warning-surface</code></td><td>4,5</td><td class="ok">6,8 ✓</td><td class="ok">10,1 ✓</td></tr>
+      <tr><td><code>success</code> / <code>bg</code></td><td>4,5</td><td class="ok">5,0 ✓</td><td class="ok">11,4 ✓</td></tr>
+      <tr><td><code>success</code> / <code>surface</code></td><td>4,5</td><td class="ok">4,8 ✓</td><td class="ok">10,1 ✓</td></tr>
+      <tr><td><code>focus-ring</code> / <code>bg</code></td><td>3</td><td class="ok">7,1 ✓</td><td class="ok">7,3 ✓</td></tr>
+      <tr><td><code>focus-ring</code> / <code>surface</code></td><td>3</td><td class="ok">6,8 ✓</td><td class="ok">6,5 ✓</td></tr>
+    </tbody>
+  </table>
+  <p><code>border</code> y <code>warning-border</code> son decorativos: no separan un control ni llevan información, por eso no tienen mínimo.</p>
+
+  <h2>Tipografía, espacios y formas</h2>
+  <ul>
+    <li><strong>Letra:</strong> la del sistema (Segoe UI en Windows; San Francisco en Mac), con los títulos un poco más apretados. Dirección corta en letra de ancho fijo (Cascadia Mono o Consolas).</li>
+    <li><strong>Tamaños:</strong> título 28 px semibold · dirección corta 22 px · cuerpo y campos 16 px · etiquetas, ayudas y errores 14 px.</li>
+    <li><strong>Espacios:</strong> escala de 4 px (4, 8, 12, 16, 24, 32, 48).</li>
+    <li><strong>Formas:</strong> esquinas de 6 px en campos y botones, 8 px en tarjetas (más rectas); sin sombras: las tarjetas se separan solo con un borde fino.</li>
+    <li><strong>Controles:</strong> 44 px de alto mínimo; foco con anillo violeta de 2 px separado 2 px.</li>
+  </ul>
+  <p><em>Los textos de las muestras son de ejemplo: los exactos se fijan en la sección 5 de cada feature.</em></p>
+</div>
+
+<template id="muestra">
+<div class="app">
+  <header class="app-header">
+    <span class="brand">ShortApp</span>
+    <span class="header-meta">Panel</span>
+  </header>
+  <main class="app-main">
+    <div class="intro">
+      <h1 class="title">Acortar un enlace</h1>
+      <p class="lead">La dirección corta queda lista para copiar y compartir.</p>
+    </div>
+
+    <section>
+      <p class="caption">Muestra · formulario: un campo con foco y otro con error</p>
+      <form class="card" onsubmit="return false">
+        <div class="field">
+          <label class="field-label" for="longUrl">Dirección larga</label>
+          <input class="input is-focus" id="longUrl" type="url" aria-describedby="longUrl-help"
+                 value="https://www.ejemplo.com/noticias/2026/12/movilidad-en-bogota-nuevas-rutas?utm_source=boletin">
+          <p class="field-help" id="longUrl-help">Debe empezar por http:// o https://</p>
+        </div>
+        <div class="field">
+          <label class="field-label" for="description">Descripción</label>
+          <input class="input" id="description" type="text" value="" aria-invalid="true" aria-describedby="description-error">
+          <p class="field-error" id="description-error">
+            <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 5.5v5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14.2" r="1.2" fill="currentColor"/></svg>
+            La descripción es obligatoria.
+          </p>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" type="submit">Acortar</button>
+        </div>
+      </form>
+    </section>
+
+    <section>
+      <p class="caption">Muestra · botón mientras se envía</p>
+      <div class="actions">
+        <button class="btn btn-primary" type="button" aria-busy="true" aria-disabled="true"><span class="spinner" aria-hidden="true"></span>Acortando…</button>
+      </div>
+    </section>
+
+    <section>
+      <p class="caption">Muestra · aviso</p>
+      <div class="alert alert-warning" role="status">
+        <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5 18.5 17h-17z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 7.5v4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14.4" r="1.1" fill="currentColor"/></svg>
+        <p><strong>Esta dirección ya está guardada.</strong> No se creó un enlace nuevo.</p>
+      </div>
+    </section>
+
+    <section>
+      <p class="caption">Muestra · resultado (pulsa Copiar para ver la confirmación)</p>
+      <div class="card result">
+        <p class="result-label">Dirección corta</p>
+        <div class="result-row">
+          <span class="short-url">https://shortapp.vercel.app/aB3xY9</span>
+          <button class="btn btn-primary" type="button" data-copy>Copiar</button>
+        </div>
+        <p class="result-desc">Noticia sobre movilidad en Bogotá</p>
+        <p class="copy-status" role="status" hidden>
+          <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m6 10.2 2.7 2.7L14 7.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Dirección corta copiada.
+        </p>
+      </div>
+    </section>
+  </main>
+</div>
+</template>
+
+<script>
+  // Copia la muestra en los dos marcos (claro y oscuro) con identificadores únicos.
+  const tpl = document.getElementById('muestra');
+  document.querySelectorAll('[data-frame]').forEach(frame => {
+    const suffix = '-' + frame.dataset.frame;
+    const clone = tpl.content.cloneNode(true);
+    clone.querySelectorAll('[id]').forEach(el => { el.id += suffix; });
+    clone.querySelectorAll('[for]').forEach(el => el.setAttribute('for', el.getAttribute('for') + suffix));
+    clone.querySelectorAll('[aria-describedby]').forEach(el =>
+      el.setAttribute('aria-describedby', el.getAttribute('aria-describedby').split(' ').map(id => id + suffix).join(' ')));
+    frame.appendChild(clone);
+  });
+  // Interruptor de vista.
+  document.querySelectorAll('[data-view-btn]').forEach(btn => btn.addEventListener('click', () => {
+    document.body.dataset.view = btn.dataset.viewBtn;
+    document.querySelectorAll('[data-view-btn]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+  }));
+  // Copiar: copia la dirección corta y muestra la confirmación.
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('[data-copy]');
+    if (!btn) return;
+    const card = btn.closest('.result');
+    const url = card.querySelector('.short-url').textContent.trim();
+    if (navigator.clipboard) navigator.clipboard.writeText(url).catch(() => {});
+    card.querySelector('.copy-status').hidden = false;
+  });
+</script>
+</body>
+</html>
