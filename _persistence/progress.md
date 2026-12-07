@@ -13,6 +13,7 @@
 - Manager: dependencias de P-5 instaladas (D-021; auditoría 0 → 4 moderadas de esbuild vía drizzle-kit = DT-002), `ci.yml` con `postgres:17` y `db:migrate` (`8c06d94`); plan ajustado (`0e5517b`).
 - Coder P-5: `91f285f` test → `721662b` feat (`schema.ts`, `client.ts`, `test-db.ts`, `drizzle.config.ts`, migración `0000_create_links`). 58 líneas vs ~65.
 - Manager: atajo `@/` de Vitest arreglado con expresión regular (`85bbddb`, L-026); verificación: lint, tipos, 28/28 unitarias, `generate` sin cambios; CI verde (corrida 47868373251: 28 unitarias, migración, 38 E2E, 28 capturas saltadas); preview `shortapp-2u2i34aa5` aplicó la migración; tabla `links` con sus 2 índices únicos en las ramas de preview y `dev` (evidencia en `evidence/lote-4/`).
+- T-003 terminada: página de avance `_project/status.html` (colores de Grafito, claro y oscuro, sin desborde a 320 px) y workflow `status-page.yml`; Pages activado con origen GitHub Actions (aprobado por el usuario); publicada y verificada (HTTP 200, corrida 47870526578).
 
 ## En curso
 - T-002 (VS-001): lote 4 cerrado; lote 5 sin empezar. Ningún pane abierto.
@@ -20,7 +21,7 @@
 ## Próximos pasos (desde tasks.md)
 1. **Tester A del lote 5 (P-6)** en la carpeta de la slice: pruebas de aceptación de P-6 (ver plan §3 P-6). Recordarle la prueba propia "Enter en Descripción envía igual que Acortar" para el lote 6 (aprobada 2026-12-07). El atajo `@/` ya funciona en Vitest.
 2. Manager: prueba de las pruebas y commit en rojo; luego coder P-6.
-3. Crear `_project/status.html` y publicarla en GitHub Pages (T-003, D-014).
+3. En cada cierre: actualizar `_project/status.html` (estado, fecha, pendientes) y subirla a `main`; el workflow `status-page.yml` la publica en `https://jdrodriguez1000.github.io/SHORTAPP/`.
 
 ## Bloqueos / pendientes del usuario
 - Aprobar (o no) que se actualice `orchestrator-playbook` §8: aún dice que la rama `preview` de Neon es fija y se reutiliza; desde D-020 Vercel crea una rama por previsualización (cambio de riesgo Alto: cadena de entrega).
