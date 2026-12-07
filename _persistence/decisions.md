@@ -1,6 +1,6 @@
 # Decisiones del proyecto
 **Última actualización:** 2026-12-07
-**Último ID usado:** D-018
+**Último ID usado:** D-019
 
 > **Reglas del archivo:**
 > - Dos capas: (1) *Índice de decisiones vigentes*, una línea `D-XXX — decisión`, máx. ~30 líneas, se lee al inicio; (2) *Registro completo*, se consulta por demanda, siempre antes que el resto de la memoria fría.
@@ -27,6 +27,7 @@
 - D-016 — Node.js 24 (LTS) como entorno: `@types/node@^24` en `web/` (Vitest 5 no admite el `^20` de la plantilla); en P-1 se fija `engines` y se confirma Node 24 en Vercel.
 - D-017 — `typecheck` = `next typegen && tsc --noEmit`: genera los tipos de rutas de Next 16 antes de revisar (sin eso falla en la CI y en carpetas limpias).
 - D-018 — `web/AGENTS.md`, que escribe `next dev`, se guarda en git.
+- D-019 — Capturas de revisión visual: desde la app compilada (`npm run build` + `CI=true CAPTURES=1`), en 1366, 1024, 640 y 320 px, claro y oscuro; las corre el Manager. → VEGU
 
 ## Registro completo (memoria fría — consultar por demanda)
 
@@ -156,3 +157,9 @@
 - **Estado:** Vigente
 - **Relacionada con:** L-005, L-012
 
+### D-019 — 2026-12-07 — Capturas de revisión visual desde la app compilada y en los anchos mínimos de cada tramo
+- **Decisión:** el archivo de capturas de cada lote cubre 1366, 1024, 640 y 320 px, en claro y oscuro, y se corre contra la app compilada: `npm run build` y luego `CI=true CAPTURES=1 npx playwright test <archivo>.captures.spec.ts` (la configuración usa `npm run start` con `CI`). El archivo comprueba que no exista `<nextjs-portal>`. Las corre el **Manager**, porque la guarda del coder no permite variables de entorno en el comando.
+- **Razón:** en el lote 1 las capturas salieron de `next dev` (botón "N" de Next.js) y sin 1024 ni 640, que el sistema de diseño exige (designer, trabajo C del lote 1). Con el cambio, la revisión del lote 2 quedó completa sin pedir capturas de nuevo.
+- **Alternativas descartadas:** capturar contra la previsualización de Vercel (depende del despliegue y de la red); desactivar el indicador en `next.config.ts` (archivo de riesgo Alto, sin necesidad).
+- **Estado:** Vigente
+- **Relacionada con:** D-006, D-010, L-018, `admin-access.captures.spec.ts` → VEGU

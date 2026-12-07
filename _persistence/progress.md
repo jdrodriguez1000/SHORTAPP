@@ -4,29 +4,31 @@
 > **Reglas del archivo:** gerencial, no acumulativo: se **reemplaza** en cada cierre (historial en git). Máx. **50 líneas**. Estructura fija: Última actualización · Dónde estamos · Última sesión · En curso · Próximos pasos (desde `tasks.md`) · Bloqueos / pendientes del usuario.
 
 ## Dónde estamos
-- **Fase actual:** slice 1 de 6, **VS-001** "Acortar y abrir un enlace" (walking skeleton): **lote 1 de 8 cerrado** (P-1 y P-2). Sigue el lote 2 (P-3: panel `/admin` protegido con usuario y clave).
-- **Carpeta de la slice:** `C:\Users\USUARIO\Documents\PROYECTOS\SHORTAPP-VS-001`, rama `feature/VS-001-acortar-y-abrir`, **subida a GitHub** (último commit `180a59c`).
+- **Fase actual:** slice 1 de 6, **VS-001** "Acortar y abrir un enlace" (walking skeleton): **lotes 1 y 2 de 8 cerrados** (P-1, P-2, P-3). Sigue el lote 3 (P-4: formulario para acortar).
+- **Carpeta de la slice:** `C:\Users\USUARIO\Documents\PROYECTOS\SHORTAPP-VS-001`, rama `feature/VS-001-acortar-y-abrir`, **subida a GitHub** (último commit `4b80a30`).
 - **Producto:** ShortApp, acortador de enlaces personal en internet (panel privado, redirección pública). Roadmap de 6 slices en `_project/roadmap.md`.
 
-## Última sesión (2026-12-07)
-- Tester A lote 1: SMOKE-1 a 1366 y 320 px + capturas (solo locales); prueba de las pruebas 17/17 verificada por el Manager; rojo `7bd6ebb`.
-- Coder P-1 (`3424d1d`, 77 líneas vs ~95): `layout.tsx` (es-CO, título, `/styles.css`), `AppHeader.tsx`, `page.tsx`, `styles.css` con tokens de Grafito. Manager: borró restos de la plantilla y fijó `engines` Node 24.x (`4e4f0ef`).
-- P-2: `.github/workflows/ci.yml` (`6a3fb0c`). Rojo comprobado en rama temporal `ci-red-check` (ya borrada): primero falló por tipos → D-017 (`next typegen && tsc`); luego por SMOKE-1 como se esperaba. CI de la rama en verde (corrida 47825989809).
-- Vercel: proyecto `shortapp`, Root Directory `web`, Node 24.x, protección apagada (L-011). Previsualización revisada por el Manager (200, es-CO, ShortApp) y por el usuario en portátil (modo oscuro OK) y celular (sin desborde).
-- `web/AGENTS.md` en git (D-018). Lecciones L-010 a L-014.
+## Última sesión (2026-12-07, tarde)
+- Designer C lote 1: sin bloqueantes; 2 mejoras de proceso aprobadas por el usuario (D-019: capturas desde la app compilada y en 1366/1024/640/320).
+- Tester A lote 2: `admin-access.spec.ts` (20 E2E, TC-005/TC-006) + `admin-access.captures.spec.ts` (16). Rojo verificado por el Manager (20 fallan por 404). Commits `5baa824` (rojo) y `ce0baae` (variables de prueba en la CI).
+- Coder P-3: `9968147` test → `4c8e87c` feat (`isAuthorized`) → `862e1d4` feat (`proxy.ts`, panel, "Acceso restringido", textos, estilos). 144 líneas vs ~120.
+- Manager: lint, tipos, 25/25 unitarias, 22/22 E2E locales; 16 capturas; búsqueda de secretos §7.2 = 0 (árbol e historial); CI verde (corrida 47843850432); previsualización con curl (401 sin clave, 200 con la clave real, título y `lang` correctos).
+- Usuario: creó `ADMIN_USER` y `ADMIN_KEY` en Vercel (Production y Preview) y en `web/.env.local` **de la carpeta de la slice**; confirmó en portátil y celular los 4 puntos (`evidence/lote-2/previsualizacion.md`).
+- Designer C lote 2: 16 capturas sin hallazgos (`4b80a30`).
 
 ## En curso
-- T-002 (VS-001): lote 1 cerrado; lote 2 sin empezar. Ningún pane abierto.
+- T-002 (VS-001): lote 2 cerrado; lote 3 sin empezar. Ningún pane abierto.
 
 ## Próximos pasos (desde tasks.md)
-1. Lanzar en paralelo: **designer, trabajo C** con las capturas de `evidence/capturas/lote-1/` (cabecera del inicio) y **tester, trabajo A del lote 2** (`admin-access.spec.ts`, P-3).
-2. Antes del coder del lote 2: el usuario elige usuario y clave temporales y los pone en Vercel (`ADMIN_USER`, `ADMIN_KEY`) y en `web/.env.local` (sin dictarlos en el chat).
-3. Commit en rojo `test(acceptance)` y lanzar al **coder** (lote 2, P-3); cierre con búsqueda de secretos §7.2.
+1. Devolver `../SHORTAPP-VS-001-pending-tests/lote-3/admin-access-later.spec.ts` a `web/tests/acceptance/e2e/` y lanzar al **tester, trabajo A del lote 3** (`shorten-form.spec.ts`, P-4, con capturas del estado 3 según D-019).
+2. Commit en rojo `test(acceptance)` y lanzar al **coder** (lote 3, P-4); el Manager corre las capturas (D-019) y sube la rama.
+3. Designer C del lote 3 en paralelo con el tester A del lote 4.
 4. Crear `_project/status.html` y publicarla en GitHub Pages (T-003, D-014).
 
 ## Bloqueos / pendientes del usuario
-- Lote 2: elegir usuario y clave temporales y ponerlos en Vercel y `web/.env.local`.
 - Lote 4: crear cuenta Neon Free, proyecto `shortapp` y ramas `preview` y `dev`.
-- Bordes que esperan: caracteres invisibles (VS-005); rutas de varios segmentos `/a/b` (VS-006, para el architect).
-- Marcadores aún sin decidir: base de pruebas de los breakers, herramientas del reviewer y del security (duplicación, código sin uso, detector de secretos, mutación) y capturas del informe final.
-- Nota: el despliegue de producción de `main` en Vercel queda vacío hasta fusionar VS-001 (esperado).
+- Opcional: ampliación al 200 % (Ctrl +) de `/admin` en el portátil sin desplazamiento horizontal.
+- `web/.env.local` existe **solo en la carpeta de la slice** (en `main` aún no hay `web/`): copiarlo a la carpeta principal antes de borrar la carpeta de la slice (L-019).
+- Bordes que esperan: caracteres invisibles (VS-005); rutas de varios segmentos `/a/b` (VS-006).
+- Marcadores aún sin decidir: base de pruebas de los breakers, herramientas del reviewer y del security, capturas del informe final.
+- Nota: el despliegue de producción de `main` en Vercel falla ("Root Directory web does not exist") hasta fusionar VS-001: esperado (L-017).

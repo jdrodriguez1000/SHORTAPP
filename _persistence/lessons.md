@@ -1,6 +1,6 @@
 # Lecciones aprendidas
 **Última actualización:** 2026-12-07
-**Último ID usado:** L-014
+**Último ID usado:** L-019
 
 > **Reglas del archivo:**
 > - Dos capas: índice por categoría (una línea `L-XXX — lección` por vigente, máx. ~40 líneas) + registro completo (solo se agrega).
@@ -26,6 +26,9 @@
 - L-011 — Vercel, al importar, solo lista las carpetas de `main`: si la app vive todavía en una rama, se importa con los valores por defecto y el Root Directory se escribe después en *Settings → Build and Deployment* (campo de texto libre).
 - L-012 — `next dev` crea y vuelve a crear `web/AGENTS.md` aunque en `create-next-app` se haya dicho No: se guarda en git para que la carpeta quede limpia (D-018).
 - L-013 — En Next.js 16 con React 19, la hoja de `public/` se enlaza desde el layout con `<link rel="stylesheet" href="/styles.css" precedence="default" />`: sin `precedence`, React no la sube al `<head>`.
+- L-015 — Playwright: `page.route` no ve las credenciales de `httpCredentials`; para probar variantes de autenticación básica se manda `Authorization` con `setExtraHTTPHeaders` y se deja una sola prueba con `httpCredentials` para el desafío real.
+- L-016 — Next.js 16: `proxy.ts` puede devolver un `new Response(...)` propio y sus encabezados (`WWW-Authenticate`, `Content-Type`, `Cache-Control`) llegan exactos al navegador.
+- L-017 — Vercel: mientras la app no esté en `main`, el despliegue de producción (y su Redeploy) falla con "Root Directory web does not exist": es esperado, no se cambia el Root Directory; las variables nuevas se aplican en el próximo despliegue, sin Redeploy.
 
 ### Datos y supuestos
 
@@ -35,6 +38,8 @@
 - L-009 — Toda prueba de humo lleva su **control** (el caso malo provocado a propósito): demuestra que la prueba sabe detectar el problema, como el rojo en TDD. → VEGU
 - L-004 — Contrastar lo que escribe un agente sobre el uso (dispositivo, tono) con lo que dijo el usuario en la Fase 0, y preguntar ante respuestas que se contradicen. → VEGU
 - L-014 — Comprobar el rojo de la CI en una rama temporal desde el commit en rojo, y leer **por qué** falla: el primer rojo fue de tipos (copia limpia), no de la prueba; sin leerlo se habría dado por bueno. Las aserciones E2E en un módulo propio permiten probarlas contra una página de referencia con daños en una sola corrida. → VEGU
+- L-018 — Las capturas de revisión salen de la app compilada y cubren el ancho mínimo de cada tramo (D-019): el lote 2 se revisó completo sin pedir capturas de nuevo (acierto). → VEGU
+- L-019 — Mientras `main` no tenga `web/`, `web/.env.local` vive solo en la carpeta de la slice: copiarlo a la carpeta principal antes de borrar la carpeta de la slice. → VEGU
 
 ## Registro completo
 
@@ -172,3 +177,48 @@
 - **Cómo aplicarla:** en el rojo de la CI, anotar en `evidence/` el paso que falló y el mensaje; pedir al tester el módulo de aserciones y la referencia temporal cuando el lote tenga valores exactos.
 - **Estado:** Vigente
 - **Relacionada con:** L-009, PI-5, plan de VS-001 §3 P-2 → VEGU
+
+### L-015 — 2026-12-07 — Probar la autenticación básica contra una referencia
+- **Categoría:** Herramienta · **Etapa:** Construcción
+- **Qué pasó:** el tester probó sus aserciones contra una página de referencia servida con `page.route`; con `httpCredentials`, la referencia no veía las credenciales y las variantes de "clave equivocada" pasaban sin probar nada. Un 401 servido con `route.fulfill` tampoco dispara la respuesta del navegador al desafío.
+- **Lección:** las variantes se envían con `page.setExtraHTTPHeaders({ Authorization })`, que es lo que manda el navegador, y una sola prueba usa `httpCredentials` contra la app real para el desafío.
+- **Por qué importa:** una prueba de rechazo que pasa sin mirar la lógica no protege nada; además así se prueban encabezados que la ventana del navegador no permite escribir.
+- **Cómo aplicarla:** en toda E2E de acceso con autenticación básica (hasta VS-002).
+- **Estado:** Vigente
+- **Relacionada con:** L-014, reporte del tester del lote 2
+
+### L-016 — 2026-12-07 — Respuestas propias desde `proxy.ts`
+- **Categoría:** Herramienta · **Etapa:** Construcción
+- **Qué pasó:** el coder respondió el 401 de `/admin` con `new Response(html, { status, headers })` desde `proxy.ts`; la E2E confirmó los encabezados exactos.
+- **Lección:** en Next.js 16 el proxy puede servir una página completa armada en el servidor (`renderMessagePageHtml`), sin pasar por React.
+- **Por qué importa:** P-9 ("Enlace no encontrado") reutiliza el mismo patrón.
+- **Cómo aplicarla:** `matcher` limitado a las rutas protegidas para no frenar `/styles.css`.
+- **Estado:** Vigente
+- **Relacionada con:** D-012, plan de VS-001 §3 P-3
+
+### L-017 — 2026-12-07 — Producción en Vercel falla mientras la app no está en `main`
+- **Categoría:** Herramienta · **Etapa:** Construcción
+- **Qué pasó:** el usuario creó las variables y pulsó Redeploy; Vercel volvió a desplegar producción (`main`, commit `905268e`) y falló: "The specified Root Directory "web" does not exist".
+- **Lección:** es esperado hasta fusionar la walking skeleton; el Root Directory no se cambia. Las variables nuevas se aplican solas en el siguiente despliegue (el próximo `push` de la rama).
+- **Por qué importa:** cambiar el Root Directory para "arreglarlo" rompería las previsualizaciones de la rama.
+- **Cómo aplicarla:** al pedir al usuario que cree variables en Vercel, decirle de una vez que no haga Redeploy.
+- **Estado:** Vigente
+- **Relacionada con:** L-011, D-013
+
+### L-018 — 2026-12-07 — Capturas completas desde la app compilada (acierto)
+- **Categoría:** Proceso y memoria · **Etapa:** Construcción
+- **Qué pasó:** el designer marcó en el lote 1 el botón "N" de `next dev` y la falta de 1024 y 640; se aprobaron los dos ajustes en la ficha de evaluación mientras el tester aún escribía el lote 2, y la revisión del lote 2 salió completa y sin hallazgos.
+- **Lección:** los hallazgos de proceso del designer se aplican al lote siguiente en caliente, cuando el tester todavía está escribiendo, sin costo extra.
+- **Por qué importa:** evita repetir capturas y rondas de revisión visual.
+- **Cómo aplicarla:** D-019; incluirlo en el paquete del tester de cada lote con pantallas.
+- **Estado:** Vigente
+- **Relacionada con:** D-019 → VEGU
+
+### L-019 — 2026-12-07 — `.env.local` solo en la carpeta de la slice
+- **Categoría:** Proceso y memoria · **Etapa:** Construcción
+- **Qué pasó:** el playbook (§8) dice copiar `web/.env.local` desde la carpeta principal, pero en `main` aún no existe `web/`; el usuario lo creó en la carpeta de la slice.
+- **Lección:** en la walking skeleton el archivo vive en la carpeta de la slice; si se borra la carpeta sin copiarlo, se pierde.
+- **Por qué importa:** el usuario tendría que volver a escribir usuario, clave y conexión a la base.
+- **Cómo aplicarla:** en la limpieza de VS-001 (playbook §8), copiar `web/.env.local` a `../SHORTAPP/web/` con `cp`, sin mostrarlo, antes de `git worktree remove`.
+- **Estado:** Vigente
+- **Relacionada con:** orchestrator-playbook §8 → VEGU
