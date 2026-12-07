@@ -226,3 +226,99 @@ No hay **Bloqueantes**.
 | 4 | Lo que la captura no muestra, listado para el dispositivo real | ✅ | Sección "Lo que solo el dispositivo real confirma": 5 puntos |
 
 STATUS: DONE
+
+# Trabajo C - Lote 2
+**Fecha:** 2026-12-07 · **Trabajo:** Revisión visual · **Pantallas:** "Acceso restringido" (F-001, estado 2) y panel `/admin` en su forma de P-3 (cabecera, título y texto de apoyo)
+
+## Resumen
+Revisé las 16 capturas del lote 2: 4 anchos (1366, 1024, 640 y 320) × 2 modos × 2 pantallas. Las dos pantallas coinciden con lo aprobado en estructura, textos, medidas y colores, en todos los anchos y en los dos modos. **No hay bloqueantes ni mejoras futuras.** Ya se corrigieron las dos observaciones del lote 1: las capturas salen de la app compilada, sin el botón "N", y ahora incluyen 1024 y 640. Quedan algunos puntos que una captura no puede mostrar (título de la pestaña, ampliación al 200 %). Los dejé listados para comprobarlos en el dispositivo real o con curl.
+
+## Archivos creados o modificados
+- `_project/slices/VS-001/reports/designer.md`: esta sección, agregada al final sin cambiar nada de lo anterior.
+
+## Cómo revisar
+- Capturas: `_project/slices/VS-001/evidence/capturas/lote-2/acceso-restringido-*.png` y `panel-p3-*.png`.
+- Diseño aprobado contra el que comparé:
+  - `design-system.md`: §1 (tramos de ancho), §2 (`bg`, `text`, `text-muted`, `border`), §3 (`text-2xl`, `text-xl`, `text-lg`, `text-sm`), §4 (espacios, `width-content` y `width-message`), §5 (`AppHeader`, `PageTitle`, `MessagePage`) y §9.
+  - F-001: §5.1 (bocetos B y C), §5.2 (estados 1 a 3) y §5.3.
+  - Maqueta `_project/design/F-001/mockup.html`, líneas 47 a 58 y 100 a 107.
+  - `plan.md`: §6.1 (textos), §5.4 y §5.5.
+
+### Medidas en las capturas (píxeles de la captura frente a lo que da la maqueta con sus tokens)
+| Medida | Regla aprobada | 1366 | 1024 | 640 | 320 |
+|---|---|---|---|---|---|
+| Línea de la cabecera | `space-4` arriba y abajo (`space-3` < 640) + 27 px de línea | y ≈ 59 ✅ | y ≈ 59 ✅ | y ≈ 59 ✅ (a 640 aún rige portátil) | y ≈ 51 ✅ |
+| Marca y sección | Marca en x = `space-5` (24) o `space-4` (16 en < 640). Separación `space-3` (12) con "Panel" en `text-sm`, `text-muted` y alineada por la base del texto | x 24 · "Panel" en x ≈ 112 ✅ | ✅ | ✅ | x 16 · "Panel" en x ≈ 104 ✅ |
+| Columna de "Acceso restringido" (`MessagePage`) | `width-message` 480 centrada, relleno lateral `space-5` (`space-4` < 640). Inicio del texto = (ancho − 480) / 2 + 24 | 467 esperado → x ≈ 467 ✅ | 296 → x ≈ 296 ✅ | 104 → x ≈ 104 ✅ | 16 → x ≈ 16 ✅ |
+| Arriba del h1, "Acceso restringido" | `space-7` 48 (`space-6` 32 < 640) bajo la línea | h1 empieza en y ≈ 107 (59 + 48) ✅ | ✅ | ✅ | y ≈ 83 (51 + 32) ✅ |
+| Columna del panel (`app-main`) | `width-content` 640 centrada, relleno `space-5` (`space-4` < 640). Inicio = (ancho − 640) / 2 + 24 | 387 → x ≈ 387 ✅ | 216 → x ≈ 216 ✅ | 24 → x ≈ 24, el texto termina en x ≈ 616 = 640 − 24 ✅ | 16 → x ≈ 16 ✅ |
+| Arriba del h1 del panel | `space-6` 32 (`space-5` 24 < 640) | y ≈ 91 ✅ | ✅ | ✅ | y ≈ 75 ✅ |
+| Tamaño del h1 | `text-2xl` 28 (`text-xl` 22 < 640), semibold | 28 ✅ | 28 ✅ | 28 ✅ | 22 ✅ (más chico, a ojo y por altura de línea) |
+| Título → texto | `space-3` 12 en `MessagePage` · `space-2` 8 en `PageTitle` del panel | ✅ | ✅ | ✅ | ✅ |
+| Texto de apoyo | `text-base` 16, `leading-normal` (24 px por línea), `text-muted` | líneas a 24 px ✅ | ✅ | ✅ | ✅ |
+
+## Matriz de la revisión (skill design-system §9)
+
+**Estados de este lote:**
+- **Estado 2 "Acceso restringido":** se exige completo.
+- **Panel:** solo la parte de P-3. El estado 3 (vacío, con el formulario) llega en P-4 y no se exige aquí. Sí se exige que la cabecera y el `PageTitle` ya coincidan con el boceto C.
+- **Estado 1 (ventana del navegador):** no se puede capturar, y el diseño no la define porque la pone el navegador (§5.1 A). La confirmó el usuario en su portátil y en su celular (`evidence/lote-2/previsualizacion.md`, puntos 1 a 4).
+
+### Estado 2 — "Acceso restringido"
+| # | Fila | 1366 claro | 1366 oscuro | 1024 claro | 1024 oscuro | 640 claro | 640 oscuro | 320 claro | 320 oscuro |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | Estructura y orden | ✅ `AppHeader` sin sección → línea → h1 → texto (boceto B, `MessagePage`). Sin enlaces ni botones | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 2 | Textos exactos | ✅ "ShortApp" · "Acceso restringido" · "Para entrar al panel se necesitan el usuario y la clave. Recargue la página para volver a intentarlo." = plan §6.1 y F-001 §5.3, con tildes ("página") | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 3 | Todos los estados | ✅ estado 2 construido; estado 1 confirmado en el dispositivo real | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 4 | Valores del dominio | No aplica (no hay valores) | — | — | — | — | — | — | — |
+| 5 | Solo tokens | ✅ medidas = `width-message`, `space-5`/`space-7`, `text-2xl`. Colores a ojo = `bg`, `text`, `text-muted` y `border` | ✅ oscuro: `bg` #09090B, `text`, `text-muted` gris claro | ✅ | ✅ | ✅ | ✅ | ✅ `space-4`/`space-6`, `text-xl` | ✅ |
+| 6 | Accesibilidad | ✅ `text`/`bg` 17,7 y `text-muted`/`bg` 7,7 (pares aprobados). No hay controles ni estados de color. Hay h1 | ✅ 19,0 y 7,7 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 7 | Anchos sin desborde | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ el texto pasa a 3 líneas por palabras; nada cortado | ✅ |
+| 8 | Detalles finos | ✅ sin indicador "N" | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+
+### Panel `/admin` (forma de P-3: cabecera, título y texto de apoyo)
+| # | Fila | 1366 claro | 1366 oscuro | 1024 claro | 1024 oscuro | 640 claro | 640 oscuro | 320 claro | 320 oscuro |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | Estructura y orden | ✅ `AppHeader` con sección → línea → h1 → texto de apoyo, en la columna de 640 (boceto C, parte superior). La tarjeta del formulario llega en P-4 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 2 | Textos exactos | ✅ "ShortApp" · "Panel" · "Acortar un enlace" · "Escriba la dirección larga y una descripción. ShortApp le entrega una dirección corta para copiar y compartir." = plan §6.1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 3 | Todos los estados | ✅ lo que P-3 debe mostrar. El estado 3 queda para P-4 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 4 | Valores del dominio | No aplica | — | — | — | — | — | — | — |
+| 5 | Solo tokens | ✅ `width-content`, `space-5`/`space-6`, `space-2`, `space-3` en la cabecera, `text-2xl`, `text-sm` en "Panel" | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ `space-4`/`space-5`, `text-xl` | ✅ |
+| 6 | Accesibilidad | ✅ pares aprobados (`text` 17,7 · `text-muted` 7,7). "Panel" es `text-muted` de 14 px sobre `bg`: 7,7, mayor que 4,5. Sin controles todavía | ✅ 19,0 · 7,7 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 7 | Anchos sin desborde | ✅ | ✅ | ✅ | ✅ | ✅ el texto llega justo al borde derecho de la columna (x ≈ 616), sin pasarse | ✅ | ✅ 3 líneas, sin desborde | ✅ |
+| 8 | Detalles finos | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+
+## Hallazgos (solo en revisión visual)
+| # | Pantalla | Hallazgo | Severidad |
+|---|---|---|---|
+| — | — | Ninguno. Las 16 capturas coinciden con F-001 §5.1 (bocetos B y C), con la maqueta (líneas 47 a 58 y 100 a 107) y con plan §6.1 | — |
+
+No hay **Bloqueantes**.
+
+## Lo que solo el dispositivo real (o curl) confirma
+- **Títulos de la pestaña.** No salen en la captura.
+  - "Acceso restringido" debe decir `Acceso restringido · ShortApp` (plan §6.1). `previsualizacion.md` verifica el h1, pero no el `<title>`. Pido al Manager confirmarlo con curl o en el navegador.
+  - El del panel (`Acortar un enlace · ShortApp`) es de P-4 y no se exige todavía.
+- **`lang="es-CO"`** en la página "Acceso restringido". La arma `renderMessagePageHtml` en el servidor, no la plantilla de React del inicio, así que no basta la verificación del lote 1.
+- **"Acceso restringido" con estilos en el celular.** El usuario confirmó que aparece. Falta saber si se ve con la letra, los márgenes y el modo oscuro de las capturas y no como texto sin estilo, porque la hoja `styles.css` se pide aparte, después de la respuesta 401.
+- **Letra Segoe UI** en el portátil del usuario.
+- **Ampliación al 200 %** sin desplazamiento horizontal, en las dos pantallas: Ctrl + "+" en el portátil.
+- La **ventana del navegador** (estado 1): ya confirmada por el usuario en el portátil y en el celular.
+
+## Preguntas para el usuario
+- Ninguna.
+
+## Decisiones o lecciones propuestas
+- **Acierto que conviene registrar (proceso):** las dos lecciones propuestas en el lote 1 (capturar de la app compilada e incluir 1024, 640 y 320) se aplicaron y dejaron la matriz completa sin pedir capturas de nuevo.
+
+## Autorrevisión
+**Trabajo:** C · **Rondas:** 1 (ronda única)
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | Cada fila de §9 en cada estado y cada ancho, con matriz completa | ✅ | Dos matrices de 8 filas × 8 columnas (4 anchos × 2 modos): estado 2 y panel de P-3. El estado 1 se justificó (no capturable, confirmado por el usuario) y el estado 3 quedó para P-4 por el paquete y plan P-4 |
+| 2 | Cada hallazgo cita la captura y lo aprobado | ✅ | 0 hallazgos. Cada ✅ de la tabla de medidas cita la regla (token y sección) y la posición medida en la captura |
+| 3 | Ningún Bloqueante basado en algo fuera del diseño aprobado | ✅ | 0 bloqueantes. No exigí el formulario ni el título de pestaña del panel, que son de P-4 |
+| 4 | Lo que la captura no muestra, listado para el dispositivo real | ✅ | Sección "Lo que solo el dispositivo real (o curl) confirma": 6 puntos |
+
+STATUS: DONE
