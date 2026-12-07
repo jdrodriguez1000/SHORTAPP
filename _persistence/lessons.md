@@ -1,6 +1,6 @@
 # Lecciones aprendidas
 **Última actualización:** 2026-12-07
-**Último ID usado:** L-027
+**Último ID usado:** L-029
 
 > **Reglas del archivo:**
 > - Dos capas: índice por categoría (una línea `L-XXX — lección` por vigente, máx. ~40 líneas) + registro completo (solo se agrega).
@@ -34,6 +34,8 @@
 - L-025 — Antes de guiar al usuario en un servicio, mirar qué tipo de cuenta tiene: su Neon era "Neon × Vercel", donde los proyectos solo se crean desde Vercel; los pasos de la integración "de cuenta propia" no servían.
 - L-026 — Vitest en Windows: el alias con clave de texto `"@/"` no resuelve (`Cannot find package '@/db/schema'`); se usa `alias: [{ find: /^@\//, replacement: <ruta de src/> }]`.
 - L-017 — Vercel: mientras la app no esté en `main`, el despliegue de producción (y su Redeploy) falla con "Root Directory web does not exist": es esperado, no se cambia el Root Directory; las variables nuevas se aplican en el próximo despliegue, sin Redeploy.
+- L-028 — Vitest + PGlite: crear una base con migraciones tarda ~4 s; una base por archivo con la tabla vaciada antes de cada caso bajó 89 casos de 325 s a 17 s.
+- L-029 — Escribir las pruebas como una lista de casos que reciben las funciones permite correrlas contra la real, una versión vacía y daños desde un solo archivo temporal; los generadores falsos lanzan un error claro si se les piden valores de más. → VEGU
 
 ### Datos y supuestos
 
@@ -302,3 +304,21 @@
 - **Cómo aplicarla:** validar YAML con Python (`yaml.safe_load`) o con la propia CI.
 - **Estado:** Vigente
 - **Relacionada con:** — → VEGU
+
+### L-028 — 2026-12-07 — Una base PGlite por archivo de pruebas
+- **Categoría:** Herramienta · **Etapa:** Construcción
+- **Qué pasó:** el tester del lote 5 creaba un PGlite con sus migraciones por cada caso: 89 casos tardaban 325 s.
+- **Lección:** compartir una base por archivo y vaciar la tabla antes de cada caso; los casos que cierran la base usan una propia.
+- **Por qué importa:** la suite quedó en 17 s; con una base por caso la CI y el TDD del coder se vuelven lentos.
+- **Cómo aplicarla:** `createTestDb()` una vez por archivo y `db.delete(links)` antes de cada caso (solo en la base en memoria de la prueba, nunca en datos reales).
+- **Estado:** Vigente
+- **Relacionada con:** D-010, reporte del tester lote 5
+
+### L-029 — 2026-12-07 — Casos como lista para probar las pruebas
+- **Categoría:** Herramienta · **Etapa:** Construcción
+- **Qué pasó:** el tester del lote 5 escribió los casos como una lista que recibe las funciones a probar; con un archivo temporal los corrió contra una referencia (89/89 verde), una versión vacía (0/89) y 68 daños, sin tocar los imports reales. Un generador falso que lanza "se llamó N veces, solo tenía M" dejó ver los daños que generan de más.
+- **Lección:** separar los casos de la llamada a `it` hace barata la prueba de las pruebas (razón del rojo y saboteador).
+- **Por qué importa:** confirma que cada prueba atrapa un error real antes de que exista el código.
+- **Cómo aplicarla:** `*-cases.ts` con `run(deps)`; el `*.test.ts` solo recorre la lista; el temporal se borra antes del commit en rojo (lo borra el Manager).
+- **Estado:** Vigente
+- **Relacionada con:** L-014, reporte del tester lote 5 → VEGU

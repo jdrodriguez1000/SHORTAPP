@@ -79,9 +79,9 @@
   <section aria-labelledby="ahora">
     <h2 id="ahora">Dónde estamos</h2>
     <div class="card now">
-      <p><strong>Slice 1 de 6 · VS-001 "Acortar y abrir un enlace"</strong> — lote 4 de 8 terminado.</p>
-      <p><strong>Ahora:</strong> la tabla donde se guardan los enlaces ya existe en la base de datos (Neon) y la revisión automática (CI) está en verde.</p>
-      <p><strong>Sigue:</strong> el tester escribe las pruebas de aceptación del lote 5 (acortar y guardar); después el coder construye el paso.</p>
+      <p><strong>Slice 1 de 6 · VS-001 "Acortar y abrir un enlace"</strong> — lote 5 de 8 en curso.</p>
+      <p><strong>Ahora:</strong> las 89 pruebas de aceptación del lote 5 (acortar y guardar) están escritas y guardadas en rojo: esperan el código del servidor.</p>
+      <p><strong>Sigue:</strong> el coder construye el paso P-6 con TDD hasta que esas pruebas pasen a verde.</p>
     </div>
   </section>
 
@@ -107,7 +107,7 @@
       <li class="done"><span class="mark" aria-label="Terminado">✓</span><span><span class="title">Lote 2 · P-3 — Panel protegido con usuario y clave</span><span class="detail">Sin usuario y clave, el panel responde "Acceso restringido".</span></span></li>
       <li class="done"><span class="mark" aria-label="Terminado">✓</span><span><span class="title">Lote 3 · P-4 — Formulario para acortar</span><span class="detail">Campos de dirección larga y descripción, visibles en portátil y celular; todavía no guarda.</span></span></li>
       <li class="done"><span class="mark" aria-label="Terminado">✓</span><span><span class="title">Lote 4 · P-5 — Lugar donde se guardan los enlaces</span><span class="detail">Base de datos Neon conectada a Vercel; tabla <code>links</code> que no deja repetir el código corto ni la dirección.</span></span></li>
-      <li class="doing"><span class="mark" aria-label="En curso">▸</span><span><span class="title">Lote 5 · P-6 — Acortar y guardar</span><span class="detail">El servidor valida la dirección y la descripción, crea el código corto y guarda el enlace. Primero el tester escribe las pruebas de aceptación.</span></span></li>
+      <li class="doing"><span class="mark" aria-label="En curso">▸</span><span><span class="title">Lote 5 · P-6 — Acortar y guardar</span><span class="detail">El servidor valida la dirección y la descripción, crea el código corto y guarda el enlace. Pruebas de aceptación listas (89, en rojo); falta el código.</span></span></li>
       <li class="todo"><span class="mark" aria-label="Pendiente">○</span><span><span class="title">Lote 6 · P-7 — Ver la dirección corta y copiarla</span><span class="detail">Resultado en pantalla, botón Copiar y mensajes de error.</span></span></li>
       <li class="todo"><span class="mark" aria-label="Pendiente">○</span><span><span class="title">Lote 7 · P-8 y P-9 — Sin direcciones repetidas y abrir la dirección corta</span><span class="detail">Aviso cuando la dirección ya estaba acortada; la dirección corta lleva a la larga, y un código inexistente muestra "Enlace no encontrado".</span></span></li>
       <li class="todo"><span class="mark" aria-label="Pendiente">○</span><span><span class="title">Lote 8 · P-10 — Prueba de punta a punta publicada</span><span class="detail">Recorrido completo en la versión publicada y evidencia en el celular.</span></span></li>
