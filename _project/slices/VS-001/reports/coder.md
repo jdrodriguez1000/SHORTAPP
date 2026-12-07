@@ -193,3 +193,67 @@ Ninguno.
 | 15 | Prueba del usuario | ✅ | Sección "Explicación para el usuario" |
 
 STATUS: DONE
+
+# Lote 4
+**VS-001** · **Fecha:** 2026-12-07 · **Rama:** feature/VS-001-acortar-y-abrir
+
+## Pasos construidos
+| Paso | Commits (test → feat → refactor) | Casos de prueba cubiertos | Razón del rojo |
+|---|---|---|---|
+| P-5 | `91f285f` test(P-5) → `721662b` feat(P-5) · sin refactor (no había nada que limpiar) | Base de TC-034 (índice único `links_normalized_url_unique`) y de TC-035 y TC-037 (índice único `links_short_code_unique`); `isActive` por defecto `true` | Dos tiempos, como pide el plan: (1) sin los módulos, `Error: Cannot find package '@/db/schema'` (ver Desviaciones, punto 1); (2) con el esqueleto (tabla `links` con sus 8 columnas **sin** índices únicos y una migración temporal sin índices, no versionada), 2 de 3 fallan con `AssertionError: promise resolved "{ rows: [], … }" instead of rejecting` en `schema.test.ts:42` y `:53`: las dos inserciones repetidas **se guardaron**. La tercera ("sin `isActive` queda en `true`") pasaba ya en el rojo: ver Desviaciones, punto 3 |
+
+No hay pruebas de aceptación del tester en este lote (P-5 es capa de datos).
+
+## Explicación para el usuario
+### P-5 — Lugar donde se guardan los enlaces
+- **`web/src/db/schema.ts`** describe en TypeScript la tabla `links` de PostgreSQL: un número interno (`id`), el código corto, la dirección larga, la dirección normalizada, la descripción, si está activo y las dos fechas. Lleva dos **índices únicos**: son como un candado de la base de datos que no deja guardar dos enlaces con el mismo código corto, ni dos con la misma dirección normalizada. Así, aunque el código tuviera un error, la base no acepta repetidos.
+- **`web/drizzle/0000_create_links.sql`** es la **migración**: las instrucciones SQL que crean esa tabla con sus índices. La escribió `drizzle-kit` a partir de `schema.ts`; es legible y se versiona. Ya está aplicada en la rama `dev` de Neon (la base del portátil); la CI y Vercel la aplicarán solos (`npm run db:migrate` y `vercel-build`).
+- **`web/src/db/client.ts` → `getDb()`** abre la conexión a la base real la primera vez que se pide y la reutiliza después (un "grupo de conexiones"). Toma la dirección de la base de la variable `DATABASE_URL`; si falta, avisa con el error `DATABASE_URL_MISSING`. `attachDatabasePool` le dice a Vercel que cierre las conexiones libres antes de dormir la función. `Db` es el tipo común que aceptan tanto la base real como la de pruebas.
+- **`web/src/db/test-db.ts` → `createTestDb()`** crea, para cada prueba, un PostgreSQL de verdad pero **en memoria** (PGlite), vacío, y le aplica las mismas migraciones. Así las pruebas no tocan Neon ni necesitan internet.
+- **`web/drizzle.config.ts`** le dice a `drizzle-kit` dónde está el esquema, dónde guardar las migraciones y a qué base conectarse (lee `web/.env.local` en el portátil).
+- **`web/package.json`**: nuevos comandos `db:generate`, `db:migrate` y `vercel-build`; `npm test` ya no acepta "cero pruebas" (se quitó `--passWithNoTests`).
+
+## Estado de las pruebas
+- Cierre del lote (en `web/`): revisión estática ok (`npm run lint` y `npm run typecheck`, sin avisos) · unitarias e integración **28/28** (`npm test`, sin `--passWithNoTests`: 25 de `admin-auth.test.ts` + 3 de `schema.test.ts`) · E2E del lote: no hay (P-5 sin pantalla) · E2E completa (`npm run test:e2e`, porque cambió `package.json`): **42 pasan, 0 fallan, 24 omitidas** (las omitidas son los archivos de capturas del tester `admin-access.captures.spec.ts` y `shorten-form.captures.spec.ts`, que se saltan a propósito fuera de su corrida).
+- Migración: `npx drizzle-kit generate --name=create_links` → `drizzle/0000_create_links.sql` (1 tabla, 8 columnas, 2 índices). Comprobación: una segunda corrida de `generate` dice `No schema changes, nothing to migrate`. Aplicada a la rama `dev` con `npm run db:migrate` → `migrations applied successfully!`.
+- Servidores: Playwright arrancó y detuvo su propio `npm run dev`; no dejé ninguno arrancado.
+
+## Variables de entorno nuevas
+- `DATABASE_URL` — conexión a PostgreSQL (Neon) — agregada **sin valor** a `web/.env.example`. No leí ni mostré `web/.env.local`.
+
+## Desviaciones del plan
+1. **El atajo `@/` no funciona en Vitest (necesita al Manager antes del lote 5).** Mi prueba importaba `@/db/schema` y Vitest respondió `Cannot find package '@/db/schema'`. Hasta hoy ninguna prueba de Vitest usaba `@/` (solo el código de Next.js, que resuelve el atajo con `tsconfig`). Causa probable: en `vitest.config.mts` la clave del alias es `"@/"` (con barra), y el alias de Vite con texto solo reemplaza cuando a la clave le sigue una `/` (buscaría `@//…`). **No toqué `vitest.config.mts`** (configuración del Manager, plan §5.6): en `schema.test.ts` usé rutas relativas (`./schema`, `./test-db`, `./client`). **Impacto:** el tester importa `@/db/test-db` y `@/db/schema` (plan §2.6 y §5.2), y en el lote 5 sus pruebas de integración fallarán por la importación. Arreglo posible (lo decide el Manager): clave `"@"` con `fileURLToPath(new URL("./src", import.meta.url))`, o `{ find: /^@\//, replacement: <ruta de src>/ }`.
+2. **Cómo quedó una sola migración `create_links`.** Para ver el rojo "con la tabla sin índices" generé una migración temporal en `web/drizzle/` desde el esqueleto (no la versioné). En el verde, para no acumular una segunda migración (`0001_…`) ni borrar archivos (no puedo), generé la migración final con `npx drizzle-kit generate --dialect=postgresql --schema=./src/db/schema.ts --out=<carpeta de borradores> --name=create_links` (desde cero) y copié sus tres archivos (`0000_create_links.sql`, `meta/_journal.json`, `meta/0000_snapshot.json`) tal cual sobre `web/drizzle/`. Es exactamente lo que da `npx drizzle-kit generate --name=create_links` en una carpeta limpia; lo confirmé con una segunda corrida que dice "No schema changes". La migración temporal **nunca** se aplicó a Neon.
+3. **"`isActive` queda en `true`" pasaba ya en el rojo.** El `default(true)` es parte de la declaración de la tabla del esqueleto (sin él, la inserción falla por "no nulo", que sería un rojo por la razón equivocada). Se queda porque vigila la regla: si se borra `.default(true)`, la prueba falla (prueba del saboteador abajo).
+4. **Una captura del lote 1 cambió en disco.** La E2E completa corre `home.captures.spec.ts` (del tester, no se salta fuera de la CI) y reescribió `_project/slices/VS-001/evidence/capturas/lote-1/inicio-1366-claro.png` (las otras tres quedaron idénticas). **No la incluí en ningún commit ni la restauré** (no tengo `git restore`): queda como cambio sin confirmar para que el Manager decida (restaurarla o conservarla).
+
+## Fallo sin explicar
+Ninguno.
+
+## Lecciones propuestas
+- El alias de Vitest/Vite con texto se escribe **sin** la barra final (`"@"`, no `"@/"`): con la barra, `@/db/x` no se resuelve. Verificar un alias con una prueba que lo use antes de que el tester dependa de él. — El error solo apareció cuando la primera prueba de Vitest usó `@/`, cuatro lotes después de escribirse la configuración.
+- `pg` muestra un aviso de seguridad: los modos SSL `prefer`, `require` y `verify-ca` se tratan hoy como `verify-full`, y cambiarán en `pg` 9. Proponer al usuario escribir `sslmode=verify-full` en sus cadenas de Neon (`web/.env.local` y Vercel) para fijar el comportamiento actual. — Evita que una actualización futura de `pg` debilite la conexión sin aviso. No toqué ninguna cadena.
+- Para ver el rojo de "tabla sin índice" sin dejar una migración de más: generar la migración temporal, y la final con `--out` a una carpeta de borradores para copiarla. — Si el coder pudiera borrar archivos de `web/drizzle/`, bastaría con borrar la temporal y volver a generar.
+
+## Autorrevisión
+**Rondas:** 2 · **Ronda 1:** 0 ❌ → sin commits de corrección · **Ronda 2:** 0 ❌ · **Líneas en la carpeta del código:** 58 (`git diff --shortstat 91f285f~1 HEAD -- src/db/schema.ts src/db/client.ts src/db/test-db.ts`; con la prueba `schema.test.ts`, 124) (estimación del plan: ~65)
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | TDD visible | ✅ | `git log --oneline`: `91f285f test(P-5)` → `721662b feat(P-5)`; sin refactor |
+| 2 | Rojo leído | ✅ | Corrí `npx vitest run src/db/schema.test.ts` antes de escribir los índices: 2/3 fallan con `promise resolved … instead of rejecting` (`schema.test.ts:42` y `:53`) |
+| 3 | Verde fresco | ✅ | Cada `vitest run` compila el código actual; Playwright arrancó un `next dev` nuevo (no había servidor en el 3000) |
+| 4 | Ninguna prueba ablandada | ✅ | `git diff --stat 91f285f 721662b`: `.env.example`, `drizzle/` (3), `package.json`, `client.ts`, `schema.ts`; ningún archivo de prueba |
+| 5 | Sin "solo esta"/"saltar" | ✅ | Búsqueda de `.only(`, `.skip(` en `web/src/db`: 0 |
+| 6 | Alcance | ✅ | Todos los archivos están en el mapa de P-5 (plan §3 P-5 y §7.3): `schema.ts`, `client.ts`, `test-db.ts`, `schema.test.ts`, `drizzle.config.ts`, migración `create_links`, `package.json`, `.env.example` |
+| 7 | Configuración | ✅ | Solo `package.json` (los 3 scripts de §5.6 y sin `--passWithNoTests`) y `drizzle.config.ts` (nuevo), que pide el plan. `vitest.config.mts`, `playwright.config.ts` y `ci.yml` sin tocar (el defecto del alias va en Desviaciones, punto 1) |
+| 8 | Interfaces exactas | ✅ | `links` con `id`, `shortCode`/`short_code` `varchar(6)`, `longUrl`/`long_url` y `normalizedUrl`/`normalized_url` `varchar(2048)`, `description` `varchar(150)`, `isActive`/`is_active` por defecto `true`, `createdAt`/`updatedAt` con zona; índices `links_short_code_unique` y `links_normalized_url_unique`; `type Db = PgDatabase<PgQueryResultHKT, typeof schema>`; `getDb(): Db` con `Error("DATABASE_URL_MISSING")` al llamarse; `createTestDb(): Promise<{ db; close }>` (plan §5.2 y §5.3) |
+| 9 | Escapes y opciones | ✅ | Sin expresiones regulares; tildes reales en los datos de prueba |
+| 10 | Pantalla | ✅ | No aplica (capa de datos) |
+| 11 | Refactor acotado | ✅ | No hubo commit de refactor |
+| 12 | Sin depuración ni código muerto | ✅ | Búsqueda de `console.`, `TODO`, `debugger` en `web/src/db`: 0. `getDb` aún no lo llama nadie: lo pide el plan en P-5 y lo usa P-6 (`route.ts`) |
+| 13 | Tamaño | ✅ | 58 líneas contra ~65 estimadas |
+| 14 | Prueba del saboteador | ✅ | Si se borra `uniqueIndex("links_short_code_unique")`, falla "two links with the same shortCode…" (fue el rojo); si se borra `uniqueIndex("links_normalized_url_unique")`, falla "two links with the same normalizedUrl…"; si se borra `.default(true)`, falla "a link inserted without isActive is active" (la inserción choca con "no nulo"). `getDb` no tiene prueba propia en el plan: lo cubrirán las E2E desde el lote 6 |
+| 15 | Prueba del usuario | ✅ | Sección "Explicación para el usuario" |
+
+STATUS: DONE
