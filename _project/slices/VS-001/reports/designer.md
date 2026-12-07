@@ -156,3 +156,73 @@ No aplica.
 | 16 | Prueba del usuario real | ✅ | F-001: "El dueño pega la dirección, pulsa Enter, escribe la descripción, pulsa Enter y luego Copiar: 4 acciones, porque el foco lo lleva solo". Principio 2 (tarea frecuente en pocos pasos). F-002: "Quien abre un código equivocado lee en una línea qué pasó y que revise las mayúsculas". Principio 5 (nada ambiguo) |
 
 STATUS: DONE
+
+# Trabajo C - Lote 1
+**Fecha:** 2026-12-07 · **Trabajo:** Revisión visual · **Pantalla:** inicio (`/`), paso P-1
+
+## Resumen
+La cabecera del inicio coincide con lo aprobado en los dos modos y en los dos anchos capturados: marca "ShortApp" sola (`AppHeader` sin sección), letra semibold de unos 18 px, línea inferior fina y márgenes iguales a la maqueta (24 px en portátil, 16 px en celular). **No hay bloqueantes.** Dos observaciones de proceso: tres capturas salieron del servidor de desarrollo (se ve el botón redondo "N" de Next.js, que no existe en la app publicada) y faltan capturas en 640 y 1024 px, los anchos más angostos de los tramos intermedio y portátil.
+
+## Archivos creados o modificados
+- `_project/slices/VS-001/reports/designer.md` — esta sección (agregada al final; no cambié nada más).
+
+## Cómo revisar
+- Abrir las 4 capturas de `_project/slices/VS-001/evidence/capturas/lote-1/` y compararlas con la cabecera de `_project/design/F-001/mockup.html` (estado "Enlace no encontrado", que usa la misma cabecera sin sección).
+- Fuentes del diseño aprobado: `design-system.md` §1 (anchos), §2 (`bg`, `text`, `border`), §3 (`text-lg`, `weight-semibold`, `tracking-title`), §4 (`space-3`, `space-4`, `space-5`) y §5 (`AppHeader` sin sección); maqueta líneas 47 a 49 y 102 a 103; `plan.md` §6.3.
+
+### Lo que mido en las capturas (cuentas en píxeles de la captura)
+| Medida | Diseño aprobado | 1366 (claro y oscuro) | 320 (claro y oscuro) |
+|---|---|---|---|
+| Alto de la cabecera hasta la línea | relleno vertical + 27 px de línea (`text-lg` 18 px × `leading-normal` 1,5) | línea en y ≈ 59 → 16 + 27 + 16 = 59 (`space-4`) ✅ | línea en y ≈ 51 → 12 + 27 + 12 = 51 (`space-3`, regla de celular) ✅ |
+| Margen izquierdo de la marca | `space-5` 24 px (portátil) · `space-4` 16 px (< 640 px) | x ≈ 24 ✅ | x ≈ 16 ✅ |
+| Marca | "ShortApp", `text-lg`, semibold, sin sección | ✅ | ✅ |
+| Línea inferior | 1 px, `border` (#E4E4E7 claro · #27272A oscuro) | gris claro sobre blanco · gris oscuro sobre casi negro ✅ (a ojo) | ✅ (a ojo) |
+| Fondo y texto | `bg` / `text` | blanco / casi negro · casi negro / casi blanco ✅ (a ojo) | ✅ (a ojo) |
+
+## Matriz de la revisión (design-system, skill §9) — pantalla de inicio, estado único "cargada"
+El inicio no tiene diseño propio (D-013, `plan.md` §6.3): solo la cabecera. Por eso tiene **un solo estado** (página cargada); vacío, cargando, error y éxito no están definidos para esta pantalla y no se exigen.
+
+| # | Fila | 1366 claro | 1366 oscuro | 320 claro | 320 oscuro | 1024 (portátil, más angosto) | 640 (intermedio, más angosto) |
+|---|---|---|---|---|---|---|---|
+| 1 | Estructura y orden | ✅ solo `AppHeader` sin sección, línea inferior, resto vacío | ✅ | ✅ | ✅ | Sin captura | Sin captura |
+| 2 | Textos exactos | ✅ "ShortApp" (§6.3); título de la pestaña `ShortApp` verificado por el Manager con curl (`previsualizacion.md`), no visible en la captura | ✅ | ✅ | ✅ | Sin captura | Sin captura |
+| 3 | Todos los estados | ✅ estado único | ✅ | ✅ | ✅ | — | — |
+| 4 | Valores del dominio | No aplica (no hay) | No aplica | No aplica | No aplica | No aplica | No aplica |
+| 5 | Solo tokens | ✅ medidas = `space-4`/`space-5`/`text-lg`; colores coinciden a ojo con `bg`, `text`, `border` | ✅ | ✅ `space-3`/`space-4` | ✅ | Sin captura | Sin captura |
+| 6 | Accesibilidad | ✅ `text`/`bg` 17,7:1 (par aprobado); no hay controles, campos ni estados de color en la app; `lang="es-CO"` verificado por el Manager | ✅ `text`/`bg` 19,0:1 | ✅ | ✅ | — | — |
+| 7 | Anchos sin desborde | ✅ sin desplazamiento horizontal | ✅ | ✅ sin desplazamiento horizontal (también lo confirmó el usuario en su celular) | ✅ | Sin captura (ver hallazgo 2) | Sin captura (ver hallazgo 2) |
+| 8 | Detalles finos | ✅ | ✅ (botón "N" de desarrollo, ver hallazgo 1) | ✅ (ídem) | ✅ (ídem) | — | — |
+
+## Hallazgos (solo en revisión visual)
+| # | Pantalla | Hallazgo | Severidad |
+|---|---|---|---|
+| 1 | Inicio — `inicio-1366-oscuro.png`, `inicio-320-claro.png`, `inicio-320-oscuro.png` | Abajo a la izquierda aparece un botón redondo con "N": es el indicador de herramientas de **desarrollo** de Next.js, no un elemento de la app; sale solo con `npm run dev` y no existe en la previsualización ni en producción. No contradice el diseño aprobado, pero ensucia la evidencia y en 320 px tapa una zona donde en el panel habrá contenido. Propuesta: tomar las capturas de revisión desde la previsualización de Vercel o con `npm run build` + `npm start` | Mejora futura (proceso de evidencia) |
+| 2 | Inicio — faltan capturas | No hay captura en **1024 px** ni en **640 px** (los más angostos de los tramos portátil e intermedio, design-system §1). Con una cabecera de una sola palabra el riesgo es mínimo: en 1024 se espera lo mismo que en 1366, y en 640 el relleno de portátil (24 px) porque la regla de celular empieza en 639 px. Pido que desde el lote 2 (panel) las capturas incluyan 1024, 640 y 320; para este lote basta que el Manager mire 640 y 639 al tomar las del lote 2 | Mejora futura |
+
+No hay **Bloqueantes**.
+
+## Lo que solo el dispositivo real confirma
+- Letra **Segoe UI** en el portátil del usuario (la captura se parece, pero depende de las letras instaladas).
+- Modo oscuro siguiendo el sistema: **ya confirmado** por el usuario en el portátil (`previsualizacion.md`, línea 7). En el celular aún no se confirmó.
+- Que no aparezca el indicador "N" en la dirección publicada (el usuario puede mirarlo de paso en el celular).
+- El título de la pestaña `ShortApp` en el navegador del usuario.
+- Ampliación al 200 % sin desplazamiento horizontal (design-system §9): no se ve en una captura; prueba rápida con Ctrl + "+" en el portátil.
+
+## Preguntas para el usuario
+- Ninguna.
+
+## Decisiones o lecciones propuestas
+- **Lección propuesta (proceso):** las capturas de revisión visual se toman de la app compilada (previsualización o `npm run build` + `npm start`), no de `npm run dev`, para que no aparezcan herramientas de desarrollo — evita confundir el indicador de Next.js con un elemento de la app.
+- **Lección propuesta (proceso):** el juego de capturas de cada pantalla incluye los anchos más angostos de cada tramo (1024, 640, 320) además de 1366 — la matriz de revisión los exige.
+
+## Autorrevisión
+**Trabajo:** C · **Rondas:** 1 (ronda única)
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | Cada fila de §9 en cada estado y cada ancho, con matriz completa | ✅ | Matriz de 8 filas × 6 anchos (4 capturados, 1024 y 640 marcados "Sin captura" y llevados a hallazgo 2); estado único justificado por D-013 y `plan.md` §6.3 |
+| 2 | Cada hallazgo cita la captura y lo aprobado | ✅ | Hallazgo 1 cita 3 capturas y el diseño (la cabecera de la maqueta no tiene ese botón); hallazgo 2 cita design-system §1 (tramos) |
+| 3 | Ningún Bloqueante basado en algo fuera del diseño aprobado | ✅ | 0 bloqueantes; los dos hallazgos son de proceso y quedan como mejora futura |
+| 4 | Lo que la captura no muestra, listado para el dispositivo real | ✅ | Sección "Lo que solo el dispositivo real confirma": 5 puntos |
+
+STATUS: DONE
