@@ -1,0 +1,50 @@
+/* ShortApp — única hoja de estilos (D-011). Tokens de _project/design-system.md §2 a §4 ("Grafito"). */
+
+/* Tokens: modo claro */
+:root {
+  --color-bg: #FFFFFF; --color-surface: #FAFAFA; --color-text: #18181B; --color-text-muted: #52525B;
+  --color-border: #E4E4E7; --color-border-input: #71717A;
+  --color-primary: #18181B; --color-primary-hover: #3F3F46; --color-primary-foreground: #FFFFFF;
+  --color-danger: #B91C1C; --color-danger-surface: #FEF2F2; --color-danger-border: #FCA5A5;
+  --color-warning-text: #92400E; --color-warning-surface: #FFFBEB; --color-warning-border: #F59E0B;
+  --color-success: #15803D; --color-focus-ring: #6D28D9; --shadow-card: none;
+  --font-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-sans);
+  --font-mono: "Cascadia Mono", Consolas, ui-monospace, "SF Mono", Menlo, monospace;
+  --text-sm: 0.875rem; --text-base: 1rem; --text-lg: 1.125rem; --text-xl: 1.375rem; --text-2xl: 1.75rem;
+  --weight-regular: 400; --weight-semibold: 600; --weight-title: 600;
+  --tracking-title: -0.02em; --leading-tight: 1.2; --leading-normal: 1.5;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px; --space-7: 48px;
+  --radius-sm: 4px; --radius-md: 6px; --radius-lg: 8px;
+  --border-width: 1px; --border-width-strong: 2px; --border-width-accent: 4px;
+  --focus-ring-width: 2px; --focus-ring-offset: 2px;
+  --size-control: 44px; --size-icon: 20px; --width-content: 640px; --width-message: 480px;
+}
+
+/* Tokens: modo oscuro (sigue al sistema) */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #09090B; --color-surface: #18181B; --color-text: #FAFAFA; --color-text-muted: #A1A1AA;
+    --color-border: #27272A; --color-border-input: #71717A;
+    --color-primary: #FAFAFA; --color-primary-hover: #E4E4E7; --color-primary-foreground: #18181B;
+    --color-danger: #F87171; --color-danger-surface: #450A0A; --color-danger-border: #991B1B;
+    --color-warning-text: #FCD34D; --color-warning-surface: #422006; --color-warning-border: #B45309;
+    --color-success: #4ADE80; --color-focus-ring: #A78BFA;
+  }
+}
+
+/* Base de la página */
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans);
+  font-size: var(--text-base); line-height: var(--leading-normal); }
+
+/* AppHeader */
+.app-header { display: flex; align-items: baseline; gap: var(--space-3);
+  padding: var(--space-4) var(--space-5); border-bottom: var(--border-width) solid var(--color-border); }
+.brand { font-family: var(--font-display); font-size: var(--text-lg); font-weight: var(--weight-semibold); letter-spacing: var(--tracking-title); }
+.header-meta { font-size: var(--text-sm); color: var(--color-text-muted); }
+
+/* Celular (< 640 px) */
+@media (max-width: 639px) {
+  .app-header { padding: var(--space-3) var(--space-4); }
+}
