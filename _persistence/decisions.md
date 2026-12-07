@@ -1,6 +1,6 @@
 # Decisiones del proyecto
-**Última actualización:** 2026-12-06
-**Último ID usado:** D-015
+**Última actualización:** 2026-12-07
+**Último ID usado:** D-016
 
 > **Reglas del archivo:**
 > - Dos capas: (1) *Índice de decisiones vigentes*, una línea `D-XXX — decisión`, máx. ~30 líneas, se lee al inicio; (2) *Registro completo*, se consulta por demanda, siempre antes que el resto de la memoria fría.
@@ -24,6 +24,7 @@
 - D-013 — Publicación: `/` muestra solo la cabecera "ShortApp"; protección de Vercel desactivada en las previsualizaciones.
 - D-014 — Página de avance en GitHub Pages (`https://jdrodriguez1000.github.io/SHORTAPP/`), publicada por un workflow que sube solo `_project/status.html`.
 - D-015 — El coder no instala dependencias nuevas (su guarda solo permite `npm ci`); cada dependencia nueva es decisión del usuario y la instala el Manager.
+- D-016 — Node.js 24 (LTS) como entorno: `@types/node@^24` en `web/` (Vitest 5 no admite el `^20` de la plantilla); en P-1 se fija `engines` y se confirma Node 24 en Vercel.
 
 ## Registro completo (memoria fría — consultar por demanda)
 
@@ -131,3 +132,10 @@
 - **Alternativas descartadas:** permitir `npm install` al coder (propuesta del planner).
 - **Estado:** Vigente
 - **Relacionada con:** D-008, plan de VS-001 §2.6
+
+### D-016 — 2026-12-07 — Node.js 24 y sus tipos
+- **Decisión:** el proyecto usa los tipos `@types/node@^24` (instalado 24.19.4) en `web/`, alineados con Node.js 24 (LTS), que es el del portátil (24.19.0). En P-1 se fija `engines` en `web/package.json` y se elige Node 24 en Vercel. De paso, en `create-next-app` se respondió **No** a la pregunta nueva de "agent feedback" (no enviar nada fuera del proyecto).
+- **Razón:** `vitest@5.0.3` exige `@types/node` `^22.0.0 || >=24.0.0` y la plantilla de Next.js 16.4.5 trae `^20`; npm se negó a instalar (ERESOLVE). Los tipos deben describir el Node que corre de verdad.
+- **Alternativas descartadas:** forzar con `--force` o `--legacy-peer-deps` (esconde el conflicto); `@types/node@^22` (describe una versión más vieja que la del portátil).
+- **Estado:** Vigente
+- **Relacionada con:** D-008, D-010, D-015, plan de VS-001 §2.1 (runtime de Node.js)

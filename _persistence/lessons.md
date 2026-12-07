@@ -1,6 +1,6 @@
 # Lecciones aprendidas
-**Última actualización:** 2026-12-06
-**Último ID usado:** L-006
+**Última actualización:** 2026-12-07
+**Último ID usado:** L-009
 
 > **Reglas del archivo:**
 > - Dos capas: índice por categoría (una línea `L-XXX — lección` por vigente, máx. ~40 líneas) + registro completo (solo se agrega).
@@ -19,6 +19,8 @@
 
 ### Herramienta
 - L-005 — `create-next-app` de Next.js 16 ofrece crear su propio `AGENTS.md`: en un proyecto VEGU se responde **No** (chocaría con el `AGENTS.md` del proyecto). → VEGU
+- L-007 — Al planear versiones exactas, cruzar sus dependencias "peer" con lo que trae la plantilla del framework: Vitest 5 chocó con el `@types/node@^20` de `create-next-app`. → VEGU
+- L-008 — `create-next-app@16.4.5` agrega una pregunta de "agent feedback" que el plan no preveía: se responde **No**; en modo no interactivo, pasar cada respuesta como opción (`--no-agent-feedback`).
 - L-002 — Insertar texto con caracteres especiales (`&`, `/`) en archivos con Python, no con `sed`: el `&` del reemplazo se vuelve el texto encontrado.
 
 ### Datos y supuestos
@@ -26,6 +28,7 @@
 ### Proceso y memoria
 - L-003 — Pedir al designer que sus maquetas acepten `?estado=&ancho=&modo=` en la dirección, para que el Manager tome las capturas sin tocar sus archivos. → VEGU
 - L-006 — Un agente puede cerrar con `STATUS: BLOCKED` cuando lo único pendiente son decisiones del usuario (su regla dice `DONE`): el Manager lee el reporte y verifica en disco, no se guía solo por el estado. → VEGU
+- L-009 — Toda prueba de humo lleva su **control** (el caso malo provocado a propósito): demuestra que la prueba sabe detectar el problema, como el rojo en TDD. → VEGU
 - L-004 — Contrastar lo que escribe un agente sobre el uso (dispositivo, tono) con lo que dijo el usuario en la Fase 0, y preguntar ante respuestas que se contradicen. → VEGU
 
 ## Registro completo
@@ -89,3 +92,33 @@
 - **Cómo aplicarla:** ante `BLOCKED`, separar "error del agente" de "decisión del usuario"; si se repite, ajustar la regla de terminado del planner en la retrospectiva de VS-001.
 - **Estado:** Vigente
 - **Relacionada con:** orchestrator-playbook §2 etapa 4a → VEGU
+
+### L-007 — 2026-12-07 — Versiones del plan contra la plantilla del framework
+- **Categoría:** Herramienta
+- **Etapa:** Construcción
+- **Qué pasó:** el plan fijó `vitest@5.0.3` (versión verificada), pero `create-next-app@16.4.5` instala `@types/node@^20` y Vitest 5 pide `^22 || >=24`; `npm install` falló con ERESOLVE y hubo que decidir D-016 en medio de la preparación.
+- **Lección:** verificar una versión no basta; hay que cruzar sus dependencias "peer" con lo que instala la plantilla o el proyecto existente.
+- **Por qué importa:** el conflicto aparece justo cuando se instala y obliga a una decisión no planeada (o tienta a forzar con `--legacy-peer-deps`).
+- **Cómo aplicarla:** el planner, en su tabla de librerías verificadas, anota las dependencias "peer" de cada versión fijada y las compara con la plantilla; el Manager nunca fuerza la instalación.
+- **Estado:** Vigente
+- **Relacionada con:** D-016, plan de VS-001 §2.3
+
+### L-008 — 2026-12-07 — Preguntas nuevas de create-next-app
+- **Categoría:** Herramienta
+- **Etapa:** Construcción
+- **Qué pasó:** la documentación de `create-next-app@16.4.5` mostró una pregunta que el plan no tenía ("agent feedback": que los agentes preparen comentarios anónimos para Next.js). La terminal del Manager no responde preguntas interactivas.
+- **Lección:** revisar la referencia de la versión exacta antes de correr el comando y pasar todas las respuestas como opciones.
+- **Por qué importa:** una pregunta sin responder bloquea el comando o toma un valor por defecto que nadie eligió.
+- **Cómo aplicarla:** `npx create-next-app@<versión> web --ts --eslint --no-react-compiler --no-tailwind --src-dir --app --no-cache-components --import-alias "@/*" --no-agents-md --no-agent-feedback --use-npm --disable-git`.
+- **Estado:** Vigente
+- **Relacionada con:** L-005, D-016
+
+### L-009 — 2026-12-07 — Prueba de humo con control (acierto)
+- **Categoría:** Proceso y memoria
+- **Etapa:** Construcción
+- **Qué pasó:** en R-4 y R-5 cada prueba tuvo su control: sin permiso, el portapapeles falló con `NotAllowedError`; una 301 sin `no-store` sí salió de la caché (`fromDiskCache: true`). Con eso, los resultados buenos del caso real son creíbles.
+- **Lección:** una prueba que solo dice "todo bien" no prueba nada si no se demuestra que sabe ver el caso malo.
+- **Por qué importa:** evita confiar en pruebas que pasarían aunque el problema existiera.
+- **Cómo aplicarla:** cada prueba de humo o experimento del Manager incluye su control y registra los dos resultados en `evidence/`.
+- **Estado:** Vigente
+- **Relacionada con:** PI-5, plan de VS-001 §9 (R-4, R-5) → VEGU
