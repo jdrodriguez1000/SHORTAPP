@@ -77,7 +77,7 @@ Ninguna está registrada todavía como decisión (D-004 es solo la preferencia d
 |---|---|---|---|
 | `ADMIN_USER` | Usuario temporal del panel (`adminUser`, D-005) | Vercel (Production y Preview), `web/.env.local` en el portátil | P-3 |
 | `ADMIN_KEY` | Clave temporal del panel (`adminKey`, D-005) | Igual | P-3 |
-| `DATABASE_URL` | Conexión a PostgreSQL (Neon) | Vercel: Production → rama `main` de Neon; Preview → rama `preview`; portátil: rama `dev` | P-5 |
+| `DATABASE_URL` | Conexión a PostgreSQL (Neon) | Vercel: Production → rama `main` de Neon; Preview → una rama `preview/<rama de git>` por despliegue, creada por la integración Neon de Vercel; portátil: rama `dev` (actualizado 2026-12-07, integración Neon de Vercel) | P-5 |
 | `BASE_URL` | Dirección del entorno publicado contra el que corren las E2E de P-10 (si falta, las E2E levantan el servidor local) | Solo en la terminal del Manager al correr P-10 | P-10 |
 | `VERCEL_AUTOMATION_BYPASS_SECRET` | Solo si el usuario mantiene la protección de Vercel en las previsualizaciones (pregunta 3): permite que Playwright entre a la previsualización | Igual que `BASE_URL` | P-10 |
 
@@ -105,7 +105,7 @@ Ninguna está registrada todavía como decisión (D-004 es solo la preferencia d
 | Lote 1 (P-1) | Entrar a Vercel con su cuenta, **importar el repositorio** `jdrodriguez1000/SHORTAPP` y poner **Root Directory = `web`**. Abrir la dirección publicada en el portátil y en el celular |
 | Lote 1 (P-1) | Responder la pregunta 3 (protección de Vercel en las previsualizaciones) y, si la desactiva, hacerlo en *Settings → Deployment Protection* |
 | Lote 2 (P-3) | Elegir el usuario y la clave temporales (distintos a los de la CI) y guardarlos en Vercel (Production y Preview) y en `web/.env.local`, guiado por el Manager. No dictarlos en el chat |
-| Lote 4 (P-5) | Crear la cuenta gratuita de **Neon**, el proyecto `shortapp` y las ramas `preview` y `dev` (además de `main`). Copiar cada cadena de conexión **con pool** a Vercel (`DATABASE_URL` de Production → `main`, de Preview → `preview`) y a `web/.env.local` (→ `dev`) |
+| Lote 4 (P-5) | ✓ Hecho 2026-12-07: base Neon `shortapp` (Free, iad1) creada desde Vercel (integración Neon de Vercel, prefijo `DATABASE` → `DATABASE_URL`); Production → `main`; Preview → rama por despliegue; rama `dev` creada a mano y su cadena **con pool** en `web/.env.local` |
 | Lote 8 (P-10) | Hacer el recorrido a mano desde su celular y entregar las capturas o el video para `evidence/` |
 
 ---
@@ -191,7 +191,7 @@ Ninguna está registrada todavía como decisión (D-004 es solo la preferencia d
   4. **Vercel** (propuesta, pregunta 4): el script `vercel-build` (`drizzle-kit migrate && next build`) aplica las migraciones pendientes en cada despliegue, cada entorno en su propia rama de Neon. Si una migración falla, el despliegue falla y sigue la versión anterior.
   5. **Portátil:** `npm run db:migrate` contra la rama `dev`.
 - **Prueba que va primero (coder):** `schema.test.ts` sobre `createTestDb()`: insertar dos enlaces con el mismo `shortCode` falla por el índice `links_short_code_unique`; dos con la misma `normalizedUrl` fallan por `links_normalized_url_unique`; un enlace insertado sin `isActive` queda en `true`. **Rojo esperado:** no existen `schema.ts`, `test-db.ts` ni la migración, así que la importación falla; con la tabla creada sin índices únicos, las dos inserciones repetidas **no** fallan.
-- **Terminado:** `schema.test.ts` en verde. El coder aplica la migración a la rama `dev` (`npm run db:migrate`), que necesitan las E2E locales desde el lote 6. La CI aplica la migración en verde. En la previsualización (rama `preview` de Neon) el despliegue aplica `create_links`, y el Manager lo comprueba en la consola de Neon (tabla `links` con sus dos índices únicos, captura en `evidence/lote-4/`).
+- **Terminado:** `schema.test.ts` en verde. El coder aplica la migración a la rama `dev` (`npm run db:migrate`), que necesitan las E2E locales desde el lote 6. La CI aplica la migración en verde. En la previsualización (rama de Neon de ese despliegue) el despliegue aplica `create_links`, y el Manager lo comprueba en la consola de Neon (tabla `links` con sus dos índices únicos, captura en `evidence/lote-4/`).
 
 ### P-6 — Acortar y guardar
 - **Feature y casos:** F-001 · TC-002, TC-003, TC-007, TC-008, TC-009, TC-010, TC-011, TC-012, TC-014, TC-015, TC-016, TC-018, TC-019, TC-020, TC-021, TC-022, TC-023, TC-035, TC-036, TC-037, TC-038, TC-047, TC-048, TC-051, TC-052, TC-053, TC-054, TC-055.
