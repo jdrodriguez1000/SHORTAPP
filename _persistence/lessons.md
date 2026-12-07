@@ -1,6 +1,6 @@
 # Lecciones aprendidas
 **Última actualización:** 2026-12-07
-**Último ID usado:** L-024
+**Último ID usado:** L-027
 
 > **Reglas del archivo:**
 > - Dos capas: índice por categoría (una línea `L-XXX — lección` por vigente, máx. ~40 líneas) + registro completo (solo se agrega).
@@ -31,6 +31,8 @@
 - L-020 — Write y Edit convierten los escapes `·` de TypeScript en el carácter real: para que un carácter especial quede visible como código en una prueba se usa `String.fromCharCode(0x00b7)`.
 - L-021 — Playwright: los locators CSS entran en el shadow DOM (herramientas de Next.js, `next-route-announcer` con `role="alert"`); para contar elementos de la página se usa `document.querySelectorAll` dentro de `page.evaluate`.
 - L-022 — Para probar que una tecla "no envía nada", se registran las peticiones y se cierra la ventana con una petición centinela; no se espera un tiempo fijo.
+- L-025 — Antes de guiar al usuario en un servicio, mirar qué tipo de cuenta tiene: su Neon era "Neon × Vercel", donde los proyectos solo se crean desde Vercel; los pasos de la integración "de cuenta propia" no servían.
+- L-026 — Vitest en Windows: el alias con clave de texto `"@/"` no resuelve (`Cannot find package '@/db/schema'`); se usa `alias: [{ find: /^@\//, replacement: <ruta de src/> }]`.
 - L-017 — Vercel: mientras la app no esté en `main`, el despliegue de producción (y su Redeploy) falla con "Root Directory web does not exist": es esperado, no se cambia el Root Directory; las variables nuevas se aplican en el próximo despliegue, sin Redeploy.
 
 ### Datos y supuestos
@@ -44,6 +46,7 @@
 - L-018 — Las capturas de revisión salen de la app compilada y cubren el ancho mínimo de cada tramo (D-019): el lote 2 se revisó completo sin pedir capturas de nuevo (acierto). → VEGU
 - L-023 — Antes de lanzar al tester "en paralelo" con un lote, leer en el plan quién escribe la primera prueba del paso: P-5 (datos) solo tiene prueba del coder y el tester no tenía tarea. → VEGU
 - L-024 — En la prueba de las pruebas, cada daño debe comprobar primero que cambia la página: un daño que no actúa deja la prueba en verde sin probar nada. → VEGU
+- L-027 — No ejecutar `npx --yes <paquete>` para una comprobación de paso: descarga código que el proyecto no usa; usar lo que ya está instalado (Python, Node). → VEGU
 - L-019 — Mientras `main` no tenga `web/`, `web/.env.local` vive solo en la carpeta de la slice: copiarlo a la carpeta principal antes de borrar la carpeta de la slice. → VEGU
 
 ## Registro completo
@@ -272,3 +275,30 @@
 - **Cómo aplicarla:** en el punto 9 de la autorrevisión del tester (prueba de las pruebas).
 - **Estado:** Vigente
 - **Relacionada con:** reporte del tester, lote 3 → VEGU
+
+### L-025 — 2026-12-07 — Mirar el tipo de cuenta antes de guiar en un servicio externo
+- **Categoría:** Herramienta · **Etapa:** Construcción
+- **Qué pasó:** el Manager dio pasos para unir "una cuenta de Neon que ya existe" a Vercel; al abrir la consola, la cuenta del usuario era "Neon × Vercel" (el botón New project decía usar la integración de Vercel) y esos pasos no aplicaban.
+- **Lección:** antes de escribir pasos para un servicio externo, abrir la cuenta (o preguntar) y ver su tipo y lo que ya tiene.
+- **Por qué importa:** pasos que no coinciden con la pantalla confunden a un usuario principiante y hacen perder tiempo.
+- **Cómo aplicarla:** primer paso de cualquier guía de alta en un servicio: confirmar el tipo de cuenta y los recursos existentes.
+- **Estado:** Vigente
+- **Relacionada con:** D-020
+
+### L-026 — 2026-12-07 — Alias `@/` de Vitest en Windows
+- **Categoría:** Herramienta · **Etapa:** Construcción
+- **Qué pasó:** `schema.test.ts` falló con `Cannot find package '@/db/schema'` usando `alias: { "@/": fileURLToPath(new URL("./src/", import.meta.url)) }`; el coder usó rutas relativas y lo reportó. El Manager lo reprodujo con una prueba sonda y probó tres variantes: la clave `"@"`, la expresión regular `/^@\//` y la ruta con barras normales funcionan.
+- **Lección:** en Windows, el alias de Vitest se escribe con `find` como expresión regular.
+- **Por qué importa:** las pruebas del tester importan `@/db/...`; habrían fallado por configuración, no por la app.
+- **Cómo aplicarla:** `alias: [{ find: /^@\//, replacement: fileURLToPath(new URL("./src/", import.meta.url)) }]` (commit `85bbddb`).
+- **Estado:** Vigente
+- **Relacionada con:** D-010, reporte del coder lote 4
+
+### L-027 — 2026-12-07 — Sin descargas para comprobaciones de paso
+- **Categoría:** Proceso y memoria · **Etapa:** Construcción
+- **Qué pasó:** para validar `ci.yml` el Manager corrió `npx --yes js-yaml`, que descargó un paquete sin necesidad; la validación la hizo después Python.
+- **Lección:** para comprobar algo de paso, usar herramientas ya instaladas; nunca `npx --yes` de un paquete que el proyecto no tiene.
+- **Por qué importa:** cada descarga es código ajeno ejecutado en el equipo del usuario.
+- **Cómo aplicarla:** validar YAML con Python (`yaml.safe_load`) o con la propia CI.
+- **Estado:** Vigente
+- **Relacionada con:** — → VEGU

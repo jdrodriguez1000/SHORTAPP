@@ -1,6 +1,6 @@
 # Decisiones del proyecto
 **Última actualización:** 2026-12-07
-**Último ID usado:** D-019
+**Último ID usado:** D-021
 
 > **Reglas del archivo:**
 > - Dos capas: (1) *Índice de decisiones vigentes*, una línea `D-XXX — decisión`, máx. ~30 líneas, se lee al inicio; (2) *Registro completo*, se consulta por demanda, siempre antes que el resto de la memoria fría.
@@ -17,7 +17,6 @@
 - D-006 — El dispositivo principal es **siempre el portátil** (Windows, navegador) en todas las pantallas, incluida la redirección pública; el celular funciona sin desbordes desde 320 px.
 - D-007 — Sistema de diseño = alternativa C "Grafito" (`_project/design-system.md` v1): modo claro y oscuro según el sistema, letra del sistema, trato de **usted**.
 - D-008 — Stack confirmado: Next.js 16.4.5 (React + Node.js, TypeScript, App Router) en `web/`; código de la app = `web/src/` + `web/public/styles.css`; alojado en Vercel (Root Directory `web`).
-- D-009 — Datos: PostgreSQL en Neon Free (ramas `main`, `preview`, `dev`) con Drizzle ORM + drizzle-kit y `pg`; migraciones automáticas en cada despliegue (`vercel-build`).
 - D-010 — Pruebas y CI: Vitest 5 + PGlite; Playwright 1.64 en Chromium de escritorio 1366×768; GitHub Actions con PostgreSQL 17. Mutación: se decide al cerrar VS-001.
 - D-011 — Estilos con CSS propio (`web/public/styles.css`, tokens de "Grafito"), sin librería.
 - D-012 — Contratos del servidor: código de error en inglés y texto en español solo en pantalla (`texts.ts`); redirección 307 + `Cache-Control: no-store`; `updatedAt` = `createdAt` al crear.
@@ -27,6 +26,8 @@
 - D-016 — Node.js 24 (LTS) como entorno: `@types/node@^24` en `web/` (Vitest 5 no admite el `^20` de la plantilla); en P-1 se fija `engines` y se confirma Node 24 en Vercel.
 - D-017 — `typecheck` = `next typegen && tsc --noEmit`: genera los tipos de rutas de Next 16 antes de revisar (sin eso falla en la CI y en carpetas limpias).
 - D-018 — `web/AGENTS.md`, que escribe `next dev`, se guarda en git.
+- D-020 — Datos: PostgreSQL en Neon Free creado desde Vercel (integración Neon de Vercel, base `shortapp`, iad1): Production → rama `main`, cada previsualización → su propia rama `preview/<rama de git>`, portátil → rama `dev`; `DATABASE_URL` la pone Vercel. Drizzle ORM + drizzle-kit y `pg`; migraciones en cada despliegue (`vercel-build`).
+- D-021 — Dependencias de P-5 aprobadas: drizzle-orm 0.45.4, pg 8.23.1, @vercel/functions 3.12.2; dev: drizzle-kit 0.31.11, @electric-sql/pglite 0.6.2, @types/pg 8.23.1 (4 alertas moderadas aceptadas como DT-002).
 - D-019 — Capturas de revisión visual: desde la app compilada (`npm run build` + `CI=true CAPTURES=1`), en 1366, 1024, 640 y 320 px, claro y oscuro; las corre el Manager. → VEGU
 
 ## Registro completo (memoria fría — consultar por demanda)
@@ -91,7 +92,7 @@
 - **Decisión:** PostgreSQL en Neon (plan Free), con ramas `main` (producción), `preview` (previsualizaciones) y `dev` (portátil). Acceso con Drizzle ORM 0.45.x + drizzle-kit 0.31.x y el controlador `pg` con `attachDatabasePool` de `@vercel/functions`. Las migraciones se generan con etiqueta (`drizzle-kit generate --name=<etiqueta>`), se versionan en `web/drizzle/`, nunca se editan una vez aplicadas y se aplican solas en cada despliegue (`vercel-build`: `drizzle-kit migrate && next build`), cada entorno en su rama.
 - **Razón:** gratis, bases separadas por entorno y migraciones SQL legibles para el usuario.
 - **Alternativas descartadas:** Supabase, Prisma Postgres; Prisma, `node-pg-migrate`; migraciones a mano por el Manager.
-- **Estado:** Vigente
+- **Estado:** Reemplazada por D-020 (2026-12-07)
 - **Relacionada con:** D-008, C-013, plan de VS-001 P-5
 
 ### D-010 — 2026-12-06 — Pruebas y CI
@@ -163,3 +164,17 @@
 - **Alternativas descartadas:** capturar contra la previsualización de Vercel (depende del despliegue y de la red); desactivar el indicador en `next.config.ts` (archivo de riesgo Alto, sin necesidad).
 - **Estado:** Vigente
 - **Relacionada con:** D-006, D-010, L-018, `admin-access.captures.spec.ts` → VEGU
+
+### D-020 — 2026-12-07 — Base de datos creada desde Vercel con una rama por previsualización
+- **Decisión:** PostgreSQL en Neon plan Free, base `shortapp` (región iad1, Washington), creada desde la pestaña Storage del proyecto `shortapp` de Vercel (integración Neon administrada por Vercel; sin Managed Better Auth ni Realtime). Conectada a Production (rama `main`) y Preview con "Create database branch for deployment → Preview": cada previsualización recibe su propia rama `preview/<rama de git>`, que la integración borra con su despliegue. Prefijo de variables `DATABASE` → `DATABASE_URL` (marcada sensible). Rama `dev` creada a mano desde `main`, sin borrado automático, para el portátil (`web/.env.local`, cadena con pool). Se mantiene el resto de D-009: Drizzle ORM 0.45.x + drizzle-kit 0.31.x con `pg` y `attachDatabasePool`; migraciones con etiqueta, versionadas en `web/drizzle/`, nunca editadas tras aplicarse y aplicadas en cada despliegue (`vercel-build`).
+- **Razón:** la cuenta de Neon del usuario es de tipo "Neon × Vercel" y no permite crear proyectos desde Neon; así la base queda en esa misma cuenta (como `bankapp`), sin copiar claves a mano, y cada slice prueba en una base aislada.
+- **Alternativas descartadas:** integración Neon administrada por Neon (requiere una organización propia de Neon, que el usuario no tiene); rama fija `preview` copiada a mano (más pasos y claves manejadas a mano).
+- **Estado:** Vigente
+- **Relacionada con:** D-009, D-008, C-013, plan de VS-001 P-5, evidencia `evidence/lote-4/`
+
+### D-021 — 2026-12-07 — Dependencias de P-5
+- **Decisión:** en `web/`: `drizzle-orm@0.45.4`, `pg@8.23.1`, `@vercel/functions@3.12.2`; de desarrollo: `drizzle-kit@0.31.11`, `@electric-sql/pglite@0.6.2`, `@types/pg@8.23.1` (versiones vigentes en npm el 2026-12-07). Auditoría: antes 0, después 4 moderadas (esbuild <=0.24.2 vía `drizzle-kit`), aceptadas como DT-002.
+- **Razón:** las pide el plan aprobado de VS-001 (§3 P-5, D-009); D-015 exige que el usuario apruebe cada dependencia nueva y que la instale el Manager.
+- **Alternativas descartadas:** `drizzle-kit` 1.0 (todavía preliminar, con cambios que rompen compatibilidad).
+- **Estado:** Vigente
+- **Relacionada con:** D-015, D-020, DT-002, commit `8c06d94`
