@@ -1,6 +1,6 @@
 # Lecciones aprendidas
 **Última actualización:** 2026-12-07
-**Último ID usado:** L-009
+**Último ID usado:** L-014
 
 > **Reglas del archivo:**
 > - Dos capas: índice por categoría (una línea `L-XXX — lección` por vigente, máx. ~40 líneas) + registro completo (solo se agrega).
@@ -22,6 +22,10 @@
 - L-007 — Al planear versiones exactas, cruzar sus dependencias "peer" con lo que trae la plantilla del framework: Vitest 5 chocó con el `@types/node@^20` de `create-next-app`. → VEGU
 - L-008 — `create-next-app@16.4.5` agrega una pregunta de "agent feedback" que el plan no preveía: se responde **No**; en modo no interactivo, pasar cada respuesta como opción (`--no-agent-feedback`).
 - L-002 — Insertar texto con caracteres especiales (`&`, `/`) en archivos con Python, no con `sed`: el `&` del reemplazo se vuelve el texto encontrado.
+- L-010 — En Next.js 16, `tsc --noEmit` falla en una copia limpia (`LayoutProps` no existe) porque los tipos de rutas solo se generan con `next dev`, `next build` o `next typegen`: el `typecheck` corre `next typegen` antes (D-017).
+- L-011 — Vercel, al importar, solo lista las carpetas de `main`: si la app vive todavía en una rama, se importa con los valores por defecto y el Root Directory se escribe después en *Settings → Build and Deployment* (campo de texto libre).
+- L-012 — `next dev` crea y vuelve a crear `web/AGENTS.md` aunque en `create-next-app` se haya dicho No: se guarda en git para que la carpeta quede limpia (D-018).
+- L-013 — En Next.js 16 con React 19, la hoja de `public/` se enlaza desde el layout con `<link rel="stylesheet" href="/styles.css" precedence="default" />`: sin `precedence`, React no la sube al `<head>`.
 
 ### Datos y supuestos
 
@@ -30,6 +34,7 @@
 - L-006 — Un agente puede cerrar con `STATUS: BLOCKED` cuando lo único pendiente son decisiones del usuario (su regla dice `DONE`): el Manager lee el reporte y verifica en disco, no se guía solo por el estado. → VEGU
 - L-009 — Toda prueba de humo lleva su **control** (el caso malo provocado a propósito): demuestra que la prueba sabe detectar el problema, como el rojo en TDD. → VEGU
 - L-004 — Contrastar lo que escribe un agente sobre el uso (dispositivo, tono) con lo que dijo el usuario en la Fase 0, y preguntar ante respuestas que se contradicen. → VEGU
+- L-014 — Comprobar el rojo de la CI en una rama temporal desde el commit en rojo, y leer **por qué** falla: el primer rojo fue de tipos (copia limpia), no de la prueba; sin leerlo se habría dado por bueno. Las aserciones E2E en un módulo propio permiten probarlas contra una página de referencia con daños en una sola corrida. → VEGU
 
 ## Registro completo
 
@@ -122,3 +127,48 @@
 - **Cómo aplicarla:** cada prueba de humo o experimento del Manager incluye su control y registra los dos resultados en `evidence/`.
 - **Estado:** Vigente
 - **Relacionada con:** PI-5, plan de VS-001 §9 (R-4, R-5) → VEGU
+
+### L-010 — 2026-12-07 — Tipos de rutas de Next.js 16 en una copia limpia
+- **Categoría:** Herramienta · **Etapa:** Construcción
+- **Qué pasó:** la primera corrida de la CI falló en `npm run typecheck` con `TS2304: Cannot find name 'LayoutProps'`; en local pasaba porque `next dev` ya había generado los tipos en `.next/`.
+- **Lección:** los tipos globales de rutas (`LayoutProps`, `PageProps`, `RouteContext`) solo existen después de `next dev`, `next build` o `next typegen`.
+- **Por qué importa:** sin generarlos, la CI y cualquier carpeta recién creada fallan en los tipos aunque el código esté bien.
+- **Cómo aplicarla:** `"typecheck": "next typegen && tsc --noEmit"` (D-017); para comprobar en limpio, borrar `.next` y `next-env.d.ts` y correr `npm run typecheck`.
+- **Estado:** Vigente
+- **Relacionada con:** D-017, plan de VS-001 §5.6, documentación `node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/layout.md`
+
+### L-011 — 2026-12-07 — Root Directory de Vercel cuando la app está solo en una rama
+- **Categoría:** Herramienta · **Etapa:** Construcción
+- **Qué pasó:** al importar el repositorio, el usuario no encontró `web` en el selector de Root Directory: Vercel lista las carpetas de `main`, y `web/` existía solo en la rama de VS-001.
+- **Lección:** se importa con los valores por defecto (el despliegue de `main` queda vacío o falla, sin daño) y luego se escribe `web` en *Settings → Build and Deployment → Root Directory*, junto con Framework Next.js y Node 24.
+- **Por qué importa:** evita fusionar antes de tiempo solo para que Vercel vea la carpeta.
+- **Cómo aplicarla:** en la walking skeleton de un proyecto con la app en subcarpeta, dar estas instrucciones desde el inicio; después, un `push` a la rama dispara la previsualización.
+- **Estado:** Vigente
+- **Relacionada con:** D-008, D-013, plan de VS-001 §2.7
+
+### L-012 — 2026-12-07 — `next dev` vuelve a crear `web/AGENTS.md`
+- **Categoría:** Herramienta · **Etapa:** Construcción
+- **Qué pasó:** tras la primera corrida de las E2E apareció `web/AGENTS.md` sin seguimiento, aunque en `create-next-app` se respondió No (L-005). Lo escribe `next dev` (`generate-agent-files.js`).
+- **Lección:** borrarlo no sirve, vuelve; se guarda en git (D-018). Su contenido (leer la guía de `node_modules/next/dist/docs/`) además le sirve al coder.
+- **Por qué importa:** una carpeta "sucia" confunde la verificación de alcance y el `git add` de los agentes.
+- **Cómo aplicarla:** al preparar un proyecto Next 16, correr `next dev` una vez y hacer commit del archivo antes del primer lote.
+- **Estado:** Vigente
+- **Relacionada con:** L-005, D-018
+
+### L-013 — 2026-12-07 — Hoja de estilos de `public/` con React 19
+- **Categoría:** Herramienta · **Etapa:** Construcción
+- **Qué pasó:** el coder enlazó `/styles.css` desde `layout.tsx` (D-011) y verificó con Context7 que React 19 necesita `precedence` para llevarla al `<head>`.
+- **Lección:** `<link rel="stylesheet" href="/styles.css" precedence="default" />`, con la regla `@next/next/no-css-tags` apagada y comentada en `eslint.config.mjs`.
+- **Por qué importa:** sin `precedence`, la hoja queda en el `<body>` y puede llegar tarde.
+- **Cómo aplicarla:** usar ese mismo enlace en toda pantalla de React; las páginas que arma el servidor enlazan la misma hoja.
+- **Estado:** Vigente
+- **Relacionada con:** D-011, reporte del coder del lote 1
+
+### L-014 — 2026-12-07 — Leer la razón del rojo de la CI, no solo su color (acierto)
+- **Categoría:** Proceso y memoria · **Etapa:** Construcción
+- **Qué pasó:** la rama temporal `ci-red-check` quedó en rojo en la primera corrida, pero por los tipos, no por SMOKE-1. Leyendo el paso que falló se encontró L-010 antes de subir la rama real; la segunda corrida falló por la razón correcta (`Received: "Create Next App"`). El tester, por su parte, puso las aserciones en un módulo propio y las probó contra una página de referencia con 15 daños en una sola corrida (17/17), reproducible por el Manager.
+- **Lección:** un rojo solo vale si falla por la razón esperada, también en la CI; y las pruebas se prueban mejor cuando sus aserciones se pueden reutilizar contra una referencia. Un daño de "título con espacios" no sirve: el navegador limpia `document.title`.
+- **Por qué importa:** un rojo por otra causa habría escondido que la CI nunca quedaría en verde.
+- **Cómo aplicarla:** en el rojo de la CI, anotar en `evidence/` el paso que falló y el mensaje; pedir al tester el módulo de aserciones y la referencia temporal cuando el lote tenga valores exactos.
+- **Estado:** Vigente
+- **Relacionada con:** L-009, PI-5, plan de VS-001 §3 P-2 → VEGU

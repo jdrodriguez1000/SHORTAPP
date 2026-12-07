@@ -1,6 +1,6 @@
 # Decisiones del proyecto
 **Última actualización:** 2026-12-07
-**Último ID usado:** D-016
+**Último ID usado:** D-018
 
 > **Reglas del archivo:**
 > - Dos capas: (1) *Índice de decisiones vigentes*, una línea `D-XXX — decisión`, máx. ~30 líneas, se lee al inicio; (2) *Registro completo*, se consulta por demanda, siempre antes que el resto de la memoria fría.
@@ -25,6 +25,8 @@
 - D-014 — Página de avance en GitHub Pages (`https://jdrodriguez1000.github.io/SHORTAPP/`), publicada por un workflow que sube solo `_project/status.html`.
 - D-015 — El coder no instala dependencias nuevas (su guarda solo permite `npm ci`); cada dependencia nueva es decisión del usuario y la instala el Manager.
 - D-016 — Node.js 24 (LTS) como entorno: `@types/node@^24` en `web/` (Vitest 5 no admite el `^20` de la plantilla); en P-1 se fija `engines` y se confirma Node 24 en Vercel.
+- D-017 — `typecheck` = `next typegen && tsc --noEmit`: genera los tipos de rutas de Next 16 antes de revisar (sin eso falla en la CI y en carpetas limpias).
+- D-018 — `web/AGENTS.md`, que escribe `next dev`, se guarda en git.
 
 ## Registro completo (memoria fría — consultar por demanda)
 
@@ -139,3 +141,18 @@
 - **Alternativas descartadas:** forzar con `--force` o `--legacy-peer-deps` (esconde el conflicto); `@types/node@^22` (describe una versión más vieja que la del portátil).
 - **Estado:** Vigente
 - **Relacionada con:** D-008, D-010, D-015, plan de VS-001 §2.1 (runtime de Node.js)
+
+### D-017 — 2026-12-07 — typecheck genera antes los tipos de rutas
+- **Decisión:** el script `typecheck` de `web/package.json` es `next typegen && tsc --noEmit` (plan de VS-001 §5.6 actualizado).
+- **Razón:** en una copia limpia (la CI de GitHub) `LayoutProps` no existe y `tsc` falla (corrida 47825308326); Next 16 genera esos tipos solo con `dev`, `build` o `typegen` (documentación de Next 16).
+- **Alternativas descartadas:** un paso `npx next typegen` solo en `ci.yml` (seguiría fallando en una carpeta nueva en local).
+- **Estado:** Vigente
+- **Relacionada con:** D-010, L-010, plan de VS-001 §3 P-2
+
+### D-018 — 2026-12-07 — web/AGENTS.md en git
+- **Decisión:** el archivo `web/AGENTS.md` que crea `next dev` se guarda en git (commit `60342c8` de la rama de VS-001).
+- **Razón:** `next dev` lo vuelve a crear si se borra; guardarlo deja la carpeta limpia, y su aviso (leer la guía de Next 16 en `node_modules`) sirve al coder.
+- **Alternativas descartadas:** ignorarlo en `.gitignore`.
+- **Estado:** Vigente
+- **Relacionada con:** L-005, L-012
+

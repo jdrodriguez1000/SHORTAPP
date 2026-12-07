@@ -19,5 +19,5 @@
 ## Detalle
 | ID | Tarea | Prioridad | Estado | Depende de | Nota |
 |---|---|---|---|---|---|
-| T-002 | VS-001 — Acortar y abrir un enlace (walking skeleton) | Alta | In Progress | — | Plan aprobado 2026-12-06 (`_project/slices/VS-001/plan.md`, 8 lotes; stack D-008 a D-016). Preparación §2.5 terminada 2026-12-07 (rama `feature/VS-001-acortar-y-abrir` en `../SHORTAPP-VS-001`). Sigue: tester A del lote 1 (SMOKE-1) → coder. Panel con usuario y clave temporales (D-003, D-005) |
+| T-002 | VS-001 — Acortar y abrir un enlace (walking skeleton) | Alta | In Progress | — | Plan aprobado 2026-12-06 (`_project/slices/VS-001/plan.md`, 8 lotes; stack D-008 a D-016). Preparación §2.5 terminada 2026-12-07 (rama `feature/VS-001-acortar-y-abrir` en `../SHORTAPP-VS-001`, subida). Lote 1 (P-1, P-2) cerrado 2026-12-07: CI en verde y previsualización en Vercel revisada. Sigue: designer C (lote 1) ∥ tester A del lote 2 → coder P-3. Panel con usuario y clave temporales (D-003, D-005) |
 | T-003 | Página de avance `_project/status.html` publicada en GitHub Pages | Media | Backlog | — | D-014: workflow `.github/workflows/status-page.yml` que publica solo ese archivo; colores de "Grafito" (D-007); se actualiza en cada cierre |

@@ -4,29 +4,29 @@
 > **Reglas del archivo:** gerencial, no acumulativo: se **reemplaza** en cada cierre (historial en git). Máx. **50 líneas**. Estructura fija: Última actualización · Dónde estamos · Última sesión · En curso · Próximos pasos (desde `tasks.md`) · Bloqueos / pendientes del usuario.
 
 ## Dónde estamos
-- **Fase actual:** slice 1 de 6, **VS-001** "Acortar y abrir un enlace" (walking skeleton): **preparación §2.5 terminada**. Siguiente etapa: tester, trabajo A del lote 1 (SMOKE-1), luego coder.
-- **Carpeta de la slice:** `C:\Users\USUARIO\Documents\PROYECTOS\SHORTAPP-VS-001`, rama `feature/VS-001-acortar-y-abrir` (solo local, aún sin subir; se sube al cerrar el lote 1).
+- **Fase actual:** slice 1 de 6, **VS-001** "Acortar y abrir un enlace" (walking skeleton): **lote 1 de 8 cerrado** (P-1 y P-2). Sigue el lote 2 (P-3: panel `/admin` protegido con usuario y clave).
+- **Carpeta de la slice:** `C:\Users\USUARIO\Documents\PROYECTOS\SHORTAPP-VS-001`, rama `feature/VS-001-acortar-y-abrir`, **subida a GitHub** (último commit `180a59c`).
 - **Producto:** ShortApp, acortador de enlaces personal en internet (panel privado, redirección pública). Roadmap de 6 slices en `_project/roadmap.md`.
 
 ## Última sesión (2026-12-07)
-- **`main` `8f5d037`:** llenados los `COMPLETAR AL DECIDIR:` ya decididos (AGENTS.md, playbook, engineering-proyecto, project-context + término `normalizedUrl`, roadmap regla 6, design-system, tdd-cycle) y las guardas de coder y tester, con 5 pruebas nuevas en `guards.test.mjs` (11/11 en verde). Se suma `npm test` a la guarda del coder.
-- **Rama, `f53d99c`:** `create-next-app@16.4.5` en `web/` (Next 16.4.5, React 19.3.0), `@types/node@^24` (D-016), `vitest@5.0.3`, `@playwright/test@1.64.1`, Chromium; `vitest.config.mts`, `playwright.config.ts`, scripts y `.gitignore` (`!.env.example`, resultados de Playwright). Auditoría: 0 vulnerabilidades. typecheck, lint, test y `playwright --list` en verde.
-- **Rama, `15a9727`:** pruebas de humo R-4 (portapapeles) y R-5 (caché de redirección) con control: ambas OK → TC-004 y TC-056 van sin plan B.
-- Repositorio público y minutos de Actions en 0 USD: verificados.
-- DT-001 (ESLint 9 sin soporte), D-016, lecciones L-007 a L-009.
+- Tester A lote 1: SMOKE-1 a 1366 y 320 px + capturas (solo locales); prueba de las pruebas 17/17 verificada por el Manager; rojo `7bd6ebb`.
+- Coder P-1 (`3424d1d`, 77 líneas vs ~95): `layout.tsx` (es-CO, título, `/styles.css`), `AppHeader.tsx`, `page.tsx`, `styles.css` con tokens de Grafito. Manager: borró restos de la plantilla y fijó `engines` Node 24.x (`4e4f0ef`).
+- P-2: `.github/workflows/ci.yml` (`6a3fb0c`). Rojo comprobado en rama temporal `ci-red-check` (ya borrada): primero falló por tipos → D-017 (`next typegen && tsc`); luego por SMOKE-1 como se esperaba. CI de la rama en verde (corrida 47825989809).
+- Vercel: proyecto `shortapp`, Root Directory `web`, Node 24.x, protección apagada (L-011). Previsualización revisada por el Manager (200, es-CO, ShortApp) y por el usuario en portátil (modo oscuro OK) y celular (sin desborde).
+- `web/AGENTS.md` en git (D-018). Lecciones L-010 a L-014.
 
 ## En curso
-- T-002 (VS-001): lote 1 sin empezar. Ningún pane abierto.
+- T-002 (VS-001): lote 1 cerrado; lote 2 sin empezar. Ningún pane abierto.
 
 ## Próximos pasos (desde tasks.md)
-1. Leer completo `orchestrator-playbook` y lanzar al **tester** (trabajo A, lote 1: SMOKE-1) con `--cwd` en la carpeta de la slice; mostrar antes el paquete de contexto al usuario.
-2. Commit en rojo `test(acceptance)` y lanzar al **coder** (lote 1, P-1 y P-2).
-3. En P-1: fijar `engines` con Node 24 y elegir Node 24 en Vercel (D-016); el usuario importa el repo en Vercel.
+1. Lanzar en paralelo: **designer, trabajo C** con las capturas de `evidence/capturas/lote-1/` (cabecera del inicio) y **tester, trabajo A del lote 2** (`admin-access.spec.ts`, P-3).
+2. Antes del coder del lote 2: el usuario elige usuario y clave temporales y los pone en Vercel (`ADMIN_USER`, `ADMIN_KEY`) y en `web/.env.local` (sin dictarlos en el chat).
+3. Commit en rojo `test(acceptance)` y lanzar al **coder** (lote 2, P-3); cierre con búsqueda de secretos §7.2.
 4. Crear `_project/status.html` y publicarla en GitHub Pages (T-003, D-014).
 
 ## Bloqueos / pendientes del usuario
-- Lote 1: importar el repositorio en Vercel (Root Directory = `web`, Node 24) y apagar Deployment Protection en previews.
-- Lote 2: elegir usuario y clave temporales y ponerlos en Vercel y `web/.env.local` (sin dictarlos en el chat).
+- Lote 2: elegir usuario y clave temporales y ponerlos en Vercel y `web/.env.local`.
 - Lote 4: crear cuenta Neon Free, proyecto `shortapp` y ramas `preview` y `dev`.
 - Bordes que esperan: caracteres invisibles (VS-005); rutas de varios segmentos `/a/b` (VS-006, para el architect).
 - Marcadores aún sin decidir: base de pruebas de los breakers, herramientas del reviewer y del security (duplicación, código sin uso, detector de secretos, mutación) y capturas del informe final.
+- Nota: el despliegue de producción de `main` en Vercel queda vacío hasta fusionar VS-001 (esperado).
