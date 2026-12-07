@@ -6,28 +6,21 @@ model: sonnet
 color: orange
 skills:
   - project-context
-# COMPLETAR AL DECIDIR: en los hooks, cambiar <codigo> por la carpeta del código, <pruebas-aceptacion> por la
-# carpeta de sus pruebas, <config-pruebas> por los archivos que sí puede leer (manifiesto de dependencias,
-# configuración de las herramientas de prueba, carpetas de resultados, archivo de variables de ejemplo; un
-# argumento "+ruta" por cada uno)
-# y <comandos-de-pruebas> por los prefijos de los comandos de pruebas y el de la revisión estática (tipos y lint), con
-# prohibidas las opciones que escriben archivos, cargan configuración o código, o cambian de proyecto (p. ej. "!--fix" "!-o"
-# "!--output-file" "!-c" "!--config" "!--cache" "!-f" "!--format" "!--prefix"), y una prueba en guards.test.mjs que lea su definición real (agentGuardArgs).
-# Mientras siga <codigo>, la guarda de lectura NO oculta el código: el tester se detiene (sección 1).
+# Guardas de ShortApp (D-008, plan VS-001 §2.6): oculta web/src; sus pruebas en web/tests/acceptance.
 hooks:
   PreToolUse:
     - matcher: "Write|Edit|NotebookEdit"
       hooks:
         - type: command
-          command: node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-write-zone.mjs" "<pruebas-aceptacion>" "_project/slices/*/evidence" "_project/slices/*/reports/tester.md"
+          command: node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-write-zone.mjs" "web/tests/acceptance" "_project/slices/*/evidence" "_project/slices/*/reports/tester.md"
     - matcher: "Read|Grep"
       hooks:
         - type: command
-          command: node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-read-zone.mjs" "<codigo>" "+<pruebas-aceptacion>" "+<config-pruebas>"
+          command: node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-read-zone.mjs" "web/src" "+web/tests/acceptance" "+web/package.json" "+web/vitest.config.mts" "+web/playwright.config.ts" "+web/.env.example" "+web/test-results" "+web/playwright-report"
     - matcher: "Bash|PowerShell"
       hooks:
         - type: command
-          command: node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-bash-allowlist.mjs" "<comandos-de-pruebas>" "cd <codigo>" "npx ctx7@latest" "npx -y ctx7@latest" "git status" "git log --oneline" "git branch --show-current"
+          command: node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-bash-allowlist.mjs" "npx vitest run" "npx playwright test" "npx tsc --noEmit" "npx eslint tests" "cd web" "!--fix" "!-o" "!--output-file" "!-c" "!--config" "!--cache" "!-f" "!--format" "!--prefix" "!--update-snapshots" "!-u" "npx ctx7@latest" "npx -y ctx7@latest" "git status" "git log --oneline" "git branch --show-current"
 ---
 
 # Tester — prueba de forma INDEPENDIENTE, desde la especificación

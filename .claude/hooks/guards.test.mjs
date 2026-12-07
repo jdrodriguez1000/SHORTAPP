@@ -82,6 +82,85 @@ test("bash allowlist: allows a listed prefix, blocks others, chaining and forbid
   assert.match(option.stderr, /prohibida/);
 });
 
+// ShortApp (D-008, D-015, plan VS-001 §2.6): the code lives in web/, the tester's tests in web/tests/acceptance.
+test("coder guard (real definition): writes in web/ but not in acceptance tests nor secrets files", () => {
+  const zones = agentGuardArgs("coder", "guard-write-zone.mjs");
+  assert.equal(run("guard-write-zone.mjs", zones, write("web/src/server/links/create-link.ts")).code, 0);
+  assert.equal(run("guard-write-zone.mjs", zones, write("_project/slices/VS-001/reports/coder.md")).code, 0);
+  assert.equal(run("guard-write-zone.mjs", zones, write("web/tests/acceptance/e2e/a.spec.ts")).code, 2);
+  assert.equal(run("guard-write-zone.mjs", zones, write("web/.env.local")).code, 2);
+  assert.equal(run("guard-write-zone.mjs", zones, write("AGENTS.md")).code, 2);
+  assert.equal(run("guard-write-zone.mjs", zones, write(".github/workflows/ci.yml")).code, 2);
+});
+
+test("coder guard (real definition): everyday commands pass, npm install does not (D-015)", () => {
+  const rules = agentGuardArgs("coder", "guard-bash-allowlist.mjs");
+  for (const ok of [
+    "cd web",
+    "npm ci",
+    "npm run lint",
+    "npm run typecheck",
+    "npm test",
+    "npx vitest run src/server/links/short-code.test.ts",
+    "npx playwright test tests/acceptance/e2e/admin.spec.ts",
+    "npx drizzle-kit generate --name=create_links",
+    "git commit -m \"feat(P-6): crea el enlace\"",
+  ]) {
+    assert.equal(run("guard-bash-allowlist.mjs", rules, bash(ok)).code, 0, ok);
+  }
+  for (const no of ["npm install zod", "npm i zod", "npx drizzle-kit push", "git push", "cd web && npm install"]) {
+    assert.equal(run("guard-bash-allowlist.mjs", rules, bash(no)).code, 2, no);
+  }
+});
+
+test("tester guard (real definition): hides web/src, shows its tests and test config", () => {
+  const zones = agentGuardArgs("tester", "guard-read-zone.mjs");
+  assert.equal(run("guard-read-zone.mjs", zones, read("web/src/server/links/create-link.ts")).code, 2);
+  assert.equal(run("guard-read-zone.mjs", zones, search("web")).code, 2);
+  for (const ok of [
+    "web/tests/acceptance/e2e/a.spec.ts",
+    "web/package.json",
+    "web/vitest.config.mts",
+    "web/playwright.config.ts",
+    "web/.env.example",
+    "_project/slices/VS-001/plan.md",
+  ]) {
+    assert.equal(run("guard-read-zone.mjs", zones, read(ok)).code, 0, ok);
+  }
+});
+
+test("tester guard (real definition): writes only its tests, evidence and report", () => {
+  const zones = agentGuardArgs("tester", "guard-write-zone.mjs");
+  assert.equal(run("guard-write-zone.mjs", zones, write("web/tests/acceptance/e2e/a.spec.ts")).code, 0);
+  assert.equal(run("guard-write-zone.mjs", zones, write("_project/slices/VS-001/evidence/lote-1.md")).code, 0);
+  assert.equal(run("guard-write-zone.mjs", zones, write("_project/slices/VS-001/reports/tester.md")).code, 0);
+  assert.equal(run("guard-write-zone.mjs", zones, write("web/src/app/page.tsx")).code, 2);
+});
+
+test("tester guard (real definition): runs tests, blocks options that write or load config", () => {
+  const rules = agentGuardArgs("tester", "guard-bash-allowlist.mjs");
+  for (const ok of [
+    "cd web",
+    "npx vitest run tests/acceptance/integration/create-link.test.ts",
+    "npx playwright test tests/acceptance/e2e/admin.spec.ts",
+    "npx tsc --noEmit",
+    "npx eslint tests",
+    "git log --oneline",
+  ]) {
+    assert.equal(run("guard-bash-allowlist.mjs", rules, bash(ok)).code, 0, ok);
+  }
+  for (const no of [
+    "npx eslint tests --fix",
+    "npx vitest run --config other.mts",
+    "npx playwright test --update-snapshots",
+    "npx playwright test -c other.ts",
+    "npm run dev",
+    "cat web/src/app/page.tsx",
+  ]) {
+    assert.equal(run("guard-bash-allowlist.mjs", rules, bash(no)).code, 2, no);
+  }
+});
+
 test("every guard fails closed on unreadable input", () => {
   for (const hook of ["guard-write-zone.mjs", "guard-read-zone.mjs", "guard-bash-allowlist.mjs"]) {
     assert.equal(run(hook, ["src"], "esto no es JSON").code, 2, hook);

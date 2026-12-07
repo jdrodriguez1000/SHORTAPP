@@ -24,6 +24,7 @@ Usa **siempre** estos nombres en código, tablas, rutas y pruebas. Si necesitas 
 | Enlace | `link` | Registro con dirección larga, código corto y descripción; tabla `links` |
 | Dirección larga | `longUrl` | Dirección web original (`http`/`https`); editable y única entre todos los enlaces |
 | Código corto | `shortCode` | Identificador aleatorio que genera la app; nunca se edita ni se reutiliza |
+| Dirección normalizada | `normalizedUrl` | Versión de la dirección larga con la que se compara para no repetirla (C-015); columna `normalized_url` con índice único; no se muestra en pantalla |
 | Dirección corta | `shortUrl` | Dominio de la app + `/` + código corto; se calcula, no se guarda aparte |
 | Descripción | `description` | Texto corto obligatorio para encontrar el enlace; editable |
 | Activo / Inhabilitado | `isActive` | Estado del enlace; inhabilitar no borra, oculta del listado y la redirección muestra "Enlace inhabilitado" |
@@ -41,8 +42,8 @@ Usa **siempre** estos nombres en código, tablas, rutas y pruebas. Si necesitas 
 
 ## 3. Reglas técnicas (duras, en `_persistence/constraints.md` → Técnicas)
 - **Idioma del código:** inglés en el código (archivos, variables, tablas, rutas, pruebas); español de Colombia solo en el texto que ve el usuario.
-- **Stack:** COMPLETAR AL DECIDIR: lenguaje, framework, base de datos, autenticación, estilos, alojamiento y repositorio. Carpeta del código: COMPLETAR AL DECIDIR.
-- **Pruebas:** COMPLETAR AL DECIDIR: herramienta de unitarias e integración, de punta a punta (E2E) y de CI, y los comandos para correrlas (revisión estática, unitarias, E2E de un archivo). Al decidirlos, se copian también a las guardas del coder y del tester (`.claude/agents/`).
+- **Stack:** TypeScript con **Next.js 16.4.5** (React y servidor Node.js en un solo proyecto, App Router; D-008); **PostgreSQL en Neon Free** con ramas `main` (producción), `preview` y `dev`, acceso con **Drizzle ORM + drizzle-kit** y el controlador `pg`; migraciones automáticas en cada despliegue con `vercel-build` (D-009); autenticación: **usuario y clave temporales** por autenticación básica en VS-001 (D-003, D-005), código por correo desde VS-002; estilos: **CSS propio** en `web/public/styles.css` con los tokens de "Grafito", sin librería (D-011); alojamiento en **Vercel** (Root Directory `web`); repositorio en GitHub (D-001). **Carpeta del proyecto:** `web/`. **Código de la app:** `web/src/` + `web/public/styles.css`. Pruebas de aceptación del tester: `web/tests/acceptance/` (`integration/` y `e2e/`).
+- **Pruebas:** **Vitest 5** + **PGlite** (PostgreSQL en memoria, con las mismas migraciones) para unitarias e integración; **Playwright 1.64** para E2E en un solo dispositivo, Chromium de escritorio 1366 × 768; CI en **GitHub Actions** con PostgreSQL 17 (D-010). Comandos, todos dentro de `web/`: revisión estática `npm run lint` y `npm run typecheck` · unitarias e integración `npm test` (un archivo: `npx vitest run <ruta>`) · E2E `npm run test:e2e` (un archivo: `npx playwright test <ruta>`) · migración nueva `npx drizzle-kit generate --name=<etiqueta>` · aplicar migraciones `npm run db:migrate` · servidor local `npm run dev`. Están copiados en las guardas del coder y del tester (`.claude/agents/`). Las dependencias nuevas las decide el usuario y las instala el Manager; el coder solo corre `npm ci` (D-015).
 - Reglas duras del dominio y técnicas: en `_persistence/constraints.md` (dirección larga única y válida, código corto inmutable, sin borrado, un solo correo autorizado, fechas en UTC, secretos fuera del código).
 - Antes de usar una librería, verifica su **documentación vigente**, sin datos sensibles en la consulta.
 

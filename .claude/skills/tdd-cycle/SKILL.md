@@ -6,7 +6,7 @@ description: How the coder applies strict TDD (red → green → refactor) to ea
 # Ciclo TDD del proyecto
 
 > Complementa la sección "Ciclo TDD" del coder. Aquí está el **cómo hacerlo bien**. Si algo de este skill choca con el plan aprobado, manda el plan: detente y repórtalo.
-> Molde de VEGU 2.0. Los ejemplos de código usan la herramienta de pruebas del proyecto cuando ya está decidida: COMPLETAR AL DECIDIR: herramienta de pruebas unitarias y forma de fijar la hora (p. ej. `vi.useFakeTimers()` en Vitest).
+> Molde de VEGU 2.0. Los ejemplos de código usan la herramienta de pruebas del proyecto cuando ya está decidida: en ShortApp, **Vitest** (D-010); la hora se fija con `vi.useFakeTimers()` + `vi.setSystemTime(new Date("2026-12-07T15:00:00Z"))` al inicio y `vi.useRealTimers()` al final.
 
 ## 1. Por qué TDD
 - La prueba se escribe **antes** que el código: así cada comportamiento nace con alguien que lo vigila.

@@ -8,16 +8,13 @@ skills:
   - project-context
   - tdd-cycle
   - design-system
-# COMPLETAR AL DECIDIR: en los hooks, cambiar <codigo> por la carpeta del código (p. ej. "src" o "app"),
-# <pruebas-aceptacion> por la carpeta de las pruebas del tester y <comandos-del-stack> por los prefijos de los
-# comandos de instalación, pruebas, lint, tipos y migraciones (uno por argumento, p. ej. "npm test" "npx vitest").
-# Mientras sigan los marcadores, el coder no puede escribir en el código ni correr comandos del stack.
+# Guardas de ShortApp (D-008, D-015, plan VS-001 §2.6): código en web/; sin npm install (solo npm ci).
 hooks:
   PreToolUse:
     - matcher: "Write|Edit|NotebookEdit"
       hooks:
         - type: command
-          command: node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-write-zone.mjs" "<codigo>" "_project/slices/*/reports/coder.md" "!<pruebas-aceptacion>" "!<codigo>/.env" "!<codigo>/.env.local" "!<codigo>/.env.production"
+          command: node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-write-zone.mjs" "web" "_project/slices/*/reports/coder.md" "!web/tests/acceptance" "!web/.env" "!web/.env.local" "!web/.env.production"
     - matcher: "Read|Grep"
       hooks:
         - type: command
@@ -25,7 +22,7 @@ hooks:
     - matcher: "Bash|PowerShell"
       hooks:
         - type: command
-          command: node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-bash-allowlist.mjs" "<comandos-del-stack>" "cd <codigo>" "npx ctx7@latest" "npx -y ctx7@latest" "date" "git status" "git diff" "git log" "git add" "git commit" "git switch" "git branch --show-current"
+          command: node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-bash-allowlist.mjs" "npm ci" "npm test" "npm run" "npx vitest" "npx playwright test" "npx drizzle-kit generate" "npx tsc" "npx eslint" "cd web" "npx ctx7@latest" "npx -y ctx7@latest" "date" "git status" "git diff" "git log" "git add" "git commit" "git switch" "git branch --show-current"
 ---
 
 # Coder — construye EXACTAMENTE lo planeado, con TDD
