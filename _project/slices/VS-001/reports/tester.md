@@ -162,3 +162,114 @@ Implementaciones equivocadas creíbles y la aserción que atrapa cada una:
 - TC-006: comparar con `toLowerCase`, con `startsWith`, con `split(":")[1]`, revisar solo la clave o lanzar con un base64 inválido: cada uno con la prueba nombrada en el punto 9. El esquema comparado con `startsWith("Basic ")` exacto: lo atrapan las pruebas `basic`/`BASIC`. Un panel sin sección o con otro texto de apoyo: `expectPanel`.
 
 STATUS: DONE
+
+# Lote 3 - trabajo A - VS-001
+**Fecha:** 2026-12-07
+
+## Resumen
+Escribí las pruebas de P-4 en `web/tests/acceptance/e2e/shorten-form.spec.ts`: 14 pruebas E2E. Cubren TC-040, el estado 3, los textos exactos de §6.1, los atributos de §5.5, Enter en "Dirección larga" (4 variantes) y las medidas en 5 anchos. Las comprobaciones viven en `shorten-form-checks.ts`, para probarlas contra una referencia. También dejé listo `admin-access-later.spec.ts` (TC-006 con formulario) sin cambiar lo que prueba, y escribí el archivo de capturas del estado 3 (`shorten-form.captures.spec.ts`).
+
+Resultado de la corrida: 15 de 16 pruebas están en rojo por la razón correcta. No existe `shorten-form`, ni `long-url-input`, ni el título de la pestaña del panel. La prueba que pasa está justificada: TC-006 con clave distinta, que vigila algo que ya existe desde P-3. Ninguna prueba depende de P-5 o de pasos posteriores, así que este lote no tiene archivo `*-later` nuevo. Quedan 2 archivos temporales que debe borrar el Manager (ver Preguntas).
+
+## Cobertura
+| Caso | Prueba (archivo) | Tipo | Restricción | Resultado (razón del rojo) |
+|---|---|---|---|---|
+| TC-040 | `TC-040 — el formulario no tiene campo para el código corto: exactamente dos campos de texto, long-url-input y description-input` (`shorten-form.spec.ts`) | E2E 1366 | C-003 (CA-14) | 🔴 `formulario visible (plan §5.5)`: no existe `shorten-form` |
+| TC-040 (en cada ancho) | Las 5 pruebas de `anchos` repiten `expectOnlyTwoTextFields` | E2E 1366/1024/640/639/320 | C-003 | 🔴 `formulario visible`: no existe `shorten-form` |
+| Estado 3 | `estado 3 — al entrar al panel los dos campos están vacíos, sin errores, sin aviso ni resultado, y el foco está en Dirección larga` | E2E | — | 🔴 `foco inicial en Dirección larga`: no existe `long-url-input` |
+| Estado 3 | `estado 3 — al recargar el panel vuelve al estado vacío con el foco en Dirección larga` | E2E | — | 🔴 la misma razón |
+| Textos §6.1 | `textos exactos del formulario y título de la pestaña (plan §6.1)` | E2E | — | 🔴 `título de la pestaña = Acortar un enlace · ShortApp`: el título de P-3 es otro |
+| Atributos §5.5 | `atributos del formulario, de los campos y del botón (plan §5.5) …` | E2E | — | 🔴 `atributos de §5.5`: todos `null`, porque no hay formulario |
+| Transición F-001 §5.6 | `Enter en Dirección larga {con los dos campos vacíos · con una dirección válida y la descripción vacía · con los dos campos llenos y válidos · con una dirección inválida}: no sale ninguna petición a /api/links y el foco pasa a description-input` (4) | E2E | — | 🔴 `existe Dirección larga (plan §5.5)`: no existe `long-url-input` |
+| Anchos F-001 §5.5 y design-system §1 | `a {1366,1024,640,639,320} px el formulario cabe sin desplazamiento horizontal, con la tarjeta, los campos y Acortar según su tramo` (5) | E2E | — | 🔴 `formulario visible`: no existe |
+| TC-006 (parte P-4) | `admin-access-later.spec.ts` → `con el usuario y la clave configurados se ve el formulario …` | E2E | C-012, D-003 | 🔴 `formulario visible (CA-1)`: no existe `shorten-form` |
+| TC-006 (parte P-4) | `admin-access-later.spec.ts` → `con una clave distinta no aparece el formulario aunque ya exista en el panel` | E2E | C-012 | 🟢 Pasa, y es lo correcto: el 401 existe desde P-3. Vigila que el formulario de P-4 no se muestre sin la clave |
+| Capturas | `shorten-form.captures.spec.ts`: estado 3 × 4 anchos × 2 modos = 8 | Capturas | — | 8 saltadas (sin `CAPTURES=1`) |
+
+Origen de cada aserción:
+- Identificadores, `id`, `name` y atributos (`type="text"`, `inputmode="url"`, `autocomplete="off"`, `autocapitalize="none"`, `spellcheck="false"`, `enterkeyhint` next/go, sin `maxlength`, `novalidate`, botón `type="submit"` sin `disabled`): plan §5.5 y F-001 §5.1.
+- Estado 3: F-001 §5.2. Sin `aria-invalid` y con `aria-describedby` solo con la ayuda: plan §5.5. Sin `long-url-error`, `description-error`, `duplicate-alert`, `general-error-alert`, `short-url-result` ni `role="alert"`, y el botón sin `aria-busy`: plan §5.5.
+- Textos: plan §6.1. Etiqueta asociada a su campo (nombre accesible exacto): F-001 §5.1 ("etiqueta → campo").
+- Enter: plan §5.5 y F-001 §5.6. Se comprueba que no sale ninguna petición a `/api/links`, ningún POST ni ninguna navegación, que la dirección de la página no cambia y que los campos conservan lo escrito. Los dos últimos puntos vienen de "no envía" y de F-001 §5.2 ("los campos conservan lo escrito").
+- Medidas, con los valores de design-system y de la maqueta aprobada (`.card`, `.input`, `.btn`, `.actions`, `@container (max-width: 639px)`, que el plan traduce a `@media (max-width: 639px)`):
+  - Card con relleno de 24 px, o de 16 px por debajo de 640, y esquinas de 8 px.
+  - Campos y botón de 44 px de alto como mínimo; letra de los campos de 16 px.
+  - Columna centrada de 640 px como máximo.
+  - **Acortar** con su ancho natural y a la izquierda desde 640; a todo el ancho por debajo de 640.
+  - Sin desplazamiento horizontal.
+
+## Resultados de la ejecución
+- Pruebas del coder: no aplica (trabajo A).
+- Pruebas del tester: 1 en verde (justificada) / 15 en rojo, todas por la razón correcta. Capturas: 8 saltadas.
+- Regresión: la CI (la verifica el Manager).
+- Evidencia: ninguna guardada, porque todavía no hay verde.
+
+**Comando de las capturas** (PowerShell, cuando el lote esté en verde; antes, detener `npm run dev` en el puerto 3000):
+```
+cd web
+npm run build
+$env:CI="true"; $env:CAPTURES="1"; npx playwright test tests/acceptance/e2e/shorten-form.captures.spec.ts; Remove-Item Env:CI, Env:CAPTURES
+```
+Salida: `_project/slices/VS-001/evidence/capturas/lote-3/estado-3-vacio-{1366,1024,640,320}-{claro,oscuro}.png` (8 archivos).
+
+## Fallos
+| # | Caso | Clasificación | Cómo reproducirlo | Evidencia |
+|---|---|---|---|---|
+| — | Ninguno (los rojos son los esperados antes del código) | — | — | — |
+
+## Preguntas para el usuario o el Manager
+- **Borrar 2 archivos temporales** antes del commit `test(acceptance)` (mi guarda no me deja borrar): `web/tests/acceptance/e2e/zz-reference.temp.spec.ts` y `zz-reporter.temp.ts`. Si se colaran en un commit, el primero no rompe la CI, porque se salta sin `--timeout=41000` (comprobado: 80 skipped). Para repetir el punto 9 antes de borrarlos: `cd web` y luego `npx playwright test tests/acceptance/e2e/zz-reference.temp.spec.ts --timeout=41000 --reporter=./tests/acceptance/e2e/zz-reporter.temp.ts` → 80 passed. Después, la búsqueda de `zz-` y de `TEMPORAL DEL TESTER` en `web/tests` debe dar 0.
+- **D-019 no está en `_persistence/decisions.md` de esta rama** (el último ID es D-015). Tomé los anchos de las capturas (1366, 1024, 640 y 320, en claro y oscuro) del paquete del Manager. Hay que registrarla, si todavía no se hizo.
+- **`admin-access-later.spec.ts`:** ya está activo en este lote. Solo cambié el comentario de cabecera y tomé el título de la pestaña de la constante compartida `PANEL_TAB_TITLE`. El valor es el mismo, `Acortar un enlace · ShortApp`, armado con U+00B7. **Recomiendo** renombrarlo a `admin-access-form.spec.ts` con `git mv` en el commit en rojo, porque "later" ya no describe lo que es. Mi guarda no puede mover archivos.
+- **Dos grupos que van más allá de la lista literal de P-4:**
+  - Los **atributos** (§5.5): P-4 los pide en "Archivos", pero no en "Prueba que va primero".
+  - Las **medidas en 5 anchos**: vienen de F-001 §5.5, design-system §1 y la maqueta aprobada. Incluyen el borde 639 / 640 del corte `@media (max-width: 639px)` del plan.
+
+  **Recomiendo dejarlos.** Los atributos son el contrato del teclado del celular, y las medidas son las reglas de estilo que pide el punto 9 de mi lista. Si no se quieren, se borran la prueba `atributos …` y el bloque `anchos`.
+- **Riesgo de la hidratación en Enter:** antes de pulsar Enter, la prueba espera `networkidle`, para que React ya tenga su manejador. Si en la CI apareciera un rojo esporádico con la navegación a `/admin?longUrl=…`, sería este caso y no un defecto (lo reporto en el trabajo B).
+- **Para el lote 6 (P-7):** "Enter en Descripción envía igual que Acortar" (F-001 §5.1) es un verbo propio que el plan agrupa en el estado 4. Propongo darle su propia prueba en `shorten.spec.ts`.
+
+## Fallo sin explicar
+Ninguno.
+
+## Lecciones propuestas
+- Las herramientas Write y Edit convierten los escapes `"·"` de TypeScript en el carácter real. Para que un carácter especial quede visible como código en la prueba, se usa `String.fromCharCode(0x00b7)`, y se comprueba con una búsqueda de `fromCharCode` y de `\\u`. — Categoría Herramienta. Las autorrevisiones de los lotes 1 y 2 decían "escapes" y el archivo tenía el carácter real (correcto, pero no era lo que se afirmaba).
+- Los locators CSS de Playwright entran en el shadow DOM, donde viven las herramientas de desarrollo de Next.js y `next-route-announcer` (con `role="alert"`). Para contar elementos de la página ("exactamente dos campos", "sin `role=alert`"), se usa `document.querySelectorAll` dentro de `page.evaluate`. — Categoría Herramienta.
+- Para probar que una tecla "no envía nada", se registran las peticiones y se cierra la ventana con una petición centinela (`fetch("/styles.css?enter-sentinel=1")`): toda petición previa llega antes que la centinela. No hace falta esperar un tiempo fijo. — Categoría Herramienta.
+- Antes de contar un daño, hay que comprobar que de verdad actúa: un daño "sin manejador de keydown" que pasaba el manejador a `keyup` seguía moviendo el foco, y la prueba quedaba en verde. — Categoría Herramienta.
+
+## Autorrevisión
+**Trabajo A — Rondas:** 2 · **Ronda 1:** 3 ❌ →
+- (a) El daño "Enter sin manejador" no actuaba (keyup hacía lo mismo). Lo cambié por un evento inexistente y lo vi en rojo.
+- (b) El conteo de campos usaba locators que entran en el shadow DOM (riesgo con las herramientas de desarrollo de Next). Lo pasé a `document.querySelectorAll` y agregué el daño "campos en otro orden".
+- (c) Los escapes `\u` se habían convertido en el carácter real. Los pasé a `String.fromCharCode`.
+
+**Ronda 2:** 1 ❌ (punto 9: borrar los temporales), que depende del Manager y está en Preguntas.
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | TC con su prueba | ✅ | La búsqueda de `TC-040` da la prueba propia y las 5 de anchos. TC-006 (parte P-4) está en `admin-access-later.spec.ts`. La restricción dura C-003 tiene su prueba (TC-040); C-012 está en el archivo later |
+| 2 | Solo pruebas del lote | ✅ | `shorten-form.spec.ts`, `shorten-form-checks.ts`, `shorten-form.captures.spec.ts`, `admin-access-later.spec.ts` y 2 temporales. Ninguna prueba envía el formulario, ni usa `/api/links` salvo para afirmar que no se llama, ni depende de P-5 o pasos posteriores. No hay archivo `*-later` nuevo |
+| 3 | Aserciones apoyadas en el contrato | ✅ | Origen de cada una en "Cobertura". No afirmo lo que hace el envío en P-4 ("no hace nada"), porque P-7 lo cambia |
+| 4 | Textos exactos sin invisibles | ✅ | Las etiquetas y el título se arman con `String.fromCharCode(0x00b7)` y `(0x00f3)`; la búsqueda de `fromCharCode` da las líneas 12 y 13 de `shorten-form-checks.ts`. La búsqueda de U+00A0, U+200B a U+200D, U+FEFF, U+2009 y U+202F en `web/tests/acceptance` da 0 resultados |
+| 5 | Rechazos con mensaje exacto y nada guardado | ✅ (no aplica) | El lote no tiene pruebas de rechazo nuevas; el rechazo de TC-006 usa `expectAccessDenied` del lote 2, con los textos y encabezados exactos. P-4 no guarda datos |
+| 6 | Bordes con valores límite | ✅ | Anchos: 320 (mínimo), 639 (último de celular), 640 (primero de intermedio), 1024 y 1366. Enter con los dos campos vacíos, con la descripción vacía, con los dos llenos y con una dirección inválida. Recarga del estado 3. Lo indefinido no se prueba: Shift+Enter y Enter durante la hidratación. No hay pruebas viejas reescritas (el archivo later solo cambió su comentario y el origen de la constante, que tiene el mismo valor) |
+| 7 | Rojo por la razón correcta | ✅ | Reporter propio (temporal), en la ronda 2: TC-040 y los anchos fallan en `formulario visible`; el estado 3 en `foco inicial en Dirección larga` (no existe el campo); los textos en `título de la pestaña`; los atributos en `atributos de §5.5`; Enter en `existe Dirección larga`; el archivo later en `formulario visible (CA-1)`. `expectPanel` pasó antes en todas, así que no es un error de servidor ni de acceso. Las aserciones posteriores se vieron en rojo con los daños del punto 9 |
+| 8 | Ninguna pasa antes del código | ✅ | 15 de 16 en rojo. La que pasa (TC-006 con clave distinta) está justificada: protege el 401 de P-3 |
+| 9 | Prueba de las pruebas | ❌ (lo cierra el Manager) | La referencia se escribió solo con §5.5, §6.1, design-system y la maqueta, se sirvió con `page.route` y se eligió con `--timeout=41000`: 12 de 12 en verde (TC-040, estado 3, textos, atributos, 3 Enter y 5 anchos). Los 68 daños se vieron en rojo, cada uno con su razón comprobada por regex, y cada uno verificó antes que cambia la página. La lista: campo `shortCode`, textarea, contenteditable, `shortCode` oculto, campo fuera del form, sin testid, otro orden; valor en cada campo, error visible, `aria-invalid` true y false, `describedby` con error y ausente, aviso, error general, resultado, `role=alert`, `aria-busy`; foco en Descripción y sin foco; título con guion, etiquetas sin tilde, etiqueta no asociada o asociada a otro, ayuda 1 distinta, otro id u oculta, ayuda 2 con punto o con otro id, botón "Acortar enlace", dos botones; `maxlength` en cada campo, `type=url`, sin `inputmode`, `autocomplete` on, `autocapitalize` off, `spellcheck` true, `enterkeyhint` cambiados, `name` distinto, sin `novalidate`, botón `disabled`, `type=button`; Enter sin manejador, POST a `/api/links`, POST a `/admin`, cambio de hash, vacía un campo o el otro, foco al botón, envío nativo, sin `preventDefault` con el envío de P-7; relleno 24 en celular y 16 en portátil, esquinas 6, letra 14, campos y botón de 40, botón a todo el ancho en portátil y natural en celular, corte en 600 y en 640, botón centrado, columna de 748, columna a la izquierda, desborde a 320. Corrida: **80 passed**. Los 2 temporales los borra el Manager |
+| 10 | Medidas | ✅ | No comparan con medidas que dependan de la letra, salvo "Acortar más angosto que la tarjeta" (en la referencia, unos 100 px frente a 542: margen amplio). Los valores fijos (relleno, esquinas, letra) se leen en un solo `evaluate` y se comparan una vez. Tolerancia de 0,5 px (subpíxeles) para la alineación, el ancho completo y el centrado; en la referencia, las diferencias medidas fueron 0. Los mínimos de 44 px y "sin desborde" son enteros ≤. No hay transiciones con tiempo |
+| 11 | Variantes y verbos | ✅ | Enter "no envía" y "pasa el foco": cada uno con su aserción, y 4 variantes de contenido. "Sin errores, sin aviso y sin resultado" (estado 3): cada uno con su conteo. Tramos portátil, intermedio y celular, con sus dos bordes 639 y 640. Capturas: 4 anchos × 2 modos, cada una en su propia prueba |
+| 12 | Capturas de todos los estados | ✅ | P-4 construye un solo estado del diseño, el 3. Hay 8 capturas. Cada prueba fija su tamaño, su `colorScheme`, sus credenciales, `scrollTo(0,0)` y el foco explícito en "Dirección larga" (el estado 3 lo pide), comprobado con `toBeFocused`, sin preparación compartida. Además, exige la app compilada (`nextjs-portal` = 0) |
+| 13 | Tipos y lint | ✅ | `npx tsc --noEmit` y `npx eslint tests` (en `web/`), sin salida en la ronda 2 |
+| 14 | Prueba del coder | ✅ | Sí, siguiendo §3 P-4, §5.5 y §6.1. Las medidas coinciden con la maqueta aprobada (`.card` 24/16, `.input` y `.btn` con `min-height` de 44, `.actions` flex a la izquierda, `.btn-block-mobile` al 100 % por debajo de 640, `.app-main` de 640 centrada). Nada de lo afirmado lo cambia un paso posterior: P-7 agrega envío, errores y resultado, pero no cambia el estado 3, los atributos, Enter en "Dirección larga" ni los dos campos. Las aserciones de "sin X" solo se hacen en el estado 3 |
+| 15 | Prueba del saboteador | ✅ | Ver la lista de abajo |
+
+Implementaciones equivocadas creíbles y la aserción que atrapa cada una:
+- **TC-040:** el coder deja un `<input name="shortCode">` "para el futuro" o uno oculto con ese nombre: lo atrapan "exactamente dos campos" y "sin control de código corto".
+- **Estado 3:** pone `autoFocus` en "Descripción", no pone ninguno o deja `aria-invalid="false"` o un `role="alert"` vacío reservado para errores: lo atrapan `foco inicial` y `estado 3: sin errores`.
+- **Textos:** el título de la pestaña con "-" o "|", las etiquetas sin tilde o un `<label>` sin `htmlFor`: lo atrapan `título de la pestaña`, `etiqueta del campo` y `se llama por su etiqueta`.
+- **Atributos:** `maxLength={2048}` "por seguridad", `type="url"` (la validación del navegador) o `disabled` en el botón: lo atrapa `atributos de §5.5`.
+- **Enter:** `onKeyDown` que mueve el foco sin `preventDefault`, de modo que en P-7 el envío implícito sale: lo atrapa `no envía nada` (daño "sin preventDefault con el envío de P-7"). Un `onKeyUp`, o no hacer nada: lo atrapa `pasa el foco a Descripción`.
+- **Medidas:** el corte en `max-width: 640px` o en 600, el botón `width: 100%` siempre o la tarjeta con relleno fijo: lo atrapan las pruebas de 640, 639, 1366 y 320.
+
+STATUS: DONE
