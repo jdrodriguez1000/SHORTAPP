@@ -127,3 +127,69 @@ Ninguno.
 | 15 | Prueba del usuario | ✅ | Sección "Explicación para el usuario" |
 
 STATUS: DONE
+
+# Lote 3 - VS-001
+**Fecha:** 2026-12-07 · **Rama:** feature/VS-001-acortar-y-abrir
+
+## Pasos construidos
+| Paso | Commits (test → feat → refactor) | Casos de prueba cubiertos | Razón del rojo |
+|---|---|---|---|
+| P-4 | `608c13f` test(acceptance) del tester → `d630c10` feat(P-4) · sin refactor (no había nada que limpiar) | TC-040, estado 3 (al entrar y al recargar), textos exactos de §6.1 y título de la pestaña, atributos de §5.5, Enter en "Dirección larga" (4 variantes), anchos 1366/1024/640/639/320 px, y TC-006 con formulario (`admin-access-form.spec.ts`) | Corrí los dos archivos antes de editar: 15 de 16 fallaban con `expect(locator).toBeVisible() failed` · `Locator: getByTestId('shorten-form')` (o `long-url-input`) · `Error: element(s) not found`. Es la razón que anuncia el plan §3 P-4 (el panel de P-3 solo tenía título y texto de apoyo). La que pasaba era "con una clave distinta no aparece el formulario": vigila que el 401 se mantenga, así que pasar antes del código es lo correcto |
+
+No escribí ninguna E2E propia: el rojo es la prueba de aceptación del tester (convención del plan §3).
+
+## Explicación para el usuario
+### P-4 — Formulario para acortar
+- **`web/src/ui/ShortenForm.tsx`** es el formulario del panel. Lleva `"use client"` porque necesita correr en el navegador: tiene que reaccionar a las teclas. Tiene dos campos, "Dirección larga" y "Descripción", y el botón **Acortar**. No hay ningún campo para el código corto: ese lo inventa siempre la app (TC-040).
+- Cada campo se arma con una pieza pequeña llamada `TextField` (dentro del mismo archivo): etiqueta arriba, campo en medio y ayuda abajo. La etiqueta está "amarrada" al campo (`htmlFor`), así un lector de pantalla dice "Dirección larga" al llegar al campo, y la ayuda queda enlazada con `aria-describedby`.
+- Al abrir el panel, el cursor ya está en "Dirección larga" (`autoFocus`). Si pulsa **Enter** ahí, no se envía nada: el cursor salta a "Descripción". Esto se logra "frenando" la acción normal de Enter (`preventDefault`) y moviendo el foco con una referencia (`useRef`) al segundo campo.
+- Los atributos del primer campo preparan el teclado del celular: teclado de dirección web, sin mayúscula al inicio, sin corrector y con la tecla "Siguiente". El segundo muestra "Ir". El formulario lleva `noValidate` para que el navegador no muestre sus propios globos de error: los mensajes serán los nuestros (P-7).
+- **Por ahora pulsar Acortar no hace nada** (el envío llega en P-7): la función del envío solo frena la recarga de la página.
+- **`web/src/app/admin/page.tsx`** muestra el formulario debajo del título y pone el título de la pestaña "Acortar un enlace · ShortApp".
+- **`web/src/ui/texts.ts`** suma los textos del formulario y del título de la pestaña (siguen todos en un solo archivo).
+- **`web/public/styles.css`** suma la tarjeta (`Card`), los campos (`TextField`), el botón (`Button`) y la rueda de carga (`Spinner`), copiados de la maqueta y usando solo los tokens. En celular (menos de 640 px) la tarjeta tiene menos relleno y **Acortar** ocupa todo el ancho.
+
+## Estado de las pruebas
+- Cierre del lote (en `web/`): revisión estática ok (`npm run lint` sin avisos, `npm run typecheck` ok) · unitarias e integración 25/25 (`npm test`) · E2E del lote 16/16 (`shorten-form.spec.ts` 14 + `admin-access-form.spec.ts` 2) · E2E afectadas 22/22 (`admin-access.spec.ts` 20 + `home.spec.ts` 2). Comando único: `npx playwright test tests/acceptance/e2e/shorten-form.spec.ts tests/acceptance/e2e/admin-access-form.spec.ts tests/acceptance/e2e/admin-access.spec.ts tests/acceptance/e2e/home.spec.ts` → **38 passed**.
+- Capturas (`shorten-form.captures.spec.ts`): no las corrí, por indicación del paquete (las corre el Manager).
+- Servidor: cada corrida de Playwright arrancó su propio `npm run dev` con el código actual y lo detuvo al terminar. No dejé servidores arrancados a mano. Árbol limpio al terminar (`git status` sin cambios).
+
+## Variables de entorno nuevas
+- Ninguna.
+
+## Desviaciones del plan
+- Ninguna de comportamiento. Detalles para que el Manager decida:
+  1. **`TextField` es una función dentro de `ShortenForm.tsx`**, no un archivo propio en `web/src/ui/`: el mapa de archivos de P-4 (§3 P-4 y §7.3) solo lista `ShortenForm.tsx`. Si se quiere en su propio archivo, es un cambio de plan.
+  2. **Estilos de error del `TextField` no incluidos** (`.input[aria-invalid="true"]`, `.field-error`, `.icon`): en P-4 no hay errores en pantalla; llegan con los mensajes de P-7. Sí incluí `Spinner` y `.btn[aria-busy="true"]`, porque el plan de P-4 nombra `Spinner` y `Button` en los estilos, aunque no se usen hasta P-7.
+  3. **Foco con `autoFocus`** de React (y no con un efecto): las pruebas del estado 3 confirman el foco al entrar y al recargar.
+  4. Los valores `50%` (rueda redonda) y `0.8s` (velocidad del giro) no son tokens: se copiaron tal cual de la maqueta aprobada, igual que la regla de `prefers-reduced-motion`.
+- **Tamaño:** 128 líneas de código de la app contra ~140 estimadas (dentro del límite de ~200).
+
+## Fallo sin explicar
+Ninguno.
+
+## Lecciones propuestas
+- Ninguna nueva: el ciclo salió verde al primer intento.
+
+## Autorrevisión
+**Rondas:** 2 · **Ronda 1:** 0 ❌ → sin commits de corrección · **Ronda 2:** 0 ❌ · **Líneas en la carpeta del código:** 128 agregadas (`git diff --stat 608c13f..HEAD`: `styles.css` +28, `admin/page.tsx` +7, `ShortenForm.tsx` +85, `texts.ts` +8) (estimación del plan: ~140)
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | TDD visible | ✅ | `git log --oneline main..HEAD`: `608c13f test(acceptance)` → `d630c10 feat(P-4)`. Paso de pantalla: rojo = `test(acceptance)` del tester |
+| 2 | Rojo leído | ✅ | Corrida antes de editar: 15/16 con `element(s) not found` en `shorten-form` / `long-url-input`; la que pasaba es la de regresión del 401 (explicada arriba) |
+| 3 | Verde fresco | ✅ | Cada corrida de Playwright levantó un `next dev` nuevo (no había servidor previo); Vitest corre contra el disco; lint y tipos corridos tras el último cambio |
+| 4 | Ninguna prueba ablandada | ✅ | `git diff --stat 608c13f..d630c10`: solo `styles.css`, `admin/page.tsx`, `ShortenForm.tsx`, `texts.ts`. No toqué `web/tests/acceptance/` |
+| 5 | Sin "solo esta"/"saltar" | ✅ | Búsqueda de `.only(` y `.skip(` en `web/src`: 0 |
+| 6 | Alcance | ✅ | Los 4 archivos están en el mapa de P-4 (§3 P-4) |
+| 7 | Configuración | ✅ | No toqué `package.json`, `vitest.config.mts`, `playwright.config.ts`, `eslint.config.mjs`, `next.config.ts` ni `ci.yml` |
+| 8 | Interfaces exactas | ✅ | `shorten-form` (`<form noValidate>`), `long-url-input` (`id`/`name` `longUrl`, `inputMode="url"`, `autoComplete="off"`, `autoCapitalize="none"`, `spellCheck={false}`, `enterKeyHint="next"`, sin `maxLength`), `long-url-help` (`id="longUrl-help"`), `description-input` (`enterKeyHint="go"`), `description-help`, `shorten-button` (`type="submit"`, sin `disabled`); la E2E de atributos los compara todos |
+| 9 | Escapes y opciones | ✅ | "·" (U+00B7) y las tildes van como caracteres reales en `texts.ts` (la E2E del título y de las etiquetas los compara por código); sin expresiones regulares |
+| 10 | Pantalla (design-system §9, filas 1–7) | ✅ | 1 estructura: igual a `panel()` de la maqueta (intro → `form.card` → dos `field` → `actions`) · 2 textos: §6.1, verificados por la E2E · 3 estados: estado 3 (vacío); los demás son de P-7 y P-8 · 4 valores del dominio: no aplica · 5 tokens: los estilos nuevos solo usan `var(--…)` (sin hex fuera de `:root`; búsqueda de `#` hex en `web/src`: 0) · 6 accesibilidad: etiquetas visibles enlazadas, ayuda con `aria-describedby`, controles ≥ 44 px (E2E), foco visible con `focus-ring` · 7 anchos: E2E a 1366, 1024, 640, 639 y 320 px sin desplazamiento horizontal |
+| 11 | Refactor acotado | ✅ | No hubo commit de refactor |
+| 12 | Sin depuración ni código muerto | ✅ | Búsqueda de `console.`, `TODO`, `debugger` en `web/src`: 0. `.spinner` y `.btn[aria-busy]` aún sin uso: los pide el plan en P-4 (ver Desviaciones, punto 2) |
+| 13 | Tamaño | ✅ | 128 líneas contra ~140 estimadas |
+| 14 | Prueba del saboteador | ✅ | Si se borra `event.preventDefault()` del Enter, falla "Enter en Dirección larga…" (el navegador envía el formulario y el foco no pasa a `description-input`). Si se borra `descriptionRef.current?.focus()`, falla la misma prueba ("pasa el foco a Descripción"). Si se borra `autoFocus`, fallan las dos de estado 3 ("foco inicial en Dirección larga"). Si se borra `title` de `metadata`, falla "textos exactos… y título de la pestaña" y TC-006 de `admin-access-form.spec.ts`. Si se borra `<ShortenForm />`, falla TC-040 |
+| 15 | Prueba del usuario | ✅ | Sección "Explicación para el usuario" |
+
+STATUS: DONE
