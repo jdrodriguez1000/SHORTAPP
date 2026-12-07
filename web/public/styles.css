@@ -44,7 +44,22 @@ body { margin: 0; background: var(--color-bg); color: var(--color-text); font-fa
 .brand { font-family: var(--font-display); font-size: var(--text-lg); font-weight: var(--weight-semibold); letter-spacing: var(--tracking-title); }
 .header-meta { font-size: var(--text-sm); color: var(--color-text-muted); }
 
+/* Columna del panel y MessagePage (páginas de un solo mensaje) */
+.app-main { max-width: var(--width-content); margin: 0 auto; display: grid; gap: var(--space-5);
+  padding: var(--space-6) var(--space-5) var(--space-7); }
+.message-page { max-width: var(--width-message); margin: 0 auto; display: grid; gap: var(--space-3);
+  padding: var(--space-7) var(--space-5); }
+
+/* PageTitle: título h1 con texto de apoyo */
+.intro { display: grid; gap: var(--space-2); }
+.title { margin: 0; font-family: var(--font-display); font-size: var(--text-2xl); font-weight: var(--weight-title);
+  line-height: var(--leading-tight); letter-spacing: var(--tracking-title); }
+.lead { margin: 0; color: var(--color-text-muted); }
+
 /* Celular (< 640 px) */
 @media (max-width: 639px) {
   .app-header { padding: var(--space-3) var(--space-4); }
+  .app-main { padding: var(--space-5) var(--space-4) var(--space-6); }
+  .message-page { padding: var(--space-6) var(--space-4); }
+  .title { font-size: var(--text-xl); }
 }
