@@ -4,9 +4,17 @@
 export const texts = {
   brand: "ShortApp",
   admin: {
+    tabTitle: "Acortar un enlace · ShortApp",
     section: "Panel",
     heading: "Acortar un enlace",
     lead: "Escriba la dirección larga y una descripción. ShortApp le entrega una dirección corta para copiar y compartir.",
+  },
+  shortenForm: {
+    longUrlLabel: "Dirección larga",
+    longUrlHelp: "Debe empezar por http:// o https://",
+    descriptionLabel: "Descripción",
+    descriptionHelp: "Obligatoria, hasta 150 caracteres",
+    submit: "Acortar",
   },
   accessDenied: {
     title: "Acceso restringido · ShortApp",

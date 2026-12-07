@@ -1,5 +1,11 @@
+import type { Metadata } from "next";
 import { AppHeader } from "@/ui/AppHeader";
+import { ShortenForm } from "@/ui/ShortenForm";
 import { texts } from "@/ui/texts";
+
+export const metadata: Metadata = {
+  title: texts.admin.tabTitle,
+};
 
 export default function AdminPage() {
   return (
@@ -12,6 +18,7 @@ export default function AdminPage() {
             {texts.admin.lead}
           </p>
         </div>
+        <ShortenForm />
       </main>
     </>
   );
