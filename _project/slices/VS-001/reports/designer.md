@@ -322,3 +322,88 @@ No hay **Bloqueantes**.
 | 4 | Lo que la captura no muestra, listado para el dispositivo real | ✅ | Sección "Lo que solo el dispositivo real (o curl) confirma": 6 puntos |
 
 STATUS: DONE
+
+# Trabajo C - Lote 3
+**Fecha:** 2026-12-07 · **Trabajo:** Revisión visual · **Pantalla:** panel `/admin`, F-001 estado 3 "Vacío" (paso P-4, formulario para acortar)
+
+## Resumen
+Revisé las 8 capturas del lote 3: 4 anchos (1366, 1024, 640 y 320) × 2 modos. El estado 3 coincide con lo aprobado en estructura, textos, medidas, colores y anchos. El formulario va en una tarjeta con dos campos (etiqueta, campo y ayuda), y el botón **Acortar** tiene su ancho natural en portátil y ocupa todo el ancho por debajo de 640 px. El foco inicial en "Dirección larga" se ve con el anillo violeta en los dos modos. Las posiciones medidas caen sobre las que dan los tokens de la maqueta, con 1 a 2 px de diferencia. **No hay bloqueantes ni mejoras futuras.** Los demás estados (4 a 13) son de P-7 y P-8 y no se exigen aquí. Lo que una captura no muestra (Tab, Enter, teclado del celular, ampliación al 200 %, título de la pestaña) quedó listado para el dispositivo real.
+
+## Archivos creados o modificados
+- `_project/slices/VS-001/reports/designer.md`: esta sección, agregada al final sin cambiar nada de lo anterior.
+
+## Cómo revisar
+- Capturas: `_project/slices/VS-001/evidence/capturas/lote-3/estado-3-vacio-{1366,1024,640,320}-{claro,oscuro}.png`.
+- Diseño aprobado contra el que comparé:
+  - `design-system.md`: §1 (tramos y reglas de < 640 px), §2 (`surface`, `border`, `border-input`, `bg`, `primary`, `primary-foreground`, `text-muted`, `focus-ring`), §4 (espacios, `size-control`, `radius-md` y `radius-lg`), §5 (`Card`, `TextField`, `Button`) y §9.
+  - F-001: §5.1 (boceto C y atributos), §5.2 (estado 3), §5.3 (textos) y §5.5 (anchos).
+  - Maqueta `_project/design/F-001/mockup.html`, líneas 51 a 77 (columna, tarjeta, campo y botón) y 102 a 111 (reglas de celular), estado 3 (`panel({ focus: 'url' })`).
+  - `plan.md`: P-4, §5.5 (identificadores y atributos) y §6.1 (textos).
+- Comprobé también en `web/public/styles.css` que `.card`, `.field`, `.input`, `.btn` y la regla `@media (max-width: 639px)` usan los mismos tokens que la maqueta (líneas 59 a 92). Solo leí el archivo, sin cambiarlo.
+
+### Medidas en las capturas (posición vertical "y" y horizontal "x", en píxeles de la captura, frente a lo que dan los tokens de la maqueta)
+| Medida | Regla aprobada | 1366 | 1024 | 640 | 320 |
+|---|---|---|---|---|---|
+| Inicio de la tarjeta (`Card`) | Bajo el texto de apoyo con `gap` `space-5` (24) de `app-main`. Portátil: 59 + 32 + 33,6 (h1) + 8 + 48 (2 líneas) + 24 ≈ 205. Celular: 51 + 24 + 26,4 + 8 + 72 (3 líneas) + 24 ≈ 205 | y ≈ 206 ✅ | y ≈ 206 ✅ | y ≈ 206 ✅ | y ≈ 207 ✅ |
+| Lados de la tarjeta | Columna `width-content` centrada. Portátil: (ancho − 640) / 2 + 24 hasta + 592. Celular: 16 a ancho − 16 | x 387 a 979 ✅ | x 216 a 808 ✅ | x 24 a 616 ✅ | x 16 a 304 ✅ |
+| Relleno de la tarjeta | `space-5` 24 (`space-4` 16 en < 640) + 1 px de borde | campos desde x ≈ 412 (387 + 25) ✅ | x ≈ 241 ✅ | x ≈ 49 ✅ | x ≈ 33 (16 + 17) ✅ |
+| Ancho de los campos | Todo el interior de la tarjeta: 592 − 2 − 48 = 542 (celular: 288 − 2 − 32 = 254) | 412 a 954 = 542 ✅ | 241 a 783 ✅ | 49 a 591 ✅ | 33 a 287 = 254 ✅ |
+| Alto de los campos | `size-control` 44 | 259 a 303 y 378 a 421 ✅ | ✅ | ✅ | 251 a 295 y 370 a 413 ✅ |
+| Etiqueta → campo → ayuda | `gap` `space-2` (8) dentro de `field` | ✅ (etiqueta 230 a 251 · campo 259 · ayuda 311) | ✅ | ✅ | ✅ |
+| Entre campos y antes del botón | `gap` `space-4` (16) de la tarjeta | segunda etiqueta ≈ 348 · botón ≈ 467 ✅ | ✅ | ✅ | segunda etiqueta ≈ 340 · botón ≈ 459 ✅ |
+| Botón **Acortar** | Alto 44. Relleno lateral `space-5` (24). Ancho natural a la izquierda en ≥ 640; todo el ancho en < 640 (`btn-block-mobile`) | 412 a 514 (≈ 102 = 24 + "Acortar" + 24), alto 467 a 510 ✅ | ✅ natural | ✅ natural (a 640 aún rige portátil) | 33 a 287 = todo el ancho ✅ |
+| Fin de la tarjeta | Botón + `space-5` (24) de relleno + 1 de borde: 510 + 25 = 535 (celular: 502 + 17 = 519) | y ≈ 535 ✅ | ✅ | ✅ | y ≈ 519 ✅ |
+| Anillo de foco en "Dirección larga" | `focus-ring` de 2 px separado 2 px (`focus-ring-offset`), solo en ese campo | violeta #6D28D9 a ojo, separado del borde ✅ | ✅ | ✅ | ✅ |
+
+## Matriz de la revisión (skill design-system §9)
+
+**Qué se exige en este lote:** el estado 3 completo (F-001 §5.2: formulario sin valores, sin errores, sin aviso y sin resultado, con el foco en "Dirección larga"). Los estados 4 a 13 llegan en P-7 y P-8 y no se exigen. Tampoco se exige la `Alert` ni el `ShortUrlResult`. La cabecera y el `PageTitle` ya los aprobé en el lote 2; aquí solo confirmo que no cambiaron.
+
+### Estado 3 — "Vacío"
+| # | Fila | 1366 claro | 1366 oscuro | 1024 claro | 1024 oscuro | 640 claro | 640 oscuro | 320 claro | 320 oscuro |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | Estructura y orden | ✅ `AppHeader` con sección → h1 → texto de apoyo → `Card` con "Dirección larga" (etiqueta, campo, ayuda) → "Descripción" (etiqueta, campo, ayuda) → **Acortar**. Sin campo para el código corto (CA-14). Sin aviso ni resultado (boceto C) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 2 | Textos exactos | ✅ "Dirección larga" · "Debe empezar por http:// o https://" · "Descripción" · "Obligatoria, hasta 150 caracteres" · "Acortar" = F-001 §5.3 y plan §6.1, con tildes. Cabecera, h1 y texto de apoyo iguales al lote 2 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 3 | Todos los estados | ✅ estado 3: campos vacíos, sin errores, foco en "Dirección larga". Los demás estados son de P-7 y P-8 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 4 | Valores del dominio | ✅ "150" escrito tal cual, sin separador (§6). No hay más valores en este estado | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 5 | Solo tokens | ✅ medidas de la tabla anterior = `space-2/4/5`, `size-control`, `width-content`. Colores a ojo: tarjeta `surface` #FAFAFA con `border`, campos `bg` blanco con `border-input` gris, botón `primary` casi negro con letra blanca, ayudas `text-muted`, foco `focus-ring` violeta | ✅ oscuro: tarjeta `surface` #18181B sobre `bg` #09090B, campos `bg`, botón `primary` casi blanco con letra oscura, foco #A78BFA lila | ✅ | ✅ | ✅ | ✅ | ✅ relleno `space-4`, h1 `text-xl` | ✅ |
+| 6 | Accesibilidad | ✅ etiquetas visibles arriba de cada campo. Campos y botón de 44 px de alto. Pares aprobados: `text-muted`/`surface` 7,4 · `text`/`surface` 16,9 · `border-input`/`surface` 4,6 (mín. 3) · `primary-foreground`/`primary` 17,7 · `focus-ring`/`surface` 6,8. Foco visible en el campo inicial. No hay estados de color en esta pantalla | ✅ `text-muted`/`surface` 6,9 · `border-input`/`surface` 3,6 · `primary-foreground`/`primary` 16,9 · `focus-ring`/`surface` 6,5 | ✅ | ✅ | ✅ | ✅ | ✅ botón de 254 × 44 | ✅ |
+| 7 | Anchos sin desborde | ✅ | ✅ | ✅ | ✅ | ✅ el texto de apoyo llega justo al borde de la columna (x ≈ 616), igual que en el lote 2 | ✅ | ✅ sin desplazamiento horizontal; texto de apoyo en 3 líneas por palabras; las ayudas caben en 1 línea | ✅ |
+| 8 | Detalles finos | ✅ sin indicador "N" de desarrollo; esquinas `radius-md` en campos y botón, `radius-lg` en la tarjeta | ✅ (ver nota 1) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+
+**Nota 1 (no es hallazgo):** en modo oscuro, la palabra "Acortar" del botón (letra oscura sobre fondo claro) se ve un poco más delgada que en modo claro. En `styles.css`, línea 75, `.btn` lleva `font-weight: var(--weight-semibold)` en los dos modos, igual que la maqueta. Es el efecto normal del suavizado de la letra en Windows: el texto oscuro sobre fondo claro se ve más fino. Queda en la lista del dispositivo real.
+
+## Hallazgos (solo en revisión visual)
+| # | Pantalla | Hallazgo | Severidad |
+|---|---|---|---|
+| — | — | Ninguno. Las 8 capturas coinciden con F-001 §5.1 (boceto C), §5.2 (estado 3), §5.3 y §5.5, con la maqueta (líneas 51 a 77 y 102 a 111) y con plan §5.5 y §6.1 | — |
+
+No hay **Bloqueantes**.
+
+## Lo que solo el dispositivo real (o una prueba) confirma
+- **Foco con el teclado (Tab):** el anillo violeta en "Descripción" y en **Acortar**, y que se vea separado 2 px del botón negro (o blanco en oscuro). En las capturas solo aparece el foco inicial en "Dirección larga".
+- **Enter en "Dirección larga"** pasa a "Descripción" sin enviar. Lo cubre `shorten-form.spec.ts`. En el portátil basta probarlo una vez a mano.
+- **Botón con el mouse encima** (`primary-hover`: gris oscuro #3F3F46 en claro, gris claro #E4E4E7 en oscuro). No sale en una captura.
+- **Celular:** teclado de dirección web en "Dirección larga", sin mayúscula al inicio ni corrector; la tecla Enter dice "Siguiente" y, en "Descripción", "Ir"; al tocar un campo la página **no** se agranda (los campos usan `text-base` de 16 px); el botón **Acortar** a todo el ancho queda a la vista con el teclado abierto o se alcanza desplazando.
+- **Ampliación al 200 %** (Ctrl + "+") en el portátil: el formulario debe pasar a la forma de celular sin desplazamiento horizontal.
+- **Título de la pestaña** `Acortar un enlace · ShortApp` (P-4 lo agrega): no sale en la captura. Si la prueba E2E no lo comprueba, pido al Manager verlo en el navegador.
+- **Letra Segoe UI** y el grosor de "Acortar" en modo oscuro (nota 1), en el portátil del usuario.
+- **El botón todavía no hace nada** (el envío llega en P-7). Al usuario conviene advertirle antes de que lo pruebe, para que no lo tome como un fallo.
+
+## Preguntas para el usuario
+- Ninguna.
+
+## Decisiones o lecciones propuestas
+- Ninguna nueva. Las capturas siguen las dos lecciones del lote 1: app compilada y anchos 1024, 640 y 320. Además, este lote agregó 1024, que el plan de P-4 no pedía, y así la matriz quedó completa.
+
+## Autorrevisión
+**Trabajo:** C · **Rondas:** 1 (ronda única)
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | Cada fila de §9 en cada estado y cada ancho, con matriz completa | ✅ | Matriz de 8 filas × 8 columnas (4 anchos × 2 modos) del estado 3, más la tabla de 10 medidas por ancho. Los estados 4 a 13 quedaron fuera por el paquete y por plan P-4 (el envío llega en P-7) |
+| 2 | Cada hallazgo cita la captura y lo aprobado | ✅ | 0 hallazgos. Cada ✅ de las medidas cita su token y la posición medida en la captura. La nota 1 cita `styles.css` línea 75 y la maqueta línea 74 |
+| 3 | Ningún Bloqueante basado en algo fuera del diseño aprobado | ✅ | 0 bloqueantes. No exigí estados, alertas ni resultado de lotes posteriores |
+| 4 | Lo que la captura no muestra, listado para el dispositivo real | ✅ | Sección "Lo que solo el dispositivo real (o una prueba) confirma": 8 puntos (Tab, Enter, mouse encima, teclado del celular, 200 %, título de la pestaña, letra y grosor, botón aún sin envío) |
+
+STATUS: DONE
