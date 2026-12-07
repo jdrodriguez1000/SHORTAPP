@@ -14,6 +14,24 @@ jobs:
   revision:
     name: Lint, tipos, pruebas y E2E
     runs-on: ubuntu-latest
+    # Plan VS-001 P-5 (D-010): PostgreSQL 17 de verdad para migraciones, build y E2E.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # Base local de la CI (no es secreta; la real vive en Vercel).
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
     defaults:
       run:
         working-directory: web
@@ -31,6 +49,7 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npx playwright install --with-deps chromium
+      - run: npm run db:migrate
       - run: npm run build
       - run: npm run test:e2e
         env:
