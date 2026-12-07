@@ -273,3 +273,143 @@ Implementaciones equivocadas creíbles y la aserción que atrapa cada una:
 - **Medidas:** el corte en `max-width: 640px` o en 600, el botón `width: 100%` siempre o la tarjeta con relleno fijo: lo atrapan las pruebas de 640, 639, 1366 y 320.
 
 STATUS: DONE
+
+# Lote 5 - trabajo A - VS-001
+**Fecha:** 2026-12-07
+
+## Resumen
+Escribí las pruebas de integración de P-6 ("Acortar y guardar"): **89 pruebas** en dos archivos. `create-link.test.ts` tiene 76 contra `createLinkHandler` + `createTestDb()`, y `short-code.test.ts` tiene 13 (TC-035 y TC-036). Cubren los 28 TC del paso. Los casos viven en módulos aparte (`create-link-cases.ts`, `short-code-cases.ts` y `create-link-support.ts`) para poder correrlos contra una referencia y contra daños sin repetirlos. Después de cada rechazo, cada prueba revisa que la tabla `links` siga vacía.
+
+**Rojo actual:** los dos archivos fallan al cargar, porque no existen `@/server/links/create-link-handler` ni `@/server/links/short-code` (es el rojo que pide el plan). Con una versión vacía del mismo tipo inyectada, **las 89 fallan** en su aserción de contrato (código HTTP, código devuelto o forma del código). Una referencia escrita solo con el plan las pone **89 de 89 en verde**, y 68 daños a propósito se ven en rojo por su razón. No hay pantallas en este lote, así que no hay archivo de capturas. Tampoco hay archivo `*-later`: nada de lo escrito depende de P-7 o de pasos posteriores. `vitest.config.mts` ya incluye `tests/acceptance/integration/**/*.test.ts`, así que no hay que cambiar nada.
+
+## Cobertura
+Archivos: `web/tests/acceptance/integration/create-link.test.ts` (CL), `short-code.test.ts` (SC). Todas son de integración (Vitest + PGlite). En el trabajo A, la razón del rojo es la de la corrida con la versión vacía (`createLinkHandler` → `Response` 404 vacía; `generateShortCode` → `""`; `generateUniqueShortCode` → `""`).
+
+| Caso | Prueba (archivo) | Tipo | Restricción | Resultado (razón del rojo) |
+|---|---|---|---|---|
+| TC-002 | `TC-002 — http://ejemplo.com/viejo …` (CL) | Integración | C-001 | 🔴 `código HTTP 201 (plan §5.4)`: 404 |
+| TC-003 | `TC-003 — '  https://ejemplo.com/espacios  ' …` (CL) | Integración | C-015 (recorte) | 🔴 `código HTTP 201` |
+| TC-007 | `TC-007 — sin usuario ni clave` + 3 variantes: orden acceso → cuerpo, orden acceso → validación, Basic vacío (CL) | Integración | C-012, D-003 | 🔴 `código HTTP (plan §5.4)`: 404 en lugar de 401 |
+| TC-008 | `TC-008 — usuario configurado y clave distinta` + 7 variantes: usuario distinto, mayúsculas, un carácter de más, uno de menos, Bearer, entorno sin definir, entorno vacío (CL) | Integración | C-012, D-003 | 🔴 `código HTTP`: 404 en lugar de 401 |
+| TC-009 · TC-010 · TC-011 · TC-012 | Una prueba cada uno (CL) | Integración | C-001 | 🔴 `código HTTP`: 404 en lugar de 400 |
+| TC-047 | Espacio en medio + 2 variantes: dos espacios, espacio tras `https://` (CL) | Integración | C-001 | 🔴 `código HTTP`: 404 en lugar de 400 |
+| TC-014 · TC-015 | 2047 y 2048 se aceptan (CL) | Integración | C-001, A-009 | 🔴 `código HTTP 201` |
+| TC-016 | 2049: `TOO_LONG` (CL) | Integración | A-009 | 🔴 `código HTTP`: 404 en lugar de 400 |
+| TC-051 | 2048 con espacios + variante con tabulador y salto de línea (CL) | Integración | A-009 | 🔴 `código HTTP 201` |
+| TC-052 | 2049 con espacios + variante con tabulador y salto de línea (CL) | Integración | A-009 | 🔴 `código HTTP`: 404 en lugar de 400 |
+| TC-018 | Tres espacios: `REQUIRED` (CL) | Integración | C-004 | 🔴 `código HTTP`: 404 en lugar de 400 |
+| TC-019 · TC-020 · TC-021 | 1, 149 y 150 se aceptan; TC-021 también con 150 `ñ` (CL) | Integración | C-004, A-003 | 🔴 `código HTTP 201` |
+| TC-022 | 151: `TOO_LONG` + variante con 151 `ñ` (CL) | Integración | A-003 | 🔴 `código HTTP`: 404 en lugar de 400 |
+| TC-023 | Se guarda idéntica + comprobación de los puntos de código (sin NFD) (CL) | Integración | C-004 | 🔴 `código HTTP 201` / `se guardó un enlace: 0` |
+| TC-037 | Trae `ABCdef` → código propio + variante con `generateCode` fijo en `Zz9Yy8` (CL) | Integración | C-003 | 🔴 `código HTTP 201` |
+| TC-038 | `now` = `2027-01-01T04:30:00.000Z` → `createdAt` igual, en UTC (CL) | Integración | C-014 | 🔴 `código HTTP 201` |
+| TC-048 | Tabulador y salto de línea + variante con espacio, tabulador, CR y LF (CL) | Integración | C-015 (recorte) | 🔴 `código HTTP 201` |
+| TC-053 · TC-054 | Descripción recortada; 150 con espacios se acepta (CL) | Integración | C-004, A-003 | 🔴 `código HTTP 201` |
+| TC-055 | 151 con espacios: `TOO_LONG` (CL) | Integración | A-003 | 🔴 `código HTTP`: 404 en lugar de 400 |
+| TC-036 | 1000 códigos con forma válida; los 62 caracteres aparecen y casi todos los códigos son distintos; 20 enlaces del manejador con código válido y distinto (SC) | Integración (unidad) | C-003, A-001, A-002 | 🔴 `códigos que no tienen 6 caracteres` / `caracteres usados = el alfabeto` / `los 20 responden 201` |
+| TC-035 | 7 de unidad (`generateUniqueShortCode`: primero libre, forzado a repetir, límites 4/5 y 1/2 con `maxAttempts`, `exists` asíncrono) + 3 del manejador (forzado a repetir, `ab3xy9` ≠ `aB3xY9`, agotado → 500) (SC) | Integración (unidad) | C-003 | 🔴 `código devuelto: ''` / `lanza un Error` / `primer enlace: 404` |
+| Contrato §5.1 / §5.1.1 / §5.4, sin TC propio | Esquema `HTTPS://` aceptado; `bAsIc`; clave con `:`; `now` por defecto; origen de la petición en `shortUrl`; `generateCode` de `deps`; dos enlaces distintos; campos extra ignorados; dirección vacía y de solo espacios; formato y largo a la vez (manda `INVALID_FORMAT`, 2 casos); los dos campos fallan (3 casos); `INVALID_BODY` (3 casos); JSON que no es objeto (5 casos); campos que no son texto (4 casos); base cerrada → 500; base cerrada + sin clave → 401; base cerrada + inválido → 400 (CL) | Integración | C-001, C-003, C-004, C-012 | 🔴 `código HTTP` en todas |
+
+Origen de cada aserción:
+- Código HTTP, cuerpo exacto (`toStrictEqual`, sin campos de más), `Content-Type: application/json`, `Cache-Control: no-store` y `WWW-Authenticate` exacto: plan §5.4.
+- "No se guardó nada": la tabla `links` es `[]` después del rechazo (§5.4).
+- Valores guardados:
+  - `longUrl` recortada y `description` recortada: §5.1.1.
+  - `isActive = true`: CA-3.
+  - `shortCode` con `/^[A-Za-z0-9]{6}$/`: A-001, A-002.
+  - `createdAt = now`: CA-12, §5.3.
+  - `updatedAt = createdAt`: §5.3.
+  - `normalizedUrl = longUrl`: solo en direcciones que ya están normalizadas (minúsculas, sin barra final), donde vale igual en P-6 y en P-8. En `HTTPS://…` no se afirma.
+- Orden acceso → cuerpo → validación → creación: §5.4.
+- Nunca lanza (base cerrada → 500): §5.1 y §5.4.
+- `SHORT_CODE_EXHAUSTED` y `maxAttempts = 5` por defecto: §5.1.
+- "Distingue mayúsculas": §5.3.
+- "Elegidos con `crypto.randomInt`": §5.1. De ahí viene la prueba de que aparecen los 62 caracteres. La probabilidad de un falso rojo es de unos 62·e^-97, despreciable.
+
+## Resultados de la ejecución
+- Pruebas del coder: no aplica (trabajo A).
+- Pruebas del tester (`npx vitest run` sobre los 2 archivos, en `web/`): **2 archivos en rojo**, `Cannot find package '@/server/links/create-link-handler'` y `'@/server/links/short-code'`. Con la versión vacía inyectada: 0 de 89 en verde, cada una en la aserción de la tabla.
+- Referencia (solo con el plan): 89 de 89 en verde. Daños: 68, con 92 comprobaciones caso por caso, todas en rojo por la razón esperada (comprobada con expresión regular).
+- Duración: la base compartida por archivo deja cada corrida completa en unos 17 s. La primera versión creaba un PGlite por caso y tardaba 325 s.
+- Regresión: la CI (la verifica el Manager).
+- Evidencia: ninguna guardada, porque todavía no hay verde.
+
+## Fallos
+| # | Caso | Clasificación | Cómo reproducirlo | Evidencia |
+|---|---|---|---|---|
+| — | Ninguno (los rojos son los esperados antes del código) | — | — | — |
+
+## Preguntas para el usuario o el Manager
+- **Borrar 1 archivo temporal antes del commit `test(acceptance)`** (mi guarda no me deja borrar): `web/tests/acceptance/integration/zz-reference.temp.test.ts`.
+  - Tiene la referencia, la versión vacía y los 68 daños.
+  - Si se colara en un commit, la CI **no** se rompe: pasa en verde (4 pruebas, unos 40 s), pero sobra.
+  - Para repetir el punto 9 antes de borrarlo: `cd web` y luego `npx vitest run tests/acceptance/integration/zz-reference.temp.test.ts` → 4 passed (usar `--reporter=verbose` para ver la razón de cada rojo).
+  - Después, la búsqueda de `zz-` y de `TEMPORAL DEL TESTER` en `web/tests` debe dar 0.
+- **Typecheck en rojo hasta que exista el código:** `npx tsc --noEmit` da solo 3 errores TS2307 ("Cannot find module") en los imports de `create-link-handler` y `short-code`, que es lo esperado. Si el commit en rojo corre `npm run typecheck`, fallará por eso. Con P-6 hecho, desaparecen. `npx eslint tests` sale limpio.
+- **Las pruebas vacían la tabla `links` de su base PGlite** (`db.delete(links)`) antes de cada caso, para compartir una base por archivo y no tardar 5 minutos. Solo toca la base en memoria de la prueba, nunca datos reales, y no contradice C-005 (que es de la app). Lo digo para que el reviewer no lo confunda con un borrado de la app.
+- **Pruebas más allá de los TC literales, todas del contrato §5.1, §5.1.1 y §5.4:**
+  - `INVALID_BODY`, JSON que no es objeto y campos que no son texto: son la condición defensiva (a) de P-6.
+  - Base cerrada → 500.
+  - Orden de las revisiones.
+  - `bAsIc` y clave con `:` (reglas de `isAuthorized`).
+  - Esquema en mayúsculas.
+  - Origen de la petición en `shortUrl`.
+  - `now` por defecto.
+
+  **Recomiendo dejarlas**, porque cada una atrapa un daño creíble (ver el punto 15). Si no se quieren, se quitan de `create-link-cases.ts` sin tocar las demás.
+- **Sin probar, por diseño** (R-10 y "Bordes que esperan", resultado sin definir): tabulador o salto de línea **en medio** de la dirección, dominio sin punto (`https://ejemplo`), `localhost`, IP, tabuladores al borde de la descripción, emojis en la descripción, `/a//`, y la misma dirección repetida (P-8).
+
+## Fallo sin explicar
+Ninguno.
+
+## Lecciones propuestas
+- En Vitest, crear un PGlite con sus migraciones tarda unos 4 s. Si cada caso crea el suyo, 89 casos tardan 325 s. Con una base por archivo y la tabla vaciada antes de cada caso, tardan 17 s. Los casos que necesitan cerrar la base usan una propia. — Categoría Herramienta.
+- Escribir las pruebas de lógica como una **lista de casos que reciben las funciones** (en lugar de llamar a `it` directamente) permite correr los mismos casos con la función real, con una versión vacía (razón del rojo de cada uno, sin tocar los imports) y con daños, desde un solo archivo temporal, sin reporter propio. — Categoría Herramienta.
+- En un generador falso, lanzar un error claro cuando se le piden más valores de los que tiene ("se llamó N veces, solo tenía M") deja ver de inmediato un daño que genera de más. Al contar razones de rojo con expresión regular, hay que incluir ese mensaje. — Categoría Herramienta.
+
+## Autorrevisión
+**Trabajo A — Rondas:** 2
+
+**Ronda 1:** 2 ❌ →
+- (a) Punto 3: tres pruebas de TC-035 (unidad) exigían que `exists` se llamara **exactamente una vez por código y en ese orden**, y el contrato no dice eso. Las relajé a "los códigos consultados, sin repetidos y en orden de generación". Siguen atrapando el daño "no consulta `exists`" (agregué ese daño: `unique-ignore-exists`).
+- (b) Punto 9: 3 daños caían en rojo por una razón correcta que mi expresión regular no esperaba (el generador falso se llamó de más). Amplié la expresión regular.
+- Además, la base pasó a ser compartida por archivo, porque las corridas tardaban 325 s.
+
+**Ronda 2:** 0 ❌ (lo único que queda es borrar el temporal, y eso lo hace el Manager).
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | TC con su prueba | ✅ | La búsqueda de `"TC-0` en `*-cases.ts` da los 28 TC del paso (002, 003, 007 a 012, 014 a 016, 018 a 023, 035 a 038, 047, 048, 051 a 055). Cada restricción dura del paso tiene su prueba: C-001 (TC-009), C-003 (TC-037, TC-035), C-004 (TC-018), C-012 (TC-007), C-014 (TC-038) y el recorte de C-015 (TC-003, TC-048). C-002 es de P-8 y C-013 la corre el Manager (TC-039) |
+| 2 | Solo pruebas del lote | ✅ | `create-link.test.ts`, `short-code.test.ts`, `create-link-cases.ts`, `short-code-cases.ts`, `create-link-support.ts` y 1 temporal. Ninguna prueba crea dos veces la misma dirección en una base (eso es P-8) ni toca pantallas o la redirección. Sin archivo `*-later` |
+| 3 | Aserciones apoyadas en el contrato | ✅ | Origen por grupo en "Cobertura". `normalizedUrl` solo se afirma en direcciones ya normalizadas. No se afirma nada que diga "500 por repetida" (P-6 lo deja sin prueba) |
+| 4 | Textos exactos sin invisibles | ✅ | Los códigos de error y los encabezados son ASCII copiados de §5.4. Tabulador, LF, CR, `ó` y `ñ` van con `String.fromCharCode`. La búsqueda de U+00A0, U+200B a U+200D, U+FEFF, U+2009, U+202F, tabulador real y `\u` en `integration/` solo da el comentario que lo explica |
+| 5 | Rechazos con código exacto y nada guardado | ✅ | Cada rechazo (`unauthorized`, `rejected` y los de `INVALID_BODY`) comprueba el código HTTP, el cuerpo exacto con `toStrictEqual`, el JSON y `no-store`, y `expectNoLinks`. El 401 comprueba además `WWW-Authenticate` exacto. En los de base cerrada no se revisa la tabla (no se puede leer), y en el agotado se comprueba que sigue solo el enlace previo |
+| 6 | Bordes con valores límite | ✅ | Dirección: 2047, 2048 y 2049; con espacios y con tabulador o salto de línea alrededor; vacía y de solo espacios. Descripción: vacía, 3 espacios, 1, 149, 150 y 151; con espacios; 150 y 151 `ñ`. `maxAttempts`: 4/5 libres frente a 5/5 existentes por defecto, y 1/2 frente a 2/2. Clave con un carácter de más y de menos. 1000 códigos. Los resultados sin definir no se prueban (ver Preguntas). No reescribí pruebas viejas |
+| 7 | Rojo por la razón correcta | ✅ | Con el import real, el rojo es "Cannot find package" (el esperado). Con la versión vacía inyectada desde el temporal (sin tocar los imports reales), las 89 fallan en una aserción de contrato: `código HTTP` en 74, y las otras 15 en `se guardó un enlace`, `los dos responden 201`, `los 20 responden 201`, `códigos que no tienen 6 caracteres`, `caracteres usados`, `código devuelto`, `lanza un Error` y `primer enlace` (404). Tabla completa en la salida verbose del temporal |
+| 8 | Ninguna pasa antes del código | ✅ | 0 de 89 en verde con la versión vacía; los 2 archivos reales no cargan |
+| 9 | Prueba de las pruebas | ✅ | Referencia escrita solo con §5.1 a §5.4: 89 de 89 en verde. 68 daños, 92 comprobaciones, todas en rojo por su razón, que la expresión regular verifica. **Acceso:** abierto, solo usuario, clave sin mayúsculas, prefijo y sufijo, `undefined` como texto, vacío aceptado, esquema estricto, partir en el último `:`, cualquier esquema, sin `WWW-Authenticate`, otro realm, otro cuerpo. **Orden:** cuerpo antes que acceso, validación antes que acceso, base antes que validación. **Encabezados:** sin `no-store` en el 201 o en los 400, `text/plain`. **Cuerpo:** no-JSON como `{}`, `null` como `INVALID_BODY`, `String()` de campos que no son texto. **Formato:** esquema sensible a mayúsculas, cualquier esquema, sin `new URL`, espacios en medio. **Recorte:** sin recorte, recorte solo de espacios, guardar sin recortar, responder sin recortar. **Largo:** antes del recorte, 2047, 2049, largo antes que formato. **Descripción:** sin recorte, 149, 151, bytes, largo antes del recorte, NFD. **Código:** el del cuerpo, campos del cuerpo esparcidos, ignorar `generateCode`. **Reloj:** hora de Bogotá, reloj de la máquina, `updatedAt` aparte, inactivo. **Respuesta:** origen fijo, `shortUrl` sin `/`, 200, campo `id` de más. **Códigos únicos:** sin revisar si existe, revisión sin mayúsculas, sin try/catch, otro cuerpo del 500. **Generador:** minúsculas, 61 caracteres, constante, 5, 7, con `-_`. **`generateUniqueShortCode`:** 6 o 4 intentos, otro mensaje, sin `await`, ignora `maxAttempts`, genera de más, ignora `exists` |
+| 10 | Medidas | ✅ (no aplica) | No hay pantallas ni medidas. Lo único con tiempo, el `now` por defecto, se comprueba entre un antes y un después tomados en la misma prueba |
+| 11 | Variantes y verbos | ✅ | CA-2: "sin usuario y clave, o alguno distinto" → sin encabezado, usuario distinto y clave distinta. CA-5: vacía, sin esquema, ftp, `javascript:`, solo esquema y espacios en medio. A-009: "espacios, tabuladores y saltos de línea" → una variante con espacios y otra con tabulador y LF (y CR en TC-048). El orden "acceso → cuerpo → validación → creación" tiene un caso por cada par |
+| 12 | Capturas | ✅ (no aplica) | P-6 no tiene pantallas |
+| 13 | Tipos y lint | ✅ | `npx eslint tests`: sin salida. `npx tsc --noEmit`: solo 3 TS2307 por los módulos de P-6 que todavía no existen (esperado; ver Preguntas) |
+| 14 | Prueba del coder | ✅ | Sí, siguiendo §3 P-6, §5.1, §5.1.1, §5.3 y §5.4. Para que pasen, `createLink` debe usar `generateUniqueShortCode` (agotado → 500): §5.4 lo pide ("códigos agotados" → 500). Nada lo cambia un paso posterior: P-8 cambia `normalizedUrl` (solo se afirma en direcciones ya normalizadas, donde no cambia) y agrega el 409 (ninguna prueba repite una dirección) |
+| 15 | Prueba del saboteador | ✅ | Ver la lista de abajo |
+
+Implementaciones equivocadas creíbles y la aserción que atrapa cada una:
+- **TC-002:** `shortUrl` con un dominio fijo o sin `/`, o la respuesta con `id` de más: lo atrapa `cuerpo exacto del 201` (más el caso del origen `localhost`).
+- **TC-003 y TC-048:** se valida lo recortado pero se guarda lo escrito, o se recortan solo los espacios: lo atrapan `longUrl guardada` y `código HTTP 201`.
+- **TC-007:** el manejador lee el cuerpo antes del acceso: lo atrapa `código HTTP` en "orden acceso → cuerpo".
+- **TC-008:** se compara solo el usuario, o la clave sin mayúsculas: lo atrapa `código HTTP` (401).
+- **TC-009 a TC-012:** `/^https?:\/\//` sin la `i`, o cualquier `xxx://`: lo atrapan el caso `HTTPS://` y TC-010. Sin `new URL`: lo atrapa TC-012.
+- **TC-014 a TC-016:** `>= 2048` en lugar de `> 2048`: lo atrapa TC-015.
+- **TC-051 y TC-052:** el largo medido antes del recorte: lo atrapa TC-051.
+- **TC-047:** solo `new URL`, que acepta `a b`: lo atrapa `código HTTP` (400).
+- **TC-018 a TC-022:** `Buffer.byteLength`: lo atrapa TC-021 con `ñ`. `.trim()` ausente: lo atrapan TC-018 y TC-053.
+- **TC-023:** se guarda con `normalize("NFD")`: lo atrapa `puntos de código`.
+- **TC-053 a TC-055:** el máximo contado antes de recortar: lo atrapa TC-054.
+- **TC-037:** `insert({...body})` o usar `body.shortCode`: lo atrapan `código enviado se ignora` y `campos que no son longUrl … se ignoran`.
+- **TC-038:** `createdAt` en hora de Bogotá guardada como UTC, o `new Date()` en lugar de `deps.now`: lo atrapa `createdAt = now() en UTC`.
+- **TC-035:** no revisar si el código existe (choca con el índice → 500), revisar sin distinguir mayúsculas, o reintentar 6 veces: lo atrapan `código HTTP del segundo`, `shortCode del segundo` y `lanza un Error`.
+- **TC-036:** `randomInt(61)` (le falta el último carácter), un alfabeto solo de minúsculas o un código fijo: lo atrapa `caracteres usados = el alfabeto completo`.
+
+STATUS: DONE
