@@ -1,6 +1,6 @@
 # Lecciones aprendidas
 **Última actualización:** 2026-12-07
-**Último ID usado:** L-019
+**Último ID usado:** L-024
 
 > **Reglas del archivo:**
 > - Dos capas: índice por categoría (una línea `L-XXX — lección` por vigente, máx. ~40 líneas) + registro completo (solo se agrega).
@@ -28,6 +28,9 @@
 - L-013 — En Next.js 16 con React 19, la hoja de `public/` se enlaza desde el layout con `<link rel="stylesheet" href="/styles.css" precedence="default" />`: sin `precedence`, React no la sube al `<head>`.
 - L-015 — Playwright: `page.route` no ve las credenciales de `httpCredentials`; para probar variantes de autenticación básica se manda `Authorization` con `setExtraHTTPHeaders` y se deja una sola prueba con `httpCredentials` para el desafío real.
 - L-016 — Next.js 16: `proxy.ts` puede devolver un `new Response(...)` propio y sus encabezados (`WWW-Authenticate`, `Content-Type`, `Cache-Control`) llegan exactos al navegador.
+- L-020 — Write y Edit convierten los escapes `·` de TypeScript en el carácter real: para que un carácter especial quede visible como código en una prueba se usa `String.fromCharCode(0x00b7)`.
+- L-021 — Playwright: los locators CSS entran en el shadow DOM (herramientas de Next.js, `next-route-announcer` con `role="alert"`); para contar elementos de la página se usa `document.querySelectorAll` dentro de `page.evaluate`.
+- L-022 — Para probar que una tecla "no envía nada", se registran las peticiones y se cierra la ventana con una petición centinela; no se espera un tiempo fijo.
 - L-017 — Vercel: mientras la app no esté en `main`, el despliegue de producción (y su Redeploy) falla con "Root Directory web does not exist": es esperado, no se cambia el Root Directory; las variables nuevas se aplican en el próximo despliegue, sin Redeploy.
 
 ### Datos y supuestos
@@ -39,6 +42,8 @@
 - L-004 — Contrastar lo que escribe un agente sobre el uso (dispositivo, tono) con lo que dijo el usuario en la Fase 0, y preguntar ante respuestas que se contradicen. → VEGU
 - L-014 — Comprobar el rojo de la CI en una rama temporal desde el commit en rojo, y leer **por qué** falla: el primer rojo fue de tipos (copia limpia), no de la prueba; sin leerlo se habría dado por bueno. Las aserciones E2E en un módulo propio permiten probarlas contra una página de referencia con daños en una sola corrida. → VEGU
 - L-018 — Las capturas de revisión salen de la app compilada y cubren el ancho mínimo de cada tramo (D-019): el lote 2 se revisó completo sin pedir capturas de nuevo (acierto). → VEGU
+- L-023 — Antes de lanzar al tester "en paralelo" con un lote, leer en el plan quién escribe la primera prueba del paso: P-5 (datos) solo tiene prueba del coder y el tester no tenía tarea. → VEGU
+- L-024 — En la prueba de las pruebas, cada daño debe comprobar primero que cambia la página: un daño que no actúa deja la prueba en verde sin probar nada. → VEGU
 - L-019 — Mientras `main` no tenga `web/`, `web/.env.local` vive solo en la carpeta de la slice: copiarlo a la carpeta principal antes de borrar la carpeta de la slice. → VEGU
 
 ## Registro completo
@@ -222,3 +227,48 @@
 - **Cómo aplicarla:** en la limpieza de VS-001 (playbook §8), copiar `web/.env.local` a `../SHORTAPP/web/` con `cp`, sin mostrarlo, antes de `git worktree remove`.
 - **Estado:** Vigente
 - **Relacionada con:** orchestrator-playbook §8 → VEGU
+
+### L-020 — 2026-12-07 — Escapes de caracteres especiales en las pruebas
+- **Categoría:** Herramienta · **Etapa:** Construcción
+- **Qué pasó:** el tester escribió `"·"` en las pruebas y las herramientas Write y Edit lo guardaron como el carácter real "·"; sus autorrevisiones de los lotes 1 y 2 afirmaban "escapes".
+- **Lección:** para que un carácter especial quede visible como código, se usa `String.fromCharCode(0x00b7)`.
+- **Por qué importa:** un carácter invisible o parecido no se distingue a simple vista; la autorrevisión afirmaba algo que no era cierto.
+- **Cómo aplicarla:** buscar `fromCharCode` y `\u` en las pruebas al verificar el punto de textos exactos.
+- **Estado:** Vigente
+- **Relacionada con:** reporte del tester, lote 3
+
+### L-021 — 2026-12-07 — Locators de Playwright y shadow DOM
+- **Categoría:** Herramienta · **Etapa:** Construcción
+- **Qué pasó:** al contar campos y `role="alert"`, los locators CSS de Playwright también veían los elementos del shadow DOM de Next.js (herramientas de desarrollo y `next-route-announcer`).
+- **Lección:** para contar elementos de la página se usa `document.querySelectorAll` dentro de `page.evaluate`.
+- **Por qué importa:** una prueba de "exactamente dos campos" o "sin alertas" podría fallar o pasar por elementos ajenos a la app.
+- **Cómo aplicarla:** en toda aserción de conteo o ausencia sobre la página.
+- **Estado:** Vigente
+- **Relacionada con:** `shorten-form-checks.ts`
+
+### L-022 — 2026-12-07 — Probar que algo no se envía, con petición centinela
+- **Categoría:** Herramienta · **Etapa:** Construcción
+- **Qué pasó:** para probar que Enter en "Dirección larga" no envía, el tester registró las peticiones y cerró la ventana con `fetch("/styles.css?enter-sentinel=1")`.
+- **Lección:** toda petición anterior llega antes que la centinela; no hace falta esperar un tiempo fijo.
+- **Por qué importa:** las esperas fijas hacen pruebas lentas e intermitentes.
+- **Cómo aplicarla:** en cualquier prueba de "no sale ninguna petición".
+- **Estado:** Vigente
+- **Relacionada con:** `shorten-form.spec.ts`
+
+### L-023 — 2026-12-07 — Ver quién escribe la primera prueba antes de lanzar al tester
+- **Categoría:** Proceso y memoria · **Etapa:** Construcción
+- **Qué pasó:** el Manager propuso al usuario "designer C del lote 3 en paralelo con el tester A del lote 4", pero P-5 (capa de datos) solo tiene prueba del coder; se corrigió antes de lanzar al tester.
+- **Lección:** antes de proponer el tester A de un lote, leer la línea "Prueba que va primero" del paso.
+- **Por qué importa:** un agente sin tarea gasta una sesión, y prometer algo que no va confunde al usuario.
+- **Cómo aplicarla:** al planear el siguiente paso, citar del plan quién escribe la prueba de cada paso del lote.
+- **Estado:** Vigente
+- **Relacionada con:** orchestrator-playbook §2 → VEGU
+
+### L-024 — 2026-12-07 — Cada daño de la prueba de las pruebas debe actuar
+- **Categoría:** Proceso y memoria · **Etapa:** Construcción
+- **Qué pasó:** el daño "Enter sin manejador" movía el manejador a `keyup`, que seguía moviendo el foco: la prueba quedaba en verde y el daño no probaba nada; el tester lo cambió y verificó que cada daño altera la página.
+- **Lección:** antes de contar un daño como "detectado", comprobar que de verdad cambia el comportamiento.
+- **Por qué importa:** un daño que no actúa da una falsa confianza en las pruebas.
+- **Cómo aplicarla:** en el punto 9 de la autorrevisión del tester (prueba de las pruebas).
+- **Estado:** Vigente
+- **Relacionada con:** reporte del tester, lote 3 → VEGU
