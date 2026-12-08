@@ -1,6 +1,6 @@
 # Lecciones aprendidas
 **Última actualización:** 2026-12-08
-**Último ID usado:** L-041
+**Último ID usado:** L-044
 
 > **Reglas del archivo:**
 > - Dos capas: índice por categoría (una línea `L-XXX — lección` por vigente, máx. ~40 líneas) + registro completo (solo se agrega).
@@ -41,6 +41,9 @@
 - L-038 — Para probar que una redirección no sale de la caché del navegador se usa CDP (`redirectResponse.fromDiskCache`) y el destino externo se responde con `Fetch.fulfillRequest`: `page.route` apaga la caché y esconde el defecto.
 - L-039 — Un estado de error del servidor (base caída) se captura sin dañar la app: el handler real con una base de pruebas cerrada, servido con `page.route` en el origen de la app. → VEGU
 - L-040 — Tras un clic, el navegador no dibuja `:focus-visible` en un botón aunque el foco se ponga por código (en un campo sí): para capturar el anillo de un botón se llega al estado con el teclado (DT-004).
+- L-042 — Una aserción sobre un encabezado secreto (`Authorization`) compara su **presencia**, nunca su valor: el mensaje de un fallo mostraría usuario y clave, y en la CI de un repositorio público quedaría en un log público. → VEGU
+- L-043 — Playwright: con `httpCredentials`, Chromium agrega `Authorization` por debajo de Playwright (`request.allHeaders()` no lo muestra); que se entró con la clave se prueba con "sin clave 401" frente a "con `httpCredentials` 200".
+- L-044 — Playwright: `browser.newContext()` dentro de una prueba hereda las opciones de `use` (baseURL, encabezados); un "navegador sin clave" se arma sin `httpCredentials` en `use` y se comprueba con la ausencia de `Authorization`.
 
 ### Datos y supuestos
 - L-035 — Los datos de borde con largo fijo (151, 2049) se arman con el largo calculado y una guarda que lanza un error si no cuadra: contado a mano salió 153 y la prueba pasaba igual. → VEGU
@@ -442,3 +445,30 @@
 - **Cómo aplicarla:** proponer en la retrospectiva de VS-001 un punto en la autorrevisión del coder (punto 2, "Rojo leído").
 - **Estado:** Vigente
 - **Relacionada con:** reporte del coder lote 7 → VEGU
+
+### L-042 — 2026-12-08 — No mostrar el valor de un encabezado secreto en una aserción
+- **Categoría:** Herramienta · **Etapa:** Construcción
+- **Qué pasó:** en el lote 8, un daño a propósito del tester ("el navegador nuevo manda usuario y clave") hizo que `expect(headers.authorization).toBeUndefined()` mostrara en su mensaje el valor en base64 del usuario y la clave locales.
+- **Lección:** las aserciones sobre encabezados secretos comparan la presencia (`"authorization" in headers` = `false`), nunca el valor.
+- **Por qué importa:** si la prueba falla en la CI de un repositorio público (C-013), la clave real queda en un log público.
+- **Cómo aplicarla:** ver `open-link-checks.ts` (`expectNoCredentialsSent`); el reviewer y el security lo revisan en la revisión de cierre.
+- **Estado:** Vigente
+- **Relacionada con:** C-013, reporte del tester lote 8 → VEGU
+
+### L-043 — 2026-12-08 — httpCredentials no se ve en los encabezados de Playwright
+- **Categoría:** Herramienta · **Etapa:** Construcción
+- **Qué pasó:** JOURNEY-1 exigía `Authorization: Basic …` en la petición a `/admin`; Chromium responde el desafío por debajo y `request.allHeaders()` no lo mostró.
+- **Lección:** la entrada con clave se prueba por el resultado (401 sin clave, 200 con `httpCredentials`), no por el encabezado.
+- **Por qué importa:** la aserción del encabezado falla aunque la entrada funcione.
+- **Cómo aplicarla:** como en `published-journey-checks.ts`, pasos 1 y 2. Complementa L-015.
+- **Estado:** Vigente
+- **Relacionada con:** L-015, reporte del tester lote 8
+
+### L-044 — 2026-12-08 — newContext hereda las opciones de use
+- **Categoría:** Herramienta · **Etapa:** Construcción
+- **Qué pasó:** el tester confirmó (documentación de Playwright 1.64) que `browser.newContext()` dentro de una prueba hereda `baseURL`, encabezados y, si estuviera en `use`, `httpCredentials`.
+- **Lección:** un navegador "sin clave" solo es tal si `httpCredentials` no está en `use`; se comprueba con la ausencia de `Authorization`.
+- **Por qué importa:** si alguien sube `httpCredentials` a la configuración, las pruebas de la redirección pública pasarían a probar con clave.
+- **Cómo aplicarla:** dejar `httpCredentials` solo dentro de las pruebas que lo necesitan.
+- **Estado:** Vigente
+- **Relacionada con:** L-015, C-012, reporte del tester lote 8
