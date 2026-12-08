@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 // Vigila que ningún código corto pueda tapar una ruta de la app (plan §3 P-9, pedido 5; riesgo R-2).
 // Un código corto tiene exactamente 6 caracteres de a-z, A-Z y 0-9 (TC-036).
 function findCodeShapedNames(names: string[]): string[] {
-  return [];
+  return names.filter((name) => /^[A-Za-z0-9]{6}$/.test(name));
 }
 
 const APP_FOLDER = fileURLToPath(new URL("../../app/", import.meta.url));

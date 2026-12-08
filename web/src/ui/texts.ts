@@ -44,4 +44,14 @@ export const texts = {
     heading: "Acceso restringido",
     text: "Para entrar al panel se necesitan el usuario y la clave. Recargue la página para volver a intentarlo.",
   },
+  linkNotFound: {
+    title: "Enlace no encontrado · ShortApp",
+    heading: "Enlace no encontrado",
+    text: "La dirección corta que abrió no existe. Revise que esté completa y escrita igual, con las mismas mayúsculas y minúsculas.",
+  },
+  openFailed: {
+    title: "No se pudo abrir el enlace · ShortApp",
+    heading: "No se pudo abrir el enlace",
+    text: "Hubo un problema temporal. Inténtelo de nuevo en unos minutos.",
+  },
 };
