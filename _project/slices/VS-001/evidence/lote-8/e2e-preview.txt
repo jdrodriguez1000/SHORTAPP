@@ -1,0 +1,216 @@
+
+Running 211 tests using 1 worker
+
+[1/211] [chromium-desktop] › tests\acceptance\e2e\admin-access-form.spec.ts:9:7 › Acceso al panel — formulario (P-4) › TC-006 — con el usuario y la clave configurados se ve el formulario para acortar y el título de la pestaña del panel
+[2/211] [chromium-desktop] › tests\acceptance\e2e\admin-access-form.spec.ts:22:7 › Acceso al panel — formulario (P-4) › TC-006 — con una clave distinta no aparece el formulario aunque ya exista en el panel
+[3/211] [chromium-desktop] › tests\acceptance\e2e\admin-access.captures.spec.ts:50:11 › Capturas del acceso al panel › captura acceso restringido (estado 2) — 1366 — claro
+[4/211] [chromium-desktop] › tests\acceptance\e2e\admin-access.captures.spec.ts:65:11 › Capturas del acceso al panel › captura panel P-3 (sin formulario) — 1366 — claro
+[5/211] [chromium-desktop] › tests\acceptance\e2e\admin-access.captures.spec.ts:50:11 › Capturas del acceso al panel › captura acceso restringido (estado 2) — 1366 — oscuro
+[6/211] [chromium-desktop] › tests\acceptance\e2e\admin-access.captures.spec.ts:65:11 › Capturas del acceso al panel › captura panel P-3 (sin formulario) — 1366 — oscuro
+[7/211] [chromium-desktop] › tests\acceptance\e2e\admin-access.captures.spec.ts:50:11 › Capturas del acceso al panel › captura acceso restringido (estado 2) — 1024 — claro
+[8/211] [chromium-desktop] › tests\acceptance\e2e\admin-access.captures.spec.ts:65:11 › Capturas del acceso al panel › captura panel P-3 (sin formulario) — 1024 — claro
+[9/211] [chromium-desktop] › tests\acceptance\e2e\admin-access.captures.spec.ts:50:11 › Capturas del acceso al panel › captura acceso restringido (estado 2) — 1024 — oscuro
+[10/211] [chromium-desktop] › tests\acceptance\e2e\admin-access.captures.spec.ts:65:11 › Capturas del acceso al panel › captura panel P-3 (sin formulario) — 1024 — oscuro
+[11/211] [chromium-desktop] › tests\acceptance\e2e\admin-access.captures.spec.ts:50:11 › Capturas del acceso al panel › captura acceso restringido (estado 2) — 640 — claro
+[12/211] [chromium-desktop] › tests\acceptance\e2e\admin-access.captures.spec.ts:65:11 › Capturas del acceso al panel › captura panel P-3 (sin formulario) — 640 — claro
+[13/211] [chromium-desktop] › tests\acceptance\e2e\admin-access.captures.spec.ts:50:11 › Capturas del acceso al panel › captura acceso restringido (estado 2) — 640 — oscuro
+[14/211] [chromium-desktop] › tests\acceptance\e2e\admin-access.captures.spec.ts:65:11 › Capturas del acceso al panel › captura panel P-3 (sin formulario) — 640 — oscuro
+[15/211] [chromium-desktop] › tests\acceptance\e2e\admin-access.captures.spec.ts:50:11 › Capturas del acceso al panel › captura acceso restringido (estado 2) — 320 — claro
+[16/211] [chromium-desktop] › tests\acceptance\e2e\admin-access.captures.spec.ts:65:11 › Capturas del acceso al panel › captura panel P-3 (sin formulario) — 320 — claro
+[17/211] [chromium-desktop] › tests\acceptance\e2e\admin-access.captures.spec.ts:50:11 › Capturas del acceso al panel › captura acceso restringido (estado 2) — 320 — oscuro
+[18/211] [chromium-desktop] › tests\acceptance\e2e\admin-access.captures.spec.ts:65:11 › Capturas del acceso al panel › captura panel P-3 (sin formulario) — 320 — oscuro
+[19/211] [chromium-desktop] › tests\acceptance\e2e\admin-access.spec.ts:43:9 › Acceso al panel › TC-005 — sin usuario ni clave › TC-005 — abrir /admin sin usuario ni clave: 401 que los vuelve a pedir y "Acceso restringido", sin formulario
+[20/211] [chromium-desktop] › tests\acceptance\e2e\admin-access.spec.ts:50:9 › Acceso al panel › TC-005 — sin usuario ni clave › TC-005 — recargar /admin sin usuario ni clave los vuelve a pedir (401 con WWW-Authenticate)
+[21/211] [chromium-desktop] › tests\acceptance\e2e\admin-access.spec.ts:59:9 › Acceso al panel › TC-005 — sin usuario ni clave › TC-005 — una dirección bajo /admin/ sin usuario ni clave también se protege y no repite la dirección pedida
+[22/211] [chromium-desktop] › tests\acceptance\e2e\admin-access.spec.ts:70:9 › Acceso al panel › TC-005 — sin usuario ni clave › TC-005 — un encabezado Authorization mal formado se trata como sin usuario ni clave
+[23/211] [chromium-desktop] › tests\acceptance\e2e\admin-access.spec.ts:82:9 › Acceso al panel › TC-005 — sin usuario ni clave › TC-005 — a 320 px "Acceso restringido" se ve completa y sin desplazamiento horizontal
+[24/211] [chromium-desktop] › tests\acceptance\e2e\admin-access.spec.ts:92:11 › Acceso al panel › TC-006 — usuario o clave distintos a los configurados › TC-006 — con la clave con un carácter de más: 401 que los vuelve a pedir y "Acceso restringido", sin formulario
+[25/211] [chromium-desktop] › tests\acceptance\e2e\admin-access.spec.ts:92:11 › Acceso al panel › TC-006 — usuario o clave distintos a los configurados › TC-006 — con la clave con un carácter de menos: 401 que los vuelve a pedir y "Acceso restringido", sin formulario
+[26/211] [chromium-desktop] › tests\acceptance\e2e\admin-access.spec.ts:92:11 › Acceso al panel › TC-006 — usuario o clave distintos a los configurados › TC-006 — con la clave con mayúsculas y minúsculas cambiadas: 401 que los vuelve a pedir y "Acceso restringido", sin formulario
+[27/211] [chromium-desktop] › tests\acceptance\e2e\admin-access.spec.ts:92:11 › Acceso al panel › TC-006 — usuario o clave distintos a los configurados › TC-006 — con la clave vacía: 401 que los vuelve a pedir y "Acceso restringido", sin formulario
+[28/211] [chromium-desktop] › tests\acceptance\e2e\admin-access.spec.ts:92:11 › Acceso al panel › TC-006 — usuario o clave distintos a los configurados › TC-006 — con el usuario con un carácter de más: 401 que los vuelve a pedir y "Acceso restringido", sin formulario
+[29/211] [chromium-desktop] › tests\acceptance\e2e\admin-access.spec.ts:92:11 › Acceso al panel › TC-006 — usuario o clave distintos a los configurados › TC-006 — con el usuario con mayúsculas y minúsculas cambiadas: 401 que los vuelve a pedir y "Acceso restringido", sin formulario
+[30/211] [chromium-desktop] › tests\acceptance\e2e\admin-access.spec.ts:92:11 › Acceso al panel › TC-006 — usuario o clave distintos a los configurados › TC-006 — con usuario y clave intercambiados: 401 que los vuelve a pedir y "Acceso restringido", sin formulario
+[31/211] [chromium-desktop] › tests\acceptance\e2e\admin-access.spec.ts:107:9 › Acceso al panel › TC-006 — usuario o clave distintos a los configurados › TC-006 — con la clave configurada seguida de ":" y más texto: 401
+[32/211] [chromium-desktop] › tests\acceptance\e2e\admin-access.spec.ts:115:9 › Acceso al panel › TC-006 — usuario o clave distintos a los configurados › TC-006 — con usuario y clave correctos pero con un esquema distinto de Basic: 401
+[33/211] [chromium-desktop] › tests\acceptance\e2e\admin-access.spec.ts:132:9 › Acceso al panel › TC-006 — el navegador responde al 401 con el usuario y la clave configurados › TC-006 — tras el 401, con el usuario y la clave configurados se ve el panel "Acortar un enlace"
+[34/211] [chromium-desktop] › tests\acceptance\e2e\admin-access.spec.ts:145:9 › Acceso al panel › TC-006 — con el usuario y la clave configurados › TC-006 — con el usuario y la clave configurados se ve el panel "Acortar un enlace"
+[35/211] [chromium-desktop] › tests\acceptance\e2e\admin-access.spec.ts:150:9 › Acceso al panel › TC-006 — con el usuario y la clave configurados › TC-006 — recargar el panel con el usuario y la clave configurados lo sigue mostrando
+[36/211] [chromium-desktop] › tests\acceptance\e2e\admin-access.spec.ts:157:9 › Acceso al panel › TC-006 — con el usuario y la clave configurados › TC-006 — a 320 px el panel se ve completo y sin desplazamiento horizontal
+[37/211] [chromium-desktop] › tests\acceptance\e2e\admin-access.spec.ts:172:11 › Acceso al panel › TC-006 — esquema sin distinguir mayúsculas › TC-006 — con el esquema "basic" y el usuario y la clave configurados se ve el panel
+[38/211] [chromium-desktop] › tests\acceptance\e2e\admin-access.spec.ts:172:11 › Acceso al panel › TC-006 — esquema sin distinguir mayúsculas › TC-006 — con el esquema "BASIC" y el usuario y la clave configurados se ve el panel
+[39/211] [chromium-desktop] › tests\acceptance\e2e\duplicate-open.captures.spec.ts:85:13 › Capturas del lote 7 (aviso de repetida y páginas de F-002) › captura f001-estado-10-aviso-repetida — 1366 — claro
+[40/211] [chromium-desktop] › tests\acceptance\e2e\duplicate-open.captures.spec.ts:85:13 › Capturas del lote 7 (aviso de repetida y páginas de F-002) › captura f001-estado-10-aviso-repetida — 1366 — oscuro
+[41/211] [chromium-desktop] › tests\acceptance\e2e\duplicate-open.captures.spec.ts:85:13 › Capturas del lote 7 (aviso de repetida y páginas de F-002) › captura f001-estado-10-aviso-repetida — 1024 — claro
+[42/211] [chromium-desktop] › tests\acceptance\e2e\duplicate-open.captures.spec.ts:85:13 › Capturas del lote 7 (aviso de repetida y páginas de F-002) › captura f001-estado-10-aviso-repetida — 1024 — oscuro
+[43/211] [chromium-desktop] › tests\acceptance\e2e\duplicate-open.captures.spec.ts:85:13 › Capturas del lote 7 (aviso de repetida y páginas de F-002) › captura f001-estado-10-aviso-repetida — 640 — claro
+[44/211] [chromium-desktop] › tests\acceptance\e2e\duplicate-open.captures.spec.ts:85:13 › Capturas del lote 7 (aviso de repetida y páginas de F-002) › captura f001-estado-10-aviso-repetida — 640 — oscuro
+[45/211] [chromium-desktop] › tests\acceptance\e2e\duplicate-open.captures.spec.ts:85:13 › Capturas del lote 7 (aviso de repetida y páginas de F-002) › captura f001-estado-10-aviso-repetida — 320 — claro
+[46/211] [chromium-desktop] › tests\acceptance\e2e\duplicate-open.captures.spec.ts:85:13 › Capturas del lote 7 (aviso de repetida y páginas de F-002) › captura f001-estado-10-aviso-repetida — 320 — oscuro
+[47/211] [chromium-desktop] › tests\acceptance\e2e\duplicate-open.captures.spec.ts:85:13 › Capturas del lote 7 (aviso de repetida y páginas de F-002) › captura f002-estado-2-enlace-no-encontrado — 1366 — claro
+[48/211] [chromium-desktop] › tests\acceptance\e2e\duplicate-open.captures.spec.ts:85:13 › Capturas del lote 7 (aviso de repetida y páginas de F-002) › captura f002-estado-2-enlace-no-encontrado — 1366 — oscuro
+[49/211] [chromium-desktop] › tests\acceptance\e2e\duplicate-open.captures.spec.ts:85:13 › Capturas del lote 7 (aviso de repetida y páginas de F-002) › captura f002-estado-2-enlace-no-encontrado — 1024 — claro
+[50/211] [chromium-desktop] › tests\acceptance\e2e\duplicate-open.captures.spec.ts:85:13 › Capturas del lote 7 (aviso de repetida y páginas de F-002) › captura f002-estado-2-enlace-no-encontrado — 1024 — oscuro
+[51/211] [chromium-desktop] › tests\acceptance\e2e\duplicate-open.captures.spec.ts:85:13 › Capturas del lote 7 (aviso de repetida y páginas de F-002) › captura f002-estado-2-enlace-no-encontrado — 640 — claro
+[52/211] [chromium-desktop] › tests\acceptance\e2e\duplicate-open.captures.spec.ts:85:13 › Capturas del lote 7 (aviso de repetida y páginas de F-002) › captura f002-estado-2-enlace-no-encontrado — 640 — oscuro
+[53/211] [chromium-desktop] › tests\acceptance\e2e\duplicate-open.captures.spec.ts:85:13 › Capturas del lote 7 (aviso de repetida y páginas de F-002) › captura f002-estado-2-enlace-no-encontrado — 320 — claro
+[54/211] [chromium-desktop] › tests\acceptance\e2e\duplicate-open.captures.spec.ts:85:13 › Capturas del lote 7 (aviso de repetida y páginas de F-002) › captura f002-estado-2-enlace-no-encontrado — 320 — oscuro
+[55/211] [chromium-desktop] › tests\acceptance\e2e\duplicate-open.captures.spec.ts:85:13 › Capturas del lote 7 (aviso de repetida y páginas de F-002) › captura f002-estado-3-no-se-pudo-abrir — 1366 — claro
+[56/211] [chromium-desktop] › tests\acceptance\e2e\duplicate-open.captures.spec.ts:85:13 › Capturas del lote 7 (aviso de repetida y páginas de F-002) › captura f002-estado-3-no-se-pudo-abrir — 1366 — oscuro
+[57/211] [chromium-desktop] › tests\acceptance\e2e\duplicate-open.captures.spec.ts:85:13 › Capturas del lote 7 (aviso de repetida y páginas de F-002) › captura f002-estado-3-no-se-pudo-abrir — 1024 — claro
+[58/211] [chromium-desktop] › tests\acceptance\e2e\duplicate-open.captures.spec.ts:85:13 › Capturas del lote 7 (aviso de repetida y páginas de F-002) › captura f002-estado-3-no-se-pudo-abrir — 1024 — oscuro
+[59/211] [chromium-desktop] › tests\acceptance\e2e\duplicate-open.captures.spec.ts:85:13 › Capturas del lote 7 (aviso de repetida y páginas de F-002) › captura f002-estado-3-no-se-pudo-abrir — 640 — claro
+[60/211] [chromium-desktop] › tests\acceptance\e2e\duplicate-open.captures.spec.ts:85:13 › Capturas del lote 7 (aviso de repetida y páginas de F-002) › captura f002-estado-3-no-se-pudo-abrir — 640 — oscuro
+[61/211] [chromium-desktop] › tests\acceptance\e2e\duplicate-open.captures.spec.ts:85:13 › Capturas del lote 7 (aviso de repetida y páginas de F-002) › captura f002-estado-3-no-se-pudo-abrir — 320 — claro
+[62/211] [chromium-desktop] › tests\acceptance\e2e\duplicate-open.captures.spec.ts:85:13 › Capturas del lote 7 (aviso de repetida y páginas de F-002) › captura f002-estado-3-no-se-pudo-abrir — 320 — oscuro
+[63/211] [chromium-desktop] › tests\acceptance\e2e\home.captures.spec.ts:31:11 › Capturas del inicio › captura inicio — 1366 — claro
+[64/211] [chromium-desktop] › tests\acceptance\e2e\home.captures.spec.ts:31:11 › Capturas del inicio › captura inicio — 1366 — oscuro
+[65/211] [chromium-desktop] › tests\acceptance\e2e\home.captures.spec.ts:31:11 › Capturas del inicio › captura inicio — 320 — claro
+[66/211] [chromium-desktop] › tests\acceptance\e2e\home.captures.spec.ts:31:11 › Capturas del inicio › captura inicio — 320 — oscuro
+[67/211] [chromium-desktop] › tests\acceptance\e2e\home.spec.ts:7:7 › Página de inicio › SMOKE-1 — la página de inicio muestra ShortApp
+[68/211] [chromium-desktop] › tests\acceptance\e2e\home.spec.ts:13:7 › Página de inicio › SMOKE-1 — a 320 px de ancho la marca ShortApp se ve completa y sin desplazamiento horizontal
+[69/211] [chromium-desktop] › tests\acceptance\e2e\open-link.spec.ts:12:7 › Abrir la dirección corta (P-9) › TC-041 — crear un enlace a https://ejemplo.com/destino y abrir su shortUrl en un navegador nuevo, sin clave: una redirección 307 lleva a la longUrl y nunca se pide la clave
+[70/211] [chromium-desktop] › tests\acceptance\e2e\open-link.spec.ts:19:7 › Abrir la dirección corta (P-9) › TC-056 — abrir dos veces la misma shortUrl en el mismo navegador: las dos aperturas llegan a la app (307 con no-store, no desde la caché) y las dos terminan en la longUrl
+[71/211] [chromium-desktop] › tests\acceptance\e2e\open-link.spec.ts:27:9 › Abrir la dirección corta (P-9) › TC-046 — en el navegador, a 1366 px: abrir /aB3x-9 sin clave muestra «Enlace no encontrado» con sus textos exactos, no redirige, no pide clave y no tiene desplazamiento horizontal
+[72/211] [chromium-desktop] › tests\acceptance\e2e\open-link.spec.ts:27:9 › Abrir la dirección corta (P-9) › TC-046 — en el navegador, a 320 px: abrir /aB3x-9 sin clave muestra «Enlace no encontrado» con sus textos exactos, no redirige, no pide clave y no tiene desplazamiento horizontal
+[73/211] [chromium-desktop] › tests\acceptance\e2e\published-journey.spec.ts:11:7 › Recorrido publicado (P-10) › JOURNEY-1 — entrar con clave, acortar, copiar y abrir
+[74/211] [chromium-desktop] › tests\acceptance\e2e\shorten-form.captures.spec.ts:30:11 › Capturas del formulario para acortar › captura estado 3 vacío — 1366 — claro
+[75/211] [chromium-desktop] › tests\acceptance\e2e\shorten-form.captures.spec.ts:30:11 › Capturas del formulario para acortar › captura estado 3 vacío — 1366 — oscuro
+[76/211] [chromium-desktop] › tests\acceptance\e2e\shorten-form.captures.spec.ts:30:11 › Capturas del formulario para acortar › captura estado 3 vacío — 1024 — claro
+[77/211] [chromium-desktop] › tests\acceptance\e2e\shorten-form.captures.spec.ts:30:11 › Capturas del formulario para acortar › captura estado 3 vacío — 1024 — oscuro
+[78/211] [chromium-desktop] › tests\acceptance\e2e\shorten-form.captures.spec.ts:30:11 › Capturas del formulario para acortar › captura estado 3 vacío — 640 — claro
+[79/211] [chromium-desktop] › tests\acceptance\e2e\shorten-form.captures.spec.ts:30:11 › Capturas del formulario para acortar › captura estado 3 vacío — 640 — oscuro
+[80/211] [chromium-desktop] › tests\acceptance\e2e\shorten-form.captures.spec.ts:30:11 › Capturas del formulario para acortar › captura estado 3 vacío — 320 — claro
+[81/211] [chromium-desktop] › tests\acceptance\e2e\shorten-form.captures.spec.ts:30:11 › Capturas del formulario para acortar › captura estado 3 vacío — 320 — oscuro
+[82/211] [chromium-desktop] › tests\acceptance\e2e\shorten-form.spec.ts:17:7 › Formulario para acortar (P-4) › TC-040 — el formulario no tiene campo para el código corto: exactamente dos campos de texto, long-url-input y description-input
+[83/211] [chromium-desktop] › tests\acceptance\e2e\shorten-form.spec.ts:24:7 › Formulario para acortar (P-4) › estado 3 — al entrar al panel los dos campos están vacíos, sin errores, sin aviso ni resultado, y el foco está en Dirección larga
+[84/211] [chromium-desktop] › tests\acceptance\e2e\shorten-form.spec.ts:31:7 › Formulario para acortar (P-4) › estado 3 — al recargar el panel vuelve al estado vacío con el foco en Dirección larga
+[85/211] [chromium-desktop] › tests\acceptance\e2e\shorten-form.spec.ts:37:7 › Formulario para acortar (P-4) › textos exactos del formulario y título de la pestaña (plan §6.1)
+[86/211] [chromium-desktop] › tests\acceptance\e2e\shorten-form.spec.ts:42:7 › Formulario para acortar (P-4) › atributos del formulario, de los campos y del botón (plan §5.5): sin maxlength, teclado de dirección web, Enter Siguiente e Ir
+[87/211] [chromium-desktop] › tests\acceptance\e2e\shorten-form.spec.ts:66:11 › Formulario para acortar (P-4) › Enter en Dirección larga (F-001 §5.6) › Enter en Dirección larga con los dos campos vacíos: no sale ninguna petición a /api/links y el foco pasa a description-input
+[88/211] [chromium-desktop] › tests\acceptance\e2e\shorten-form.spec.ts:66:11 › Formulario para acortar (P-4) › Enter en Dirección larga (F-001 §5.6) › Enter en Dirección larga con una dirección válida y la descripción vacía: no sale ninguna petición a /api/links y el foco pasa a description-input
+[89/211] [chromium-desktop] › tests\acceptance\e2e\shorten-form.spec.ts:66:11 › Formulario para acortar (P-4) › Enter en Dirección larga (F-001 §5.6) › Enter en Dirección larga con los dos campos llenos y válidos: no sale ninguna petición a /api/links y el foco pasa a description-input
+[90/211] [chromium-desktop] › tests\acceptance\e2e\shorten-form.spec.ts:66:11 › Formulario para acortar (P-4) › Enter en Dirección larga (F-001 §5.6) › Enter en Dirección larga con una dirección inválida: no sale ninguna petición a /api/links y el foco pasa a description-input
+[91/211] [chromium-desktop] › tests\acceptance\e2e\shorten-form.spec.ts:85:11 › Formulario para acortar (P-4) › anchos (design-system §1; F-001 §5.5) › a 1366 px el formulario cabe sin desplazamiento horizontal, con la tarjeta, los campos y Acortar según su tramo
+[92/211] [chromium-desktop] › tests\acceptance\e2e\shorten-form.spec.ts:85:11 › Formulario para acortar (P-4) › anchos (design-system §1; F-001 §5.5) › a 1024 px el formulario cabe sin desplazamiento horizontal, con la tarjeta, los campos y Acortar según su tramo
+[93/211] [chromium-desktop] › tests\acceptance\e2e\shorten-form.spec.ts:85:11 › Formulario para acortar (P-4) › anchos (design-system §1; F-001 §5.5) › a 640 px el formulario cabe sin desplazamiento horizontal, con la tarjeta, los campos y Acortar según su tramo
+[94/211] [chromium-desktop] › tests\acceptance\e2e\shorten-form.spec.ts:85:11 › Formulario para acortar (P-4) › anchos (design-system §1; F-001 §5.5) › a 639 px el formulario cabe sin desplazamiento horizontal, con la tarjeta, los campos y Acortar según su tramo
+[95/211] [chromium-desktop] › tests\acceptance\e2e\shorten-form.spec.ts:85:11 › Formulario para acortar (P-4) › anchos (design-system §1; F-001 §5.5) › a 320 px el formulario cabe sin desplazamiento horizontal, con la tarjeta, los campos y Acortar según su tramo
+[96/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-3-vacio — 1366 — claro
+[97/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-3-vacio — 1366 — oscuro
+[98/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-3-vacio — 1024 — claro
+[99/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-3-vacio — 1024 — oscuro
+[100/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-3-vacio — 640 — claro
+[101/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-3-vacio — 640 — oscuro
+[102/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-3-vacio — 320 — claro
+[103/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-3-vacio — 320 — oscuro
+[104/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-4-enviando — 1366 — claro
+[105/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-4-enviando — 1366 — oscuro
+[106/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-4-enviando — 1024 — claro
+[107/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-4-enviando — 1024 — oscuro
+[108/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-4-enviando — 640 — claro
+[109/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-4-enviando — 640 — oscuro
+[110/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-4-enviando — 320 — claro
+[111/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-4-enviando — 320 — oscuro
+[112/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-5-direccion-invalida — 1366 — claro
+[113/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-5-direccion-invalida — 1366 — oscuro
+[114/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-5-direccion-invalida — 1024 — claro
+[115/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-5-direccion-invalida — 1024 — oscuro
+[116/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-5-direccion-invalida — 640 — claro
+[117/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-5-direccion-invalida — 640 — oscuro
+[118/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-5-direccion-invalida — 320 — claro
+[119/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-5-direccion-invalida — 320 — oscuro
+[120/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-6-direccion-demasiado-larga — 1366 — claro
+[121/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-6-direccion-demasiado-larga — 1366 — oscuro
+[122/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-6-direccion-demasiado-larga — 1024 — claro
+[123/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-6-direccion-demasiado-larga — 1024 — oscuro
+[124/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-6-direccion-demasiado-larga — 640 — claro
+[125/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-6-direccion-demasiado-larga — 640 — oscuro
+[126/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-6-direccion-demasiado-larga — 320 — claro
+[127/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-6-direccion-demasiado-larga — 320 — oscuro
+[128/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-7-descripcion-vacia — 1366 — claro
+[129/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-7-descripcion-vacia — 1366 — oscuro
+[130/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-7-descripcion-vacia — 1024 — claro
+[131/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-7-descripcion-vacia — 1024 — oscuro
+[132/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-7-descripcion-vacia — 640 — claro
+[133/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-7-descripcion-vacia — 640 — oscuro
+[134/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-7-descripcion-vacia — 320 — claro
+[135/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-7-descripcion-vacia — 320 — oscuro
+[136/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-8-descripcion-demasiado-larga — 1366 — claro
+[137/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-8-descripcion-demasiado-larga — 1366 — oscuro
+[138/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-8-descripcion-demasiado-larga — 1024 — claro
+[139/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-8-descripcion-demasiado-larga — 1024 — oscuro
+[140/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-8-descripcion-demasiado-larga — 640 — claro
+[141/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-8-descripcion-demasiado-larga — 640 — oscuro
+[142/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-8-descripcion-demasiado-larga — 320 — claro
+[143/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-8-descripcion-demasiado-larga — 320 — oscuro
+[144/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-9-dos-campos — 1366 — claro
+[145/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-9-dos-campos — 1366 — oscuro
+[146/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-9-dos-campos — 1024 — claro
+[147/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-9-dos-campos — 1024 — oscuro
+[148/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-9-dos-campos — 640 — claro
+[149/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-9-dos-campos — 640 — oscuro
+[150/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-9-dos-campos — 320 — claro
+[151/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-9-dos-campos — 320 — oscuro
+[152/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-11-error-general — 1366 — claro
+[153/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-11-error-general — 1366 — oscuro
+[154/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-11-error-general — 1024 — claro
+[155/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-11-error-general — 1024 — oscuro
+[156/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-11-error-general — 640 — claro
+[157/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-11-error-general — 640 — oscuro
+[158/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-11-error-general — 320 — claro
+[159/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-11-error-general — 320 — oscuro
+[160/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-12-exito — 1366 — claro
+[161/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-12-exito — 1366 — oscuro
+[162/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-12-exito — 1024 — claro
+[163/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-12-exito — 1024 — oscuro
+[164/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-12-exito — 640 — claro
+[165/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-12-exito — 640 — oscuro
+[166/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-12-exito — 320 — claro
+[167/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-12-exito — 320 — oscuro
+[168/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-13-copiada — 1366 — claro
+[169/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-13-copiada — 1366 — oscuro
+[170/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-13-copiada — 1024 — claro
+[171/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-13-copiada — 1024 — oscuro
+[172/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-13-copiada — 640 — claro
+[173/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-13-copiada — 640 — oscuro
+[174/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-13-copiada — 320 — claro
+[175/211] [chromium-desktop] › tests\acceptance\e2e\shorten.captures.spec.ts:156:13 › Capturas de acortar y copiar (lote 6) › captura estado-13-copiada — 320 — oscuro
+[176/211] [chromium-desktop] › tests\acceptance\e2e\shorten.spec.ts:37:7 › Acortar y ver la dirección corta (P-7) › TC-001 — acortar https://ejemplo.com/articulo con «Artículo de prueba»: se ve la shortUrl = dirección de la app + / + 6 caracteres de a-z, A-Z, 0-9, los campos quedan vacíos y el foco en Copiar
+[177/211] [chromium-desktop] › tests\acceptance\e2e\shorten.spec.ts:43:7 › Acortar y ver la dirección corta (P-7) › TC-004 — pulsar Copiar deja en el portapapeles exactamente la shortUrl mostrada, aparece «Dirección corta copiada.» y el foco sigue en Copiar
+[178/211] [chromium-desktop] › tests\acceptance\e2e\shorten.spec.ts:49:7 › Acortar y ver la dirección corta (P-7) › TC-004 — pulsar Copiar otra vez vuelve a copiar la shortUrl y la confirmación sigue visible (estado 13)
+[179/211] [chromium-desktop] › tests\acceptance\e2e\shorten.spec.ts:55:7 › Acortar y ver la dirección corta (P-7) › estado 13 — si el portapapeles rechaza la escritura, no aparece la confirmación
+[180/211] [chromium-desktop] › tests\acceptance\e2e\shorten.spec.ts:61:7 › Errores de campo (P-7) › TC-013 — Dirección vacía: 400 VALIDATION_FAILED exacto, mensaje de formato inválido bajo Dirección larga, foco en ella y sin resultado
+[181/211] [chromium-desktop] › tests\acceptance\e2e\shorten.spec.ts:67:7 › Errores de campo (P-7) › TC-017 — Descripción vacía: 400 VALIDATION_FAILED exacto, mensaje de descripción obligatoria bajo Descripción, foco en ella y sin resultado
+[182/211] [chromium-desktop] › tests\acceptance\e2e\shorten.spec.ts:74:9 › Errores de campo (P-7) › estado 5 — Dirección sin esquema: 400 exacto, mensaje exacto bajo cada campo con error, lo escrito se conserva y el foco va al primer campo con error
+[183/211] [chromium-desktop] › tests\acceptance\e2e\shorten.spec.ts:74:9 › Errores de campo (P-7) › estado 6 — Dirección de 2049 caracteres: 400 exacto, mensaje exacto bajo cada campo con error, lo escrito se conserva y el foco va al primer campo con error
+[184/211] [chromium-desktop] › tests\acceptance\e2e\shorten.spec.ts:74:9 › Errores de campo (P-7) › estado 7 — Descripción de solo espacios: 400 exacto, mensaje exacto bajo cada campo con error, lo escrito se conserva y el foco va al primer campo con error
+[185/211] [chromium-desktop] › tests\acceptance\e2e\shorten.spec.ts:74:9 › Errores de campo (P-7) › estado 8 — Descripción de 151 caracteres: 400 exacto, mensaje exacto bajo cada campo con error, lo escrito se conserva y el foco va al primer campo con error
+[186/211] [chromium-desktop] › tests\acceptance\e2e\shorten.spec.ts:74:9 › Errores de campo (P-7) › estado 9 — los dos campos vacíos: 400 exacto, mensaje exacto bajo cada campo con error, lo escrito se conserva y el foco va al primer campo con error
+[187/211] [chromium-desktop] › tests\acceptance\e2e\shorten.spec.ts:81:7 › Errores de campo (P-7) › estado 9 — con Enter en Descripción y los dos campos vacíos: envía igual que Acortar y muestra los dos mensajes
+[188/211] [chromium-desktop] › tests\acceptance\e2e\shorten.spec.ts:87:7 › Errores de campo (P-7) › estados 5 a 9 — el campo con error lleva borde rojo de 2 px y el otro conserva su borde de 1 px (modo claro)
+[189/211] [chromium-desktop] › tests\acceptance\e2e\shorten.spec.ts:93:7 › Errores de campo (P-7) › los mensajes de campo siguen visibles mientras se escribe y se borra, sin enviar nada
+[190/211] [chromium-desktop] › tests\acceptance\e2e\shorten.spec.ts:99:7 › Enviando (estado 4) › estado 4 — con la respuesta retenida: «Acortando…», aria-busy y aria-disabled, foco en el botón, y ni otro clic ni Enter mandan otra petición
+[191/211] [chromium-desktop] › tests\acceptance\e2e\shorten.spec.ts:105:7 › Enviando (estado 4) › Enter en Descripción envía igual que Acortar: pasa por «Acortando…», crea el enlace y muestra la descripción guardada
+[192/211] [chromium-desktop] › tests\acceptance\e2e\shorten.spec.ts:114:9 › Error general (estado 11) › estado 11 — sin respuesta (la petición se corta): error general exacto con role=alert, foco en Acortar y los campos conservan lo escrito
+[193/211] [chromium-desktop] › tests\acceptance\e2e\shorten.spec.ts:114:9 › Error general (estado 11) › estado 11 — 500 INTERNAL_ERROR: error general exacto con role=alert, foco en Acortar y los campos conservan lo escrito
+[194/211] [chromium-desktop] › tests\acceptance\e2e\shorten.spec.ts:114:9 › Error general (estado 11) › estado 11 — 401 UNAUTHORIZED: error general exacto con role=alert, foco en Acortar y los campos conservan lo escrito
+[195/211] [chromium-desktop] › tests\acceptance\e2e\shorten.spec.ts:114:9 › Error general (estado 11) › estado 11 — 400 INVALID_BODY: error general exacto con role=alert, foco en Acortar y los campos conservan lo escrito
+[196/211] [chromium-desktop] › tests\acceptance\e2e\shorten.spec.ts:121:7 › Error general (estado 11) › estado 11 — el error general es un Alert danger: borde de 1 px con el izquierdo de 4 px y colores de peligro (modo claro)
+[197/211] [chromium-desktop] › tests\acceptance\e2e\shorten.spec.ts:127:7 › Error general (estado 11) › el error general sigue visible mientras se escribe y se borra, sin enviar nada
+[198/211] [chromium-desktop] › tests\acceptance\e2e\shorten.spec.ts:133:7 › Nuevo envío borra el resultado o el aviso anterior (F-001 §5.6) › nuevo envío tras un resultado: el resultado desaparece al pulsar Acortar, antes de la respuesta
+[199/211] [chromium-desktop] › tests\acceptance\e2e\shorten.spec.ts:139:7 › Nuevo envío borra el resultado o el aviso anterior (F-001 §5.6) › nuevo envío tras copiar: el resultado y «Dirección corta copiada.» desaparecen al pulsar Acortar
+[200/211] [chromium-desktop] › tests\acceptance\e2e\shorten.spec.ts:145:7 › Nuevo envío borra el resultado o el aviso anterior (F-001 §5.6) › nuevo envío tras el error general: el aviso desaparece al pulsar Acortar, antes de la respuesta
+[201/211] [chromium-desktop] › tests\acceptance\e2e\shorten.spec.ts:151:7 › Nuevo envío borra el resultado o el aviso anterior (F-001 §5.6) › nuevo envío tras errores de campo: los mensajes desaparecen al pulsar Acortar, antes de la respuesta
+[202/211] [chromium-desktop] › tests\acceptance\e2e\shorten.spec.ts:164:7 › Aviso de dirección repetida (estado 10, P-8) › estado 10 — acortar otra vez una dirección guardada: 409 DUPLICATE_LONG_URL exacto, aviso exacto de CA-9 con role=status y la primera frase en negrita, foco en Dirección larga, campos con lo escrito y sin resultado
+[203/211] [chromium-desktop] › tests\acceptance\e2e\shorten.spec.ts:170:7 › Aviso de dirección repetida (estado 10, P-8) › estado 10 — con Enter en Descripción: envía igual que Acortar y muestra el aviso, con el foco en Dirección larga
+[204/211] [chromium-desktop] › tests\acceptance\e2e\shorten.spec.ts:176:7 › Aviso de dirección repetida (estado 10, P-8) › estado 10 — el aviso es un Alert warning: borde de 1 px con el izquierdo de 4 px, colores de advertencia y solo la primera frase en negrita (modo claro)
+[205/211] [chromium-desktop] › tests\acceptance\e2e\shorten.spec.ts:182:7 › Aviso de dirección repetida (estado 10, P-8) › el aviso de repetida sigue visible mientras se escribe y se borra, sin enviar nada
+[206/211] [chromium-desktop] › tests\acceptance\e2e\shorten.spec.ts:186:7 › Aviso de dirección repetida (estado 10, P-8) › nuevo envío tras el aviso de repetida: el aviso desaparece al pulsar Acortar, antes de la respuesta
+[207/211] [chromium-desktop] › tests\acceptance\e2e\shorten.spec.ts:192:7 › Aviso de dirección repetida (estado 10, P-8) › estado 11 — error general enviado con Enter en Descripción: el foco queda en Acortar
+[208/211] [chromium-desktop] › tests\acceptance\e2e\shorten.spec.ts:199:9 › Resultado en cada ancho (F-001 §5.5) › a 1366 px la dirección corta va en letra monoespaciada de su tamaño, no se corta, y Copiar va según su tramo
+[209/211] [chromium-desktop] › tests\acceptance\e2e\shorten.spec.ts:199:9 › Resultado en cada ancho (F-001 §5.5) › a 640 px la dirección corta va en letra monoespaciada de su tamaño, no se corta, y Copiar va según su tramo
+[210/211] [chromium-desktop] › tests\acceptance\e2e\shorten.spec.ts:199:9 › Resultado en cada ancho (F-001 §5.5) › a 639 px la dirección corta va en letra monoespaciada de su tamaño, no se corta, y Copiar va según su tramo
+[211/211] [chromium-desktop] › tests\acceptance\e2e\shorten.spec.ts:199:9 › Resultado en cada ancho (F-001 §5.5) › a 320 px la dirección corta va en letra monoespaciada de su tamaño, no se corta, y Copiar va según su tramo
+  132 skipped
+  79 passed (2.9m)
