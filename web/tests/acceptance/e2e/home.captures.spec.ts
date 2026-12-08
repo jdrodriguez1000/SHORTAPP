@@ -23,6 +23,8 @@ const schemes = [
 
 test.describe("Capturas del inicio", () => {
   test.skip(!!process.env.CI, "Las capturas se toman en local, no en la CI.");
+  // Contra la previsualización (BASE_URL, plan §3 P-10) no se toman: pisarían las capturas locales del lote 1.
+  test.skip(!!process.env.BASE_URL, "Con BASE_URL no se toman capturas (P-10 solo corre pruebas de aceptación).");
 
   for (const size of sizes) {
     for (const scheme of schemes) {

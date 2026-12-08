@@ -83,7 +83,8 @@ async function expectNoCredentialsSent(requests: Request[], target: string): Pro
   const toTarget = requests.filter((r) => r.url() === target);
   expect(toTarget.length, "el navegador pidió la dirección corta").toBeGreaterThan(0);
   for (const r of toTarget) {
-    expect((await r.allHeaders()).authorization, "el navegador no manda usuario ni clave a la dirección corta").toBeUndefined();
+    // Se compara "hay o no hay encabezado", nunca su valor: si fallara, el mensaje no muestra usuario ni clave.
+    expect("authorization" in (await r.allHeaders()), "el navegador no manda usuario ni clave a la dirección corta").toBe(false);
   }
 }
 

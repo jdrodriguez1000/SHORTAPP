@@ -782,3 +782,104 @@ Implementaciones equivocadas creíbles y la aserción que atrapa cada una:
 - **(a):** al reorganizar los manejadores de respuesta para el 409, mueve el foco del error general a Dirección larga, o lo deja en Descripción. Lo atrapa `foco en Acortar`.
 
 STATUS: DONE
+
+# Lote 8 - trabajo A - VS-001
+**Fecha:** 2026-12-08
+
+## Resumen
+Escribí **JOURNEY-1** (`published-journey.spec.ts`, con sus pasos en `published-journey-checks.ts`), solo con el plan (§3 P-10, §5.4 a §5.6, §6.1, §9 R-4, R-5 y R-13) y con F-001 y F-002. Corre sin cambios en local (sin `BASE_URL`) y contra la previsualización (con `BASE_URL`). **En local está en verde.**
+
+En el control local, una clave o un usuario equivocados la ponen en rojo en la **entrada al panel**: falla con `Expected: 200 / Received: 401` y un mensaje que dice "rojo de control", en menos de 0,6 s, sin esperar un tiempo de espera. Los otros 6 daños también salen en rojo, cada uno en su paso.
+
+Revisé los 13 archivos E2E:
+- los 7 de aceptación pueden correr contra la previsualización;
+- los 5 de capturas se saltan solos, salvo `home.captures.spec.ts`, que **sí correría** con `BASE_URL` y pisaría las capturas del lote 1. Le agregué un `test.skip` cuando hay `BASE_URL`.
+
+Además, corregí un riesgo de **filtración de la clave** en los mensajes de error (ver Fallos). Escribí el borrador de `evidence/lote-8/dispositivo.md`. Queda un archivo temporal que debe borrar el Manager **antes** de la corrida publicada.
+
+## Cobertura
+| Caso | Prueba (archivo) | Tipo | Restricción | Resultado |
+|---|---|---|---|---|
+| JOURNEY-1 (TC-001, TC-004, TC-005, TC-006, TC-041 y TC-056 en un solo recorrido; la parte "pide y acepta" de TC-039) | `e2e/published-journey.spec.ts` → `runJourney` en `published-journey-checks.ts` | E2E | C-012, C-013, D-003, C-018 | 🟢 local. No puede fallar por falta de código (lotes 1 a 7 hechos). Su rojo es el **rojo de control** del plan: con la clave equivocada, `JOURNEY-1, entrada al panel … Expected: 200, Received: 401` (paso 2) |
+| Paso 1 — sin clave, `/admin` pide clave (TC-005, "pide" de TC-039) | ídem | E2E | C-012 | 🟢 401, `WWW-Authenticate` exacto y 0 `shorten-form` |
+| Paso 2 — con `httpCredentials` (desafío real del navegador, L-015): 200 y `shorten-form` visible (TC-006, "acepta" de TC-039) | ídem | E2E | D-003 | 🟢 |
+| Paso 3 — acorta `https://ejemplo.com/e2e/<Date.now()>`: un solo POST con 201, con `longUrl` y `description` iguales a lo escrito, `shortCode` de 6 caracteres, `shortUrl` = `<origen>/<shortCode>` y lo mismo en pantalla (TC-001, R-13) | ídem | E2E | C-003 | 🟢 |
+| Paso 4 — Copiar: el portapapeles tiene **exactamente** la `shortUrl` (con `grantPermissions`; R-4 funcionó, así que no hizo falta el plan B de `writeText`) y aparece `Dirección corta copiada.` (TC-004) | ídem | E2E | — | 🟢 |
+| Paso 5 — un contexto nuevo **sin credenciales** abre **lo que quedó en el portapapeles**: una sola redirección 307, `fromCache` falso por CDP (L-038), directa a la `longUrl`; llega a ella, sin `Authorization` y sin 401 ni `WWW-Authenticate` (TC-041; la parte de caché de TC-056) | ídem | E2E | C-012, C-018 | 🟢 |
+
+### E2E contra la previsualización (`BASE_URL`), archivo por archivo
+| Archivo | ¿Corre con `BASE_URL`? | Por qué |
+|---|---|---|
+| `home.spec.ts` (SMOKE-1) | Sí | Solo `GET /` |
+| `admin-access.spec.ts` (TC-005, TC-006) | Sí | Usuario y clave de `process.env`; variantes con `setExtraHTTPHeaders` y una con `httpCredentials`. Sin base ni rutas interceptadas |
+| `admin-access-form.spec.ts` (TC-006, P-4) | Sí | Igual |
+| `shorten-form.spec.ts` (TC-040, estado 3, anchos) | Sí | Sin envíos reales; la centinela pide `/styles.css`. Las letras medidas son las del portátil, no del servidor |
+| `shorten.spec.ts` (TC-001, TC-004, estados 4 a 13) | Sí | `page.route` (`holdLinkPosts`, `answerNextPost`) intercepta en el **navegador**, así que funciona igual con cualquier origen. No usa la base de pruebas: crea enlaces reales en la base de previsualización, con dirección única por corrida (§5.6) |
+| `open-link.spec.ts` (TC-041, TC-056, TC-046) | Sí | Crea con la API real (el fixture `request` usa `baseURL` y los encabezados de la configuración). El destino `ejemplo.com` se responde con CDP Fetch, no con `page.route` |
+| `published-journey.spec.ts` (JOURNEY-1) | Sí | Hecho para eso |
+| `admin-access.captures.spec.ts`, `shorten-form.captures.spec.ts`, `shorten.captures.spec.ts`, `duplicate-open.captures.spec.ts` | No: **se saltan solos** | Confirmado en el código: `test.skip(process.env.CAPTURES !== "1")` **y** `test.skip(!process.env.CI)`. Solo corren con las dos variables. `duplicate-open.captures` usa `createTestDb` y `page.route` sobre `/aB3xY9`: nunca debe correr con `BASE_URL` |
+| `home.captures.spec.ts` | **Ahora no** (cambio de este lote) | Solo se saltaba con `CI`. Sin `CI` habría corrido contra la previsualización y **pisado** `evidence/capturas/lote-1/`. Agregué `test.skip(!!process.env.BASE_URL, …)`. **No pude correrlo con `BASE_URL`**, porque mi guarda no me deja poner variables en la línea de comandos. En la corrida publicada debe salir "skipped" |
+| `zz-journey.temp.spec.ts` | **Borrarlo antes** | Es temporal. Si queda, corre y crea enlaces de más en la previsualización |
+
+## Resultados de la ejecución
+- Pruebas del coder: no aplica (no hay código en este lote).
+- Pruebas del tester (local, sin `BASE_URL`):
+  - `published-journey.spec.ts`: **1 passed**;
+  - `open-link.spec.ts` (tras el cambio de su aserción): **4 passed**;
+  - temporal: **10 passed** (la referencia y 9 daños o controles atrapados).
+- `npx tsc --noEmit` y `npx eslint tests`: sin errores.
+- Regresión: la CI (la verifica el Manager).
+- Evidencia: `_project/slices/VS-001/evidence/lote-8/journey-1-local.md` (salida) y `dispositivo.md` (borrador).
+
+## Fallos
+| # | Caso | Clasificación | Cómo reproducirlo | Evidencia |
+|---|---|---|---|---|
+| 1 | JOURNEY-1, paso 2 (primera corrida) | **Error de mi prueba** (corregido) | Exigía que la petición a `/admin` llevara `Authorization: Basic …`. Cuando Chromium responde el desafío con `httpCredentials`, agrega el encabezado por debajo de lo que ve Playwright: `request.allHeaders()` no lo muestra. **Quité la aserción.** El hecho queda probado igual: sin clave, el paso 1 da 401, y con `httpCredentials` el paso 2 da 200. El control con clave equivocada da 401 | Salida de la primera corrida: `Expected: true, Received: false` en esa línea |
+| 2 | `expectNoCredentialsSent` (`open-link-checks.ts`) y el paso 5 de JOURNEY-1 | **Error de mi prueba, de seguridad** (corregido) | Al probar el daño "el navegador nuevo manda usuario y clave", el mensaje de error mostró el **valor** del encabezado `Authorization` (base64 del usuario y la clave **locales** de `web/.env.local`). Si esa prueba fallara en la CI, la clave **real** quedaría en un log público. Ahora se compara `"authorization" in headers` con `false`, sin mostrar el valor. **La aserción no quedó más débil:** antes `toBeUndefined()` sobre el valor; ahora la ausencia de la clave, que es lo mismo. Con el daño, el mensaje es `Expected: false / Received: true` | Segunda corrida del temporal. El valor solo apareció en la salida de mi terminal: no está en ningún archivo, y la prueba que lo provocó terminó en verde, así que no dejó traza |
+
+## Preguntas para el usuario o el Manager
+- **Borrar `web/tests/acceptance/e2e/zz-journey.temp.spec.ts`** antes del commit y **antes** de la corrida publicada (mi guarda no me deja borrar). Después, una búsqueda de `zz-` en `web/tests` debe dar 0. Si quiere verificar el punto 9 antes de borrarlo: `cd web` y luego `npx playwright test tests/acceptance/e2e/zz-journey.temp.spec.ts`. Esperado: **10 passed**, con una línea `RAZON:` por daño.
+- **Las credenciales locales de desarrollo** salieron una vez en la salida de mi terminal (en base64), por el fallo 2. No quedaron en archivos. Si las de `web/.env.local` son las mismas que las de la previsualización o producción, recomiendo cambiar la clave. Si son solo locales, no hace falta.
+- **Rojo de control:** la `ADMIN_KEY` de la terminal **sí manda** sobre `web/.env.local`. Lo confirma la documentación de Node: `process.loadEnvFile` no pisa una variable que ya existe. Recomiendo correr el control **solo** con `tests/acceptance/e2e/published-journey.spec.ts`: con la clave equivocada, todos los archivos que entran al panel también fallan, y eso es ruido. Debe fallar en el paso 2 con `JOURNEY-1, entrada al panel … Received: 401`. Si en lugar de eso **pasa**, la variable no llegó al proceso.
+- **Desvío de Vercel (R-3):** si se usa `VERCEL_AUTOMATION_BYPASS_SECRET` con `x-vercel-set-bypass-cookie: true`, no verifiqué si Vercel agrega una redirección para poner la cookie. Si la agrega, TC-041, TC-056 y el paso 5 de JOURNEY-1 verían un salto de más. Recomiendo lo del plan: protección desactivada en las previsualizaciones.
+- **Neon dormido (R-7):** la primera prueba publicada puede tardar más. Dejé el tiempo de espera por defecto (30 s), como dice el plan.
+- **Lista del celular:** en los pasos 8 a 11 de `dispositivo.md` uso `<PREVIEW_URL>/noexiste1`. Tiene 9 caracteres, así que según §5.4 nunca puede ser un código y siempre da "Enlace no encontrado". La dirección larga del paso 4 es real (una búsqueda de Google con fecha y hora), para que el celular llegue a una página de verdad. `https://ejemplo.com/e2e/…`, la de JOURNEY-1, no sirve para el celular.
+
+## Fallo sin explicar
+Ninguno.
+
+## Lecciones propuestas
+- **Una aserción sobre un encabezado secreto compara su presencia, nunca su valor.** `expect(headers.authorization).toBeUndefined()` muestra el usuario y la clave en el mensaje cuando falla, y en la CI de un repositorio público ese mensaje queda en un log público. — Categoría Herramienta. Lo descubrió un daño a propósito, no una revisión.
+- **Con `httpCredentials`, Chromium agrega `Authorization` por debajo de Playwright:** `request.allHeaders()` no lo muestra. Para probar que se entró con la clave, se compara "sin clave 401" con "con `httpCredentials` 200". — Categoría Herramienta (complementa L-015).
+- **`browser.newContext()` dentro de una prueba hereda las opciones de `use`** (baseURL, encabezados, y `httpCredentials` si se pusieran en `use`). Un "navegador sin clave" se arma sin `test.use({ httpCredentials })` en el archivo, y se comprueba con la ausencia de `Authorization`. — Categoría Herramienta (documentación de Playwright 1.64, vía Context7).
+
+## Autorrevisión
+**Trabajo A — Rondas:** 2 · **Ronda 1:** 1 ❌ (punto 5/seguridad: el mensaje del paso 5 mostraba el valor de `Authorization`) → lo cambié aquí y en `open-link-checks.ts`. Antes de la ronda 1, la primera corrida ya había mostrado el error de mi prueba del fallo 1, y lo corregí. · **Ronda 2:** releí los archivos desde el disco y corrí todo de nuevo: 15 passed, `tsc` y `eslint` limpios. 0 ❌ propios. Solo queda borrar el temporal, que hace el Manager.
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | TC con su prueba | ✅ | JOURNEY-1 lleva su ID en el nombre: `JOURNEY-1 — entrar con clave, acortar, copiar y abrir`. TC-001, TC-004, TC-005, TC-006, TC-041 y TC-056 ya tienen sus pruebas (lotes 2 a 7) y corren con `BASE_URL`. JOURNEY-1 los recorre juntos. TC-039: la parte "pide y acepta" está en los pasos 1 y 2; la búsqueda de §7.2 es del Manager |
+| 2 | Solo pruebas del lote | ✅ | `published-journey.spec.ts`, `published-journey-checks.ts`, el `skip` de `home.captures.spec.ts`, la aserción de `open-link-checks.ts` y 1 temporal. P-10 es el último paso: no hay `*-later` |
+| 3 | Aserciones con contrato | ✅ | 401 + `WWW-Authenticate` (§5.4, §5.5); 200 + `shorten-form` (§5.4, §5.5); 201 y cuerpo (§5.4); `shortUrl` = origen + código (CA-3, R-13); portapapeles = `shortUrl` (CA-4); 307 directa, `fromCache` falso, sin `Authorization` ni desafío (§5.4, CA-16, R-5, C-012). Cada valor se compara con el dato esperado exacto (L-034); `copied` ya se comprobó igual a `created.shortUrl`, que tiene la forma exacta |
+| 4 | Textos sin invisibles | ✅ | Solo usa `WWW_AUTHENTICATE` y `COPIED_MESSAGE`, que ya existen (los acentos como `String.fromCharCode`). La descripción nueva es ASCII. Busqué U+00A0, U+200B a U+200D, U+FEFF, U+2009, U+202F y tabulador en `e2e/`: 0 resultados |
+| 5 | Rechazos exactos | ✅ | El rechazo del paso 1 exige el 401 con `WWW-Authenticate` exacto y 0 `shorten-form`. El control exige 401 en la entrada. "No se guarda nada" no aplica (`GET /admin` no guarda). Además, ninguna aserción muestra ya el valor de `Authorization` |
+| 6 | Bordes | ✅ | Clave con un carácter de más, con mayúsculas cambiadas y usuario equivocado (en el temporal). Abrir un código inexistente y la `shortUrl` de **otro** enlace. Copiar con un espacio final y copiar vacío. No inventé bordes nuevos; no reescribí pruebas viejas (la aserción de `open-link-checks.ts` vigila lo mismo) |
+| 7 | Rojo por la razón correcta | ✅ | No hay "antes del código". El rojo de control se leyó en local: `JOURNEY-1, entrada al panel … Expected: 200, Received: 401`, en el paso 2, en menos de 0,6 s (no es un tiempo de espera ni un error de importación) |
+| 8 | Ninguna pasa antes del código | ✅ (justificada) | El plan lo dice: "se escribe cuando todo lo que recorre ya existe … su rojo es un rojo de control". El control local la pone en rojo |
+| 9 | Prueba de las pruebas | ✅ | El temporal da 10 de 10: la referencia en verde, y 3 controles más 6 daños en rojo, cada uno con su razón impresa (`RAZON:`): entrada 401 (×3); paso 1 `sin usuario ni clave, /admin responde 401`; portapapeles (espacio final y vacío); redirección (código inexistente, y otro enlace = "parecido pero otro"); `el navegador nuevo no manda usuario ni clave`. Cada daño se vio actuar en su mensaje (L-024). El temporal lo borra el Manager |
+| 10 | Medidas | ✅ no aplica | JOURNEY-1 no mide ni compara con el diseño |
+| 11 | Variantes y verbos | ✅ | "Entrar, acortar, copiar y abrir": un paso con sus aserciones por verbo. El control tiene 3 variantes: clave +1, clave con mayúsculas cambiadas y usuario |
+| 12 | Capturas | ✅ no aplica | El lote no construye ni cambia pantallas. El `skip` de `home.captures` evita pisar las del lote 1 |
+| 13 | Revisión estática | ✅ | `npx tsc --noEmit` y `npx eslint tests` sin salida (código 0) |
+| 14 | Prueba del coder | ✅ | No hay código que escribir. JOURNEY-1 solo usa interfaces de §5.4 y §5.5, y es verde con el código actual |
+| 15 | Prueba del saboteador | ✅ | Una línea por caso, abajo |
+
+**Saboteador:**
+- **JOURNEY-1, paso 2:** el entorno publicado tiene otra `ADMIN_KEY`, o falta. Lo atrapa `JOURNEY-1, entrada al panel …: 401`.
+- **TC-005 / TC-039 "pide":** el `proxy` no cubre `/admin` en el despliegue. Lo atrapa el paso 1 (`responde 401 … WWW-Authenticate exacto`).
+- **TC-001:** `shortUrl` con `localhost` u otro origen detrás de Vercel (R-13). Lo atrapa `shortUrl = origen de la app + / + shortCode`.
+- **TC-004:** copia con espacio, o copia otro texto. Lo atrapa `el portapapeles contiene exactamente la shortUrl`.
+- **TC-041:** la redirección pide clave, o lleva a otro enlace. Lo atrapan `una sola redirección 307 … directa a la longUrl` y `nunca se pide la clave`.
+- **TC-056 / R-1:** la red de Vercel o el navegador guardan la redirección (301/308 o sin `no-store`). Lo atrapa `fromCache: false` con 307. El caso de las dos aperturas está en `open-link.spec.ts`, que también corre con `BASE_URL`.
+
+STATUS: DONE
