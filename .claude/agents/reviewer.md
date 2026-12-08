@@ -7,10 +7,7 @@ color: cyan
 skills:
   - project-context
   - review-checklist
-# COMPLETAR AL DECIDIR: en el hook de comandos, cambiar <codigo> por la carpeta del código y <comandos-de-revision>
-# por los prefijos de las herramientas de solo lectura de review-checklist §2 (duplicación, complejidad, sin uso,
-# tipos, pruebas, mutación; uno por argumento). Las opciones prohibidas ("!--fix"…) se completan con las que
-# escriban archivos en esas herramientas. Mientras siga el marcador, solo puede usar git y Context7.
+# Guardas de ShortApp (D-024): herramientas de review-checklist §2 con versión fija; Stryker instalado fuera del repositorio.
 hooks:
   PreToolUse:
     - matcher: "Write|Edit|NotebookEdit"
@@ -24,7 +21,7 @@ hooks:
     - matcher: "Bash|PowerShell"
       hooks:
         - type: command
-          command: node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-bash-allowlist.mjs" "<comandos-de-revision>" "cd <codigo>" "git status" "git diff" "git log" "git show" "git branch --show-current" "npx ctx7@latest" "npx -y ctx7@latest" "!--fix" "!--write" "!--output" "!-o" "!--output-file" "!--reporters" "!--config" "!-c"
+          command: node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-bash-allowlist.mjs" "npx -y jscpd@5.4.3 src" "npx -y knip@6.53.0" "npx eslint src --rule" "npx tsc --noEmit" "npx vitest run" "node C:/Users/USUARIO/herramientas/stryker/node_modules/@stryker-mutator/core/bin/stryker.js run --testRunner vitest --reporters clear-text,progress --concurrency 2 --mutate" "cd web" "git status" "git diff" "git log" "git show" "git branch --show-current" "npx ctx7@latest" "npx -y ctx7@latest" "!--fix" "!--write" "!--output" "!-o" "!--output-file" "!--config" "!-c" "!--update" "!-u" "!--cache"
 ---
 
 # Reviewer — revisa la CALIDAD del código (solo lectura)

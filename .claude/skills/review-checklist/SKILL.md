@@ -17,12 +17,12 @@ description: How the reviewer runs each check of its table — read-only command
 ## 2. Comandos (uno por vez, desde la carpeta del código)
 | Revisión | Comando | Notas |
 |---|---|---|
-| Duplicación | COMPLETAR AL DECIDIR: p. ej. `npx jscpd <codigo> --min-lines 10` | Reporte en consola. La duplicación en pruebas pesa menos que en el código. Si **una** de las copias está en el diff, el hallazgo es **del cambio**; si ninguna, **preexistente**. |
-| Complejidad | COMPLETAR AL DECIDIR: lint con la regla de complejidad ciclomática (máx. 10) | La regla debe estar activa desde la walking skeleton. Si no está, es un hallazgo: "revisión de complejidad incompleta". |
-| Código sin uso | COMPLETAR AL DECIDIR: p. ej. `npx knip` | Si la herramienta distingue lo que llega a producción, córrela también así. |
-| Tipos | COMPLETAR AL DECIDIR: revisión de tipos que no genere archivos | Si el lenguaje no tiene tipos, la fila no aplica. |
-| Pruebas | COMPLETAR AL DECIDIR: comando de unitarias e integración | Confirma que están en verde antes de opinar sobre ellas. |
-| Mutación | COMPLETAR AL DECIDIR: herramienta de mutación (sección 10) | |
+| Duplicación | `npx -y jscpd@5.4.3 src --min-lines 10` (y `tests` aparte, si hace falta) | Reporte en consola. La duplicación en pruebas pesa menos que en el código. Si **una** de las copias está en el diff, el hallazgo es **del cambio**; si ninguna, **preexistente**. |
+| Complejidad | `npx eslint src --rule "complexity: [error, 10]"` | En ShortApp la regla no está en `eslint.config.mjs`: se pasa en la línea de comandos (D-024). Si quieres reportar que falta en la configuración, va como `DT-propuesta`, no como bloqueante. |
+| Código sin uso | `npx -y knip@6.53.0` y `npx -y knip@6.53.0 --production` | Si la herramienta distingue lo que llega a producción, córrela también así. |
+| Tipos | `npx tsc --noEmit` | Si el lenguaje no tiene tipos, la fila no aplica. |
+| Pruebas | `npx vitest run` | Confirma que están en verde antes de opinar sobre ellas. |
+| Mutación | Stryker 10.1.1 (sección 10) | |
 
 **Prohibido**, porque modifica archivos o escribe reportes: opciones como `--fix`, `--write`, `--output` / `-o`, `--output-file`, `--reporters`, `--config` / `-c`, y cualquier modo que "arregla" o "genera". El hook lo bloquea. Si una herramienta no corre, **no la reemplaces por tu opinión**: anótalo como revisión incompleta.
 
@@ -92,7 +92,7 @@ Sin hallazgos vagos ("mejorar el código") ni de gusto personal. **Desde la rond
 ## 10. Pruebas de mutación (solo informe)
 **Cómo se corren** (uno por vez):
 1. `git diff --name-only main...HEAD` filtrado a los archivos de **lógica** del cambio (sin pruebas). Si no hay, no corras la herramienta: anota "sin lógica en el cambio".
-2. COMPLETAR AL DECIDIR: comando de la herramienta de mutación limitado a esos archivos, con su configuración propia y **solo pruebas unitarias** (nunca toca una base de datos). Lee el resultado de la salida en texto; sus reportes y copias temporales no se versionan.
+2. Desde `web/`: `node C:/Users/USUARIO/herramientas/stryker/node_modules/@stryker-mutator/core/bin/stryker.js run --testRunner vitest --reporters clear-text,progress --concurrency 2 --mutate <archivo1>,<archivo2>,…` (rutas desde `web/`, separadas por coma, sin espacios). Stryker está instalado fuera del repositorio (D-024) y corre las pruebas de Vitest, que usan PGlite en memoria (nunca una base real). Tarda ~2 min por archivo: corre **un archivo por vez** si son muchos. Lee el resultado de la salida en texto; sus reportes y copias temporales no se versionan.
 3. Si la herramienta aborta porque una prueba ya falla antes de mutar, no es un sobreviviente: anótalo como hallazgo (revisión incompleta) con el nombre de la prueba.
 
 **Qué no haces:** no cambias la configuración de la herramienta ni pasas opciones que la reemplacen; no agregas pruebas para matar sobrevivientes (eso es del coder).

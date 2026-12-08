@@ -161,11 +161,11 @@ No confíes en los reportes: compruébalo tú en la carpeta de la slice. Cada co
 - **Limpieza**, en este orden: la comprobación publicada contra producción se corre **desde la carpeta de la slice** (que tiene las dependencias); después cierra los panes que viven en esa carpeta; recién entonces `git worktree remove ../<proyecto>-VS-XXX`, `git branch -d feature/VS-XXX-<slug>` (nunca `-D`) y `git push origin --delete feature/VS-XXX-<slug>`. Las previsualizaciones de Vercel no se borran a mano, y la rama `preview` de Neon se reutiliza en la slice siguiente (D-009): no se borra.
 - **Nunca** fusionas sin la aceptación del usuario, ni haces `push --force`, ni reescribes historia.
 - **Carpetas de los breakers (9b):** cada uno trabaja aparte, para no compartir base ni servidor:
-  1. Base de pruebas propia por breaker: COMPLETAR AL DECIDIR: comando para crearla (p. ej. una rama de la base de pruebas) y para comprobar que existe.
+  1. Base de pruebas propia por breaker (D-023): una rama de Neon copiada de `dev`, `break-uso` y `break-codigo`: `npx -y neonctl@9.15.3 branches create --project-id green-queen-26688697 --name break-uso --parent dev --output json` (filtrar la salida: trae la conexión). Comprobar con `branches list`. La conexión: `connection-string break-uso --project-id green-queen-26688697 --database-name neondb --pooled --ssl require`, directo al archivo, nunca en pantalla. Reproducciones en `web/tests/breakers`: en la carpeta del breaker (nunca en la rama) se agrega `tests/breakers/**/*.test.ts` al `include` de `vitest.config.mts` y `testDir: "tests"` en `playwright.config.ts`.
   2. Carpeta en el mismo commit, sin rama nueva: `git worktree add --detach ../<proyecto>-VS-XXX-break-uso feature/VS-XXX-<slug>`; instalar dependencias.
   3. Variables locales copiadas con `cp` desde la carpeta de la slice, cambiando **solo** la conexión a la base de pruebas, sin mostrar valores.
   4. Antes del breaker-user, comprueba que el puerto de la app está libre (un servidor ya corriendo apuntaría a otra base).
-  5. Al terminar: copia su reporte y evidencia a la carpeta de la slice, `git worktree remove --force ../<proyecto>-VS-XXX-break-uso` y borra su base.
+  5. Al terminar: copia su reporte y evidencia a la carpeta de la slice, `git worktree remove --force ../<proyecto>-VS-XXX-break-uso` y borra su base (`npx -y neonctl@9.15.3 branches delete break-uso --project-id green-queen-26688697`).
 - **Evidencia:** se versionan notas y capturas; videos y trazas pesadas van fuera del repositorio.
 
 ## 9. Cierre de una slice
