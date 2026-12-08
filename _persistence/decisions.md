@@ -1,6 +1,6 @@
 # Decisiones del proyecto
-**Última actualización:** 2026-12-07
-**Último ID usado:** D-021
+**Última actualización:** 2026-12-08
+**Último ID usado:** D-022
 
 > **Reglas del archivo:**
 > - Dos capas: (1) *Índice de decisiones vigentes*, una línea `D-XXX — decisión`, máx. ~30 líneas, se lee al inicio; (2) *Registro completo*, se consulta por demanda, siempre antes que el resto de la memoria fría.
@@ -29,6 +29,7 @@
 - D-020 — Datos: PostgreSQL en Neon Free creado desde Vercel (integración Neon de Vercel, base `shortapp`, iad1): Production → rama `main`, cada previsualización → su propia rama `preview/<rama de git>`, portátil → rama `dev`; `DATABASE_URL` la pone Vercel. Drizzle ORM + drizzle-kit y `pg`; migraciones en cada despliegue (`vercel-build`).
 - D-021 — Dependencias de P-5 aprobadas: drizzle-orm 0.45.4, pg 8.23.1, @vercel/functions 3.12.2; dev: drizzle-kit 0.31.11, @electric-sql/pglite 0.6.2, @types/pg 8.23.1 (4 alertas moderadas aceptadas como DT-002).
 - D-019 — Capturas de revisión visual: desde la app compilada (`npm run build` + `CI=true CAPTURES=1`), en 1366, 1024, 640 y 320 px, claro y oscuro; las corre el Manager. → VEGU
+- D-022 — La walking skeleton de un proyecto nuevo es un esqueleto mínimo sin reglas del negocio (página → servidor → escribir y leer en la base → CI → previsualización → producción, 3–4 pasos, 1–2 lotes); única excepción a "valor el mismo día". VS-001 no se recorta. → VEGU
 
 ## Registro completo (memoria fría — consultar por demanda)
 
@@ -178,3 +179,10 @@
 - **Alternativas descartadas:** `drizzle-kit` 1.0 (todavía preliminar, con cambios que rompen compatibilidad).
 - **Estado:** Vigente
 - **Relacionada con:** D-015, D-020, DT-002, commit `8c06d94`
+
+### D-022 — 2026-12-08 — Walking skeleton mínima, sin funcionalidad del dominio
+- **Decisión:** en los próximos proyectos (y fases), la walking skeleton es un recorrido trivial que atraviesa todas las capas y termina **en producción**: una página publicada con un botón → una ruta del servidor que escribe y lee una fila de una tabla de prueba → migración, CI, previsualización con su base, variables de entorno y una E2E de punta a punta → fusión a `main`. Sin reglas del negocio; 3 a 4 pasos en 1 a 2 lotes. Es la única excepción a la regla 2 del roadmap ("valor el mismo día"): su valor es demostrar que las piezas se conectan. Cada pieza de infraestructura del dominio (acceso, etc.) entra justo a tiempo en la slice que la necesita. **VS-001 no se recorta** (va en el lote 6 de 8). Al cerrar VS-001 se mide instalación frente a funcionalidad por lote y se redacta la propuesta para VEGU (PI-4 de `engineering.md`, regla 2 del molde de `roadmap.md` y definición del architect).
+- **Razón:** VS-001 se volvió una slice funcional completa (10 pasos, 8 lotes, varias sesiones desde el plan del 2026-12-06) y a 2026-12-08 aún no llega a producción (L-017); la regla "la walking skeleton ya deja algo usable" la empujó a crecer. Idea del usuario.
+- **Alternativas descartadas:** recortar VS-001 ahora (cuesta más de lo que ahorra a esta altura); mantener la walking skeleton con funcionalidad.
+- **Estado:** Vigente
+- **Relacionada con:** PI-4, `_project/roadmap.md` regla 2, L-017, L-030, T-004 → VEGU

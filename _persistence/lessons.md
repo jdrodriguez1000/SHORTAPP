@@ -1,6 +1,6 @@
 # Lecciones aprendidas
-**Última actualización:** 2026-12-07
-**Último ID usado:** L-029
+**Última actualización:** 2026-12-08
+**Último ID usado:** L-036
 
 > **Reglas del archivo:**
 > - Dos capas: índice por categoría (una línea `L-XXX — lección` por vigente, máx. ~40 líneas) + registro completo (solo se agrega).
@@ -36,8 +36,11 @@
 - L-017 — Vercel: mientras la app no esté en `main`, el despliegue de producción (y su Redeploy) falla con "Root Directory web does not exist": es esperado, no se cambia el Root Directory; las variables nuevas se aplican en el próximo despliegue, sin Redeploy.
 - L-028 — Vitest + PGlite: crear una base con migraciones tarda ~4 s; una base por archivo con la tabla vaciada antes de cada caso bajó 89 casos de 325 s a 17 s.
 - L-029 — Escribir las pruebas como una lista de casos que reciben las funciones permite correrlas contra la real, una versión vacía y daños desde un solo archivo temporal; los generadores falsos lanzan un error claro si se les piden valores de más. → VEGU
+- L-032 — Playwright: un botón con `aria-disabled="true"` no se pulsa con `click()` (lo trata como deshabilitado y espera); para probar que "otro clic no envía" se usa `click({ force: true })`.
+- L-033 — Para que una prueba de pantalla falle por "el envío no hace nada" y no por un tiempo de espera, se registran las peticiones con `page.on("request")` y se exige el conteo con `expect.poll(…, { message })`.
 
 ### Datos y supuestos
+- L-035 — Los datos de borde con largo fijo (151, 2049) se arman con el largo calculado y una guarda que lanza un error si no cuadra: contado a mano salió 153 y la prueba pasaba igual. → VEGU
 
 ### Proceso y memoria
 - L-003 — Pedir al designer que sus maquetas acepten `?estado=&ancho=&modo=` en la dirección, para que el Manager tome las capturas sin tocar sus archivos. → VEGU
@@ -49,6 +52,10 @@
 - L-023 — Antes de lanzar al tester "en paralelo" con un lote, leer en el plan quién escribe la primera prueba del paso: P-5 (datos) solo tiene prueba del coder y el tester no tenía tarea. → VEGU
 - L-024 — En la prueba de las pruebas, cada daño debe comprobar primero que cambia la página: un daño que no actúa deja la prueba en verde sin probar nada. → VEGU
 - L-027 — No ejecutar `npx --yes <paquete>` para una comprobación de paso: descarga código que el proyecto no usa; usar lo que ya está instalado (Python, Node). → VEGU
+- L-030 — Una walking skeleton con funcionalidad del dominio se vuelve una slice completa y tarda días en llegar a producción; la regla "deja algo usable" la empuja a crecer (D-022). → VEGU
+- L-031 — El planner estima las pantallas por debajo (lote 6: +255 contra ~160; lote 5: 211 contra ~170): en lotes con pantalla se estima desde la maqueta contando iconos, sangría y atributos por línea, más un 50 %. → VEGU
+- L-034 — Una prueba que compara dos valores entre sí (`updatedAt` igual a `createdAt`) pasa con un esqueleto vacío (`undefined` = `undefined`): se compara cada valor con el dato esperado exacto. → VEGU
+- L-036 — Las capturas de estados alcanzados con un clic salen con el botón en `hover` y sin anillo de foco: se aleja el mouse o se pulsa con el teclado antes de capturar. → VEGU
 - L-019 — Mientras `main` no tenga `web/`, `web/.env.local` vive solo en la carpeta de la slice: copiarlo a la carpeta principal antes de borrar la carpeta de la slice. → VEGU
 
 ## Registro completo
@@ -322,3 +329,66 @@
 - **Cómo aplicarla:** `*-cases.ts` con `run(deps)`; el `*.test.ts` solo recorre la lista; el temporal se borra antes del commit en rojo (lo borra el Manager).
 - **Estado:** Vigente
 - **Relacionada con:** L-014, reporte del tester lote 5 → VEGU
+
+### L-030 — 2026-12-08 — Walking skeleton demasiado grande
+- **Categoría:** Proceso y memoria · **Etapa:** Construcción
+- **Qué pasó:** VS-001 (walking skeleton) se definió con acortar, validar, copiar, avisar repetidas y redirigir: 10 pasos y 8 lotes; el 2026-12-08, en el lote 6, todavía no llegaba a producción (los despliegues de producción fallan hasta fusionar, L-017).
+- **Lección:** la walking skeleton debe ser un recorrido trivial por todas las capas hasta producción, sin reglas del negocio.
+- **Por qué importa:** su valor es descubrir pronto los problemas de conexión entre piezas; con funcionalidad, esos problemas aparecen al final.
+- **Cómo aplicarla:** ver D-022; al definir la walking skeleton, el architect no incluye reglas del dominio y la slice termina fusionada.
+- **Estado:** Vigente
+- **Relacionada con:** D-022, L-017, T-004 → VEGU
+
+### L-031 — 2026-12-08 — Estimación de lotes con pantalla
+- **Categoría:** Proceso y memoria · **Etapa:** Construcción
+- **Qué pasó:** lote 5 (P-6) quedó en 211 líneas contra ~170 estimadas y lote 6 (P-7) en +255 netas contra ~160; en el 6 pesaron 34 líneas que solo cambiaron de sangría, ~25 de iconos SVG de la maqueta y atributos escritos uno por línea. El usuario aceptó ambos.
+- **Lección:** el planner debe estimar los lotes con pantalla desde la maqueta, contando iconos, sangría y atributos por línea, y sumar un 50 %.
+- **Por qué importa:** dos lotes seguidos sobre el límite debilitan la regla de ~200 líneas por lote.
+- **Cómo aplicarla:** en el plan, columna Estimación: referencia en la maqueta + 50 % en pantallas; si pasa de 200, partir el paso antes de empezar.
+- **Estado:** Vigente
+- **Relacionada con:** PI-4, reportes del coder lotes 5 y 6 → VEGU
+
+### L-032 — 2026-12-08 — Playwright y aria-disabled
+- **Categoría:** Herramienta · **Etapa:** Construcción
+- **Qué pasó:** el tester del lote 6 necesitó probar que un segundo clic en "Acortando…" no envía; el botón usa `aria-disabled` (sin `disabled`) y `click()` esperaba a que se habilitara.
+- **Lección:** `click({ force: true })` manda los mismos eventos de ratón sin la comprobación de habilitado.
+- **Por qué importa:** sin `force`, la prueba falla por tiempo de espera y no por la aserción.
+- **Cómo aplicarla:** usar `force: true` solo en pruebas de "no debe hacer nada".
+- **Estado:** Vigente
+- **Relacionada con:** reporte del tester lote 6
+
+### L-033 — 2026-12-08 — Contar peticiones en vez de esperar respuestas
+- **Categoría:** Herramienta · **Etapa:** Construcción
+- **Qué pasó:** en el rojo de P-7 el envío no hacía nada; con `waitForResponse` la prueba habría fallado por tiempo de espera sin mensaje.
+- **Lección:** registrar las peticiones con `page.on("request")` y exigir el conteo con `expect.poll(…, { message })`.
+- **Por qué importa:** el rojo queda legible: «el envío hace una petición POST a /api/links (plan §5.5)».
+- **Cómo aplicarla:** mismo patrón para cualquier envío de formulario.
+- **Estado:** Vigente
+- **Relacionada con:** L-022, reporte del tester lote 6
+
+### L-034 — 2026-12-08 — Comparar con el valor esperado, no entre sí
+- **Categoría:** Proceso y memoria · **Etapa:** Construcción
+- **Qué pasó:** la prueba del coder "now() se lee una vez" comparaba `updatedAt` con `createdAt` y pasó con el esqueleto vacío porque los dos eran `undefined`.
+- **Lección:** comparar cada valor con el dato exacto esperado.
+- **Por qué importa:** una prueba que pasa antes del código no prueba nada (PI-5).
+- **Cómo aplicarla:** en el rojo, revisar también las pruebas que pasan y buscar comparaciones entre dos valores calculados.
+- **Estado:** Vigente
+- **Relacionada con:** PI-5, reporte del coder lote 5 → VEGU
+
+### L-035 — 2026-12-08 — Bordes de largo fijo calculados
+- **Categoría:** Datos y supuestos · **Etapa:** Construcción
+- **Qué pasó:** `DESCRIPTION_151` del tester tenía 153 caracteres (prefijo contado a mano) y la prueba pasaba igual, porque 153 también es "demasiado larga".
+- **Lección:** armar los bordes con el largo calculado (`151 - prefijo.length`) y una guarda que lanza un error si no cuadra.
+- **Por qué importa:** un borde que no está en el límite exacto no prueba el límite.
+- **Cómo aplicarla:** guarda en el módulo de casos para cada dato de largo fijo.
+- **Estado:** Vigente
+- **Relacionada con:** edge-cases, reporte del tester lote 6 → VEGU
+
+### L-036 — 2026-12-08 — Capturas sin hover
+- **Categoría:** Proceso y memoria · **Etapa:** Construcción
+- **Qué pasó:** en el lote 6, 4 de los 9 estados salieron con el botón en `primary-hover` y sin anillo de foco porque el mouse quedó encima tras el clic; el designer tuvo que confirmarlo leyendo `styles.css` y las pruebas.
+- **Lección:** antes de capturar un estado alcanzado con clic, alejar el mouse o pulsar con el teclado.
+- **Por qué importa:** la captura debe mostrar el estado de reposo que dibuja la maqueta.
+- **Cómo aplicarla:** en los archivos `*.captures.spec.ts`: `page.mouse.move(0, 0)` o enviar con el teclado; se aplica con las capturas del estado 10 (lote 7).
+- **Estado:** Vigente
+- **Relacionada con:** D-019, reporte del designer lote 6 → VEGU

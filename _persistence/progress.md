@@ -1,31 +1,31 @@
 # Progreso del proyecto
-**Última actualización:** 2026-12-07 · **Versión del producto:** 0.004.000
+**Última actualización:** 2026-12-08 · **Versión del producto:** 0.004.000
 
 > **Reglas del archivo:** gerencial, no acumulativo: se **reemplaza** en cada cierre (historial en git). Máx. **50 líneas**. Estructura fija: Última actualización · Dónde estamos · Última sesión · En curso · Próximos pasos (desde `tasks.md`) · Bloqueos / pendientes del usuario.
 
 ## Dónde estamos
-- **Fase actual:** slice 1 de 6, **VS-001** "Acortar y abrir un enlace" (walking skeleton): lotes 1 a 4 de 8 cerrados (P-1 a P-5). **Lote 5 (P-6: acortar y guardar) en curso:** pruebas de aceptación escritas y en rojo; falta el coder.
-- **Carpeta de la slice:** `C:\Users\USUARIO\Documents\PROYECTOS\SHORTAPP-VS-001`, rama `feature/VS-001-acortar-y-abrir`. En GitHub está hasta `84c5c01`; el commit en rojo `24f850a` está **solo en local** (se sube al cerrar el lote 5, para no dejar la CI en rojo).
+- **Fase actual:** slice 1 de 6, **VS-001** "Acortar y abrir un enlace" (walking skeleton): lotes 1 a 6 de 8 cerrados (P-1 a P-7). Sigue el **lote 7 (P-8 y P-9)**.
+- **Carpeta de la slice:** `C:\Users\USUARIO\Documents\PROYECTOS\SHORTAPP-VS-001`, rama `feature/VS-001-acortar-y-abrir`, subida hasta `cc2de7a`, limpia. Previsualización: https://shortapp-git-feature-vs-0-c63cee-jdrodriguez1000-8207s-projects.vercel.app (`/admin` ya acorta y copia).
 - **Producto:** ShortApp, acortador de enlaces personal en internet (panel privado, redirección pública). Roadmap de 6 slices en `_project/roadmap.md`.
 
-## Última sesión (2026-12-07, noche)
-- Tester A del lote 5: 89 pruebas de integración (`web/tests/acceptance/integration/`: `create-link.test.ts`, `short-code.test.ts` y sus módulos `*-cases.ts`, `create-link-support.ts`) que cubren los 28 TC de P-6. Sin capturas (no hay pantallas) y sin archivo para pasos posteriores.
-- Manager verificó: referencia del tester 4/4 (referencia 89/89 verde, versión vacía 0/89, 68 daños en rojo); temporal `zz-reference.temp.test.ts` borrado (búsqueda de restos: 0); rojo real = "Cannot find package" de `create-link-handler` y `short-code` (el esperado); `eslint tests` limpio; `tsc` solo 3 TS2307 por los módulos que faltan. Commit en rojo `24f850a`. Pane del tester cerrado.
-- `web/.env.local` copiado de la carpeta de la slice a la principal (`SHORTAPP/web/.env.local`, idéntico, ignorado por git). Pendiente resuelto.
-- Lecciones L-028 (una base PGlite por archivo) y L-029 (casos como lista para probar las pruebas).
+## Última sesión (2026-12-08)
+- `orchestrator-playbook` §8 alineada con D-020 (una rama de Neon por previsualización; riesgo Alto aprobado): `170f727` en `main`.
+- Lote 5 (P-6, servidor `POST /api/links`): coder → 157/157; CI verde (`7a9e286`). 211 líneas, aceptado.
+- Lote 6 (P-7, pantalla): tester A (30 E2E + 80 capturas; referencia + 70 daños 100/100) → coder → 66/66 E2E; capturas tomadas por el Manager (D-019); CI verde (`501e0fb`: 157 unit., 68 E2E, 108 saltadas); designer trabajo C: 72 capturas sin hallazgos; usuario: 5/5 pruebas en el portátil ok. +255 líneas netas, aceptado.
+- Evidencia: `evidence/lote-5/cierre.md`, `evidence/lote-6/cierre.md`. Página de avance actualizada.
+- Decisión D-022 (walking skeleton mínima → VEGU). Lecciones L-030 a L-036.
 
 ## En curso
-- T-002 (VS-001): lote 5 con las pruebas en rojo; ningún pane abierto.
+- T-002 (VS-001): lote 7 por arrancar; ningún pane abierto.
 
 ## Próximos pasos (desde tasks.md)
-1. **Coder P-6** en la carpeta de la slice (pane nuevo): construir con TDD `validate-link-input.ts`, `short-code.ts`, `create-link.ts`, `create-link-handler.ts` y `app/api/links/route.ts` (plan §3 P-6, §5.1, §5.4) hasta que las 89 pruebas del tester (`24f850a`) pasen sin tocarlas. Avisarle: es el lote más cercano al límite (~170 de 200 líneas); `typecheck` pasa solo cuando existan los módulos.
-2. Manager: verificar el cierre del lote (reporte y autorrevisión del coder; lint, tipos, `npm test`), subir la rama y confirmar la CI en verde.
-3. Tester A del lote 6 (P-7, pantalla): incluir la prueba propia aprobada "Enter en Descripción envía igual que Acortar" y el archivo de capturas de todos los estados.
-4. En cada cierre: actualizar `_project/status.html` y subirla a `main` (la publica `status-page.yml`).
+1. **Tester A del lote 7** (P-8 "Sin direcciones repetidas" y P-9 "Abrir la dirección corta"; plan §3, §5.4): incluir (a) la prueba aprobada **foco en Acortar tras un error general enviado con Enter en Descripción** (ficha 2026-12-08, regla 4); (b) su propuesta "nuevo envío tras el aviso de repetida" con el estado 10; (c) capturas del estado 10 **sin el mouse encima** (L-036; si sale gratis, también las de lote 6). Verificar con referencia y daños; commit en rojo solo local.
+2. Coder del lote 7 → verificación del Manager → capturas (D-019) → CI → designer (trabajo C).
+3. Lote 8 (P-10, E2E publicada) y revisión de cierre según el nivel de riesgo (alto: breakers, reviewer, security).
+4. Al cerrar VS-001: T-004 (propuesta VEGU de D-022, con métricas por lote) y métricas de tamaño (lotes 5 y 6 sobre el límite).
 
 ## Bloqueos / pendientes del usuario
-- Aprobar (o no) que se actualice `orchestrator-playbook` §8: aún dice que la rama `preview` de Neon es fija y se reutiliza; desde D-020 Vercel crea una rama por previsualización (cambio de riesgo Alto: cadena de entrega).
-- Opcional: pruebas manuales del lote 3 en la previsualización (Tab, Enter, teclado del celular, sin zoom al tocar, 200 %); el botón Acortar aún no hace nada (llega en P-7).
 - Bordes que esperan: caracteres invisibles (VS-005); rutas de varios segmentos `/a/b` (VS-006).
-- Marcadores aún sin decidir: base de pruebas de los breakers (con D-020, candidata: una rama de Neon por breaker), herramientas del reviewer y del security, capturas del informe final.
+- Marcadores sin decidir: base de pruebas de los breakers (candidata: una rama de Neon por breaker, D-020), herramientas del reviewer y del security, capturas del informe final.
+- L-020 se repitió (Edit convierte escapes en el carácter real; coder lote 6): por la regla de `lessons.md`, proponer atajarlo en el origen (guarda o punto de autorrevisión).
 - Nota: el despliegue de producción de `main` en Vercel falla ("Root Directory web does not exist") hasta fusionar VS-001: esperado (L-017).
