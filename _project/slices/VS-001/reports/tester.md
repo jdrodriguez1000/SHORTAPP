@@ -413,3 +413,149 @@ Implementaciones equivocadas creíbles y la aserción que atrapa cada una:
 - **TC-036:** `randomInt(61)` (le falta el último carácter), un alfabeto solo de minúsculas o un código fijo: lo atrapa `caracteres usados = el alfabeto completo`.
 
 STATUS: DONE
+
+# Lote 6 - trabajo A - VS-001
+**Fecha:** 2026-12-08
+
+## Resumen
+Escribí las pruebas de aceptación de P-7 ("Ver la dirección corta y copiarla"): **30 pruebas E2E** en `web/tests/acceptance/e2e/shorten.spec.ts`. Los escenarios viven en `shorten-checks.ts`, para poder correrlos contra una referencia y contra daños. Cubren:
+- TC-001, TC-004, TC-013 y TC-017.
+- Los estados 4 a 9, 11, 12 y 13.
+- Las transiciones de F-001 §5.6.
+- Enter en "Descripción" (la prueba propia aprobada por el usuario).
+- La regla "los mensajes siguen visibles mientras se escribe".
+- Las reglas de estilo de la maqueta para el error de campo, el error general y el resultado.
+
+También escribí el archivo de capturas `shorten.captures.spec.ts`: 10 estados × 4 anchos × 2 modos = 80 capturas.
+
+**Rojo actual:** las 30 fallan en la misma aserción, «el envío hace una petición POST a /api/links (plan §5.5)». Es el rojo que pide el plan: el envío no hace nada. Una referencia escrita solo con el plan, que usa la API real de P-6, las pone **30 de 30 en verde**, y **70 daños** a propósito se ven en rojo, cada uno por su razón. Ninguna prueba depende de P-8 o de pasos posteriores, así que no hay archivo `*-later`. Quedan 2 archivos temporales que debe borrar el Manager (ver Preguntas).
+
+## Cobertura
+Archivos: `shorten.spec.ts` (las pruebas), `shorten-checks.ts` (los escenarios y las comprobaciones; reutiliza `openPanel`, los textos y los campos de `shorten-form-checks.ts` sin cambiarlo) y `shorten.captures.spec.ts`. Todas son E2E en Chromium. El ancho es 1366 × 768, salvo las 4 pruebas de anchos.
+
+| Caso | Prueba (`shorten.spec.ts`) | Tipo | Restricción | Resultado (razón del rojo) |
+|---|---|---|---|---|
+| TC-001 (CA-3) | `TC-001 — acortar https://ejemplo.com/articulo con «Artículo de prueba»: …` | E2E | C-001, C-003 | 🔴 `el envío hace una petición POST a /api/links (plan §5.5)`: Expected 1, Received 0 |
+| TC-004 (CA-4) | `TC-004 — pulsar Copiar deja en el portapapeles exactamente la shortUrl mostrada …` | E2E con permiso de portapapeles | — | 🔴 la misma. Antes, `prepareClipboard` pasó: el portapapeles de la prueba funciona (R-4) |
+| TC-004 · estado 13 | `TC-004 — pulsar Copiar otra vez …` · `estado 13 — si el portapapeles rechaza la escritura, no aparece la confirmación` | E2E | — | 🔴 la misma |
+| TC-013 (CA-5) | `TC-013 — Dirección vacía: 400 VALIDATION_FAILED exacto, …` | E2E | C-001 | 🔴 la misma |
+| TC-017 (CA-7) | `TC-017 — Descripción vacía: 400 VALIDATION_FAILED exacto, …` | E2E | C-004 | 🔴 la misma |
+| Estados 5 a 9 | `estado 5 — Dirección sin esquema` · `estado 6 — Dirección de 2049 caracteres` · `estado 7 — Descripción de solo espacios` · `estado 8 — Descripción de 151 caracteres` · `estado 9 — los dos campos vacíos` · `estado 9 — con Enter en Descripción …` | E2E | C-001, C-004, A-003, A-009 | 🔴 la misma |
+| Estados 5 a 9 (estilo) | `estados 5 a 9 — el campo con error lleva borde rojo de 2 px …` | E2E | — | 🔴 la misma |
+| Plan §5.5 punto 6 | `los mensajes de campo siguen visibles mientras se escribe y se borra, sin enviar nada` · `el error general sigue visible mientras se escribe y se borra, …` | E2E | — | 🔴 la misma |
+| Estado 4 | `estado 4 — con la respuesta retenida: «Acortando…», aria-busy y aria-disabled, foco en el botón, y ni otro clic ni Enter mandan otra petición` | E2E | edge-cases §7 (doble envío) | 🔴 la misma |
+| F-001 §5.1 | `Enter en Descripción envía igual que Acortar: pasa por «Acortando…», crea el enlace y muestra la descripción guardada` | E2E | — | 🔴 la misma |
+| Estado 11 | `estado 11 — {sin respuesta (la petición se corta) · 500 INTERNAL_ERROR · 401 UNAUTHORIZED · 400 INVALID_BODY}: …` (4) y `estado 11 — el error general es un Alert danger …` | E2E | — | 🔴 la misma |
+| F-001 §5.6 "Nuevo envío" | `nuevo envío tras {un resultado · copiar · el error general · errores de campo}: … desaparece al pulsar Acortar, antes de la respuesta` (4) | E2E | — | 🔴 la misma |
+| F-001 §5.5 (anchos) | `a {1366, 640, 639, 320} px la dirección corta va en letra monoespaciada de su tamaño, no se corta, y Copiar va según su tramo` (4) | E2E | — | 🔴 la misma |
+| Capturas | `shorten.captures.spec.ts`: estados 3, 4, 5, 6, 7, 8, 9, 11, 12 y 13 × 1366/1024/640/320 × claro/oscuro = 80 | Capturas | — | 80 saltadas (sin `CAPTURES=1` y `CI=true`) |
+
+Origen de cada aserción:
+- **Petición (TC-001):** `POST /api/links` con `Content-Type: application/json` y cuerpo exacto `{ longUrl, description }` = lo escrito (§5.4).
+- **Respuestas de rechazo:** 400 con cuerpo exacto `{"error":"VALIDATION_FAILED","fields":{…}}`, con solo los campos que fallan (§5.4). Los mensajes se copiaron letra por letra de §6.1.
+- **Error de campo:** `aria-invalid="true"`, el error con `id` `longUrl-error` / `description-error`, y `aria-describedby` = "ayuda error". Sin error: sin `aria-invalid` y con `aria-describedby` = ayuda (§5.5). El foco va al primer campo con error (§5.5 punto 3; F-001 §5.2).
+- **Lo escrito se conserva** en los errores y mientras envía (§5.5 punto 1; F-001 §5.2).
+- **Estado 4:** texto `Acortando…` (U+2026), `aria-busy="true"`, `aria-disabled="true"`, **sin** el atributo `disabled`, rueda `aria-hidden="true"` y el foco en el botón. Ni otro clic ni Enter mandan otra petición (§5.5; F-001 §5.2 y §5.6). La respuesta se retiene con `page.route` y se libera después de comprobar, sin esperas fijas (§3 P-7).
+- **Estado 11:** las 4 variantes de §5.5 punto 5 (401, 400 `INVALID_BODY`, 500 y fallo de red), con los cuerpos exactos de §5.4. Se comprueban el texto exacto, `role="alert"`, el foco en Acortar y los campos con lo escrito.
+- **Estado 12:**
+  - `short-url` es igual, carácter por carácter, a la `shortUrl` de la respuesta 201, que es el origen + `/` + `[A-Za-z0-9]{6}` (CA-3, §5.4 y §5.5).
+  - `saved-description` es la `description` de la respuesta (§5.5). En la prueba de Enter se escribe con espacios alrededor y se exige la versión sin ellos (§5.1.1).
+  - El h2 es `Enlace creado`, y se ven las etiquetas `Dirección corta` y `Descripción` (§6.1).
+  - Los dos campos quedan vacíos, el foco va a Copiar y no queda texto seleccionado (§3 P-7 "Reescribe campos").
+  - No hay confirmación antes de copiar (§5.5).
+- **Estado 13:** el portapapeles contiene exactamente la `shortUrl` mostrada (CA-4). Antes del clic se deja un texto centinela, así que no copiar también se ve en rojo. Aparece `Dirección corta copiada.` con `role="status"`, el foco se queda en Copiar y el botón sigue diciendo "Copiar". Si se pulsa otra vez, la confirmación sigue visible. Si el portapapeles rechaza la escritura, no aparece nada (§5.5; F-001 §5.2).
+- **Estilos** (maqueta aprobada, tokens de "Grafito" en modo claro):
+  - El campo con error tiene un borde de 2 px sólido `#B91C1C`; el otro campo conserva 1 px `#71717A`; el mensaje va en `#B91C1C`.
+  - El Alert danger tiene un borde de 1 px `#FCA5A5` con el izquierdo de 4 px, fondo `#FEF2F2` y texto `#B91C1C`.
+  - La dirección corta va en `Cascadia Mono` (la primera de la lista), con peso 600: 22 px desde 640 y 18 px por debajo.
+  - Por debajo de 640, Copiar va debajo de la dirección, a todo el ancho (igual que Acortar). Desde 640, tiene su ancho natural ("unos 100 px", F-001 §5.5).
+  - No hay desplazamiento horizontal y la dirección corta no se corta.
+- **Datos:** cada dirección que se crea de verdad es única por corrida (`?run=<marca>`, §5.6). La de TC-001 queda como `https://ejemplo.com/articulo?run=…`. Los bordes: 2049 caracteres (A-009 + 1) y 151 (A-003 + 1, contados como puntos de código). El módulo lanza un error si se arman con otro largo.
+
+## Resultados de la ejecución
+- Pruebas del coder: no aplica (trabajo A).
+- Pruebas del tester (`cd web` y luego `npx playwright test tests/acceptance/e2e/shorten.spec.ts`): **0 en verde / 30 en rojo**, todas en `el envío hace una petición POST a /api/links (plan §5.5)`. Capturas: 80 saltadas.
+- Referencia y daños (temporal): 30 de 30 en verde con la referencia; 70 de 70 daños en rojo por su razón (100 passed en el temporal).
+- Regresión: la CI (la verifica el Manager).
+- Evidencia: ninguna guardada, porque todavía no hay verde.
+
+**Comando de las capturas** (PowerShell, cuando el lote esté en verde; antes, detener `npm run dev` en el puerto 3000):
+```
+cd web
+npm run build
+$env:CI="true"; $env:CAPTURES="1"; npx playwright test tests/acceptance/e2e/shorten.captures.spec.ts; Remove-Item Env:CI, Env:CAPTURES
+```
+Salida: `_project/slices/VS-001/evidence/capturas/lote-6/estado-{3-vacio, 4-enviando, 5-direccion-invalida, 6-direccion-demasiado-larga, 7-descripcion-vacia, 8-descripcion-demasiado-larga, 9-dos-campos, 11-error-general, 12-exito, 13-copiada}-{1366,1024,640,320}-{claro,oscuro}.png` (80 archivos). Los estados 12 y 13 crean enlaces de verdad en la base que use la app compilada; todos tienen direcciones únicas.
+
+## Fallos
+| # | Caso | Clasificación | Cómo reproducirlo | Evidencia |
+|---|---|---|---|---|
+| — | Ninguno (los rojos son los esperados antes del código) | — | — | — |
+
+## Preguntas para el usuario o el Manager
+- **Borrar 2 archivos temporales** antes del commit `test(acceptance)` (mi guarda no me deja borrar): `web/tests/acceptance/e2e/zz-reference.temp.spec.ts` y `zz-reporter.temp.ts`.
+  - Si se colaran en un commit, la CI no se rompe: el primero se salta sin `--timeout=41000` (comprobado: 180 skipped, junto con las capturas).
+  - Para repetir el punto 9 antes de borrarlos: `cd web` y luego `npx playwright test tests/acceptance/e2e/zz-reference.temp.spec.ts --timeout=41000 --reporter=./tests/acceptance/e2e/zz-reporter.temp.ts` → 100 passed.
+  - Después, la búsqueda de `zz-` y de `TEMPORAL DEL TESTER` en `web/tests` debe dar 0.
+- **"0 enlaces guardados" en TC-013 y TC-017:** una E2E no puede contar la tabla, porque la base de desarrollo se reutiliza y ninguna E2E la supone vacía (§5.6). Lo que sí comprueba es la respuesta 400 con el cuerpo exacto del contrato y que no aparece ningún resultado. El "no se guardó nada" del servidor ya lo vigilan las pruebas de integración de P-6 (TC-009 a TC-012, TC-018 y la dirección vacía, que cuentan la tabla después de cada rechazo). **Recomiendo aceptarlo así.**
+- **Pruebas más allá de la lista literal de P-7, todas del contrato:**
+  - Estados 5 a 8 por separado.
+  - Las 4 variantes del error general (§5.5 punto 5).
+  - "Siguen visibles mientras se escribe" (§5.5 punto 6).
+  - Copiar dos veces y Copiar que falla (F-001 §5.2 y §5.5).
+  - Las reglas de estilo de la maqueta.
+  - Los anchos 1366, 640, 639 y 320 del resultado.
+
+  **Recomiendo dejarlas:** cada una atrapa un daño creíble (ver el punto 15). Si no se quieren, se quitan de `shorten.spec.ts` sin tocar las demás.
+- **Colores solo en modo claro:** las pruebas de estilo leen los tokens del modo claro. El modo oscuro lo revisa el designer con las capturas (F-001 §5.6 lo asigna a captura).
+- **Para el lote 7 (P-8):** propongo agregar en `shorten.spec.ts` "nuevo envío tras el aviso de repetida: el aviso desaparece al enviar" (F-001 §5.6), junto con el estado 10. Hoy no se puede escribir: hasta P-8, un 409 es "error general" (§5.5 punto 5).
+- **Sin probar, por diseño** (resultado sin definir o fuera del alcance): un mensaje cuando copiar falla (VS-003), Shift+Enter, y lo que hace el teclado del celular (F-001 §5.7, lo confirma el dispositivo).
+
+## Fallo sin explicar
+Ninguno.
+
+## Lecciones propuestas
+- En Playwright, un botón con `aria-disabled="true"` no se puede pulsar con `click()` normal: la comprobación de "habilitado" lo trata como deshabilitado y espera. Para probar que "otro clic no envía", se usa `click({ force: true })`, que manda los mismos eventos de ratón. — Categoría Herramienta.
+- Para que una prueba de pantalla falle por "el envío no hace nada" y no por un tiempo de espera sin mensaje, se registran las peticiones con `page.on("request")` y se exige el conteo con `expect.poll(…, { message })`. No se usa `waitForResponse`. — Categoría Herramienta.
+- Una referencia de la pantalla servida con `page.route` en `/admin`, que llama a la API real de un paso anterior, permite probar las pruebas de un paso de pantalla sin leer ni tocar el código de la app. — Categoría Herramienta.
+- Los datos de borde con largo fijo (151 caracteres, 2049) se arman con el largo calculado (`151 - prefijo.length`) y una guarda que lanza un error si no cuadran. Escrito a mano, el prefijo se contó mal (18 en lugar de 20) y la prueba pasaba igual, porque 153 también es "demasiado larga". — Categoría Herramienta.
+
+## Autorrevisión
+**Trabajo A — Rondas:** 2
+
+**Ronda 1:** 1 ❌ →
+- Punto 6: `DESCRIPTION_151` tenía 153 caracteres (prefijo contado a mano). Ahora el largo se calcula y una guarda lanza un error si no es 151 (y 2049 en la dirección).
+- Además, en las capturas, el desplazamiento arriba va después del foco explícito, con una aserción de `scrollY = 0`.
+
+**Ronda 2:** 0 ❌ (lo único que queda es borrar los temporales, y eso lo hace el Manager).
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | TC con su prueba | ✅ | La búsqueda de `TC-0` en `shorten.spec.ts` da TC-001, TC-004 (2), TC-013 y TC-017. Cada restricción dura citada tiene la suya: C-001 (TC-013), C-003 (TC-001: código de 6 de a-z, A-Z, 0-9 generado por la app) y C-004 (TC-017) |
+| 2 | Solo pruebas del lote | ✅ | `shorten.spec.ts`, `shorten-checks.ts`, `shorten.captures.spec.ts` y 2 temporales. Nada usa el 409, el aviso de repetida ni la redirección (P-8 y P-9). `duplicate-alert` solo se afirma en 0. Sin archivo `*-later` |
+| 3 | Aserciones apoyadas en el contrato | ✅ | Origen por grupo en "Cobertura". El estado intermedio (enviando) se comprueba con lo que se ve en ese momento (texto, atributos, campos con lo escrito, sin resultados anteriores), no solo con "no cambió". Lo que el contrato no fija no se exige: el valor de `aria-busy` fuera del envío (ausente o `false`), dónde va Copiar desde 640 (misma línea o debajo, F-001 §5.5) y un `role="alert"` en los errores de campo |
+| 4 | Textos exactos sin invisibles | ✅ | Los mensajes, `Acortando…`, `Dirección corta copiada.` y `Artículo de prueba` se arman con `String.fromCharCode` (líneas 14 a 18 de `shorten-checks.ts`: U+00E1, U+00E9, U+00ED, U+00F3, U+2026). La búsqueda de U+00A0, U+200B a U+200D, U+FEFF, U+2009, U+202F, tabulador y `\u` en `e2e/` solo da la expresión regular del reporter temporal |
+| 5 | Rechazos con mensaje exacto y nada guardado | ✅ | `expectValidationRejected` exige el 400 con el cuerpo exacto (`toStrictEqual`), los mensajes exactos de §6.1 y un solo POST. "No se guardó nada": sin resultado en pantalla, y el contrato del 400 (§5.4) que la integración de P-6 cuenta en la base. Ver Preguntas |
+| 6 | Bordes con valores límite | ✅ | Dirección: vacía, sin esquema y de 2049 (A-009 + 1). Descripción: vacía, solo espacios y 151 (A-003 + 1, ahora calculado). Los dos vacíos, por clic y por Enter. Anchos 639 y 640 (corte de celular) y 320. Doble envío por clic y por Enter mientras envía. Portapapeles que falla. Los límites que se aceptan (2048, 150) ya están en la integración de P-6. Lo indefinido no se prueba (ver Preguntas). No reescribí pruebas viejas |
+| 7 | Rojo por la razón correcta | ✅ | Reporter propio (temporal), ronda 2: **las 30** fallan en `el envío hace una petición POST a /api/links (plan §5.5)`, Expected 1, Received 0. No es un error de importación: el panel abre (`expectPanel` pasa) y, en TC-004, el permiso de portapapeles funciona antes de fallar. Las aserciones posteriores se vieron en rojo con los daños del punto 9 |
+| 8 | Ninguna pasa antes del código | ✅ | 0 de 30 en verde |
+| 9 | Prueba de las pruebas | ✅ | Referencia escrita solo con §5.5, §6.1 y la maqueta, servida con `page.route` en `/admin` y conectada a la API real de P-6: **30 de 30 en verde**. **70 daños**, cada uno en rojo y con su razón comprobada con una expresión regular (si un daño no actuara, el escenario pasaría y el daño saldría en rojo en el temporal). Los daños, por grupo: **envío** — no envía, cuerpo con `shortCode` de más, `text/plain`. **Éxito** — no vacía los campos, no enfoca Copiar, muestra solo el código, `shortUrl` con espacio, h2 distinto, sin etiqueta, texto seleccionado, descripción escrita en lugar de la guardada. **Copiar** — con salto de línea, sin punto, sin confirmación, pierde el foco, la confirmación se apaga con el segundo clic, confirma antes de escribir. **Errores de campo** — mensajes de dirección cruzados, sin `aria-invalid`, `describedby` solo con el error, foco siempre en un campo o en el otro, solo el primer error, vacía los campos, mensaje equivocado para solo espacios y para 151. **Enter** — bloqueado en Descripción (2 escenarios). **Enviando** — sin guarda de doble envío, guarda solo para clic, `...` en lugar de `…`, sin `aria-busy`, con `disabled`, rueda sin `aria-hidden`, foco a Descripción, vacía los campos al enviar. **Nuevo envío** — conserva el resultado, la confirmación, el error general o los errores. **Error general** — fallo de red en silencio, foco en Dirección larga, 500 como error de campo, `role=status`, 401 en silencio, otro texto, `INVALID_BODY` en silencio. **Mientras escribe** — borra los errores o el aviso al escribir o al borrar (4). **Estilo** — borde de 1 px, otro color, guiones, todos los bordes rojos, mensaje en otro color. **Alert** — borde izquierdo de 1 px, fondo, borde o texto de otro color. **Resultado** — sin letra monoespaciada, 18 px en portátil, peso 400, Copiar a todo el ancho en portátil, corte en 640 y en 600, 22 px en celular, Copiar natural o a la derecha en celular, dirección sin partir. Lo temporal: la impresión de medidas `ZZ-TEMP` ya se retiró (la búsqueda da 0); los 2 archivos los borra el Manager |
+| 10 | Medidas | ✅ | La letra no se compara con el diseño, salvo "Copiar < 200 px" desde 640 (F-001 §5.5: "unos 100 px"; medido en local: 95,6 px, margen de 104 px). "No se corta" y "sin desplazamiento" se miden con la letra de la máquina (a 320: `scrollWidth` 254 = `clientWidth` 254). La tolerancia es de 0,5 px (subpíxeles) para el ancho y la posición de Copiar frente a Acortar; en local, las diferencias medidas fueron 0. Cada transición de F-001 §5.6 tiene su prueba (Vacío → Enviando; Enviando → error de campo, error general o éxito; Éxito → Copiada; nuevo envío). Modo claro u oscuro: en las capturas. Sin tiempos fijos |
+| 11 | Variantes y verbos | ✅ | §5.5 punto 5: 401, 400 `INVALID_BODY`, 500 y fallo de red, cada uno con su corrida. "Otro clic o Enter no manda otra petición": un caso por verbo. "Siguen visibles mientras escribe": escribir y borrar, para los errores de campo y para el error general. "Pulsar Acortar (o Enter en Descripción)": las dos formas, en el estado 9 y en el éxito. "Nuevo envío tras un resultado o aviso": resultado, copiado, error general y errores de campo. Copiar una vez, dos veces y cuando falla |
+| 12 | Capturas de todos los estados | ✅ | Los estados del paso según F-001 §5.2: 3, 4, 5, 6, 7, 8, 9, 11, 12 y 13 (el 10 es de P-8), en 4 anchos × 2 modos = 80. Cada prueba fija su tamaño, su `colorScheme`, su acceso y su estado. Pone el foco de la tabla de forma explícita (Dirección larga, Acortar, Descripción o Copiar) y lo comprueba con `toBeFocused`. Desplaza arriba y lo comprueba con `scrollY = 0`. Exige la app compilada (`nextjs-portal` = 0). No las corrí: las corre el coder en su cierre (comando arriba) |
+| 13 | Tipos y lint | ✅ | `npx tsc --noEmit` y `npx eslint tests` (en `web/`), sin salida en la ronda 2 |
+| 14 | Prueba del coder | ✅ | Sí, siguiendo §3 P-7, §5.4, §5.5, §6.1 y la maqueta aprobada, que P-7 cita en sus archivos ("estilos de `Alert`, `ShortUrlResult`, rueda de carga y reglas de celular"). Hay un solo supuesto de forma: que la tarjeta del resultado tenga el mismo ancho y el mismo relleno que la del formulario (las dos son `.card` en la maqueta), porque "Copiar a todo el ancho" se mide contra Acortar. Ninguna aserción la cambia un paso posterior: P-8 solo agrega el 409 y el aviso de repetida, y aquí no hay ninguna respuesta 409 |
+| 15 | Prueba del saboteador | ✅ | Ver la lista de abajo |
+
+Implementaciones equivocadas creíbles y la aserción que atrapa cada una:
+- **TC-001:** el coder arma la `shortUrl` en el cliente con un dominio fijo, o muestra solo el código: lo atrapan `short-url = shortUrl de la respuesta 201` y la expresión regular del origen. Si olvida vaciar los campos o enfocar Copiar: lo atrapan `estado 12` y `foco en Copiar`.
+- **TC-004:** copia el texto del elemento con `innerText` y le agrega un salto de línea, o muestra la confirmación sin esperar a `writeText`: lo atrapan `el portapapeles contiene exactamente la shortUrl` y `si copiar falla no aparece la confirmación`.
+- **TC-013:** valida en el cliente y no llama al servidor, o trata "vacía" con el mensaje de "demasiado larga": lo atrapan `el envío hace una petición POST` y `mensajes exactos bajo cada campo`.
+- **TC-017:** pone el foco siempre en "Dirección larga" tras cualquier 400: lo atrapa `foco en el primer campo con error` (dentro de `mensajes exactos …`).
+- **Estado 4:** usa `disabled` en el botón (el foco se pierde) o no protege el Enter mientras envía: lo atrapan `botón enviando: … sin el atributo disabled` y `Enter en Descripción no manda otra petición`.
+- **Estado 11:** no tiene `catch` para el fallo de red, o trata el 401 y el `INVALID_BODY` como errores de campo: lo atrapa `error general exacto …` en sus 4 variantes.
+- **Nuevo envío:** borra los mensajes anteriores solo cuando llega la respuesta: lo atrapa `enviando: sin errores, aviso, error general ni resultado anteriores`, con la respuesta retenida.
+- **Mientras escribe:** limpia el error en `onChange` ("validación al escribir"): lo atrapan `al escribir …` y `al borrar …`.
+- **Estilos:** el borde de error a 1 px, el corte de celular en `max-width: 640px`, o Copiar sin `width: 100%` en celular: lo atrapan las pruebas de estilo y las de 640, 639 y 320 px.
+
+STATUS: DONE
