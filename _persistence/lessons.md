@@ -1,6 +1,6 @@
 # Lecciones aprendidas
 **Última actualización:** 2026-12-08
-**Último ID usado:** L-036
+**Último ID usado:** L-041
 
 > **Reglas del archivo:**
 > - Dos capas: índice por categoría (una línea `L-XXX — lección` por vigente, máx. ~40 líneas) + registro completo (solo se agrega).
@@ -38,6 +38,9 @@
 - L-029 — Escribir las pruebas como una lista de casos que reciben las funciones permite correrlas contra la real, una versión vacía y daños desde un solo archivo temporal; los generadores falsos lanzan un error claro si se les piden valores de más. → VEGU
 - L-032 — Playwright: un botón con `aria-disabled="true"` no se pulsa con `click()` (lo trata como deshabilitado y espera); para probar que "otro clic no envía" se usa `click({ force: true })`.
 - L-033 — Para que una prueba de pantalla falle por "el envío no hace nada" y no por un tiempo de espera, se registran las peticiones con `page.on("request")` y se exige el conteo con `expect.poll(…, { message })`.
+- L-038 — Para probar que una redirección no sale de la caché del navegador se usa CDP (`redirectResponse.fromDiskCache`) y el destino externo se responde con `Fetch.fulfillRequest`: `page.route` apaga la caché y esconde el defecto.
+- L-039 — Un estado de error del servidor (base caída) se captura sin dañar la app: el handler real con una base de pruebas cerrada, servido con `page.route` en el origen de la app. → VEGU
+- L-040 — Tras un clic, el navegador no dibuja `:focus-visible` en un botón aunque el foco se ponga por código (en un campo sí): para capturar el anillo de un botón se llega al estado con el teclado (DT-004).
 
 ### Datos y supuestos
 - L-035 — Los datos de borde con largo fijo (151, 2049) se arman con el largo calculado y una guarda que lanza un error si no cuadra: contado a mano salió 153 y la prueba pasaba igual. → VEGU
@@ -56,6 +59,8 @@
 - L-031 — El planner estima las pantallas por debajo (lote 6: +255 contra ~160; lote 5: 211 contra ~170): en lotes con pantalla se estima desde la maqueta contando iconos, sangría y atributos por línea, más un 50 %. → VEGU
 - L-034 — Una prueba que compara dos valores entre sí (`updatedAt` igual a `createdAt`) pasa con un esqueleto vacío (`undefined` = `undefined`): se compara cada valor con el dato esperado exacto. → VEGU
 - L-036 — Las capturas de estados alcanzados con un clic salen con el botón en `hover` y sin anillo de foco: se aleja el mouse o se pulsa con el teclado antes de capturar. → VEGU
+- L-037 — La carpeta de la slice (worktree) tiene la memoria de cuando se creó la rama: los agentes no ven las lecciones nuevas de `main`; el paquete copia el **texto** de cada lección que aplica, no solo su número. → VEGU
+- L-041 — En un paso que crea una ruta nueva, el coder corre la E2E del tester justo después del commit `test`, antes de crear el archivo de la ruta: después ya no puede volver al rojo real (no puede borrar archivos). → VEGU
 - L-019 — Mientras `main` no tenga `web/`, `web/.env.local` vive solo en la carpeta de la slice: copiarlo a la carpeta principal antes de borrar la carpeta de la slice. → VEGU
 
 ## Registro completo
@@ -392,3 +397,48 @@
 - **Cómo aplicarla:** en los archivos `*.captures.spec.ts`: `page.mouse.move(0, 0)` o enviar con el teclado; se aplica con las capturas del estado 10 (lote 7).
 - **Estado:** Vigente
 - **Relacionada con:** D-019, reporte del designer lote 6 → VEGU
+
+### L-037 — 2026-12-08 — Memoria atrasada en la carpeta de la slice
+- **Categoría:** Proceso y memoria · **Etapa:** Construcción
+- **Qué pasó:** el tester del lote 7 avisó que `_persistence/lessons.md` de la carpeta de la slice solo tenía L-001 a L-006: la rama se creó el 2026-12-07 y la memoria se actualiza en `main`.
+- **Lección:** los agentes que trabajan en la carpeta de la slice no ven las lecciones nuevas.
+- **Por qué importa:** una lección citada solo por número no se aplica; el agente la busca y no la encuentra.
+- **Cómo aplicarla:** en cada paquete, copiar el texto de las lecciones que aplican (como en los paquetes del tester y el coder del lote 7).
+- **Estado:** Vigente
+- **Relacionada con:** orchestrator-playbook §4 → VEGU
+
+### L-038 — 2026-12-08 — Caché del navegador en las pruebas de redirección
+- **Categoría:** Herramienta · **Etapa:** Construcción
+- **Qué pasó:** para TC-056, el tester comprobó que `page.route` apaga la caché del navegador: un 301 salía de la caché con `Fetch.fulfillRequest` y no con `page.route`.
+- **Lección:** para probar que una redirección no se guarda, se lee `redirectResponse.fromDiskCache` con CDP y el destino externo se responde con `Fetch.enable` + `Fetch.fulfillRequest`.
+- **Por qué importa:** con `page.route` la prueba pasaría aunque la app mandara una redirección permanente.
+- **Cómo aplicarla:** ver `web/tests/acceptance/e2e/open-link-checks.ts`.
+- **Estado:** Vigente
+- **Relacionada con:** C-018, TC-056, reporte del tester lote 7
+
+### L-039 — 2026-12-08 — Capturar un estado de error del servidor
+- **Categoría:** Herramienta · **Etapa:** Construcción
+- **Qué pasó:** el estado 3 de F-002 ("No se pudo abrir el enlace") exige la base caída; el tester lo capturó llamando al handler real con una base PGlite cerrada y sirviendo su HTML con `page.route` en `/aB3xY9`.
+- **Lección:** un estado de error del servidor se captura con el handler real y una base de pruebas rota, sin dañar la base de la app.
+- **Por qué importa:** la captura usa el HTML y la hoja de estilos reales.
+- **Cómo aplicarla:** ver `duplicate-open.captures.spec.ts`.
+- **Estado:** Vigente
+- **Relacionada con:** D-019, F-002 → VEGU
+
+### L-040 — 2026-12-08 — Anillo de foco en botones tras un clic
+- **Categoría:** Herramienta · **Etapa:** Construcción
+- **Qué pasó:** con el mouse ya alejado (L-036), las capturas de los estados 4, 11, 12 y 13 siguieron sin anillo de foco en los botones; el foco estaba bien (`toBeFocused`).
+- **Lección:** después de un clic, el navegador no dibuja `:focus-visible` en un botón aunque el foco se ponga por código; en un campo de texto sí.
+- **Por qué importa:** la captura no muestra el anillo que dibuja la maqueta y el revisor tiene que deducirlo.
+- **Cómo aplicarla:** llegar con el teclado a los estados con foco en un botón (Enter en Descripción, Enter sobre Copiar). Registrado como DT-004.
+- **Estado:** Vigente
+- **Relacionada con:** L-036, DT-004, reporte del designer lote 7
+
+### L-041 — 2026-12-08 — Leer el rojo E2E antes de crear la ruta
+- **Categoría:** Proceso y memoria · **Etapa:** Construcción
+- **Qué pasó:** en P-9, el coder creó `[shortCode]/route.ts` antes de leer el rojo E2E; como no puede borrar archivos, lo leyó con un sustituto vacío temporal, que no es igual al 404 por defecto de Next.js.
+- **Lección:** en un paso que crea una ruta o un archivo nuevo, correr la E2E del tester justo después del commit `test`, antes de crearlo.
+- **Por qué importa:** el rojo leído debe ser el real, no el de un sustituto.
+- **Cómo aplicarla:** proponer en la retrospectiva de VS-001 un punto en la autorrevisión del coder (punto 2, "Rojo leído").
+- **Estado:** Vigente
+- **Relacionada con:** reporte del coder lote 7 → VEGU

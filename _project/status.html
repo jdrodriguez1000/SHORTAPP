@@ -79,9 +79,9 @@
   <section aria-labelledby="ahora">
     <h2 id="ahora">Dónde estamos</h2>
     <div class="card now">
-      <p><strong>Slice 1 de 6 · VS-001 "Acortar y abrir un enlace"</strong> — lotes 1 a 6 de 8 terminados.</p>
-      <p><strong>Ahora:</strong> el panel ya acorta, guarda y muestra la dirección corta con el botón Copiar (lote 6 cerrado: CI en verde, revisión visual sin hallazgos y sus 5 pruebas en el portátil confirmadas).</p>
-      <p><strong>Sigue:</strong> lote 7: aviso cuando la dirección ya estaba acortada y abrir la dirección corta (redirección). Empieza el tester con las pruebas de aceptación.</p>
+      <p><strong>Slice 1 de 6 · VS-001 "Acortar y abrir un enlace"</strong> — lotes 1 a 7 de 8 terminados.</p>
+      <p><strong>Ahora:</strong> la dirección corta ya lleva a la larga desde cualquier navegador, sin clave; un código inexistente muestra "Enlace no encontrado" y una dirección repetida muestra un aviso (lote 7 cerrado: CI en verde, revisión visual sin hallazgos y sus 4 pruebas en el portátil confirmadas).</p>
+      <p><strong>Sigue:</strong> lote 8: prueba de punta a punta contra la versión publicada y su recorrido desde el celular; después, la revisión de cierre de la slice.</p>
     </div>
   </section>
 
@@ -109,8 +109,8 @@
       <li class="done"><span class="mark" aria-label="Terminado">✓</span><span><span class="title">Lote 4 · P-5 — Lugar donde se guardan los enlaces</span><span class="detail">Base de datos Neon conectada a Vercel; tabla <code>links</code> que no deja repetir el código corto ni la dirección.</span></span></li>
       <li class="done"><span class="mark" aria-label="Terminado">✓</span><span><span class="title">Lote 5 · P-6 — Acortar y guardar</span><span class="detail">El servidor (<code>POST /api/links</code>) revisa el acceso, valida la dirección y la descripción, crea un código corto de 6 caracteres sin repetir y guarda el enlace. 157 pruebas en verde.</span></span></li>
       <li class="done"><span class="mark" aria-label="Terminado">✓</span><span><span class="title">Lote 6 · P-7 — Ver la dirección corta y copiarla</span><span class="detail">El botón Acortar envía, muestra "Acortando…", los errores por campo o el aviso general, y el resultado con Copiar. 30 pruebas en el navegador y 80 capturas revisadas.</span></span></li>
-      <li class="doing"><span class="mark" aria-label="En curso">▸</span><span><span class="title">Lote 7 · P-8 y P-9 — Sin direcciones repetidas y abrir la dirección corta</span><span class="detail">Aviso cuando la dirección ya estaba acortada; la dirección corta lleva a la larga, y un código inexistente muestra "Enlace no encontrado".</span></span></li>
-      <li class="todo"><span class="mark" aria-label="Pendiente">○</span><span><span class="title">Lote 8 · P-10 — Prueba de punta a punta publicada</span><span class="detail">Recorrido completo en la versión publicada y evidencia en el celular.</span></span></li>
+      <li class="done"><span class="mark" aria-label="Terminado">✓</span><span><span class="title">Lote 7 · P-8 y P-9 — Sin direcciones repetidas y abrir la dirección corta</span><span class="detail">Aviso cuando la dirección ya estaba acortada (también con mayúsculas o barra final); la dirección corta lleva a la larga, y un código inexistente muestra "Enlace no encontrado". 54 pruebas internas, 10 en el navegador y 104 capturas.</span></span></li>
+      <li class="doing"><span class="mark" aria-label="En curso">▸</span><span><span class="title">Lote 8 · P-10 — Prueba de punta a punta publicada</span><span class="detail">Recorrido completo en la versión publicada y evidencia en el celular.</span></span></li>
       <li class="todo"><span class="mark" aria-label="Pendiente">○</span><span><span class="title">Revisión de cierre, aceptación y producción</span><span class="detail">Revisiones según el riesgo, su prueba en la previsualización, fusión a <code>main</code> y publicación.</span></span></li>
     </ul>
   </section>
@@ -120,7 +120,7 @@
     <div class="pending">
       <h3>Decisiones y pruebas que esperan</h3>
       <ul>
-                <li>Nada urgente. Puede seguir probando el panel en la previsualización: acortar y copiar ya funcionan; la dirección corta todavía no redirige (llega en el lote 7).</li>
+                <li>Nada urgente. En el lote 8 le pediré un recorrido corto desde su celular, con datos móviles: abrir una dirección corta dos veces, abrir un código inventado y probar Copiar y el teclado en el panel.</li>
       </ul>
     </div>
   </section>
