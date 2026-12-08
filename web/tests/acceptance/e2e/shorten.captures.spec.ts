@@ -1,7 +1,10 @@
 // Capturas de "Ver la dirección corta y copiarla", para la revisión visual del designer (VS-001, lote 6, paso P-7).
 // Estados de F-001 §5.2: 3 a 9, 11, 12 y 13, cada uno con el foco que dice la tabla, puesto aquí de forma explícita.
 // Anchos 1366, 1024, 640 y 320 (D-019); claro y oscuro (prefers-color-scheme emulado).
-// Salida: _project/slices/VS-001/evidence/capturas/lote-6/. No son pruebas de aceptación.
+// Salida: _project/slices/VS-001/evidence/capturas/lote-7/ (desde el lote 7; las del lote 6 quedan en lote-6/).
+// No son pruebas de aceptación.
+// L-036 (lote 7): antes de cada captura, el mouse se aleja de los controles y se comprueba (los estados 4, 5 a 9,
+// 11, 12 y 13 se alcanzan con un clic en Acortar o en Copiar).
 // Igual que en los lotes 2 y 3: las capturas salen de la app COMPILADA (no de next dev, que pinta el botón "N").
 // Solo corren con CAPTURES=1 y CI=true (la configuración usa "npm run start" cuando existe CI).
 // Datos de la maqueta aprobada (_project/design/F-001/mockup.html); las direcciones que se crean son únicas por corrida.
@@ -28,8 +31,9 @@ import {
   withRun,
 } from "./shorten-checks";
 import { descriptionInput, expectEmptyState, longUrlInput } from "./shorten-form-checks";
+import { moveMouseAway } from "./capture-support";
 
-const OUTPUT_DIR = path.resolve(__dirname, "../../../../_project/slices/VS-001/evidence/capturas/lote-6");
+const OUTPUT_DIR = path.resolve(__dirname, "../../../../_project/slices/VS-001/evidence/capturas/lote-7");
 
 const LONG = "https://www.eltiempo.com/bogota/movilidad/nuevas-rutas-de-transmilenio-para-2027-845123";
 const DESC = "Noticia: nuevas rutas de TransMilenio para 2027";
@@ -158,6 +162,7 @@ test.describe("Capturas de acortar y copiar (lote 6)", () => {
           // Foco explícito (el que dice F-001 §5.2) y después el desplazamiento arriba, para que el foco no lo mueva.
           await focusTarget.focus();
           await page.evaluate(() => window.scrollTo(0, 0));
+          await moveMouseAway(page);
           await expect(focusTarget, `foco del ${state.file} (F-001 §5.2)`).toBeFocused();
           expect(await page.evaluate(() => window.scrollY), "captura desde arriba").toBe(0);
           await expect(page.locator("nextjs-portal"), "captura de la app compilada, no de next dev").toHaveCount(0);

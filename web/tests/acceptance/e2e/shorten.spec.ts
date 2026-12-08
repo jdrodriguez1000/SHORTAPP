@@ -25,6 +25,13 @@ import {
   scenarioTc004Copy,
   scenarioTc004CopyTwice,
 } from "./shorten-checks";
+import {
+  scenarioDuplicate,
+  scenarioDuplicatePersistsWhileTyping,
+  scenarioDuplicateStyle,
+  scenarioGeneralErrorByEnter,
+  scenarioNewSubmitClearsDuplicate,
+} from "./shorten-duplicate-checks";
 
 test.describe("Acortar y ver la dirección corta (P-7)", () => {
   test("TC-001 — acortar https://ejemplo.com/articulo con «Artículo de prueba»: se ve la shortUrl = dirección de la app + / + 6 caracteres de a-z, A-Z, 0-9, los campos quedan vacíos y el foco en Copiar", async ({
@@ -145,6 +152,45 @@ test.describe("Nuevo envío borra el resultado o el aviso anterior (F-001 §5.6)
     page,
   }) => {
     await scenarioNewSubmitClearsFieldErrors(page);
+  });
+});
+
+// Lote 7, paso P-8: estado 10 "Aviso: dirección repetida" (F-001 §5.2; plan §5.5 punto 4) y, aprobadas por el usuario
+// para este lote, "nuevo envío tras el aviso" (F-001 §5.6) y "foco en Acortar tras un error general enviado con Enter".
+// Rojo esperado antes del código (plan §3 P-8): la dirección repetida responde 500 (no 409) y la pantalla muestra el
+// error general en lugar del aviso. La prueba de Enter + error general pasa antes del código (el comportamiento existe
+// desde P-7): se justifica en el reporte del tester del lote 7.
+test.describe("Aviso de dirección repetida (estado 10, P-8)", () => {
+  test("estado 10 — acortar otra vez una dirección guardada: 409 DUPLICATE_LONG_URL exacto, aviso exacto de CA-9 con role=status y la primera frase en negrita, foco en Dirección larga, campos con lo escrito y sin resultado", async ({
+    page,
+  }) => {
+    await scenarioDuplicate(page, "click");
+  });
+
+  test("estado 10 — con Enter en Descripción: envía igual que Acortar y muestra el aviso, con el foco en Dirección larga", async ({
+    page,
+  }) => {
+    await scenarioDuplicate(page, "enter");
+  });
+
+  test("estado 10 — el aviso es un Alert warning: borde de 1 px con el izquierdo de 4 px, colores de advertencia y solo la primera frase en negrita (modo claro)", async ({
+    page,
+  }) => {
+    await scenarioDuplicateStyle(page);
+  });
+
+  test("el aviso de repetida sigue visible mientras se escribe y se borra, sin enviar nada", async ({ page }) => {
+    await scenarioDuplicatePersistsWhileTyping(page);
+  });
+
+  test("nuevo envío tras el aviso de repetida: el aviso desaparece al pulsar Acortar, antes de la respuesta", async ({
+    page,
+  }) => {
+    await scenarioNewSubmitClearsDuplicate(page);
+  });
+
+  test("estado 11 — error general enviado con Enter en Descripción: el foco queda en Acortar", async ({ page }) => {
+    await scenarioGeneralErrorByEnter(page);
   });
 });
 

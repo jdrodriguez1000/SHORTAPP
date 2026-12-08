@@ -559,3 +559,226 @@ Implementaciones equivocadas creíbles y la aserción que atrapa cada una:
 - **Estilos:** el borde de error a 1 px, el corte de celular en `max-width: 640px`, o Copiar sin `width: 100%` en celular: lo atrapan las pruebas de estilo y las de 640, 639 y 320 px.
 
 STATUS: DONE
+
+# Lote 7 - trabajo A - VS-001
+**Fecha:** 2026-12-08
+
+## Resumen
+Pruebas de aceptación de **P-8 "Sin direcciones repetidas"** y **P-9 "Abrir la dirección corta"**, escritas solo con el plan (§3 P-8/P-9, §5.1.2, §5.4, §5.5, §6.1, §6.2), F-001, F-002 y las maquetas. Son:
+- 32 casos de integración de repetidas;
+- 22 casos de integración de abrir;
+- 4 E2E de abrir;
+- 6 E2E del estado 10 y sus vecinos en `shorten.spec.ts`;
+- un archivo de capturas nuevo (24 capturas).
+
+Todas las pruebas nuevas fallan por la razón del plan:
+- en P-8, hoy una repetida exacta da 500 y las variantes normalizadas se guardan;
+- en P-9, `openShortLinkHandler` no existe y `/aB3x-9` da el 404 por defecto de Next.
+
+Las que pasan antes del código están justificadas: TC-029 a TC-033, los 3 casos de orden y la (a). La referencia las pone todas en verde, y los **81 daños** (45 de integración y 36 de pantalla) salen en rojo por su razón. No hay archivo `*-later`: nada depende de P-10.
+
+## Cobertura
+**Integración — `web/tests/acceptance/integration/duplicates.test.ts`** (casos en `duplicates-cases.ts`, contra `createLinkHandler` con `generateCode: () => "aB3xY9"` y su base PGlite de pruebas)
+
+| Caso | Tipo | Restricción | Resultado hoy (razón del rojo) |
+|---|---|---|---|
+| TC-024 — repetida exacta | integración | C-015 | 🔴 `código HTTP (plan §5.4): expected 500 to be 409` |
+| TC-025 + 3 variantes (solo esquema, solo dominio, todo en mayúsculas) | integración | C-015 | 🔴 `expected 201 to be 409` |
+| TC-025 orden inverso (se guarda la forma con mayúsculas primero) | integración | C-015 | 🔴 `normalizedUrl = normalizeLongUrl(longUrl) (plan §3 P-8, §5.1.2): expected 'HTTPS://EJEMPLO.COM/a' to be 'https://ejemplo.com/a'` |
+| TC-026 barra final | integración | C-015 | 🔴 `expected 201 to be 409` |
+| TC-026 orden inverso | integración | C-015 | 🔴 `normalizedUrl …: expected 'https://ejemplo.com/a/' to be 'https://ejemplo.com/a'` |
+| TC-027 espacios al borde, en los dos órdenes | integración | C-015 | 🔴 `expected 500 to be 409` |
+| TC-028 raíz con barra | integración | C-015 | 🔴 `expected 201 to be 409` |
+| TC-028 orden inverso | integración | C-015 | 🔴 `normalizedUrl …: expected 'https://ejemplo.com/' to be 'https://ejemplo.com'` |
+| TC-049 tabulador y salto de línea, más una variante con espacio, tabulador, CR y LF | integración | C-015 | 🔴 `expected 500 to be 409` |
+| TC-050 barra antes de `?`, más las variantes de §5.1.2 (barra antes de `#` y raíz con parámetros) | integración | C-015 | 🔴 `expected 201 to be 409` |
+| TC-050 orden inverso | integración | C-015 | 🔴 `normalizedUrl …: expected 'https://ejemplo.com/a/?x=1' to be 'https://ejemplo.com/a?x=1'` |
+| "Todo junto" (`' HTTPS://EJEMPLO.COM/a/ '`) | integración | C-015 | 🔴 `expected 201 to be 409` |
+| TC-029 (http frente a https), TC-030 (`www.`), TC-031 (mayúscula en la ruta), TC-032 (`?x=2` y `?X=1`), TC-033 (fragmentos) | integración | C-015 | 🟢 **pasan antes del código, justificadas:** protegen que P-8 no normalice de más. Cada una tiene sus daños (ver punto 9) |
+| TC-030 variante `HTTPS://WWW.EJEMPLO.COM/a` | integración | C-015 | 🔴 `normalizedUrl del nuevo según §5.1.2: expected 'HTTPS://WWW.EJEMPLO.COM/a' to be 'https://www.ejemplo.com/a'` |
+| TC-031 variante `HTTPS://EJEMPLO.COM/A` | integración | C-015 | 🔴 `normalizedUrl del nuevo …: expected 'HTTPS://EJEMPLO.COM/A' to be 'https://ejemplo.com/A'` |
+| TC-034 — dos envíos simultáneos | integración | CA-15 | 🔴 `una crea (201) y la otra es repetida (409): expected [ 201, 500 ] to strictly equal [ 201, 409 ]` |
+| TC-034 variante con formas equivalentes | integración | CA-15 | 🔴 `queda exactamente 1 enlace …: expected 2 to be 1` |
+| Contrato §5.4 — repetida sin clave (401), con la clave equivocada (401) y con la descripción vacía (400 solo de `description`), sin cambios en la tabla | integración | C-012 | 🟢 **pasan antes del código, justificadas:** fijan el **orden** acceso → validación → repetida, que P-8 no debe invertir (daños `repetida-antes-del-acceso` y `repetida-antes-de-validar`) |
+
+En cada repetida se exige:
+- el 409 con el cuerpo exacto `{"error":"DUPLICATE_LONG_URL"}`;
+- `Content-Type` JSON y `Cache-Control: no-store`;
+- que no pida clave (sin `WWW-Authenticate`);
+- la tabla **idéntica** a como estaba (filas ordenadas por id, con `toStrictEqual`).
+
+En cada caso de dirección distinta se exige:
+- el 201 con el cuerpo exacto;
+- 2 filas, con la primera sin cambios;
+- un código nuevo distinto del anterior;
+- `longUrl` como se escribió;
+- `normalizedUrl` según §5.1.2.
+
+**Integración — `web/tests/acceptance/integration/open-link.test.ts`** (casos en `open-link-cases.ts`, contra `openShortLinkHandler(shortCode, { db })` de §5.1)
+
+| Caso | Tipo | Restricción | Resultado hoy |
+|---|---|---|---|
+| TC-042 — `https://ejemplo.com/Ruta/A?x=1&y=2#parte` llega exacta; abrir no cambia la tabla | integración | C-018 | 🔴 el archivo no carga: `Cannot find package '@/server/links/open-short-link-handler'` (es el rojo esperado: el módulo no existe). Con un sustituto vacío del mismo tipo, cada caso falla en su aserción de contrato: `redirección temporal: 307 …: expected 200 to be 307` |
+| TC-057 — 307 (no 301, 302, 303 ni 308) con `Cache-Control: no-store` exacto, dos veces | integración | C-018 | 🔴 igual (sustituto: `expected 200 to be 307`) |
+| Contrato §5.4 — `Location` en forma estándar (`HTTPS://EJEMPLO.COM/Forma`, raíz sin ruta → `/` y `ñ` codificada) | integración | — | 🔴 igual |
+| CA-16 — dirección recortada; cada código va a su propio enlace (`aB3xY9` → `/uno`, `Zz9Yy8` → `/dos`) | integración | — | 🔴 igual |
+| TC-043 (`Qw7Er5`, y la variante con la base vacía) | integración | C-012 | 🔴 igual (sustituto: `código HTTP 404 (plan §5.4): expected 200 to be 404`) |
+| TC-044 (`ab3xy9`, con un control de que `aB3xY9` sí redirige, y `AB3XY9`) | integración | — | 🔴 igual |
+| TC-045 (`aB3xY`, 5 caracteres, y `aB3xY9z`, 7) | integración | A-001 | 🔴 igual |
+| TC-046 (`aB3x-9`, más las variantes `_`, `.`, `'`, `%`, espacio y `ñ`) | integración | A-002 | 🔴 igual |
+| Estado 3 — la base falla (cerrada con `close()`) con `aB3xY9` y con `Qw7Er5`: 500 con la página "No se pudo abrir el enlace" y **sin lanzar** | integración | — | 🔴 igual (sustituto: `código HTTP 500 …: expected 200 to be 500`) |
+
+Una página de mensaje se compara completa con `toStrictEqual`:
+- `lang`, título, `h1`, texto de apoyo y marca;
+- sin sección, sin ningún `<a>` y con la hoja de estilos;
+- en los encabezados, `text/html; charset=utf-8`, `no-store`, sin `Location` y sin `WWW-Authenticate`;
+- además, que el código pedido no se repita en la página.
+
+**E2E — `web/tests/acceptance/e2e/open-link.spec.ts`** (Chromium, sin credenciales; ayudas en `open-link-checks.ts`)
+
+| Caso | Tipo | Restricción | Resultado hoy |
+|---|---|---|---|
+| TC-041 — crear con la API y abrir la `shortUrl` sin clave: un solo salto 307 a la `longUrl`, sin pedir ni mandar clave | E2E | C-012 | 🔴 `abrir la shortUrl responde una redirección 307 directa a la longUrl guardada (plan §5.4, CA-16)` (saltos `[]`: hoy no hay redirección) |
+| TC-056 — abrir dos veces en el mismo navegador: dos 307 servidas por la red (`fromDiskCache: false`), `no-store` las dos | E2E | C-018 | 🔴 `las dos aperturas llegan a la app: dos redirecciones 307 servidas por la red, no por la caché del navegador (CA-18, plan R-5)` |
+| TC-046 en el navegador, a 1366 y a 320 px: `/aB3x-9` muestra "Enlace no encontrado" exacto, sin redirigir, sin clave y sin desplazamiento horizontal | E2E | C-012 | 🔴 `título de la pestaña = Enlace no encontrado · ShortApp (plan §6.2)` (hoy es el 404 por defecto, con título "ShortApp") |
+
+**E2E — `web/tests/acceptance/e2e/shorten.spec.ts`**, nuevo grupo "Aviso de dirección repetida (estado 10, P-8)" (ayudas en `shorten-duplicate-checks.ts`)
+
+| Caso | Tipo | Restricción | Resultado hoy |
+|---|---|---|---|
+| Estado 10 por clic: 409 exacto, aviso exacto de CA-9 con `role="status"`, la primera frase en `<strong>`, ningún `role="alert"`, foco en Dirección larga, campos con lo escrito, sin resultado y sin mostrar la dirección corta existente | E2E | C-015 | 🔴 `dirección repetida: 409 (plan §5.4, CA-9)`, Expected 409, Received 500 |
+| Estado 10 con Enter en Descripción | E2E | C-015 | 🔴 igual |
+| Estado 10: estilo de `Alert` de advertencia (bordes 1/1/1/4 px, colores #F59E0B, #FFFBEB y #92400E en modo claro, solo la primera frase en negrita) | E2E | — | 🔴 igual |
+| El aviso sigue visible mientras se escribe y se borra, sin enviar nada | E2E | — | 🔴 igual |
+| **(b)** Nuevo envío tras el aviso: desaparece al pulsar Acortar, **antes** de la respuesta (respuesta retenida) | E2E | — | 🔴 igual |
+| **(a)** Estado 11 — error general enviado con Enter en Descripción: el foco queda en Acortar | E2E | — | 🟢 **pasa antes del código, justificada:** protege algo que ya existe (P-7) y que P-8 toca, porque cambia el manejo de las respuestas del envío. La atrapan los daños `error-general-foco-se-queda` (el foco se queda en Descripción) y `error-general-foco-en-direccion` |
+
+**Capturas — `web/tests/acceptance/e2e/duplicate-open.captures.spec.ts`** (nuevo; necesita `CAPTURES=1` y `CI=true`)
+- F-001 estado 10, F-002 estado 2 "Enlace no encontrado" y F-002 estado 3 "No se pudo abrir el enlace".
+- 1366/1024/640/320 × claro/oscuro = **24 capturas**, en `evidence/capturas/lote-7/`.
+- El estado 3 **se alcanza sin tocar la base de la app**: la prueba llama al `openShortLinkHandler` real con una base PGlite de pruebas cerrada y sirve su HTML (500) con `page.route` en `/aB3xY9`, sobre el origen de la app. Así la página tiene la hoja de estilos real. Que `createTestDb` y `close()` funcionan dentro de Playwright lo comprobé en el temporal.
+- **L-036** (`capture-support.ts`, `moveMouseAway`): antes de cada captura el mouse se va a la esquina, y se comprueba que ningún control queda en `:hover`. En el temporal, el control muestra el botón bajo el mouse tras el clic y 0 después.
+- También lo apliqué a `shorten.captures.spec.ts`, **sin cambiar sus estados**: solo la llamada a `moveMouseAway` y la salida, que pasa a `lote-7/`.
+
+## Resultados de la ejecución
+- Pruebas del coder: no aplica (trabajo A).
+- Pruebas del tester (todo en `web/`, ronda 2):
+  - `npx vitest run tests/acceptance/integration/duplicates.test.ts` → **22 en rojo / 10 en verde justificadas** (TC-029 a TC-033 con sus variantes y los 3 casos de orden).
+  - `npx vitest run tests/acceptance/integration/open-link.test.ts` → el archivo no carga porque el módulo no existe (0 en verde). Con el sustituto vacío, 22 de 22 en rojo en su aserción de contrato.
+  - `npx playwright test tests/acceptance/e2e/open-link.spec.ts tests/acceptance/e2e/shorten.spec.ts` → **9 en rojo / 31 en verde**: las 30 del lote 6 siguen en verde, más la (a).
+  - Capturas: 104 saltadas sin `CAPTURES`.
+- Referencia y daños (temporales):
+  - Integración: referencia P-8 32 de 32 y P-9 22 de 22 en verde. Daños P-8: 20 daños, 66 comprobaciones, 0 problemas. Daños P-9: 25 daños, 79 comprobaciones, 0 problemas.
+  - E2E: 10 de 10 referencias en verde, 2 piezas de captura en verde, 36 de 36 daños atrapados y el control de 320 (49 passed en el temporal).
+- `npx tsc --noEmit`: solo **2 TS2307**, ambos por `@/server/links/open-short-link-handler`, que aún no existe (`duplicate-open.captures.spec.ts:62` y `open-link.test.ts:9`). Se van solos cuando el coder cree P-9. `npx eslint tests`: sin salida.
+- Regresión: la CI (la verifica el Manager).
+- Evidencia: ninguna guardada, porque todavía no hay verde.
+
+**Comando de las capturas** (PowerShell, cuando el lote esté en verde; antes, detener `npm run dev` en el puerto 3000):
+```
+cd web
+npm run build
+$env:CI="true"; $env:CAPTURES="1"; npx playwright test tests/acceptance/e2e/duplicate-open.captures.spec.ts tests/acceptance/e2e/shorten.captures.spec.ts; Remove-Item Env:CI, Env:CAPTURES
+```
+Salida en `_project/slices/VS-001/evidence/capturas/lote-7/`:
+- Nuevas: `f001-estado-10-aviso-repetida`, `f002-estado-2-enlace-no-encontrado` y `f002-estado-3-no-se-pudo-abrir`, cada una `-{1366,1024,640,320}-{claro,oscuro}.png` (24 archivos).
+- Los 10 estados del lote 6, otra vez, ahora sin el mouse encima (80 archivos).
+- El estado 10 crea de verdad `https://ejemplo.com/repetida?run=<marca>`, una dirección única por corrida, en la base que use la app compilada.
+
+## Fallos
+| # | Caso | Clasificación | Cómo reproducirlo | Evidencia |
+|---|---|---|---|---|
+| — | Ninguno (los rojos son los esperados antes del código) | — | — | — |
+
+## Preguntas para el usuario o el Manager
+- **Borrar 3 archivos temporales** antes del commit en rojo (mi guarda no me deja borrar):
+  - `web/tests/acceptance/integration/zz-reference.temp.test.ts`: **este no se salta**. Si se colara, la CI lo corre (unos 53 s, en verde) sin romper nada.
+  - `web/tests/acceptance/e2e/zz-reference.temp.spec.ts`: se salta sin `--timeout=41000`.
+  - `web/tests/acceptance/e2e/zz-reporter.temp.ts`.
+
+  Para repetir el punto 9 antes de borrarlos (en `web/`):
+  - `npx vitest run tests/acceptance/integration/zz-reference.temp.test.ts --silent=false` → 6 passed, con "problemas: 0" en los dos grupos de daños.
+  - `npx playwright test tests/acceptance/e2e/zz-reference.temp.spec.ts --timeout=41000 --reporter=./tests/acceptance/e2e/zz-reporter.temp.ts` → 49 passed.
+
+  Después, la búsqueda de `zz-` y de `TEMPORAL DEL TESTER` en `web/tests` debe dar 0.
+- **El typecheck queda en rojo** con los 2 TS2307 de arriba hasta que exista `web/src/server/links/open-short-link-handler.ts` (§3 P-9). Es el mismo rojo que el de la integración. Si el commit en rojo exige typecheck en verde, habría que decidir cómo tratarlo; **recomiendo aceptarlo**, porque se resuelve en el primer paso del coder.
+- **Pruebas más allá de la lista literal**, todas del contrato. **Recomiendo dejarlas:** cada una atrapa un daño (punto 15).
+  - Las variantes de TC-025, TC-030 a TC-033, TC-034, TC-046 y TC-049.
+  - Los órdenes inversos.
+  - Las variantes de §5.1.2 en TC-050.
+  - Los 3 casos de orden de §5.4.
+  - El estilo del aviso.
+  - "Sigue visible mientras se escribe".
+  - Las formas estándar de `Location`.
+  - El estado 3 en integración.
+  - TC-046 en el navegador a 320 px.
+- **Estado 3 en el navegador:** no hay una E2E que lo pruebe, porque exigiría dañar la base de la app. Lo prueban la integración (base cerrada) y la captura, que usa el handler real con una base de pruebas cerrada, servido con `page.route`. **Recomiendo aceptarlo así.**
+- **Lecciones citadas que no encuentro:** L-020, L-021, L-022 y L-036 **no están** en `_persistence/lessons.md` de esta carpeta (solo hay L-001 a L-006). Las apliqué según el paquete del Manager: textos especiales con `String.fromCharCode`, sin escapes `\u`, y el mouse fuera en las capturas. Conviene revisar si la memoria de esta rama está atrasada respecto a `main`.
+- **Capturas del lote 6 movidas a `lote-7/`:** `shorten.captures.spec.ts` ahora escribe ahí. Las de `lote-6/` no se tocan.
+- **Bordes sin probar, porque el resultado no está definido:**
+  - `https://ejemplo.com/a//` (¿se quita una barra o todas? §5.1.2 dice "una");
+  - un puerto explícito (`:443`);
+  - direcciones IP;
+  - un código mal formado con la base caída (¿404 sin consultar o 500?);
+  - rutas de varios segmentos como `/aB3xY9/x` (R-9).
+
+  Si se quieren, hace falta fijar el resultado en el plan.
+
+## Fallo sin explicar
+Ninguno.
+
+## Lecciones propuestas
+- Para probar que una redirección **no** sale de la caché del navegador, se usa CDP (`Network.requestWillBeSent` → `redirectResponse.fromDiskCache`). Para no salir a internet, el destino externo se responde con `Fetch.enable` + `Fetch.fulfillRequest`, **no** con `page.route`: `page.route` apaga la caché del navegador y esconde justo el defecto que se busca. Lo comprobé: un 301 sale `fromCache` con Fetch y no con `page.route`. — Categoría Herramienta.
+- Un daño de estilo inyectado en la página puede perder contra una clase de la app más específica y pasar en verde sin actuar: se escribe con `!important` y con una guarda que confirma que el daño se aplicó. Así lo detecté con el daño "desborda-320". — Categoría Herramienta.
+- Como referencia de una redirección que el navegador sí puede guardar en caché, sirve un servidor `http` de Node en `127.0.0.1` dentro de la prueba, sin tocar la app. — Categoría Herramienta.
+- Un estado de error del servidor (base caída) se puede capturar sin dañar la app: se llama al handler real con una base de pruebas cerrada y su respuesta se sirve con `page.route` en el origen de la app. — Categoría Herramienta.
+
+## Autorrevisión
+**Trabajo A — Rondas:** 2
+
+**Ronda 1:** 3 ❌ →
+- Punto 7: el primer rojo de TC-056 era una espera de 5 s por la dirección, no la aserción del contrato. Reordené: primero se afirman los saltos, y ahora el rojo es `… dos redirecciones 307 servidas por la red …`.
+- Punto 9: el daño "desborda-320" pasaba en verde porque no actuaba (la clase de la app ganaba). Ahora va con `!important` y una guarda; en rojo, `scrollWidth` 469 > 320.
+- Punto 13: un import sin uso en el temporal de integración (aviso de eslint); lo quité.
+- Además, la lectura del aviso ahora excluye los íconos con `aria-hidden` (§6), y la marca de la página se lee con una retroreferencia.
+
+**Ronda 2:** 0 ❌. Releí los archivos desde el disco y corrí todo de nuevo. Lo único que queda es borrar los temporales, y eso lo hace el Manager.
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | TC con su prueba | ✅ | La búsqueda de `TC-0` da: TC-024 a TC-034, TC-049 y TC-050 en `duplicates-cases.ts`; TC-042 a TC-046 y TC-057 en `open-link-cases.ts`; TC-041, TC-056 y TC-046 en `open-link.spec.ts`. Las restricciones duras citadas tienen la suya: C-015 (repetidas y estado 10), C-012 (sin clave al abrir: TC-041, TC-043 y TC-046 en el navegador), C-018 (TC-056 y TC-057) |
+| 2 | Solo pruebas del lote | ✅ | 4 archivos de pruebas, 5 de ayudas (`texts-f002.ts`, `duplicates-cases.ts`, `open-link-cases.ts`, `shorten-duplicate-checks.ts`, `open-link-checks.ts`), `capture-support.ts`, las capturas y 3 temporales. Nada de P-10. Sin `*-later` |
+| 3 | Aserciones apoyadas en el contrato | ✅ | El origen va en el mensaje de cada `expect` (p. ej. `(plan §5.4, CA-9)`, `(plan §6.2)`). En el envío retenido de (b) se afirma lo que se ve en ese momento: "Acortando…", sin aviso, sin errores ni resultado, no solo "no cambió". No se exige lo que el contrato no fija: el orden de las filas al crear y el texto del 307 (solo que vaya vacío) |
+| 4 | Textos exactos sin invisibles | ✅ | Las tildes, `ñ` y `·` se arman con `String.fromCharCode` en `texts-f002.ts` y `shorten-duplicate-checks.ts`. La búsqueda de U+00A0, U+200B a U+200D, U+FEFF, U+2009, U+202F, tabulador y `\u` en `web/tests/acceptance` da **0**. Los caracteres no ASCII que quedan solo están en mensajes de aserción y nombres de pruebas, no en valores comparados |
+| 5 | Rechazos con mensaje exacto y nada guardado | ✅ | Integración: el 409 exacto y la tabla idéntica (`toStrictEqual`) en cada repetida; 401 y 400 exactos y la tabla idéntica en los casos de orden; 404 y 500 con la página exacta, y la tabla sin cambios al abrir (TC-042). E2E: el 409 con su cuerpo exacto, el aviso exacto de CA-9 y un solo POST. "Nada guardado" lo cuenta la integración |
+| 6 | Bordes con valores límite | ✅ | Código de 5, 6 y 7 caracteres; mayúsculas y minúsculas del código; caracteres fuera de A-002. Esquema, dominio, ruta, parámetros y fragmento, cada uno por separado; barra antes de `?` y de `#`; raíz con y sin barra; espacios, tabulador, CR y LF al borde; los dos órdenes de guardado; envíos simultáneos; base vacía y base caída. Anchos 1366 y 320. Lo indefinido va en Preguntas. No reescribí pruebas viejas (las del lote 6 no cambian; solo se agregó un grupo) |
+| 7 | Rojo por la razón correcta | ✅ | Tabla de razones en "Cobertura", leídas con un listado propio en el temporal de integración y con el reporter propio en E2E. `open-link.test.ts` no carga porque falta el módulo (la razón del plan). Con el sustituto vacío del mismo tipo, cada uno de los 22 casos falla en su aserción de código HTTP |
+| 8 | Ninguna pasa antes del código | ✅ | Pasan 10 de integración (TC-029 a TC-033 y los 3 de orden) y 1 E2E (a). Están justificadas: protegen lo que P-8 no debe romper, y cada una tiene un daño que la pone en rojo |
+| 9 | Prueba de las pruebas | ✅ | **Integración:** referencias escritas solo con §5.1.2, §5.4 y §5.5 (drizzle con `onConflictDoNothing`, y `renderMessagePageHtml` real para las páginas): 32 de 32 y 22 de 22 en verde. **45 daños**, todos en rojo, con la razón comprobada por expresión regular (66 + 79 comprobaciones, 0 problemas). **P-8:** sin normalizar; normaliza lo crudo; todo en minúsculas; quita `www.`; quita el esquema, los parámetros o el fragmento; barra solo al final o fuera de la raíz; solo el esquema en minúsculas; guarda la normalizada como `longUrl`; 409 como 400; otro cuerpo; sin `no-store`; pide clave; devuelve el existente; actualiza el existente; consulta y luego inserta (pierde TC-034); repetida antes del acceso o antes de validar. **P-9:** 302, 301 y 308; sin `no-store`, `no-cache` o `max-age`; `Location` cruda; código sin distinguir mayúsculas; prefijo; primeros 6 caracteres; primer enlace; 404 en texto plano, con 200, redirigiendo al inicio, con un enlace, repitiendo el código, con otro título o sin `no-store`; 404 que pide clave; la falla lanza, da 404 o da JSON; 307 con cuerpo; redirección que pide clave; abrir actualiza la fila. **E2E:** panel de referencia servido con `page.route` en `/admin` (el 409 se emula, lo demás va a la API real), un servidor de redirección real y la página 404 de referencia: 10 de 10 en verde. **36 daños** en rojo: 20 del panel (6 de estilo, cada uno con su lectura propia), 8 de redirección y 8 de "no encontrado", más el control "desborda-320 no actúa a 1366". El daño de 320 se vio actuar (`scrollWidth` 469). Lo temporal está en 3 archivos que borra el Manager |
+| 10 | Medidas | ✅ | La letra no se compara con el diseño. "Sin desplazamiento horizontal" a 320 se mide con la letra de la máquina (`scrollWidth = clientWidth`). Los bordes del aviso (1/1/1/4 px) y sus colores se leen juntos con `getComputedStyle` en una sola lectura y se comparan exactos (son valores fijos del diseño, sin tolerancia). Transiciones de F-001 §5.6 que toca el lote: Enviando → Aviso (estado 10), Aviso → Enviando (b), y Aviso → Aviso al escribir o borrar |
+| 11 | Variantes y verbos | ✅ | Estado 10 por clic y por Enter. "Escribir o borrar no quitan el aviso": un caso por verbo, en Descripción y en Dirección larga. "Al enviar de nuevo desaparece": (b). Cada forma de §5.1.2 (esquema, dominio, barra antes de nada, de `?` y de `#`, espacios) por separado y en los dos órdenes. "No encontrado" por cada razón de §5.4: código sin enlace, otra mayúscula, otro largo y otra forma |
+| 12 | Capturas de todos los estados | ✅ | Estados nuevos del diseño: F-001 estado 10 y F-002 estados 2 y 3 (el estado 1 de F-002 es la redirección, sin pantalla). Son 24 archivos. Cada captura fija su tamaño y su `colorScheme`, pone el foco de forma explícita (Dirección larga en el estado 10; ninguno en F-002, con `blur`), desplaza arriba con `scrollY = 0`, saca el mouse (L-036, comprobado) y exige la app compilada. No las corrí: las corre el coder en su cierre (comando arriba). Sin `CAPTURES`, 104 saltadas |
+| 13 | Tipos y lint | ✅ | `npx eslint tests`: sin salida. `npx tsc --noEmit`: solo los 2 TS2307 del módulo de P-9, que aún no existe. Es el rojo esperado; ver Preguntas |
+| 14 | Prueba del coder | ✅ | Sí, siguiendo §3 P-8/P-9, §5.1, §5.1.2, §5.4, §5.5, §6.1, §6.2 y las maquetas: la interfaz `openShortLinkHandler(shortCode, { db })`, los `data-testid` (`duplicate-alert`, `message-text`, `app-brand`) y los textos exactos salen del plan. Ninguna aserción la cambia P-10 |
+| 15 | Prueba del saboteador | ✅ | Ver la lista de abajo |
+
+Implementaciones equivocadas creíbles y la aserción que atrapa cada una:
+- **TC-024:** confía en el `unique` de la base y deja que el error llegue como 500. Lo atrapa `código HTTP (plan §5.4): … to be 409`.
+- **TC-025:** normaliza con `toLowerCase()` de toda la dirección. Lo atrapa TC-031 (`/A` debe ser distinta) y su variante.
+- **TC-026 y TC-050:** quita la barra solo si es el último carácter de toda la dirección. Lo atrapa la variante `/a/?x=1` (daño `barra-solo-al-final`).
+- **TC-027 y TC-049:** normaliza antes de recortar, o recorta solo espacios. Lo atrapan la repetida con espacios y la de tabulador, CR y LF.
+- **TC-028:** no quita la barra de la raíz, o quita la de `https://ejemplo.com/a` y la de la raíz por igual pero no la de `?x=1`. Lo atrapan los dos órdenes de TC-028 y la variante de raíz con parámetros.
+- **TC-029 y TC-030:** quita el esquema o `www.` "para encontrar más repetidas". Los atrapa `código HTTP 201: dirección distinta tras normalizar`.
+- **TC-032 y TC-033:** compara sin parámetros o sin fragmento. Lo atrapa `código HTTP 201`.
+- **TC-034:** consulta y luego inserta. Lo atrapa `una crea (201) y la otra es repetida (409)` con `[201, 500]`, o 2 filas en la variante.
+- **Orden de §5.4:** revisa la repetida antes que la clave y revela que existe. Lo atrapa el 401 exacto del caso sin clave.
+- **TC-042 y CA-16:** redirige con el código en minúsculas o con la dirección normalizada. Lo atrapa `Location = longUrl guardada en su forma estándar`.
+- **TC-057 y TC-056:** usa `redirect()` de Next con 308, o `permanentRedirect`. Lo atrapan `no es una redirección permanente ni otra temporal` y el `fromCache` de TC-056.
+- **TC-043 a TC-046:** busca sin distinguir mayúsculas (`ILIKE`) o por prefijo. Lo atrapan TC-044 y TC-045. Muestra el código pedido en la página: lo atrapa `la página no repite nada de la dirección pedida`.
+- **Estado 3:** deja que la excepción de la base suba (500 genérico de Next). Lo atrapan `openShortLinkHandler nunca lanza` y la página exacta.
+- **TC-041:** protege `/{shortCode}` con el mismo `proxy` que `/admin`. Lo atrapan `no pide clave` y `el navegador no manda usuario ni clave`.
+- **Estado 10:** trata el 409 como error general, o pone el foco en Descripción. Lo atrapan `aviso exacto de CA-9 con role=status` y `foco en Dirección larga`. Si borra el aviso al escribir, lo atrapa `al escribir en Descripción, el aviso sigue visible`.
+- **(b):** borra el aviso solo cuando llega la respuesta. Lo atrapa el estado "enviando" con la respuesta retenida.
+- **(a):** al reorganizar los manejadores de respuesta para el 409, mueve el foco del error general a Dirección larga, o lo deja en Descripción. Lo atrapa `foco en Acortar`.
+
+STATUS: DONE
