@@ -1,5 +1,5 @@
 // Único archivo de textos de la app (plan VS-001 §6). Se copian letra por letra:
-// "·" es el punto medio (U+00B7), con un espacio normal a cada lado.
+// "·" es el punto medio (U+00B7), con un espacio normal a cada lado; "…" es un solo carácter (U+2026).
 
 export const texts = {
   brand: "ShortApp",
@@ -15,6 +15,26 @@ export const texts = {
     descriptionLabel: "Descripción",
     descriptionHelp: "Obligatoria, hasta 150 caracteres",
     submit: "Acortar",
+    sending: "Acortando…",
+    errors: {
+      longUrl: {
+        INVALID_FORMAT:
+          "La dirección larga no es válida. Debe empezar por http:// o https://, tener un dominio como ejemplo.com y no tener espacios.",
+        TOO_LONG: "La dirección larga es demasiado larga. El máximo es 2048 caracteres.",
+      },
+      description: {
+        REQUIRED: "La descripción es obligatoria.",
+        TOO_LONG: "La descripción es demasiado larga. El máximo es 150 caracteres.",
+      },
+    },
+    generalError: "No se pudo crear el enlace. Revise su conexión e inténtelo de nuevo.",
+  },
+  shortUrlResult: {
+    heading: "Enlace creado",
+    shortUrlLabel: "Dirección corta",
+    copy: "Copiar",
+    copied: "Dirección corta copiada.",
+    descriptionLabel: "Descripción",
   },
   accessDenied: {
     title: "Acceso restringido · ShortApp",
