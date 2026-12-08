@@ -482,3 +482,114 @@ No hay **Bloqueantes**, **Menores** ni **Sugerencias**.
 | 4 | Lo que la captura no muestra, listado para el dispositivo real | ✅ | 7 puntos: foco con teclado en los botones, movimiento reducido, dirección de producción, copiar de verdad, teclado del celular, alto de 768 y letra |
 
 STATUS: DONE
+
+# Trabajo C - Lote 7
+**Fecha:** 2026-12-08 · **Trabajo:** Revisión visual · **Pantallas:** panel `/admin`, F-001 estado 10 (P-8, "Aviso de dirección repetida"); páginas públicas de F-002, estados 2 y 3 (P-9); y los estados 4, 11, 12 y 13 de F-001, capturados otra vez sin el mouse encima (L-036)
+
+## Resumen
+Revisé, una por una, las **56 capturas** que pidió el Manager:
+- **24 nuevas:** F-001 estado 10 y F-002 estados 2 y 3, × 4 anchos (1366, 1024, 640 y 320) × 2 modos.
+- **32 repetidas sin el mouse encima:** F-001 estados 4, 11, 12 y 13, × 4 anchos × 2 modos.
+
+Todas coinciden con F-001 §5.1 a §5.5, con F-002 §5.1 a §5.5, con las dos maquetas y con "Grafito". **No hay hallazgos Bloqueantes ni Menores.**
+
+**L-036 cumplida:** ya ningún botón sale en `primary-hover`. Los botones **Acortar** y **Copiar** salen en `primary` en los 4 anchos. En el lote 6, a 1366, 1024 y 640, salían en gris (`primary-hover`).
+
+**Anillo de foco:**
+- **Sí se ve en el campo** del estado 10 ("Dirección larga"), que es donde F-001 §5.2 lo pide.
+- **No se ve todavía en los botones** de los estados 4, 11, 12 y 13. No es un error de la app: el estado se alcanza con un **clic** y el foco se pone después por código. Así, el navegador no dibuja `:focus-visible` en un botón. Lo explico en la nota (A) y propongo cómo capturarlo.
+
+Las demás capturas de `lote-7/` no las revisé, según el paquete.
+
+## Archivos creados o modificados
+- `_project/slices/VS-001/reports/designer.md`: esta sección, agregada al final sin cambiar nada de lo anterior.
+
+## Cómo revisar
+- **Capturas nuevas:**
+  - `_project/slices/VS-001/evidence/capturas/lote-7/f001-estado-10-aviso-repetida-{1366,1024,640,320}-{claro,oscuro}.png`
+  - `…/lote-7/f002-estado-2-enlace-no-encontrado-*.png`
+  - `…/lote-7/f002-estado-3-no-se-pudo-abrir-*.png`
+- **Capturas repetidas:** `…/lote-7/estado-{4-enviando,11-error-general,12-exito,13-copiada}-*.png`, comparadas con las mismas de `…/lote-6/`. Abrí las del lote 6 `estado-4-enviando-1366-claro` y `estado-13-copiada-1024-oscuro` para ver el cambio: el botón pasa de gris a casi negro (casi blanco en oscuro).
+- **Diseño aprobado contra el que comparé:**
+  - **F-001:** §5.1 (boceto C: el `Alert` va bajo la tarjeta del formulario), §5.2 (estados 4, 10, 11, 12 y 13), §5.3 (CA-9, con la primera frase en negrita) y §5.5.
+  - **F-002:** §5.1 (`MessagePage`: `AppHeader` sin sección, h1 y texto, sin enlaces, sin repetir el código), §5.2 (estados 2 y 3), §5.3 y §5.5.
+  - **Maquetas:**
+    - `_project/design/F-001/mockup.html`, líneas 83 a 87 (`.alert`, `.alert-warning`) y 212 y 272 (estado 10: icono de aviso, `<strong>` en la primera frase y `role="status"`).
+    - `_project/design/F-002/mockup.html`, líneas 35 a 49 (`.app-header`, `.message-page`, `.title`, `.lead` y las reglas de celular) y 85 a 93 (textos y estructura).
+  - **`design-system.md`:** §2 (`warning-text` / `warning-surface` 6,8 · 10,1; `warning-border` decorativo; `focus-ring`), §4 (`width-message` 480 px, `focus-ring-width` y `focus-ring-offset` 2 px), §5 (`Alert` `warning` con `role="status"`, `MessagePage`) y §7 (páginas públicas sin enlaces).
+- **Solo leí, sin cambiar nada:**
+  - `web/src/ui/texts.ts`, líneas 31, 32 y 47 a 56: CA-9, "Enlace no encontrado" y "No se pudo abrir el enlace", con sus títulos de pestaña, son **idénticos** a F-001 §5.3 y F-002 §5.3.
+  - `web/src/ui/Alert.tsx`, línea 35: `warning` con `role="status"` y su icono (triángulo), igual que la maqueta.
+  - `web/src/ui/message-page-html.ts`: `<title>` de cada página, `AppHeader` sin sección, h1 y texto. **No tiene ningún `<a>`** ni repite el código de la dirección. Usa el mismo `styles.css`.
+  - `web/public/styles.css`, líneas 50, 69, 81, 82, 93 y 113: `.message-page` con `width-message`; `:focus-visible` en `.input` y en `.btn`; `:hover` solo en `.btn-primary`; `.alert-warning` solo con tokens; celular con `space-6` y `space-4`.
+  - `web/tests/acceptance/e2e/shorten.captures.spec.ts`, líneas 157 a 166, y `capture-support.ts`: cómo se toman las capturas (ver nota A).
+
+## Matriz de la revisión (skill design-system §9)
+✅ = coincide en las 8 capturas del estado (4 anchos × 2 modos, claro y oscuro). Las notas van debajo de la tabla.
+
+| Estado | 1 Estructura | 2 Textos | 3 Estado construido | 4 Valores del dominio | 5 Tokens | 6 Accesibilidad | 7 Anchos | 8 Detalles finos |
+|---|---|---|---|---|---|---|---|---|
+| **F-001 · 10 Aviso: dirección repetida** | ✅ `Alert` bajo la tarjeta del formulario; **ningún** resultado ni dirección corta; los campos conservan lo escrito (`…/repetida?run=…` y "Segunda vez") | ✅ CA-9 exacto; "Esta dirección larga ya está guardada." en seminegrita y "No se creó un enlace nuevo." en normal | ✅ foco en "Dirección larga", con anillo violeta separado del borde | — | ✅ `warning-surface`, `warning-text` y `warning-border`, con franja izquierda de 4 px (#FFFBEB / #92400E / #F59E0B en claro; #422006 / #FCD34D / #B45309 en oscuro) | ✅ `warning-text`/`warning-surface` 6,8 · 10,1; icono de aviso + texto (nunca solo color); `role="status"`; anillo de foco 6,8 · 6,5 sobre `surface` | ✅ 1 línea a 1366, 1024 y 640; 3 líneas a 320, con el icono arriba. Sin desplazamiento horizontal: la dirección se desplaza dentro de su campo (§5.5) | ✅ (C) |
+| **F-002 · 2 Enlace no encontrado** | ✅ `AppHeader` sin sección → h1 → texto `text-muted`; columna de 480 px centrada y texto a la izquierda; **sin enlaces** y sin el código que se abrió | ✅ h1 y texto de apoyo exactos (F-002 §5.3); título de pestaña exacto en `texts.ts` línea 48 | ✅ | — | ✅ `bg`, `text`, `text-muted` y `border` del encabezado | ✅ `text-muted`/`bg` (≥ 4,5 según §2); h1 único | ✅ título de 28 px en 1 línea a 1366, 1024 y 640; a 320, título de 22 px en 1 línea (caso válido de §5.5), márgenes de 16 px y texto en 4 líneas | ✅ (D) |
+| **F-002 · 3 No se pudo abrir el enlace** | ✅ igual que el estado 2: `MessagePage`, sin enlaces | ✅ h1 y texto exactos; título de pestaña exacto en `texts.ts` línea 53 | ✅ | — | ✅ | ✅ | ✅ 1 línea de título en todos los anchos; texto en 2 líneas | ✅ (D) |
+| **F-001 · 4 Enviando** (repetida) | ✅ igual al lote 6 | ✅ "Acortando…" | ✅ rueda + gerundio; **botón en `primary`** (casi negro en claro, casi blanco en oscuro) en los 4 anchos | — | ✅ ya **no** sale `primary-hover` (L-036) | ✅ contraste del botón ≥ 10,4; el anillo del botón no se ve (A) | ✅ natural ≥ 640; todo el ancho a 320 | ✅ |
+| **F-001 · 11 Error general** (repetida) | ✅ igual al lote 6 | ✅ | ✅ **Acortar** en `primary` | — | ✅ sin `hover` | ✅ `danger`/`danger-surface` 5,9 · 5,8; icono + texto; el anillo del botón no se ve (A) | ✅ 1 línea ≥ 640; 3 líneas a 320 | ✅ |
+| **F-001 · 12 Éxito** (repetida) | ✅ igual al lote 6 | ✅ | ✅ **Acortar** y **Copiar** en `primary` | ✅ `font-mono` seminegrita, completa, sin "…"; partida en 2 líneas a 320 (B) | ✅ sin `hover` | ✅ `success` 4,8 · 10,1; Copiar de 44 px; el anillo en **Copiar** no se ve (A) | ✅ Copiar en la misma línea ≥ 640; debajo y a todo el ancho a 320 | ✅ |
+| **F-001 · 13 Copiada** (repetida) | ✅ igual al lote 6 | ✅ CA-4 | ✅ **Copiar** en `primary` (en el lote 6 salía en `primary-hover` a 1366, 1024 y 640) | ✅ (B) | ✅ `success` | ✅ icono + texto; el anillo en **Copiar** no se ve (A) | ✅ | ✅ |
+
+**Notas (no son hallazgos de la app):**
+- **(A) Anillo de foco en los botones (estados 4, 11, 12 y 13).** El script hace clic con el mouse (`submitForm(page, "click")` y `copy-button.click()`), luego pone el foco por código (`focusTarget.focus()`, línea 163) y aleja el mouse (`moveMouseAway`, línea 165).
+  - **Por qué no se ve:** después de un clic, el navegador no dibuja `:focus-visible` en un **botón**, ni aunque el foco se ponga por código. En un **campo de texto** sí lo dibuja siempre, y por eso el anillo se ve en el estado 10 y en los estados 5 a 9.
+  - **Por qué no es un error:** el foco correcto **sí está**. La línea 166 lo comprueba con `toBeFocused()` antes de cada captura. Además, `styles.css` línea 82 define el anillo de `.btn:focus-visible` con `focus-ring`, 2 px y separado 2 px, igual que la maqueta.
+  - **Qué falta:** confirmar que el anillo se **ve**. Eso lo dan una captura hecha con el teclado o el dispositivo real (ver la propuesta y la lista de abajo).
+- **(B) Dirección corta con `http://localhost:3000/…`.** Igual que en el lote 6: es el entorno local.
+- **(C) Datos del estado 10.** La dirección lleva `?run=<número>` para que cada corrida sea única, y la descripción es "Segunda vez"; no son los datos de la maqueta. No cambia el diseño:
+  - A 320, el campo con foco muestra el **final** de la dirección (`la?run=…`), porque el cursor queda al final. Es el desplazamiento dentro del campo que pide §5.5.
+- **(D) Páginas de F-002.** La columna empieza en x = 467 a 1366, x = 296 a 1024 y x = 104 a 640: es el centro de 480 px más el relleno de 24 px (`space-5`). A 320, el texto empieza en x = 16 (`space-4`). Todo coincide con la maqueta, líneas 38, 39 y 47.
+- **Modo oscuro:** los botones claros se ven un poco más delgados. Es la misma nota del lote 3 (el suavizado de la letra de Windows).
+
+## Hallazgos (solo en revisión visual)
+| # | Pantalla | Hallazgo | Severidad |
+|---|---|---|---|
+| — | — | Ninguno. Las 56 capturas coinciden con F-001 §5.1 a §5.5, F-002 §5.1 a §5.5, las dos maquetas y "Grafito" | Sin hallazgo |
+
+| Grupo de capturas | Resultado |
+|---|---|
+| `f001-estado-10-aviso-repetida-{1366,1024,640,320}-{claro,oscuro}.png` (8) | Sin hallazgo |
+| `f002-estado-2-enlace-no-encontrado-*.png` (8) | Sin hallazgo |
+| `f002-estado-3-no-se-pudo-abrir-*.png` (8) | Sin hallazgo |
+| `estado-4-enviando-*.png` (8) | Sin hallazgo; L-036 resuelta (botón en `primary`) |
+| `estado-11-error-general-*.png` (8) | Sin hallazgo; L-036 resuelta |
+| `estado-12-exito-*.png` (8) | Sin hallazgo; L-036 resuelta |
+| `estado-13-copiada-*.png` (8) | Sin hallazgo; L-036 resuelta |
+
+No hay **Bloqueantes** ni **Menores**.
+
+## Lo que solo el dispositivo real (o una captura con teclado) confirma
+- **Anillo de foco en los botones**, en claro y oscuro: violeta y separado 2 px. Para verlo:
+  - **Acortar** (estados 4 y 11): acortar con Enter en "Descripción".
+  - **Copiar** (estados 12 y 13): después, pulsar Enter sobre **Copiar**.
+- **Aviso de repetida con lector de pantalla:** `role="status"` debe anunciarlo sin interrumpir, y el foco debe volver a "Dirección larga".
+- **Páginas de F-002 en el celular de quien recibe el enlace:** letra del sistema y modo oscuro del teléfono (F-002 §5.7). A 320 px, ver si "Enlace no encontrado" cabe en una línea: los dos casos son válidos.
+- **Título de la pestaña** de las dos páginas de F-002. La captura no muestra la pestaña; el texto está bien en `texts.ts`.
+- **Dirección corta en producción**, **copiar de verdad**, **teclado del celular**, **alto de 768** y **letra**: siguen pendientes, como en el lote 6.
+
+## Preguntas para el usuario
+- Ninguna.
+
+## Decisiones o lecciones propuestas
+- **Ampliar L-036 (propuesta):** en los estados cuyo foco queda en un **botón** (F-001: 4, 11, 12 y 13), llegar al estado **con el teclado**: Enter en "Descripción" para enviar y Enter sobre **Copiar** para copiar. No basta con hacer clic y poner el foco por código. Así la captura muestra el anillo de foco que dibuja la maqueta, y el revisor no tiene que deducirlo leyendo `styles.css`.
+  - **Por qué:** en este lote, alejar el mouse quitó el color de `hover`, pero el anillo de los botones sigue sin poder verse en ninguna de las 32 capturas.
+  - **Qué cambiaría:** solo el script de capturas (`shorten.captures.spec.ts`), no la app. El Manager decide si va en el lote 8 o al cierre de la slice.
+
+## Autorrevisión
+**Trabajo:** C · **Rondas:** 1 (ronda única)
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | Cada fila de §9 en cada estado y cada ancho, con matriz completa | ✅ | Matriz de 7 estados × 8 filas. Cada celda cubre las 8 capturas del estado (4 anchos × 2 modos). Abrí las 56 capturas una por una, más 2 del lote 6 para comparar |
+| 2 | Cada hallazgo cita la captura y lo aprobado | ✅ | 0 hallazgos. Cada grupo de capturas tiene su resultado con el nombre exacto del archivo. Cada nota cita la regla: F-001 §5.2, §5.3 y §5.5; F-002 §5.1 y §5.5; las líneas de las dos maquetas; `styles.css` líneas 50 a 113; `texts.ts`; y las líneas 157 a 166 del script de capturas |
+| 3 | Ningún Bloqueante basado en algo fuera del diseño aprobado | ✅ | 0 bloqueantes. El anillo de foco que no se ve en los botones quedó como nota y propuesta: la causa es la forma de capturar, y el foco correcto lo comprueba `toBeFocused()` |
+| 4 | Lo que la captura no muestra, listado para el dispositivo real | ✅ | 5 puntos: anillo en los botones con el teclado, lector de pantalla en el aviso, páginas de F-002 en el celular, título de la pestaña, y los pendientes del lote 6 |
+
+STATUS: DONE
