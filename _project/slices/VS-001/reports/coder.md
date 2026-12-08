@@ -392,3 +392,73 @@ Ninguno.
 | 15 | Prueba del usuario | ✅ | Sección "Explicación para el usuario" |
 
 STATUS: DONE
+
+# Lote 7
+**VS-001 · Fecha:** 2026-12-08 · **Rama:** feature/VS-001-acortar-y-abrir
+
+## Pasos construidos
+| Paso | Commits (test → feat → refactor) | Casos de prueba cubiertos | Razón del rojo |
+|---|---|---|---|
+| P-8 | `9e451e2 test(acceptance)` (del tester) + `b53ee39 test(P-8)` → `eda3cc0 feat(P-8)` (servidor) → `f1c9640 feat(P-8)` (aviso en pantalla) · sin refactor | TC-024 a TC-034, TC-049, TC-050; estado 10 de F-001 §5.2 | **Mía:** `npx vitest run src/server/links/normalize-long-url.test.ts` con un esqueleto que devuelve la entrada tal cual → 12 de 18 fallan por el valor, p. ej. `expected 'HTTPS://EJEMPLO.COM/a' to be 'https://ejemplo.com/a'` y `expected 'https://ejemplo.com/a/' to be 'https://ejemplo.com/a'`. Las 6 que pasan vigilan que **no** se normalice de más (`http`/`https`, ruta, parámetros y fragmento con sus mayúsculas, `/` dentro de los parámetros, dirección sin ruta). **Del tester (integración):** lo confirmó el Manager en 9e451e2 (repetida exacta 500, variantes guardadas); con el servidor listo pasaron 32/32. **Del tester (pantalla):** después de `eda3cc0` y con la línea del 409 quitada del formulario (o sea, el formulario de P-7), `npx playwright test tests/acceptance/e2e/shorten.spec.ts -g "estado 10"` → 5 fallan en `expectUi`: `duplicateAlert: 0` (esperado 1), `focus: "shorten-button"` (esperado `long-url-input`) y aparece el error general. El servidor ya respondía el 409 exacto (esa aserción pasó). El sexto, "estado 11 con Enter", ya pasaba desde P-7 |
+| P-9 | `9e451e2 test(acceptance)` (del tester) + `99dcc1c test(P-9)` → `02a8e87 feat(P-9)` · sin refactor | TC-041 a TC-046, TC-056, TC-057; estado 3 de F-002 | **Mía:** `npx vitest run src/server/links/reserved-paths.test.ts` con el detector vacío → falla el caso de control: `expected [] to strictly equal [ 'signin' ]`. El caso real pasa desde el inicio, como dice el plan (vigila el futuro). **Del tester (integración):** con el esqueleto de `openShortLinkHandler` (responde 200 vacío), las 22 fallan en el código HTTP: `expected 200 to be 307`, `expected 200 to be 404` y `expected 200 to be 500`. **Del tester (E2E):** lo leí en la ronda 1 de la autorrevisión (ver punto 2): con un sustituto vacío temporal en la ruta, las 4 fallan: TC-041 y TC-056 sin ninguna redirección (`Array []` en lugar del 307) y TC-046 con `status: 200`, sin `Content-Type` ni `Cache-Control` |
+
+No escribí ninguna E2E propia: las del tester cubren el estado 10 y los casos de navegador de P-9.
+
+## Explicación para el usuario
+### P-8 — Sin direcciones repetidas
+- **`web/src/server/links/normalize-long-url.ts`** (`normalizeLongUrl`) arma la **dirección normalizada**: la misma dirección larga, pero con el esquema y el dominio en minúsculas y sin una barra al final de la ruta. Así, `HTTPS://EJEMPLO.COM/a/` y `https://ejemplo.com/a` quedan iguales y la app las reconoce como la misma. La ruta, los parámetros y el fragmento no cambian, porque en ellos las mayúsculas sí importan.
+- **`create-link.ts`** guarda esa dirección normalizada en la columna `normalized_url`. La base tiene una regla que no deja repetir ese valor (el índice único de P-5). Al guardar, se le pide a la base que, si choca con esa regla, no guarde nada y no dé error (`onConflictDoNothing`). Si no se guardó ninguna fila, la respuesta es "repetida". Así también se resuelve el caso de dos pedidos al mismo tiempo: la base deja pasar solo uno.
+- **`create-link-handler.ts`** convierte "repetida" en la respuesta **409** `{"error":"DUPLICATE_LONG_URL"}`.
+- **`ShortenForm.tsx`**: al recibir el 409, muestra el aviso ámbar "**Esta dirección larga ya está guardada.** No se creó un enlace nuevo.", deja lo escrito en los campos y pone el foco en "Dirección larga" para que el usuario la corrija. Los textos están en `texts.ts`.
+
+### P-9 — Abrir la dirección corta
+- **`web/src/server/links/open-short-link-handler.ts`** (`openShortLinkHandler`) atiende a quien abre una dirección corta. Si el código no tiene la forma de un código (6 letras o números), responde de una vez "Enlace no encontrado". Si la tiene, lo busca en la base (con las mayúsculas exactas). Si lo encuentra, responde una **redirección temporal 307** a la dirección larga, con `Cache-Control: no-store`, que le prohíbe al navegador y a la red de Vercel guardarla. Así, cada apertura vuelve a pasar por la app. Si no lo encuentra, responde la página **"Enlace no encontrado"** (404). Si la base falla, responde la página **"No se pudo abrir el enlace"** (500). Las páginas son las mismas que "Acceso restringido" (`renderMessagePageHtml`), con los textos de §6.2.
+- **`web/src/app/[shortCode]/route.ts`** es la ruta pública `/{código}`: toma el código de la dirección y llama al manejador. No pide usuario ni clave.
+- **`web/src/server/links/reserved-paths.test.ts`** es un vigilante: revisa que ninguna carpeta de la app (`admin`, `api`) ni ningún archivo de `public/` tenga la forma de un código. Si un día se agrega una ruta como `/signin`, la CI queda en rojo antes de publicarla. Su caso de control demuestra que el detector sí encuentra un nombre así.
+
+## Estado de las pruebas
+- Cierre del lote: revisión estática **ok** (`npm run lint` sin avisos; `npm run typecheck` ok, ya sin los 2 TS2307) · unitarias e integración **231/231** (`npm test`; antes del lote eran 207 más el archivo de P-9 que no cargaba) · E2E del lote y afectadas **78/78** en una sola corrida: `npx playwright test tests/acceptance/e2e/open-link.spec.ts tests/acceptance/e2e/shorten.spec.ts tests/acceptance/e2e/shorten-form.spec.ts tests/acceptance/e2e/admin-access.spec.ts tests/acceptance/e2e/admin-access-form.spec.ts tests/acceptance/e2e/home.spec.ts` → **78 passed** (incluye `open-link.spec.ts` 4/4 y el grupo del estado 10 6/6). La ruta nueva `[shortCode]` convive con `/`, `/admin` y `/api`: SMOKE-1, TC-005/TC-006 y todas las del panel siguen en verde.
+- No corrí `duplicate-open.captures.spec.ts` ni `shorten.captures.spec.ts`, porque los corre el Manager (D-019).
+
+## Variables de entorno nuevas
+- Ninguna.
+
+## Desviaciones del plan
+- Ninguna. Hay dos cosas que el Manager debe saber:
+  1. **Toqué `create-link.test.ts` (mi prueba de P-6) en el commit `test(P-8)`.** Desde P-8, el contrato (§5.1) dice que `createLink` devuelve `created` **o** `duplicate`, así que `result.link` ya no compila sin revisar antes el `kind`. Cambié dos aserciones por `toMatchObject({ kind: "created", link: {…} })`, que exigen lo mismo y además el `kind`. No se ablandó nada, y el cambio fue en el commit de la prueba, no en el `feat`.
+  2. **Una línea sin prueba que la vigile:** en `openShortLinkHandler`, la revisión de la forma del código (`SHORT_CODE_SHAPE`). Si la quito, todas las pruebas siguen pasando: un código con otra forma tampoco está en la base y da 404 igual. Solo cambia algo cuando la base está caída y se abre un código con otra forma, que hoy da 404 (fila 2 de §5.4, "no tiene la forma de un código") en lugar de 500. Construí la línea porque el contrato distingue ese caso. El Manager decide si le pide al tester un caso "base cerrada + `aB3x-9` → 404" o si la línea sobra.
+
+## Fallo sin explicar
+- **`npm test` agotó el tiempo en 2 de 6 corridas**, siempre en la **primera** prueba de algunos archivos que usan `createTestDb()`:
+  - Corrida 1: 5 fallos `Test timed out in 20000ms`, en `short-code.test.ts`, `duplicates.test.ts`, `create-link.test.ts` (acceptance), `schema.test.ts` y `create-link.test.ts`.
+  - Corrida 3: 2 fallos `Hook timed out in 10000ms` en el `beforeEach` de `schema.test.ts` y `src/server/links/create-link.test.ts`. Esos archivos no los tocó este lote, salvo el último.
+  - Las otras 4 corridas pasaron completas en ~7 s.
+  - Las dos fallidas llegaron "en frío": la primera, justo después de crear archivos nuevos; la tercera, justo después de que Playwright cerrara su servidor. Sospecho que el arranque de PGlite en varios procesos a la vez es lento en este Windows (CPU ocupada o el antivirus revisando archivos nuevos), pero no lo investigué.
+  - No copié la evidencia a un archivo: solo quedó en la salida de la terminal.
+
+## Lecciones propuestas
+- **Leer el rojo E2E antes de crear el archivo de la ruta.** Si se crea el archivo antes, ya no se puede volver al estado anterior: el coder no puede borrarlo y la ruta ya existe. Me pasó en P-9 y lo corregí con un sustituto vacío temporal, que no es igual al 404 por defecto de Next.js. Hay que correr la E2E justo después del commit `test`, antes de escribir la ruta.
+- **Para leer el rojo de pantalla en un paso con servidor y pantalla, conviene hacer primero el `feat` del servidor.** Luego se corre la E2E con el formulario todavía viejo: así el rojo muestra exactamente lo que falta en la pantalla (aquí, el aviso en lugar del error general).
+
+## Autorrevisión
+**Rondas:** 2 · **Ronda 1:** 1 ❌ (punto 2: no había leído el rojo E2E de P-9) → se corrigió leyéndolo con un sustituto vacío temporal, sin cambiar código ni hacer commits (`git status` limpio después) · **Ronda 2:** 0 ❌ · **Líneas en la carpeta del código:** +100 / −4 (estimación del plan: ~110)
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | TDD visible | ✅ | `git log --oneline 9e451e2..HEAD`: `b53ee39 test(P-8)` → `eda3cc0 feat(P-8)` → `f1c9640 feat(P-8)` → `99dcc1c test(P-9)` → `02a8e87 feat(P-9)`, sobre `9e451e2 test(acceptance)` |
+| 2 | Rojo leído | ✅ | Columna "Razón del rojo". Después de la corrección de la ronda 1, cada rojo es una aserción exacta (valor, código HTTP o estado de la pantalla) y ninguno es un fallo de importación |
+| 3 | Verde fresco | ✅ | Cada corrida de Playwright levantó su propio `next dev` sobre el código actual (líneas `[WebServer]` en cada salida). El puerto 3000 estaba libre. `vitest run` compila en cada corrida |
+| 4 | Ninguna prueba ablandada | ✅ | `git diff --stat b53ee39..eda3cc0` y `eda3cc0..f1c9640`: solo código de la app. `git diff --stat 99dcc1c..02a8e87`: `reserved-paths.test.ts` +1/−1 = el detector, que **el plan pide definir dentro del archivo de prueba** (§3 P-9). `tests/acceptance` sin tocar en todo el lote |
+| 5 | Sin "solo esta" o "saltar" | ✅ | Búsqueda de `.only(`, `.skip(`, `fit(` y `xit(` en `web/src`: 0 resultados |
+| 6 | Alcance | ✅ | `git diff --stat 9e451e2..HEAD`: `normalize-long-url.ts` y su prueba, `create-link.ts`, `create-link-handler.ts`, `ShortenForm.tsx` (P-8) · `open-short-link-handler.ts`, `[shortCode]/route.ts`, `reserved-paths.test.ts`, `texts.ts` (P-9; `texts.ts` también en P-8 para el aviso). Además, `create-link.test.ts` (Desviaciones, punto 1) |
+| 7 | Configuración | ✅ | Ningún archivo de configuración en el diff del punto 6 |
+| 8 | Interfaces exactas | ✅ | `normalizeLongUrl(longUrl)`, `createLink` → `{ kind: "duplicate" }`, `openShortLinkHandler(shortCode, { db })`, `GET` con `await params`, `duplicate-alert` con `role="status"` y `<strong>`, 409 `{"error":"DUPLICATE_LONG_URL"}`, 307 + `Location` + `no-store`, 404 y 500 en HTML. Las pruebas del tester, escritas solo con el contrato, pasan: 32 + 22 de integración y 10 E2E |
+| 9 | Escapes y opciones | ✅ | L-020: búsqueda en `web/src` de U+00A0, U+200B–U+200D, U+FEFF, U+2009 y U+202F: 0 resultados. Búsqueda de `\u` en `web/src`: 0 (no quedó ningún escape roto). Los "·" nuevos de `texts.ts` son U+00B7: los títulos de pestaña pasan contra `String.fromCharCode(0x00b7)` del tester (TC-046 E2E y estado 3 en integración). Las expresiones regulares nuevas (`URL_PARTS`, `SHORT_CODE_SHAPE`, la del detector) no llevan la bandera `i`, y `[A-Za-z0-9]` es exactamente el alfabeto de A-002 |
+| 10 | Pantalla | ✅ | (1) Orden formulario → aviso → resultado, igual que la maqueta (`mockup.html`, línea 212: `<p><strong>…</strong> …</p>`). (2) Textos exactos de §6.1 y §6.2, comprobados por las pruebas. (3) El estado 10 de F-001 y los estados 2 y 3 de F-002 están construidos. (4) No hay valores con formato nuevo. (5) No agregué CSS: el aviso usa las clases `.alert` y `.alert-warning`, que ya existían con tokens, y su prueba de estilo pasa. (6) El icono es `aria-hidden` y el aviso lleva texto (no solo color), con `role="status"`. (7) "Enlace no encontrado" a 1366 y 320 px sin desplazamiento horizontal (TC-046 E2E). **Lo que no verifiqué:** el modo oscuro y el aviso a 640 y 320 px; quedan para las capturas del Manager (D-019) |
+| 11 | Refactor acotado | ✅ | No hubo refactor: nada que limpiar en los dos pasos |
+| 12 | Sin depuración ni código muerto | ✅ | Búsqueda de `console.`, `TODO`, `FIXME` y `debugger` en `web/src`: 0. Todo lo nuevo se usa, y ahora también el tono `warning` de `Alert`, que quedó pendiente en el lote 6 |
+| 13 | Tamaño | ✅ | `git diff --shortstat 9e451e2..HEAD -- src public/styles.css :!src/**/*.test.ts` → 7 archivos, **+100 / −4** (estimación ~110, límite ~200). Por archivo: `open-short-link-handler.ts` 41, `normalize-long-url.ts` 14, `ShortenForm.tsx` 13, `texts.ts` 13, `[shortCode]/route.ts` 8, `create-link.ts` 7, `create-link-handler.ts` 4 |
+| 14 | Prueba del saboteador | ✅ | **P-8:** sin `.toLowerCase()` fallan TC-025 (unitaria y de integración); sin quitar la barra fallan TC-026, TC-028 y TC-050; sin `onConflictDoNothing` falla TC-024 (500 en lugar de 409); sin `if (!link) return duplicate`, `link` llega vacío y TC-024 da 500; sin el 409 del manejador también falla TC-024; sin la línea del 409 en el formulario fallan las 5 del estado 10 (lo vi en el rojo). **P-9:** sin el 307 fallan TC-042 y TC-057; sin `new URL(…).href` falla "Location en su forma estándar" (`/Forma`, sin ruta, con ñ); sin `no-store` fallan TC-057 y TC-056; sin `if (!link) return 404` falla TC-043 (daría 500); sin el `catch` falla el estado 3 ("nunca lanza"); sin el filtro del detector falla el caso de control. **Sin prueba que falle:** `SHORT_CODE_SHAPE` (Desviaciones, punto 2) |
+| 15 | Prueba del usuario | ✅ | Sección "Explicación para el usuario" |
+
+STATUS: DONE
