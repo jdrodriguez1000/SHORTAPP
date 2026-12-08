@@ -53,9 +53,10 @@ type FieldErrors = { longUrl?: "INVALID_FORMAT" | "TOO_LONG"; description?: "REQ
 type SubmitOutcome =
   | { kind: "created"; link: CreatedLink }
   | { kind: "invalid"; fields: FieldErrors }
+  | { kind: "duplicate" }
   | { kind: "failed" };
 
-// Envía el enlace al servidor (POST /api/links, plan §5.4) y resume la respuesta en tres casos.
+// Envía el enlace al servidor (POST /api/links, plan §5.4) y resume la respuesta en cuatro casos.
 async function postLink(input: LinkInput): Promise<SubmitOutcome> {
   try {
     const response = await fetch("/api/links", {
@@ -66,6 +67,7 @@ async function postLink(input: LinkInput): Promise<SubmitOutcome> {
     const body = await response.json();
     if (response.status === 201) return { kind: "created", link: body };
     if (response.status === 400 && body.error === "VALIDATION_FAILED") return { kind: "invalid", fields: body.fields };
+    if (response.status === 409) return { kind: "duplicate" };
     return { kind: "failed" };
   } catch {
     return { kind: "failed" };
@@ -81,6 +83,7 @@ export function ShortenForm() {
   const [sending, setSending] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [generalError, setGeneralError] = useState(false);
+  const [duplicate, setDuplicate] = useState(false);
   const [created, setCreated] = useState<CreatedLink | null>(null);
 
   // Enter en "Dirección larga" no envía: pasa el foco a "Descripción" (F-001 §5.6).
@@ -98,6 +101,7 @@ export function ShortenForm() {
     setSending(true);
     setFieldErrors({});
     setGeneralError(false);
+    setDuplicate(false);
     setCreated(null);
 
     const outcome = await postLink({ longUrl, description });
@@ -109,6 +113,9 @@ export function ShortenForm() {
     } else if (outcome.kind === "invalid") {
       setFieldErrors(outcome.fields);
       (outcome.fields.longUrl ? longUrlRef : descriptionRef).current?.focus();
+    } else if (outcome.kind === "duplicate") {
+      setDuplicate(true);
+      longUrlRef.current?.focus();
     } else {
       setGeneralError(true);
       buttonRef.current?.focus();
@@ -162,6 +169,11 @@ export function ShortenForm() {
           </button>
         </div>
       </form>
+      {duplicate && (
+        <Alert tone="warning" testId="duplicate-alert">
+          <strong>{texts.shortenForm.duplicateStrong}</strong> {texts.shortenForm.duplicateRest}
+        </Alert>
+      )}
       {generalError && (
         <Alert tone="danger" testId="general-error-alert">
           {texts.shortenForm.generalError}

@@ -27,6 +27,9 @@ export const texts = {
         TOO_LONG: "La descripción es demasiado larga. El máximo es 150 caracteres.",
       },
     },
+    // Aviso de repetida (CA-9): la primera frase va en negrita.
+    duplicateStrong: "Esta dirección larga ya está guardada.",
+    duplicateRest: "No se creó un enlace nuevo.",
     generalError: "No se pudo crear el enlace. Revise su conexión e inténtelo de nuevo.",
   },
   shortUrlResult: {
