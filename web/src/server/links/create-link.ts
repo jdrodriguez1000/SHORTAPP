@@ -1,16 +1,18 @@
 import { eq } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import { links } from "@/db/schema";
+import { normalizeLongUrl } from "./normalize-long-url";
 import { generateUniqueShortCode } from "./short-code";
 import type { LinkInput } from "./validate-link-input";
 
 export type Link = typeof links.$inferSelect;
 
-export type CreateLinkResult = { kind: "created"; link: Link };
+export type CreateLinkResult = { kind: "created"; link: Link } | { kind: "duplicate" };
 
 /**
  * Guarda un enlace nuevo, ya validado, con un código corto que ningún otro enlace usa.
  * La fecha de creación y la de última modificación son el mismo instante.
+ * Si ya hay un enlace con la misma dirección normalizada (C-015), no guarda nada y avisa "duplicate".
  */
 export async function createLink(
   db: Db,
@@ -31,11 +33,14 @@ export async function createLink(
     .values({
       shortCode,
       longUrl: input.longUrl,
-      normalizedUrl: input.longUrl,
+      normalizedUrl: normalizeLongUrl(input.longUrl),
       description: input.description,
       createdAt: now,
       updatedAt: now,
     })
+    .onConflictDoNothing({ target: links.normalizedUrl })
     .returning();
+  // Sin fila de vuelta: el índice único de la dirección normalizada detuvo la inserción.
+  if (!link) return { kind: "duplicate" };
   return { kind: "created", link };
 }

@@ -45,10 +45,13 @@ export async function createLinkHandler(
     const validation = validateLinkInput(parsed.body);
     if (!validation.ok) return jsonResponse({ error: "VALIDATION_FAILED", fields: validation.fields }, 400);
 
-    const { link } = await createLink(deps.db, validation.value, {
+    const result = await createLink(deps.db, validation.value, {
       now: deps.now ?? (() => new Date()),
       generateCode: deps.generateCode ?? generateShortCode,
     });
+    if (result.kind === "duplicate") return jsonResponse({ error: "DUPLICATE_LONG_URL" }, 409);
+
+    const { link } = result;
     return jsonResponse(
       {
         shortCode: link.shortCode,
