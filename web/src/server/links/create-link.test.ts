@@ -42,8 +42,7 @@ describe("P-6: createLink", () => {
 
     const result = await createLink(db, INPUT, { now, generateCode: () => "aB3xY9" });
 
-    expect(result.link.createdAt).toStrictEqual(FIXED_NOW);
-    expect(result.link.updatedAt).toStrictEqual(FIXED_NOW);
+    expect(result).toMatchObject({ kind: "created", link: { createdAt: FIXED_NOW, updatedAt: FIXED_NOW } });
   });
 
   it("TC-035: a generated code that already exists is replaced by a new one", async () => {
@@ -56,6 +55,6 @@ describe("P-6: createLink", () => {
       { now: () => FIXED_NOW, generateCode: () => codes.shift() ?? "" },
     );
 
-    expect(result.link.shortCode).toBe("Zz9Yy8");
+    expect(result).toMatchObject({ kind: "created", link: { shortCode: "Zz9Yy8" } });
   });
 });

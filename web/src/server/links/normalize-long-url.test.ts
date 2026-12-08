@@ -1,0 +1,32 @@
+import { describe, expect, it } from "vitest";
+import { normalizeLongUrl } from "./normalize-long-url";
+
+describe("P-8: normalizeLongUrl (C-015, plan §5.1.2)", () => {
+  it.each([
+    ["TC-024: an already normal address stays the same", "https://ejemplo.com/a", "https://ejemplo.com/a"],
+    ["TC-025: scheme and domain go to lowercase", "HTTPS://EJEMPLO.COM/a", "https://ejemplo.com/a"],
+    ["TC-025: only the scheme in uppercase", "HTTPS://ejemplo.com/a", "https://ejemplo.com/a"],
+    ["TC-025: only the domain with uppercase", "https://Ejemplo.COM/a", "https://ejemplo.com/a"],
+    ["TC-026: one trailing slash of the path is removed", "https://ejemplo.com/a/", "https://ejemplo.com/a"],
+    ["TC-028: the root slash is removed", "https://ejemplo.com/", "https://ejemplo.com"],
+    ["TC-028: an address without path stays the same", "https://ejemplo.com", "https://ejemplo.com"],
+    ["TC-050: the slash before the parameters is removed", "https://ejemplo.com/a/?x=1", "https://ejemplo.com/a?x=1"],
+    ["TC-050: the slash before the fragment is removed", "https://ejemplo.com/a/#uno", "https://ejemplo.com/a#uno"],
+    ["TC-050: the root slash before the parameters is removed", "https://ejemplo.com/?x=1", "https://ejemplo.com?x=1"],
+    ["P-8: only one trailing slash is removed", "https://ejemplo.com/a//", "https://ejemplo.com/a/"],
+    ["P-8: a slash inside the parameters is not touched", "https://ejemplo.com/a?x=1/", "https://ejemplo.com/a?x=1/"],
+    ["P-8: the port is part of the domain and goes to lowercase with it", "HTTP://EJEMPLO.COM:8080/a", "http://ejemplo.com:8080/a"],
+  ])("%s", (_name, longUrl, expected) => {
+    expect(normalizeLongUrl(longUrl)).toBe(expected);
+  });
+
+  it.each([
+    ["TC-029: http and https stay different", "http://ejemplo.com/a", "http://ejemplo.com/a"],
+    ["TC-030: www. is kept", "HTTPS://WWW.EJEMPLO.COM/a", "https://www.ejemplo.com/a"],
+    ["TC-031: the path keeps its uppercase", "HTTPS://EJEMPLO.COM/A", "https://ejemplo.com/A"],
+    ["TC-032: the parameters keep their uppercase", "https://ejemplo.com/a?X=1", "https://ejemplo.com/a?X=1"],
+    ["TC-033: the fragment keeps its uppercase", "https://ejemplo.com/a#Uno", "https://ejemplo.com/a#Uno"],
+  ])("%s", (_name, longUrl, expected) => {
+    expect(normalizeLongUrl(longUrl)).toBe(expected);
+  });
+});
