@@ -257,3 +257,63 @@ Ninguno.
 | 15 | Prueba del usuario | ✅ | Sección "Explicación para el usuario" |
 
 STATUS: DONE
+
+# Lote 5
+**Fecha:** 2026-12-08 · **Rama:** feature/VS-001-acortar-y-abrir · **Paso:** P-6 "Acortar y guardar"
+
+## Pasos construidos
+| Paso | Commits (test → feat → refactor) | Casos de prueba cubiertos | Razón del rojo |
+|---|---|---|---|
+| P-6 | `93ee96d test(P-6)` → `0c3d3be feat(P-6)` (sin refactor: no hubo nada que limpiar) | Mías (40): TC-002, TC-003, TC-009 a TC-012, TC-015, TC-016, TC-018, TC-019, TC-021, TC-022, TC-035, TC-036, TC-037, TC-047, TC-048, TC-051 a TC-055, CA-3, CA-5, CA-7 y reglas de §5.1.1. Del tester (89, sin tocarlas): todos los TC del paso en `create-link.test.ts` y `short-code.test.ts` | Con esqueletos de la firma exacta (§5.1): `generateShortCode` devolvía `""` → `expected [ '', '', … ] to strictly equal []`; `generateUniqueShortCode` devolvía el primer código → `expected 'aB3xY9' to be 'Zz9Yy8'` y `promise resolved "'aaaaa1'" instead of rejecting`; `validateLinkInput` devolvía siempre `ok: true` → `expected { ok: true, … } to strictly equal { ok: false, … }` (33/33); `createLink` devolvía un enlace vacío sin guardar → `expected [] to have a length of 1 but got +0` y `expected undefined to strictly equal 2026-12-07T15:00:00.000Z`; `createLinkHandler` respondía 501 → las 89 del tester fallan con `expected 501 to be 201/400/401/500` o `se guardó un enlace: expected +0 to be 1` |
+
+**Una prueba que pasó antes del código (corregida antes del commit `test`):** "now() is read once" comparaba `updatedAt` con `createdAt`, y con el esqueleto los dos eran `undefined` (iguales). La cambié para comparar cada uno con la hora fija; desde ahí falló por la aserción.
+
+## Explicación para el usuario
+### P-6 — Acortar y guardar
+Este paso es el "motor" que hay detrás del botón **Acortar**: todavía no se ve en pantalla (eso llega en P-7), pero el servidor ya sabe recibir una dirección larga y una descripción, revisarlas y guardar el enlace. Se dividió en cuatro piezas pequeñas, cada una con una sola tarea:
+- **`validate-link-input.ts` (`validateLinkInput`)** — el "revisor". Quita los espacios y saltos de línea de los bordes de la dirección larga y los espacios de los bordes de la descripción. Después revisa que la dirección empiece por `http://` o `https://`, no tenga espacios en medio, tenga un dominio con punto (como `ejemplo.com`) y no pase de 2048 caracteres; y que la descripción no quede vacía ni pase de 150 caracteres (una ñ o una tilde cuenta como 1). Si algo falla, dice **qué campo** y **por qué**, con un código (`INVALID_FORMAT`, `TOO_LONG`, `REQUIRED`).
+- **`short-code.ts`** — el "inventor de códigos". `generateShortCode` arma un código de 6 caracteres al azar (letras y números) con el azar seguro de Node.js. `generateUniqueShortCode` pregunta si ese código ya lo usa otro enlace; si sí, inventa otro, hasta 5 veces. Si las 5 veces ya existía (casi imposible), avisa con el error `SHORT_CODE_EXHAUSTED`.
+- **`create-link.ts` (`createLink`)** — el "archivador". Pide un código libre, mira la hora **una sola vez** y guarda el enlace en la tabla `links` como activo, con la fecha de creación igual a la de última modificación (así se sabe que nunca se ha editado).
+- **`create-link-handler.ts` (`createLinkHandler`)** — el "portero" que atiende la petición, en este orden: 1) revisa el usuario y la clave (si no, 401); 2) revisa que el mensaje sea JSON (si no, 400 `INVALID_BODY`); 3) llama al revisor (si falla, 400 `VALIDATION_FAILED` con los campos); 4) llama al archivador y responde 201 con la dirección corta. Si algo se rompe por dentro (por ejemplo, la base de datos no responde), contesta 500 en lugar de caerse. Todas sus respuestas llevan `Cache-Control: no-store`, para que nadie las guarde en memoria.
+- **`app/api/links/route.ts`** — conecta la dirección `POST /api/links` de la app con el portero, pasándole la base de datos real y el usuario y la clave del entorno.
+
+## Estado de las pruebas
+- Cierre del lote (dentro de `web/`): revisión estática **ok** (`npm run lint` sin avisos; `npm run typecheck` sin errores) · unitarias e integración **157/157** (`npm test`: 40 mías de P-6 + 89 del tester + 28 de lotes anteriores) · E2E del lote: no hay (P-6 no tiene pantalla) · E2E afectadas **20/20** (`npx playwright test tests/acceptance/e2e/admin-access.spec.ts`).
+- Sobre el punto 3 (verde fresco): Playwright usa `reuseExistingServer` en local; si había un `next dev` vivo, este recarga el código al cambiar, así que la corrida fue contra el código actual. No comprobé si lo arrancó nuevo o lo reutilizó.
+
+## Variables de entorno nuevas
+- Ninguna (`ADMIN_USER`, `ADMIN_KEY` y `DATABASE_URL` ya estaban en `web/.env.example`).
+
+## Desviaciones del plan
+1. **Tamaño: 211 líneas de código de la app**, por encima del límite de ~200 y de la estimación de ~170 (plan §4, riesgo R-12). Por archivo: `validate-link-input.ts` 63 (estimado ~45), `create-link-handler.ts` 64 (~55), `create-link.ts` 41 (~30), `short-code.ts` 32 (~25), `route.ts` 11 (~10). La diferencia está sobre todo en comentarios de explicación (pensados para el modo tutor) y en partir la validación en funciones cortas (`readText`, `hasValidFormat`, `checkLongUrl`, `checkDescription`) para que cada una se lea sola. No la comprimí para entrar en 200 porque eso empeoraría la lectura; **decide el Manager o el usuario** si se acepta así o si se quitan comentarios en un `refactor(P-6)`.
+2. **Nota (no es desviación, para que el Manager la confirme):** el tipo de resultado de `createLink` es por ahora solo `{ kind: "created"; link: Link }`. El plan §5.1 marca `{ kind: "duplicate" }` como "desde P-8", así que lo agrega P-8 cuando haya una prueba que lo pida.
+3. **Nota:** el valor de `WWW-Authenticate` (`Basic realm="ShortApp", charset="UTF-8"`) quedó escrito igual en `create-link-handler.ts` y en `proxy.ts` (P-3). Unirlo en una constante exigiría tocar `proxy.ts`, que no está en el mapa de archivos de P-6; lo dejo como posible limpieza para el reviewer.
+
+## Fallo sin explicar
+Ninguno.
+
+## Lecciones propuestas
+- Una prueba que compara dos valores entre sí (`updatedAt` igual a `createdAt`) puede pasar con un esqueleto vacío porque `undefined` es igual a `undefined`. — Comparar cada valor con el dato esperado exacto hace que el rojo sea real.
+
+## Autorrevisión
+**Rondas:** 2 · **Ronda 1:** 1 ❌ (punto 13, tamaño) → sin commit de corrección: depende de una decisión del Manager o del usuario (Desviaciones, punto 1) · **Ronda 2:** 1 ❌ (el mismo punto 13) · **Líneas en la carpeta del código:** 211 (`git diff --stat 93ee96d~1..HEAD -- src`, sin los `*.test.ts`; con las pruebas, 431) (estimación del plan: ~170)
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | TDD visible | ✅ | `git log --oneline`: `93ee96d test(P-6)` → `0c3d3be feat(P-6)`; sin refactor. Las pruebas del tester están en `24f850a test(acceptance)` |
+| 2 | Rojo leído | ✅ | `npx vitest run src/server/links`: 40/40 fallan por aserción (columna "Razón del rojo"); `npx vitest run tests/acceptance/integration`: 89/89 fallan por aserción (`expected 501 to be …`), no por importación |
+| 3 | Verde fresco | ✅ | `vitest run` compila el código actual en cada corrida; la E2E corre contra `next dev`, que recarga el código (ver "Estado de las pruebas") |
+| 4 | Ninguna prueba ablandada | ✅ | `git diff --stat 93ee96d 0c3d3be`: solo `route.ts`, `create-link-handler.ts`, `create-link.ts`, `short-code.ts`, `validate-link-input.ts`; ningún archivo de prueba |
+| 5 | Sin "solo esta"/"saltar" | ✅ | Búsqueda de `.only`, `.skip`, `it.todo` en `web/src`: 0 |
+| 6 | Alcance | ✅ | `git diff --stat 24f850a HEAD`: los 5 archivos de P-6 (plan §3 P-6 y §7.3) y sus 3 pruebas; nada más |
+| 7 | Configuración | ✅ | Ningún archivo de configuración cambió en el lote (mismo diff del punto 6) |
+| 8 | Interfaces exactas | ✅ | `generateShortCode()`, `generateUniqueShortCode({ generate, exists, maxAttempts? })` con `SHORT_CODE_EXHAUSTED`, `validateLinkInput(body)` con `INVALID_FORMAT`/`TOO_LONG`/`REQUIRED`, `createLink(db, input, { now, generateCode })`, `createLinkHandler(request, { db, adminUser, adminKey, now?, generateCode? })`; cuerpos `UNAUTHORIZED`, `INVALID_BODY`, `VALIDATION_FAILED`, `INTERNAL_ERROR`; `WWW-Authenticate` y `Cache-Control: no-store` exactos; `route.ts` con `POST` como dice el plan. Las 89 del tester (escritas solo con el contrato) pasan |
+| 9 | Escapes y opciones | ✅ | Búsqueda en `validate-link-input.ts`: `/^[ \t\n\r]+\|[ \t\n\r]+$/g`, `/[^.]\.[^.]/` y `/\s/` quedaron con sus barras; ninguna expresión usa la bandera `i` (el esquema se compara con `toLowerCase()`). En las pruebas, tabulador, saltos y ñ van con `String.fromCharCode` |
+| 10 | Pantalla | ✅ | No aplica (lógica y servidor) |
+| 11 | Refactor acotado | ✅ | No hubo commit de refactor |
+| 12 | Sin depuración ni código muerto | ✅ | Búsqueda de `console.`, `TODO`, `debugger`, `NOT_IMPLEMENTED` en `web/src`: 0. Toda función nueva se usa |
+| 13 | Tamaño | ❌ | 211 líneas contra ~170 estimadas y el límite de ~200 (Desviaciones, punto 1) |
+| 14 | Prueba del saboteador | ✅ | Probadas de verdad y devueltas (sin commit): quitar la regla del punto del dominio → fallan "domain without text before/after the dot"; quitar la regla de espacios en medio → falla "TC-047: a space in the middle"; leer `now()` dos veces en `createLink` → falla "now() is read once…" (`15:00:01` contra `15:00:00`); saltarse `isAuthorized` en el manejador → fallan 13 del tester (TC-007, TC-008 y el orden acceso → cuerpo). Por razonamiento (rojo ya visto): sin el bucle de reintentos falla "TC-035: returns the first code that does not exist yet"; sin el `catch` del manejador falla "§5.4 — la base falla (cerrada)…: 500"; sin el `try` de `readJsonBody` fallan los 3 `INVALID_BODY` |
+| 15 | Prueba del usuario | ✅ | Sección "Explicación para el usuario" |
+
+STATUS: DONE
