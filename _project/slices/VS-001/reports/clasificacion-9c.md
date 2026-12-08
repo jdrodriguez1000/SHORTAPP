@@ -1,0 +1,37 @@
+# Clasificación de la revisión de cierre — VS-001
+
+## Nivel de riesgo por entrega
+| Entrega | Commit | Nivel | Archivos que lo deciden | Revisiones | Aprobado por el usuario |
+|---|---|---|---|---|---|
+| Revisión inicial (ronda 1) | `4e6ca12` vs. `main` | Alto | `web/src/db/`, `web/drizzle/` (datos); `web/src/proxy.ts`, `web/src/server/admin-auth.ts`, `web/src/app/api/links/route.ts` (acceso y límite de confianza); `.github/workflows/ci.yml`, `.claude/agents/` (cadena) | breaker-user ∥ breaker-code → 9c → reviewer (con mutación) ∥ security. Tester B y designer C se saltan (capturas por lote, sin ronda, CI verde; el lote 8 no toca pantallas) | 2026-12-08 |
+
+## Ronda 1 — hallazgos de los breakers (etapa 9c)
+Reproducidos por el Manager el 2026-12-08 en las carpetas de los breakers: `vs001-breaker-code.test.ts` 9 de 9 en rojo; `vs001-breaker-user.spec.ts` 6 de 6 en rojo, cada uno por la razón de su reporte. Sospechas duplicadas unificadas: NUL (= BRK-C-1), `İ` (= BRK-C-4), tres barras (= BRK-C-2). Lo de marco ajeno (clickjacking) pasa al security.
+
+### Ficha de evaluación (skill `change-triage`)
+| Cambio | Impacto | Probabilidad | Costo y riesgo | Urgencia | Veredicto | Regla |
+|---|---|---|---|---|---|---|
+| BRK-C-2: `https:///…`, `\` y `%2E` guardan dos enlaces al mismo destino | Bajo (redirige bien) | Baja | Medio (`normalize-long-url.ts`, Alto, cabe en un lote) | No | **Ahora** | 2 (rompe C-002 y C-015) |
+| BRK-U-2: una página ajena crea un enlace si el navegador recuerda la clave (CSRF con `text/plain`) | Alto (datos no pedidos, sin borrado hasta VS-006) | Baja | Medio (`create-link-handler.ts`, Alto, pocas líneas) | Sí (llega a producción) | **Ahora** | 4 + urgencia |
+| BRK-U-1: una palabra larga en la descripción ensancha la página (320 → 498 px, 1366 → 1539 px) | Medio | Media | Bajo (`styles.css`) | No | Deuda por regla 5 → **Ahora por decisión del usuario** | 5 |
+| BRK-U-3: lo escrito durante «Acortando…» se borra al llegar el resultado | Medio | Baja | Bajo | No | Borde que espera → VS-003 | 5 |
+| BRK-U-4: Enter antes de que cargue la página: no crea nada y deja los datos en la URL | Medio | Baja | Medio | No | Borde que espera → VS-003 | 5 |
+| BRK-U-5: recargar durante «Acortando…»: el enlace se crea y no se ve | Medio | Baja | Medio | No | Borde que espera → VS-003 | 5 |
+| BRK-C-1: U+0000 → 500 con mensaje que culpa a la conexión | Medio | Baja | Bajo | No | Borde que espera → VS-005 | 5 |
+| BRK-C-3: sin `DATABASE_URL`, `[shortCode]/route.ts` y `api/links/route.ts` lanzan (500 genérico de Next) | Bajo | Baja | Medio | No | Deuda (`_project/tech-debt.md`, disparador: al tocar esas rutas o la conexión a la base) | 5 |
+| BRK-C-4: 2048 caracteres con `İ` crecen al pasar a minúsculas → 500 | Bajo | Baja | Bajo | No | Borde que espera → VS-005 | 5 |
+
+### Decisión y capa
+| Hallazgo | Decisión | Por qué | Capa que debió atraparlo |
+|---|---|---|---|
+| BRK-C-2 | Corregir ahora: la forma rara se lee como la lee el navegador (`new URL`) y da **409 `DUPLICATE_LONG_URL`** | Restricción dura | architect: los bordes de C-015 no listaban formas de escribir la misma dirección |
+| BRK-U-2 | Corregir ahora: `POST /api/links` solo acepta `Content-Type: application/json`; lo demás, 400 `INVALID_BODY` (contrato §5.4 vigente) | Seguridad, llega a producción | security: se ve leyendo el manejador (cuerpo aceptado sin revisar el tipo) |
+| BRK-U-1 | Corregir ahora (decisión del usuario): la descripción y la dirección corta se parten dentro de la tarjeta | Una línea de estilos | designer: el estado con texto largo sin espacios no estaba definido |
+| BRK-U-3 | Borde que espera (VS-003) | Solo con respuesta lenta; se vuelve a pegar | designer: estado "escribir mientras envía" sin definir |
+| BRK-U-4 | Borde que espera (VS-003) | Solo en la carga con red lenta | ninguna: aparece solo usando la app antes de cargar |
+| BRK-U-5 | Borde que espera (VS-003) | El listado de VS-003 lo muestra | architect: el borde del doble clic no contemplaba recargar |
+| BRK-C-1 | Borde que espera (VS-005) | Familia de caracteres invisibles | architect: caracteres de control fuera de los bordes |
+| BRK-C-3 | Deuda | Solo con configuración rota | reviewer / security: `getDb()` fuera del `try`, visible en el código |
+| BRK-C-4 | Borde que espera (VS-005) | Casi imposible; familia "dominio con tildes" | ninguna |
+
+**Aprobado por el usuario el 2026-12-08** ("seguir las recomendaciones"). Ronda 1 al coder: BRK-C-2, BRK-U-2, BRK-U-1 (pasos de ronda; las reproducciones de los reportes son la base del rojo).
