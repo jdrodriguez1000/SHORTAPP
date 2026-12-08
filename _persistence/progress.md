@@ -18,13 +18,12 @@
 - T-002 (VS-001): lote 8, etapa 7a (verificación del Manager del trabajo A).
 
 ## Próximos pasos (desde tasks.md)
-0. **T-006 (primero, pedido del usuario): cambiar la clave temporal del panel** en Vercel (Production y Preview) y en `web/.env.local`, sin mostrarla; comprobar 401 con la vieja y 200 con la nueva en la previsualización.
 1. **Verificar el trabajo A** (etapa 7a): los 15 puntos de su autorrevisión; correr `npx playwright test tests/acceptance/e2e/zz-journey.temp.spec.ts` (10 passed) y `published-journey.spec.ts` en local; luego **borrar el temporal** (`zz-` en `web/tests` = 0) y hacer el commit `test(acceptance): VS-001 — JOURNEY-1 publicada (P-10)` en la rama; subirla y esperar la CI.
 2. **Corridas publicadas** (plan §3 P-10 "Cómo corre"): primero el rojo de control **solo** con `published-journey.spec.ts` y una `ADMIN_KEY` equivocada en la terminal (debe dar 401 en el paso 2); luego `npx playwright test tests/acceptance/e2e` con `BASE_URL` = previsualización (las capturas deben salir "skipped"). Guardar ambas en `evidence/lote-8/`. TC-039 (búsqueda §7.2). Completar `<PREVIEW_URL>`/`<SHORT_URL>` en `dispositivo.md` y pasárselo al usuario.
 3. Revisión de cierre de nivel Alto (breakers, reviewer con mutación, security); antes, decidir la base de pruebas de los breakers (candidata: una rama de Neon por breaker, D-020). Luego aceptación, PR, producción y cierre de la slice (versión, métricas, retrospectiva con L-020 y L-041, T-004).
 
 ## Bloqueos / pendientes del usuario
-- **Decidido por el usuario:** la clave salió una vez en la terminal del tester (no en archivos); se cambia como primera tarea de la próxima sesión (T-006).
+- T-006 hecha 2026-12-08: clave del panel cambiada en Vercel (Preview y Production) y en los dos `web/.env.local`; previsualización redesplegada: sin clave 401, nueva 200.
 - Bordes que esperan: caracteres invisibles y puerto `:443` (VS-005); rutas `/a/b` (VS-006); filtro de forma de `openShortLinkHandler` (revisión de cierre).
 - Marcadores sin decidir: base de pruebas de los breakers, herramientas del reviewer y del security, capturas del informe final.
 - Vigilar: `npm test` agotó el tiempo 2 de 6 veces al coder (PGlite en frío); si reaparece, proponer el debugger.
