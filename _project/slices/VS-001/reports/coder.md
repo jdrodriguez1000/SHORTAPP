@@ -317,3 +317,78 @@ Ninguno.
 | 15 | Prueba del usuario | ✅ | Sección "Explicación para el usuario" |
 
 STATUS: DONE
+
+# Lote 6
+**VS-001 · Fecha:** 2026-12-08 · **Rama:** feature/VS-001-acortar-y-abrir
+
+## Pasos construidos
+| Paso | Commits (test → feat → refactor) | Casos de prueba cubiertos | Razón del rojo |
+|---|---|---|---|
+| P-7 | `a120cc2 test(acceptance)` (del tester, paso de pantalla) → `03e641b feat(P-7)` → `c368c2a refactor(P-7)` | TC-001, TC-004, TC-013, TC-017; estados 4 a 9, 11, 12 y 13 de F-001 §5.2; transiciones de §5.6; Enter en "Descripción" (§5.1); anchos de §5.5 | Corrida antes de editar: `npx playwright test tests/acceptance/e2e/shorten.spec.ts` → las 30 fallan en `expectPostSent`: "el envío hace una petición POST a /api/links (plan §5.5)", `Expected: 1 · Received: 0`, porque en P-4 el envío no hacía nada (el rojo esperado del plan §3 P-7) |
+
+No escribí ninguna E2E propia: las 30 del tester cubren todo lo que pide P-7.
+
+## Explicación para el usuario
+### P-7 — Ver la dirección corta y copiarla
+Hasta ahora el botón **Acortar** no hacía nada. Ahora el formulario (`web/src/ui/ShortenForm.tsx`) le manda al servidor la dirección larga y la descripción (`POST /api/links`), y según la respuesta muestra una de tres cosas:
+- **Enlace creado (201):** vacía los dos campos y muestra la tarjeta del resultado.
+- **Datos inválidos (400 `VALIDATION_FAILED`):** pone el mensaje exacto bajo cada campo que falló, con borde rojo, y lleva el foco al primer campo con error.
+- **Cualquier otro problema** (sin conexión, error del servidor): muestra el aviso rojo "No se pudo crear el enlace…" y deja el foco en **Acortar**.
+
+Mientras espera, el botón dice "Acortando…", muestra la rueda y no deja mandar el enlace dos veces. No usa el atributo `disabled`, para que el foco no se salga del botón.
+- `web/src/ui/ShortUrlResult.tsx` es la tarjeta "Enlace creado": muestra la dirección corta en letra de ancho fijo, el botón **Copiar** (que recibe el foco al aparecer) y la descripción guardada. Al pulsar **Copiar**, escribe la dirección corta en el portapapeles y solo si eso funcionó muestra "Dirección corta copiada.".
+- `web/src/ui/Alert.tsx` es el aviso bajo el formulario. Tiene dos tonos: rojo (`danger`), que el lector de pantalla anuncia de inmediato y es el que se usa ahora, y ámbar (`warning`), que llega con el aviso de dirección repetida en P-8.
+- Todos los textos nuevos están en `web/src/ui/texts.ts`, y los estilos en `web/public/styles.css`, copiados de la maqueta aprobada y solo con tokens.
+
+## Estado de las pruebas
+- Cierre del lote: revisión estática **ok** (`npm run lint` sin avisos; `npm run typecheck` ok) · unitarias e integración **157/157** (`npm test`) · E2E del lote **30/30** (`tests/acceptance/e2e/shorten.spec.ts`) · E2E afectadas **36/36** (`shorten-form.spec.ts` 14, `admin-access.spec.ts` 20, `admin-access-form.spec.ts` 2). Las dos últimas cifras salen de una sola corrida: `npx playwright test tests/acceptance/e2e/shorten.spec.ts tests/acceptance/e2e/shorten-form.spec.ts tests/acceptance/e2e/admin-access.spec.ts tests/acceptance/e2e/admin-access-form.spec.ts` → **66 passed**.
+- No corrí `shorten.captures.spec.ts` porque lo corre el Manager (D-019).
+
+## Variables de entorno nuevas
+- Ninguna.
+
+## Desviaciones del plan
+1. **Tamaño por encima del límite.** Agregué **290 líneas** al código de la app (borré 35, así que el aumento neto es de **255**), contra una estimación de ~160 y un límite de ~200. La decisión es del Manager o del usuario: no recorté líneas a costa de que el código se lea peor.
+   | Archivo | Agregadas | Borradas | Estimación del plan |
+   |---|---|---|---|
+   | `web/src/ui/ShortenForm.tsx` | 122 | 34 | +70 |
+   | `web/src/ui/ShortUrlResult.tsx` | 81 | 0 | ~40 |
+   | `web/src/ui/Alert.tsx` | 40 | 0 | ~20 |
+   | `web/public/styles.css` | 26 | 0 | ~25 |
+   | `web/src/ui/texts.ts` | 21 | 1 | ~10 |
+
+   Por qué se pasó:
+   - Unas 34 de las 122 líneas del formulario son código que ya existía y solo cambió de sangría, porque ahora el formulario, el aviso y el resultado van juntos dentro de un fragmento `<>…</>`.
+   - Los tres iconos SVG de la maqueta (error, advertencia y visto bueno) suman ~25 líneas.
+   - Los botones y los campos con muchos atributos ocupan una línea por atributo.
+2. **El tono `warning` de `Alert` todavía no tiene prueba.** Lo construí porque el plan dice que `Alert.tsx` trae los dos tonos (§3 P-7), pero ninguna prueba de este lote lo cubre. Lo cubrirá el estado 10 en P-8.
+3. **Una línea sin prueba que la vigile:** `buttonRef.current?.focus()` en el error general. La pide F-001 §5.2, estado 11 ("foco en Acortar"), pero las 4 pruebas del estado 11 envían con clic, y con clic el foco ya está en el botón. Solo cambia algo cuando se envía con Enter en "Descripción", y ese caso con error general no tiene prueba. El Manager decide si se lo pide al tester.
+
+## Fallo sin explicar
+Ninguno.
+
+## Lecciones propuestas
+- La herramienta Edit convierte el escape `…` en el carácter real "…". El texto queda correcto, pero el escape no se conserva. Conviene comprobarlo con `Grep` y el patrón `\x{2026}`, como hice aquí, en vez de suponer que se guardó el escape. Esto confirma lo que ya había notado el tester en `shorten-checks.ts`.
+
+## Autorrevisión
+**Rondas:** 2 · **Ronda 1:** 1 ❌ (tamaño, no se corrige con un refactor) y una limpieza → `c368c2a refactor(P-7)` · **Ronda 2:** 1 ❌ (tamaño, va a Desviaciones) · **Líneas en la carpeta del código:** +290 / −35 (estimación del plan: ~160)
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | TDD visible | ✅ | `git log --oneline -4`: `a120cc2 test(acceptance)` → `03e641b feat(P-7)` → `c368c2a refactor(P-7)` |
+| 2 | Rojo leído | ✅ | Corrida antes de editar: 30/30 fallan por la aserción `expectPostSent` (`Expected: 1 · Received: 0`), no por compilación ni por importación |
+| 3 | Verde fresco | ✅ | Cada corrida de Playwright levantó su propio servidor (`[WebServer]` en la salida) sobre el código actual. `vitest run` compila en cada corrida |
+| 4 | Ninguna prueba ablandada | ✅ | `git status` antes de `03e641b`: solo `public/styles.css` y los cuatro archivos de `src/ui/`. Ningún archivo de prueba; `tests/acceptance` sin tocar |
+| 5 | Sin "solo esta" o "saltar" | ✅ | Búsqueda de `.only(` y `.skip(` en `web/src/ui`: 0 resultados |
+| 6 | Alcance | ✅ | `git diff --numstat a120cc2..HEAD`: `ShortenForm.tsx`, `ShortUrlResult.tsx`, `Alert.tsx`, `texts.ts` y `styles.css`, exactamente la lista del plan §3 P-7 |
+| 7 | Configuración | ✅ | Ningún archivo de configuración en el diff del punto 6 |
+| 8 | Interfaces exactas | ✅ | Identificadores de §5.5: `long-url-error` con `id="longUrl-error"`, `description-error` con `id="description-error"`, `general-error-alert` (`role="alert"`), `short-url-result` (h2), `short-url`, `copy-button`, `copy-status` (`role="status"`), `saved-description`, `aria-busy` y `aria-disabled` sin `disabled`, `aria-describedby` "help error". Textos de §6.1 copiados letra por letra. Las 30 del tester, escritas solo con el contrato, pasan |
+| 9 | Escapes y opciones | ✅ | "Acortando…" es U+2026: `Grep "Acortando\x{2026}"` da 1 resultado (la herramienta convirtió el escape en el carácter, que es el correcto). Sin expresiones regulares nuevas |
+| 10 | Pantalla | ✅ | (1) El orden es formulario → aviso → resultado, como en la maqueta. (2) Los textos son exactos y las pruebas de texto pasan. (3) Construí los estados 4, 5 a 9, 11, 12 y 13; el 10 es de P-8. (4) No hay valores del dominio con formato aparte de la dirección corta en letra de ancho fijo (prueba de anchos). (5) Solo tokens: buscar `#hex` y `px` en `web/src/ui` da 0 resultados, y el CSS nuevo usa solo `var(--…)`. (6) Los dos botones miden 44 px (`--size-control`), los iconos son `aria-hidden`, los errores llevan texto e icono (no solo color) y el aviso usa `role="alert"`. (7) Las pruebas de 1366, 640, 639 y 320 px pasan, sin desplazamiento horizontal. **Lo que no verifiqué:** el modo oscuro y la captura visual; quedan para las capturas del Manager (D-019) |
+| 11 | Refactor acotado | ✅ | `c368c2a`: solo `ShortenForm.tsx`, +4/−3. Un tipo `CreatedLink` en lugar de dos tipos escritos a mano, sin cambiar el comportamiento. Typecheck y 157/157 en verde antes del commit |
+| 12 | Sin depuración ni código muerto | ✅ | Búsqueda de `console.`, `TODO` y `debugger` en `web/src/ui`: 0. Todo componente se usa, salvo el tono `warning` de `Alert` (Desviaciones, punto 2) |
+| 13 | Tamaño | ❌ | +290/−35 contra ~160 estimadas y el límite de ~200 (Desviaciones, punto 1) |
+| 14 | Prueba del saboteador | ✅ | **Probada de verdad y devuelta, sin commit:** al quitar `if (sending) return;` falla "estado 4 — …ni otro clic ni Enter mandan otra petición" (`Expected: 1 · Received: 2`); `git status` quedó limpio después. **Por razonamiento:** sin `fetch` fallan las 30 (el rojo ya visto); sin `autoFocus` en Copiar falla "foco en Copiar" (`expectSuccessState`, TC-001); sin `setCopied(true)` falla "confirmación exacta" (TC-004); sin `.input[aria-invalid]` falla "borde rojo de 2 px"; sin la regla de celular `.result-row` fallan las pruebas de 639 y 320 px. **Sin prueba que falle:** `buttonRef.current?.focus()` (Desviaciones, punto 3) |
+| 15 | Prueba del usuario | ✅ | Sección "Explicación para el usuario" |
+
+STATUS: DONE
