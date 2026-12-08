@@ -1,6 +1,6 @@
 # Lecciones aprendidas
 **Última actualización:** 2026-12-08
-**Último ID usado:** L-044
+**Último ID usado:** L-045
 
 > **Reglas del archivo:**
 > - Dos capas: índice por categoría (una línea `L-XXX — lección` por vigente, máx. ~40 líneas) + registro completo (solo se agrega).
@@ -44,6 +44,7 @@
 - L-042 — Una aserción sobre un encabezado secreto (`Authorization`) compara su **presencia**, nunca su valor: el mensaje de un fallo mostraría usuario y clave, y en la CI de un repositorio público quedaría en un log público. → VEGU
 - L-043 — Playwright: con `httpCredentials`, Chromium agrega `Authorization` por debajo de Playwright (`request.allHeaders()` no lo muestra); que se entró con la clave se prueba con "sin clave 401" frente a "con `httpCredentials` 200".
 - L-044 — Playwright: `browser.newContext()` dentro de una prueba hereda las opciones de `use` (baseURL, encabezados); un "navegador sin clave" se arma sin `httpCredentials` en `use` y se comprueba con la ausencia de `Authorization`.
+- L-045 — Al pedir al usuario un Redeploy en Vercel, darle la rama, el commit y el mensaje exactos de la fila: el último despliegue de la lista era el de `main` (falla por L-017) y se redesplegó ese en lugar de la previsualización.
 
 ### Datos y supuestos
 - L-035 — Los datos de borde con largo fijo (151, 2049) se arman con el largo calculado y una guarda que lanza un error si no cuadra: contado a mano salió 153 y la prueba pasaba igual. → VEGU
@@ -472,3 +473,12 @@
 - **Cómo aplicarla:** dejar `httpCredentials` solo dentro de las pruebas que lo necesitan.
 - **Estado:** Vigente
 - **Relacionada con:** L-015, C-012, reporte del tester lote 8
+
+### L-045 — 2026-12-08 — Redeploy de la fila equivocada en Vercel
+- **Categoría:** Herramienta · **Etapa:** Operación
+- **Qué pasó:** al cambiar la clave del panel (T-006), el usuario hizo Redeploy del despliegue de `main` (el más reciente, con el mensaje del commit de cierre), que falla por L-017; la previsualización siguió con la clave vieja hasta redesplegar la fila de la rama.
+- **Lección:** en Vercel, el despliegue más reciente no siempre es el de la previsualización.
+- **Por qué importa:** una variable nueva solo se aplica al redesplegar el despliegue correcto; el error de `main` confunde.
+- **Cómo aplicarla:** al pedir un Redeploy, nombrar rama, commit corto y mensaje de la fila, y confirmar después con el estado del commit en GitHub (`gh api repos/<repo>/commits/<hash>/statuses`) y con una petición real.
+- **Estado:** Vigente
+- **Relacionada con:** L-017, T-006
