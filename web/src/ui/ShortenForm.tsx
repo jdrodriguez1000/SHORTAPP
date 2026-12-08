@@ -48,9 +48,10 @@ function TextField({ id, testIdPrefix, label, help, error, inputRef, ...inputPro
 }
 
 type LinkInput = { longUrl: string; description: string };
+type CreatedLink = { shortUrl: string; description: string };
 type FieldErrors = { longUrl?: "INVALID_FORMAT" | "TOO_LONG"; description?: "REQUIRED" | "TOO_LONG" };
 type SubmitOutcome =
-  | { kind: "created"; link: LinkInput & { shortUrl: string } }
+  | { kind: "created"; link: CreatedLink }
   | { kind: "invalid"; fields: FieldErrors }
   | { kind: "failed" };
 
@@ -80,7 +81,7 @@ export function ShortenForm() {
   const [sending, setSending] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [generalError, setGeneralError] = useState(false);
-  const [created, setCreated] = useState<{ shortUrl: string; description: string } | null>(null);
+  const [created, setCreated] = useState<CreatedLink | null>(null);
 
   // Enter en "Dirección larga" no envía: pasa el foco a "Descripción" (F-001 §5.6).
   function handleLongUrlKeyDown(event: KeyboardEvent<HTMLInputElement>) {
@@ -104,7 +105,7 @@ export function ShortenForm() {
     if (outcome.kind === "created") {
       setLongUrl("");
       setDescription("");
-      setCreated({ shortUrl: outcome.link.shortUrl, description: outcome.link.description });
+      setCreated(outcome.link);
     } else if (outcome.kind === "invalid") {
       setFieldErrors(outcome.fields);
       (outcome.fields.longUrl ? longUrlRef : descriptionRef).current?.focus();
