@@ -4,27 +4,26 @@
 > **Reglas del archivo:** gerencial, no acumulativo: se **reemplaza** en cada cierre (historial en git). Máx. **50 líneas**. Estructura fija: Última actualización · Dónde estamos · Última sesión · En curso · Próximos pasos (desde `tasks.md`) · Bloqueos / pendientes del usuario.
 
 ## Dónde estamos
-- **Fase actual:** slice 1 de 6, **VS-001** "Acortar y abrir un enlace" (walking skeleton): lotes 1 a 7 cerrados; **lote 8 (P-10, E2E publicada)** con el tester A terminado, sin verificar ni commit. Luego, la revisión de cierre.
-- **Carpeta de la slice:** `C:\Users\USUARIO\Documents\PROYECTOS\SHORTAPP-VS-001`, rama `feature/VS-001-acortar-y-abrir`, subida hasta `8435dfc`. **Tiene cambios sin commit del tester** (ver abajo). Previsualización: https://shortapp-git-feature-vs-0-c63cee-jdrodriguez1000-8207s-projects.vercel.app
+- **Fase actual:** slice 1 de 6, **VS-001** "Acortar y abrir un enlace": construcción terminada (8 de 8 lotes). **Revisión de cierre (nivel Alto), ronda 1:** breakers hechos y clasificados; faltan las 3 correcciones y luego reviewer ∥ security.
+- **Carpeta de la slice:** `C:\Users\USUARIO\Documents\PROYECTOS\SHORTAPP-VS-001`, rama `feature/VS-001-acortar-y-abrir`, subida hasta `025a6f1`, limpia. Previsualización: https://shortapp-git-feature-vs-0-c63cee-jdrodriguez1000-8207s-projects.vercel.app
 - **Producto:** ShortApp, acortador de enlaces personal en internet (panel privado, redirección pública). Roadmap de 6 slices en `_project/roadmap.md`.
 
-## Última sesión (2026-12-08, noche — corta, por límite de uso)
-- Tester A del lote 8 (pane `tester — VS-001`, agente `tester-l8`; puede seguir abierto): `STATUS: DONE`. Reporte: `reports/tester.md` sección `# Lote 8 - trabajo A - VS-001`.
-- Entregó, sin commit: `published-journey.spec.ts` + `published-journey-checks.ts` (JOURNEY-1, verde en local; control con clave equivocada → 401 en la entrada), `test.skip` con `BASE_URL` en `home.captures.spec.ts`, aserción de `open-link-checks.ts` que ya no muestra el valor de `Authorization` (L-042), `evidence/lote-8/journey-1-local.md` y el borrador `evidence/lote-8/dispositivo.md`.
-- Temporal a borrar: `web/tests/acceptance/e2e/zz-journey.temp.spec.ts` (prueba de las pruebas, esperado 10 passed).
-- Lecciones L-042 a L-044 (del tester).
+## Última sesión (2026-12-08, tarde)
+- Lote 8 cerrado: 7a verificada (temporal 10/10, local 5/5), commit `a01b87f`, CI verde (231 unitarias, 79 E2E). Contra la previsualización: control con clave falsa → 401 en el paso 2; E2E 79 passed / 132 skipped. TC-039: 0 resultados en 78 commits. Celular y portátil 15/15 (el usuario lo confirmó en conjunto, sin fotos). Evidencia en `evidence/lote-8/`.
+- Preparación de la revisión de cierre (D-023, D-024, commit `4e6ca12` en la rama): guardas de breakers, reviewer y security llenadas y probadas; gitleaks 8.30.1; Stryker 10.1.1 en `C:\Users\USUARIO\herramientas\stryker` (L-046); `neonctl` autorizado en la organización de Vercel.
+- Breakers (ramas Neon `break-uso`/`break-codigo`, ya borradas junto con sus carpetas y paneles): 9 hallazgos, todos reproducidos por el Manager. Clasificación 9c aprobada por el usuario (D-025), en `reports/clasificacion-9c.md`.
 
 ## En curso
-- T-002 (VS-001): lote 8, etapa 7a (verificación del Manager del trabajo A).
+- T-002 (VS-001): revisión de cierre, ronda 1 → correcciones.
 
 ## Próximos pasos (desde tasks.md)
-1. **Verificar el trabajo A** (etapa 7a): los 15 puntos de su autorrevisión; correr `npx playwright test tests/acceptance/e2e/zz-journey.temp.spec.ts` (10 passed) y `published-journey.spec.ts` en local; luego **borrar el temporal** (`zz-` en `web/tests` = 0) y hacer el commit `test(acceptance): VS-001 — JOURNEY-1 publicada (P-10)` en la rama; subirla y esperar la CI.
-2. **Corridas publicadas** (plan §3 P-10 "Cómo corre"): primero el rojo de control **solo** con `published-journey.spec.ts` y una `ADMIN_KEY` equivocada en la terminal (debe dar 401 en el paso 2); luego `npx playwright test tests/acceptance/e2e` con `BASE_URL` = previsualización (las capturas deben salir "skipped"). Guardar ambas en `evidence/lote-8/`. TC-039 (búsqueda §7.2). Completar `<PREVIEW_URL>`/`<SHORT_URL>` en `dispositivo.md` y pasárselo al usuario.
-3. Revisión de cierre de nivel Alto (breakers, reviewer con mutación, security); antes, decidir la base de pruebas de los breakers (candidata: una rama de Neon por breaker, D-020). Luego aceptación, PR, producción y cierre de la slice (versión, métricas, retrospectiva con L-020 y L-041, T-004).
+1. **Ronda 1 como lote pequeño** (manual §2): actualizar `plan.md` §5.4 en la rama con D-025 (Content-Type `application/json` obligatorio → 400 `INVALID_BODY`). Luego **tester A**: E2E de BRK-U-1 (sin desplazamiento horizontal con palabra larga en la descripción, 320 y 1366 px) y BRK-U-2 (envío `text/plain` desde otro sitio → no 201 y la dirección sigue libre), partiendo de las reproducciones en `reports/breaker-user.md`. Commit en rojo.
+2. **Coder**: pruebas unitarias en rojo desde `reports/breaker-code.md` para BRK-C-2 (`///`, `\`, `%2E`, `https:///EJEMPLO.COM` → 409, un solo enlace) y BRK-U-2 (`createLinkHandler` con `text/plain` → 400 `INVALID_BODY`); corregir `normalize-long-url.ts` (leer con `new URL`), `create-link-handler.ts` y `styles.css` (BRK-U-1). CI en verde; tester B solo sobre esos commits; designer C si cambia una captura.
+3. **Reviewer (con mutación) ∥ security** sobre la rama (paquete: D-024; aviso de L-047; clickjacking pendiente del breaker-user). Luego mi verificación (§7), aceptación en la previsualización, PR, producción y cierre de la slice (versión, métricas, retrospectiva, T-004).
 
 ## Bloqueos / pendientes del usuario
-- T-006 hecha 2026-12-08: clave del panel cambiada en Vercel (Preview y Production) y en los dos `web/.env.local`; previsualización redesplegada: sin clave 401, nueva 200.
-- Bordes que esperan: caracteres invisibles y puerto `:443` (VS-005); rutas `/a/b` (VS-006); filtro de forma de `openShortLinkHandler` (revisión de cierre).
-- Marcadores sin decidir: base de pruebas de los breakers, herramientas del reviewer y del security, capturas del informe final.
+- Ninguno para la ronda 1: la clasificación ya está aprobada.
+- Al terminar la revisión: aceptación del usuario en la previsualización (commit exacto) y del mensaje de fusión.
+- Bordes que esperan nuevos: BRK-U-3/4/5 → VS-003; BRK-C-1/4 → VS-005. Deuda nueva: DT-005.
 - Vigilar: `npm test` agotó el tiempo 2 de 6 veces al coder (PGlite en frío); si reaparece, proponer el debugger.
 - Nota: el despliegue de producción de `main` en Vercel falla ("Root Directory web does not exist") hasta fusionar VS-001: esperado (L-017).

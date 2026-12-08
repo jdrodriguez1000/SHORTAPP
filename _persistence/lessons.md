@@ -1,6 +1,6 @@
 # Lecciones aprendidas
 **Última actualización:** 2026-12-08
-**Último ID usado:** L-045
+**Último ID usado:** L-051
 
 > **Reglas del archivo:**
 > - Dos capas: índice por categoría (una línea `L-XXX — lección` por vigente, máx. ~40 líneas) + registro completo (solo se agrega).
@@ -45,9 +45,17 @@
 - L-043 — Playwright: con `httpCredentials`, Chromium agrega `Authorization` por debajo de Playwright (`request.allHeaders()` no lo muestra); que se entró con la clave se prueba con "sin clave 401" frente a "con `httpCredentials` 200".
 - L-044 — Playwright: `browser.newContext()` dentro de una prueba hereda las opciones de `use` (baseURL, encabezados); un "navegador sin clave" se arma sin `httpCredentials` en `use` y se comprueba con la ausencia de `Authorization`.
 - L-045 — Al pedir al usuario un Redeploy en Vercel, darle la rama, el commit y el mensaje exactos de la fila: el último despliegue de la lista era el de `main` (falla por L-017) y se redesplegó ese en lugar de la previsualización.
+- L-046 — Stryker no corre con `npx` (no encuentra `typescript` junto a su núcleo): se instala en una carpeta de herramientas fuera del repositorio con las mismas versiones de TypeScript y Vitest del proyecto y se llama con `node <carpeta>/…/stryker.js` desde `web/` (D-024).
+- L-047 — `gitleaks dir` encuentra valores en archivos ignorados (`web/.env.local`, `web/.next/`): no son fugas; se confirma con `git status --short --ignored` que cada hallazgo está ignorado.
+- L-050 — Para reproducir con Playwright un envío desde otro sitio: `httpCredentials` con `origin` (clave recordada solo para la app) y `page.route` a un dominio inventado que sirve un formulario que se envía solo; "la página aún no cargó" se simula bloqueando `**/_next/static/**/*.js` con `goto(…, { waitUntil: "commit" })`.
 
 ### Datos y supuestos
 - L-035 — Los datos de borde con largo fijo (151, 2049) se arman con el largo calculado y una guarda que lanza un error si no cuadra: contado a mano salió 153 y la prueba pasaba igual. → VEGU
+- L-048 — Validar contra lo que la base puede guardar, no solo contra la regla de pantalla: U+0000 y un largo que crece al normalizar (`İ` en minúsculas) pasaron la validación y la base los rechazó con un 500 que culpa a la conexión.
+
+### Enlaces y acceso
+- L-049 — Comparar, validar y redirigir con el mismo lector de direcciones (`new URL`): la normalización hecha a mano partiendo el texto dejó pasar `///`, `\` y `%2E` como direcciones distintas del mismo destino (C-002).
+- L-051 — Con autenticación básica el navegador recuerda la clave y la manda sola: una API que acepta cualquier tipo de cuerpo queda abierta a formularios de otros sitios (CSRF); se exige `Content-Type: application/json`.
 
 ### Proceso y memoria
 - L-003 — Pedir al designer que sus maquetas acepten `?estado=&ancho=&modo=` en la dirección, para que el Manager tome las capturas sin tocar sus archivos. → VEGU
@@ -66,6 +74,7 @@
 - L-037 — La carpeta de la slice (worktree) tiene la memoria de cuando se creó la rama: los agentes no ven las lecciones nuevas de `main`; el paquete copia el **texto** de cada lección que aplica, no solo su número. → VEGU
 - L-041 — En un paso que crea una ruta nueva, el coder corre la E2E del tester justo después del commit `test`, antes de crear el archivo de la ruta: después ya no puede volver al rojo real (no puede borrar archivos). → VEGU
 - L-019 — Mientras `main` no tenga `web/`, `web/.env.local` vive solo en la carpeta de la slice: copiarlo a la carpeta principal antes de borrar la carpeta de la slice. → VEGU
+- L-052 — Los `COMPLETAR AL DECIDIR` de las guardas de breakers, reviewer y security llegaron vacíos al cierre de la primera slice y el usuario creía que ya estaban decididos: se revisan (y se le dice al usuario que no están decididos) al aprobar el plan de la walking skeleton, no al lanzar la revisión. → VEGU
 
 ## Registro completo
 
@@ -482,3 +491,66 @@
 - **Cómo aplicarla:** al pedir un Redeploy, nombrar rama, commit corto y mensaje de la fila, y confirmar después con el estado del commit en GitHub (`gh api repos/<repo>/commits/<hash>/statuses`) y con una petición real.
 - **Estado:** Vigente
 - **Relacionada con:** L-017, T-006
+
+### L-046 — 2026-12-08 — Stryker por npx no encuentra TypeScript
+- **Categoría:** Herramienta · **Etapa:** Construcción
+- **Qué pasó:** `npx -p @stryker-mutator/core -p @stryker-mutator/vitest-runner stryker run` falló con `Cannot find package 'typescript'`, también agregando `-p typescript`.
+- **Lección:** Stryker carga TypeScript y sus plugins desde su propia carpeta; `npx` los aísla.
+- **Por qué importa:** la mutación (D-024) no se podía correr sin agregar dependencias al proyecto (D-015).
+- **Cómo aplicarla:** `npm install` de `@stryker-mutator/core`, `@stryker-mutator/vitest-runner`, `typescript` y `vitest` (versiones del proyecto) en `C:\Users\USUARIO\herramientas\stryker`; correr con `node …/bin/stryker.js run --testRunner vitest --reporters clear-text,progress --mutate <archivo>` desde `web/`. Un archivo tarda ~2 min y no deja residuos.
+- **Estado:** Vigente
+- **Relacionada con:** D-024
+
+### L-047 — 2026-12-08 — gitleaks dir y los archivos ignorados
+- **Categoría:** Herramienta · **Etapa:** Construcción
+- **Qué pasó:** `gitleaks dir --redact` dio 13 avisos: todos en `web/.env.local` y en la caché `web/.next/`; `gitleaks git` sobre 78 commits, 0.
+- **Lección:** el escaneo de carpeta incluye lo que git ignora.
+- **Por qué importa:** sin la aclaración, el security reportaría fugas que nunca se suben.
+- **Cómo aplicarla:** confirmar cada aviso con `git status --short --ignored` (ya está en `security-checklist`).
+- **Estado:** Vigente
+- **Relacionada con:** D-024, C-013
+
+### L-048 — 2026-12-08 — Validar contra lo que la base puede guardar
+- **Categoría:** Datos y supuestos · **Etapa:** Construcción
+- **Qué pasó:** BRK-C-1 (U+0000) y BRK-C-4 (2048 caracteres con `İ`, que en minúsculas mide 2058) pasaron `validateLinkInput` y PostgreSQL los rechazó: 500 con "Revise su conexión".
+- **Lección:** la validación debe cubrir lo que la base no acepta y medir los largos también después de transformar.
+- **Por qué importa:** una entrada "válida" termina en un error que culpa a otra cosa.
+- **Cómo aplicarla:** al definir una validación (architect, planner), listar caracteres de control y transformaciones que cambian el largo como bordes.
+- **Estado:** Vigente
+- **Relacionada con:** BRK-C-1, BRK-C-4, VS-005
+
+### L-049 — 2026-12-08 — Un solo lector de direcciones
+- **Categoría:** Enlaces y acceso · **Etapa:** Construcción
+- **Qué pasó:** `normalize-long-url.ts` separaba la autoridad por texto; la validación y la redirección usan `new URL`, que trata `\` como `/`, salta barras de más y decodifica `%2E`. Se guardaron dos enlaces al mismo destino (BRK-C-2).
+- **Lección:** comparar con la misma lectura que usa quien abre la dirección.
+- **Por qué importa:** C-002 es dura y se saltaba con un error de tecleo.
+- **Cómo aplicarla:** normalizar desde `new URL(...)`; en las pruebas de repetidas incluir formas raras del mismo destino.
+- **Estado:** Vigente
+- **Relacionada con:** C-002, C-015, D-025
+
+### L-050 — 2026-12-08 — Reproducir envíos de otro sitio y la página sin cargar
+- **Categoría:** Herramienta · **Etapa:** Construcción
+- **Qué pasó:** el breaker-user reprodujo BRK-U-2 y BRK-U-4 solo con Playwright, sin un segundo servidor.
+- **Lección:** `httpCredentials` con `origin` + `page.route` a un dominio inventado simulan el sitio ajeno; bloquear `**/_next/static/**/*.js` simula la página sin cargar.
+- **Por qué importa:** son ataques y estados reales difíciles de montar.
+- **Cómo aplicarla:** usar esas dos técnicas en las pruebas de esas correcciones.
+- **Estado:** Vigente
+- **Relacionada con:** BRK-U-2, BRK-U-4
+
+### L-051 — 2026-12-08 — Autenticación básica y envíos de otros sitios
+- **Categoría:** Enlaces y acceso · **Etapa:** Construcción
+- **Qué pasó:** con la clave recordada por el navegador, un formulario `text/plain` de otra página creó un enlace (201) en `/api/links` (BRK-U-2).
+- **Lección:** la autenticación que manda el navegador solo no protege de acciones pedidas por otro sitio.
+- **Por qué importa:** alguien de afuera crea enlaces en el panel del dueño.
+- **Cómo aplicarla:** exigir `Content-Type: application/json` (D-025); al pasar a sesión con cookie (VS-002), revisar `SameSite` y el origen.
+- **Estado:** Vigente
+- **Relacionada con:** C-012, D-003, D-025, VS-002
+
+### L-052 — 2026-12-08 — Las guardas de la revisión de cierre se preparan temprano
+- **Categoría:** Proceso y memoria · **Etapa:** Construcción
+- **Qué pasó:** al lanzar la revisión de cierre de VS-001, las guardas de los breakers, el reviewer y el security tenían sus `COMPLETAR AL DECIDIR` vacíos (base, carpetas, herramientas, mutación). El usuario creía que ya estaban decididos; prepararlos llevó media sesión.
+- **Lección:** lo que la revisión de cierre necesita se decide al aprobar el plan de la walking skeleton.
+- **Por qué importa:** retrasa el cierre y confunde al usuario.
+- **Cómo aplicarla:** al aprobar el plan de la walking skeleton, buscar `COMPLETAR AL DECIDIR` en `.claude/` y presentar al usuario los que siguen abiertos como "sin decidir".
+- **Estado:** Vigente
+- **Relacionada con:** D-023, D-024 → VEGU

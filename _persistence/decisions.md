@@ -1,6 +1,6 @@
 # Decisiones del proyecto
 **Última actualización:** 2026-12-08
-**Último ID usado:** D-022
+**Último ID usado:** D-025
 
 > **Reglas del archivo:**
 > - Dos capas: (1) *Índice de decisiones vigentes*, una línea `D-XXX — decisión`, máx. ~30 líneas, se lee al inicio; (2) *Registro completo*, se consulta por demanda, siempre antes que el resto de la memoria fría.
@@ -30,6 +30,9 @@
 - D-021 — Dependencias de P-5 aprobadas: drizzle-orm 0.45.4, pg 8.23.1, @vercel/functions 3.12.2; dev: drizzle-kit 0.31.11, @electric-sql/pglite 0.6.2, @types/pg 8.23.1 (4 alertas moderadas aceptadas como DT-002).
 - D-019 — Capturas de revisión visual: desde la app compilada (`npm run build` + `CI=true CAPTURES=1`), en 1366, 1024, 640 y 320 px, claro y oscuro; las corre el Manager. → VEGU
 - D-022 — La walking skeleton de un proyecto nuevo es un esqueleto mínimo sin reglas del negocio (página → servidor → escribir y leer en la base → CI → previsualización → producción, 3–4 pasos, 1–2 lotes); única excepción a "valor el mismo día". VS-001 no se recorta. → VEGU
+- D-023 — Base de cada breaker: una rama de Neon copiada de `dev` (`break-uso`, `break-codigo`), creada y borrada por el Manager con `neonctl` 9.15.3; reproducciones en `web/tests/breakers`, solo en la carpeta del breaker (no se versionan).
+- D-024 — Herramientas de la revisión de cierre: reviewer con jscpd 5.4.3, knip 6.53.0, complejidad de ESLint (máx. 10) por línea de comandos, `tsc` y Vitest, y **mutación con Stryker 10.1.1** (solo informe; instalado fuera del repositorio en `C:\Users\USUARIO\herramientas\stryker`); security con gitleaks 8.30.1 (siempre `--redact`), `npm audit` y `npm ls`. Cierra lo pendiente de D-010.
+- D-025 — `POST /api/links` solo acepta `Content-Type: application/json` (otro tipo → 400 `INVALID_BODY`), contra envíos desde otros sitios (BRK-U-2); una dirección escrita de forma rara (`///`, `\`, `%2E`) se compara como la lee el navegador y da 409 (BRK-C-2).
 
 ## Registro completo (memoria fría — consultar por demanda)
 
@@ -186,3 +189,24 @@
 - **Alternativas descartadas:** recortar VS-001 ahora (cuesta más de lo que ahorra a esta altura); mantener la walking skeleton con funcionalidad.
 - **Estado:** Vigente
 - **Relacionada con:** PI-4, `_project/roadmap.md` regla 2, L-017, L-030, T-004 → VEGU
+
+### D-023 — 2026-12-08 — Base de pruebas propia de cada breaker
+- **Decisión:** cada breaker trabaja con una rama de Neon copiada de `dev` (`break-uso` para el breaker-user, `break-codigo` para el breaker-code), en su propia carpeta (`git worktree add --detach`). El Manager las crea y las borra con `npx -y neonctl@9.15.3` (organización Vercel `org-green-sun-30899257`, proyecto `green-queen-26688697`), escribe la conexión directo en `web/.env.local` de la carpeta sin mostrarla, y en esa carpeta (nunca en la rama) agrega `tests/breakers` a la configuración de Vitest y Playwright. Las reproducciones viven solo ahí; su código se copia en el reporte.
+- **Razón:** el manual dejaba el punto en blanco; el usuario pidió dos ramas de Neon y que el Manager hiciera todo. Las ramas no tocan producción, la previsualización ni `dev`.
+- **Alternativas descartadas:** PGlite para el breaker-code y una sola rama (mixta); crear las ramas a mano en la consola.
+- **Estado:** Vigente
+- **Relacionada con:** D-020, manual del Manager §8, commit `4e6ca12`
+
+### D-024 — 2026-12-08 — Herramientas del reviewer y del security, con mutación
+- **Decisión:** reviewer: `npx -y jscpd@5.4.3 src --min-lines 10`, `npx -y knip@6.53.0` (y `--production`), `npx eslint src --rule "complexity: [error, 10]"`, `npx tsc --noEmit`, `npx vitest run` y Stryker 10.1.1 con el runner de Vitest (`node C:/Users/USUARIO/herramientas/stryker/node_modules/@stryker-mutator/core/bin/stryker.js run --testRunner vitest --reporters clear-text,progress --concurrency 2 --mutate <archivos>`), solo informe. Security: `gitleaks git --redact --no-banner .`, `gitleaks dir --redact --no-banner .`, `npm audit` (y `--omit=dev`) y `npm ls`. Guardas y listas (`review-checklist`, `security-checklist`) llenadas en la rama de VS-001.
+- **Razón:** D-010 dejó la mutación para el cierre de VS-001 y el usuario pidió mutación. Con `npx`, Stryker no encuentra `typescript`: se instaló con TypeScript 5.9.3 y Vitest 5.0.3 en una carpeta de herramientas, sin tocar `package.json` (D-015). Todas se probaron antes de dárselas a los agentes.
+- **Alternativas descartadas:** Stryker en `package.json` (dependencia nueva del proyecto); sin mutación; solo la búsqueda manual de secretos.
+- **Estado:** Vigente
+- **Relacionada con:** D-010, D-015, L-046, commit `4e6ca12`
+
+### D-025 — 2026-12-08 — Correcciones de la ronda 1 de VS-001 (breakers)
+- **Decisión:** (1) `POST /api/links` rechaza todo cuerpo que no sea `Content-Type: application/json` con 400 `INVALID_BODY` (contrato §5.4 vigente), para que una página ajena no pueda crear enlaces con la clave que recuerda el navegador (BRK-U-2). (2) La normalización de la dirección larga lee la dirección como el navegador (`new URL`): `https:///ejemplo.com/a`, `https://ejemplo.com\a` y `https://ejemplo%2Ecom/a` cuentan como `https://ejemplo.com/a` → 409 `DUPLICATE_LONG_URL` (BRK-C-2, C-002/C-015). (3) Una palabra larga en la descripción o la dirección corta se parte dentro de su tarjeta (BRK-U-1). El resto de hallazgos: bordes que esperan (VS-003, VS-005) y DT-005.
+- **Razón:** clasificación 9c con ficha de evaluación (`reports/clasificacion-9c.md`); el usuario aprobó las recomendaciones el 2026-12-08.
+- **Alternativas descartadas:** rechazar las formas raras como inválidas (400); dejar BRK-U-1 como deuda.
+- **Estado:** Vigente
+- **Relacionada con:** C-002, C-012, C-015, D-012, DT-005
