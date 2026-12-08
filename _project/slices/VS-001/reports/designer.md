@@ -407,3 +407,78 @@ No hay **Bloqueantes**.
 | 4 | Lo que la captura no muestra, listado para el dispositivo real | ✅ | Sección "Lo que solo el dispositivo real (o una prueba) confirma": 8 puntos (Tab, Enter, mouse encima, teclado del celular, 200 %, título de la pestaña, letra y grosor, botón aún sin envío) |
 
 STATUS: DONE
+
+# Trabajo C - Lote 6
+**Fecha:** 2026-12-08 · **Trabajo:** Revisión visual · **Pantalla:** panel `/admin`, F-001 estados 4 a 9, 11, 12 y 13 (paso P-7, "Ver la dirección corta y copiarla")
+
+## Resumen
+Revisé, una por una, las **72 capturas** del lote 6: 9 estados (4, 5, 6, 7, 8, 9, 11, 12 y 13) × 4 anchos (1366, 1024, 640 y 320) × 2 modos (claro y oscuro). Todas coinciden con F-001 §5.1, §5.2, §5.3, §5.5 y §5.6, con la maqueta aprobada y con "Grafito" en estructura, textos, tokens, accesibilidad y anchos. **No hay hallazgos Bloqueantes, Menores ni Sugerencias que cambien la app.** Dejo tres observaciones que no son hallazgos: botones con el mouse encima, foco del botón sin anillo cuando se pulsa con el mouse y la dirección `http://localhost:3000` en lugar de la de producción. Las del estado 3 no se revisaron, según el paquete, y el estado 10 es de P-8.
+
+## Archivos creados o modificados
+- `_project/slices/VS-001/reports/designer.md`: esta sección, agregada al final sin cambiar nada de lo anterior.
+
+## Cómo revisar
+- Capturas: `_project/slices/VS-001/evidence/capturas/lote-6/estado-{4..9,11,12,13}-<nombre>-{1366,1024,640,320}-{claro,oscuro}.png`.
+- Diseño aprobado contra el que comparé:
+  - **F-001:** §5.1 (boceto C, orden etiqueta → campo → ayuda → error, un mensaje por campo), §5.2 (estados 4 a 9, 11, 12 y 13), §5.3 (textos), §5.5 (anchos) y §5.6 (transiciones).
+  - **Maqueta** `_project/design/F-001/mockup.html`, líneas 61 a 98 (`.input[aria-invalid]`, `.field-error`, `.btn`, `.spinner`, `.alert-danger`, `.result-*`, `.short-url`, `.copy-status`) y 102 a 111 (reglas de celular).
+  - **`design-system.md`:** §1 (tramos), §2 (tokens), §3 (letra), §5 (`TextField` con error, `Button` enviando, `Spinner`, `Alert` `danger`, `ShortUrlResult`), §6 (dirección corta), §8 (textos) y §9.
+- Solo leí, sin cambiar nada:
+  - `web/public/styles.css`, líneas 5 a 32: los valores de los tokens en claro y oscuro son **idénticos** a la tabla de `design-system.md` §2. El archivo no tiene colores sueltos fuera de esas líneas (busqué `#…` y `px`).
+  - `web/src/ui/texts.ts`: "Acortando…" con un solo carácter "…" (línea 18). Error general (línea 30), "Enlace creado" (línea 33) y "Dirección corta copiada." (línea 36) iguales a §5.3.
+  - `web/tests/acceptance/e2e/shorten.spec.ts`: cubre el foco de cada estado, `aria-busy`, el portapapeles, el borde de 2 px y el `Alert` `danger` (pruebas de las líneas 30 a 153).
+
+## Matriz de la revisión (skill design-system §9)
+Columnas: los 4 anchos en claro (C) y oscuro (O). ✅ = coincide en las 8 capturas del estado. Las notas van debajo de la tabla.
+
+| Estado | 1 Estructura | 2 Textos | 3 Estado construido | 4 Valores del dominio | 5 Tokens | 6 Accesibilidad | 7 Anchos | 8 Detalles finos |
+|---|---|---|---|---|---|---|---|---|
+| **4 Enviando** | ✅ los campos conservan lo escrito, sin errores ni resultado | ✅ "Acortando…" | ✅ rueda + gerundio en las 8 | — | ✅ `primary-foreground` en la rueda (A) | ✅ contraste del botón ≥ 10,4 (A) | ✅ natural ≥ 640; todo el ancho a 320 | ✅ (A) |
+| **5 Dirección inválida** | ✅ error bajo la ayuda, con icono; lo escrito ("ejemplo.com/pagina") se conserva | ✅ CA-5 exacto | ✅ borde `danger` de 2 px + anillo de foco | — | ✅ `danger` #B91C1C / #F87171 | ✅ `danger`/`surface` 6,1 · 6,4; icono + texto + borde (nunca solo color); foco visible en el campo | ✅ 2 líneas ≥ 640; 4 líneas a 320, icono arriba (§5.5) | ✅ |
+| **6 Dirección demasiado larga** | ✅ ídem; el texto se desplaza dentro del campo | ✅ CA-6, "2048" sin separador | ✅ | ✅ "2048" (§6) | ✅ | ✅ | ✅ 1 línea ≥ 640; 3 a 320; sin desplazamiento horizontal | ✅ |
+| **7 Descripción vacía** | ✅ error bajo la ayuda de "Descripción" | ✅ CA-7 | ✅ foco y borde en "Descripción" | — | ✅ | ✅ | ✅ | ✅ |
+| **8 Descripción demasiado larga** | ✅ ídem | ✅ CA-8, "150" | ✅ | ✅ "150" (§6) | ✅ | ✅ | ✅ 2 líneas a 320 | ✅ |
+| **9 Dos campos** | ✅ dos mensajes, cada uno bajo su campo; un solo mensaje por campo | ✅ CA-5 + CA-7 | ✅ foco en "Dirección larga" (el primero); los dos bordes de 2 px | — | ✅ | ✅ | ✅ | ✅ |
+| **11 Error general** | ✅ `Alert` bajo la tarjeta del formulario; campos con lo escrito | ✅ texto exacto del estado 11 | ✅ | — | ✅ `danger-surface`, `danger-border` y franja izquierda de 4 px | ✅ `danger`/`danger-surface` 5,9 · 5,8; icono + texto | ✅ 1 línea ≥ 640; 3 líneas a 320 | ✅ texto normal (no seminegrita), igual que la maqueta |
+| **12 Éxito** | ✅ `ShortUrlResult` bajo el formulario: icono ✓ + h2 → etiqueta → dirección + **Copiar** → "Descripción" → descripción guardada. Campos vacíos | ✅ "Enlace creado" · "Dirección corta" · "Copiar" · "Descripción" | ✅ | ✅ `font-mono` seminegrita, completa, sin "…"; `text-xl` ≥ 640 y `text-lg` a 320, partida en 2 líneas en cualquier carácter (§5.5) (B) | ✅ `success` en el icono; etiquetas `text-muted` | ✅ `success`/`surface` 4,8 · 10,1; Copiar 44 px | ✅ Copiar en la misma línea a 1366, 1024 y 640 (caso válido de §5.5); debajo y a todo el ancho a 320 | ✅ |
+| **13 Copiada** | ✅ confirmación con ✓ bajo la fila de la dirección (bajo **Copiar** a 320, igual que la maqueta); el botón sigue diciendo "Copiar" | ✅ CA-4 "Dirección corta copiada." | ✅ | ✅ (B) | ✅ `success` | ✅ icono + texto | ✅ | ✅ |
+
+**Notas (no son hallazgos):**
+- **(A) Botón gris en vez de casi negro (casi blanco en oscuro)** en el estado 4, en **Acortar** de los estados 11 y 12, y en **Copiar** del estado 13, en 1366, 1024 y 640. Es `primary-hover` (#3F3F46 / #E4E4E7): el mouse quedó encima del botón tras el clic. A 320, donde la captura no deja el mouse encima, el botón sale en `primary`. `styles.css` no tiene estilo propio para el botón ocupado: solo `cursor: progress` (línea 83), igual que la maqueta (línea 78). La rueda toma `currentColor`, como en la maqueta.
+- **Foco en los botones sin anillo** (estados 4, 11, 12 y 13). La maqueta dibuja el anillo, pero las capturas pulsan con el mouse. Tras un clic, el navegador no muestra `:focus-visible` en un botón; en un campo de texto sí lo muestra, y por eso el anillo se ve en los estados 5 a 9. El foco correcto lo comprueban las pruebas E2E con el elemento enfocado (`shorten.spec.ts`: TC-001, TC-004, estado 4 y estado 11). El anillo con teclado queda para el dispositivo real.
+- **(B) Dirección corta con `http://localhost:3000/…`** en vez de `https://<dominio>/…` (§6 de `design-system.md`). Es el entorno local, según aclaró el Manager. Con el dominio real, la dirección será más larga. A 1024 y 640, **Copiar puede** pasar debajo de la dirección, alineado a la izquierda: §5.5 aprueba los dos casos.
+- **Modo oscuro:** "Acortar" y "Copiar" (letra oscura sobre fondo claro) se ven un poco más delgados. Es la misma nota 1 del lote 3: el suavizado de la letra de Windows. El grosor es el mismo token en los dos modos.
+
+## Hallazgos (solo en revisión visual)
+| # | Pantalla | Hallazgo | Severidad |
+|---|---|---|---|
+| — | — | Ninguno. Las 72 capturas coinciden con F-001 §5.1 a §5.6, con la maqueta y con "Grafito" | — |
+
+No hay **Bloqueantes**, **Menores** ni **Sugerencias**.
+
+## Lo que solo el dispositivo real (o una prueba) confirma
+- **Anillo de foco con el teclado** en **Acortar** (estados 4 y 11) y en **Copiar** (estados 12 y 13): violeta, separado 2 px del botón, en claro y oscuro. Para verlo, se acorta con Enter en "Descripción" y luego se pulsa Enter sobre **Copiar**.
+- **Rueda quieta con el movimiento reducido** activado en Windows (§9 de `design-system.md`). Una captura no distingue si gira.
+- **Dirección corta en producción:** que salga con `https://` y el dominio publicado, completa y sin "…". A 1024, 640 y 320 px, ver dónde queda **Copiar** con ese largo. Propongo capturar los estados 12 y 13 tras el despliegue.
+- **Copiar de verdad** en Chrome o Edge de Windows y en el navegador del celular: lo pegado debe ser exactamente la dirección mostrada, sin espacios ni saltos de línea (§5.2).
+- **Celular con teclado abierto:** que Enter en "Descripción" envíe, que el teclado se cierre al pasar el foco a **Copiar** y que el resultado quede a la vista (§5.5).
+- **Alto de 1366 × 768:** el resultado queda en parte bajo el borde de la ventana. Comprobar que el navegador lo desplaza a la vista al poner el foco en **Copiar**. Las capturas son de página completa y no lo muestran.
+- **Letra** Segoe UI y Cascadia Mono o Consolas, y el grosor de los botones en modo oscuro.
+
+## Preguntas para el usuario
+- Ninguna.
+
+## Decisiones o lecciones propuestas
+- **Lección propuesta:** en las capturas de estados que se alcanzan con un clic, mover el mouse fuera del botón antes de capturar, o pulsar con el teclado. Así la captura muestra el color de reposo (`primary`) y el anillo de foco que dibuja la maqueta, y el revisor no tiene que deducir qué es `hover` y qué es un error. Por qué: en este lote, 4 de los 9 estados salieron con el botón en `primary-hover` y sin anillo, y hubo que confirmarlo leyendo `styles.css` y las pruebas.
+
+## Autorrevisión
+**Trabajo:** C · **Rondas:** 1 (ronda única)
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | Cada fila de §9 en cada estado y cada ancho, con matriz completa | ✅ | Matriz de 9 estados × 8 filas; cada celda cubre las 8 capturas del estado (4 anchos × 2 modos). Abrí las 72 capturas una por una |
+| 2 | Cada hallazgo cita la captura y lo aprobado | ✅ | 0 hallazgos. Cada nota cita el estado, el ancho y la regla: `styles.css` líneas 5 a 32 y 83, maqueta líneas 78 y 102 a 111, F-001 §5.5, `design-system.md` §6 |
+| 3 | Ningún Bloqueante basado en algo fuera del diseño aprobado | ✅ | 0 bloqueantes. El botón en `hover`, el foco sin anillo tras el clic y `localhost` quedaron como notas explicadas, no como hallazgos |
+| 4 | Lo que la captura no muestra, listado para el dispositivo real | ✅ | 7 puntos: foco con teclado en los botones, movimiento reducido, dirección de producción, copiar de verdad, teclado del celular, alto de 768 y letra |
+
+STATUS: DONE
