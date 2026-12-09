@@ -98,3 +98,100 @@
 | 14 | Prueba del usuario | ✅ | Los "cómo podría aprovecharse" hablan de una página maliciosa, de probar claves sin parar o de un agente que ve la clave, sin jerga |
 
 STATUS: DONE
+
+# Ronda 2
+
+# Revisión de seguridad — VS-001 — ronda 2
+**Fecha:** 2026-12-09 · **Rama revisada:** `feature/VS-001-acortar-y-abrir` (`8ef38da`) vs. `main` · **Desde:** `7010ac6` · **Nivel:** Alto
+
+## Resumen
+**Ninguna Crítica ni Alta: nada bloquea el DoD.** Tampoco hay una Crítica o Alta preexistente que llevar al usuario.
+- **El hallazgo 1 (SEC-1, clickjacking) quedó corregido.** Los 4 encabezados salen en todas las respuestas: las páginas, el 401 que arma `proxy.ts` y el 307, 404 y 500 de las rutas `route.ts`.
+- **0 hallazgos nuevos.** Ni `decodeURI` ni los encabezados abren un riesgo de seguridad. El único efecto nuevo (`%25` se lee como `%`) ya lo acepta el plan y solo puede afectar al dueño.
+- **Los hallazgos 2 a 7 (SEC-2 a SEC-7) siguen abiertos como deuda aprobada** (D-026; DT-006 a DT-008 según el Manager). No se repiten.
+- **Herramientas, sin cambios frente a la ronda 1:** el historial no tiene secretos; los avisos en archivos están todos en archivos ignorados; en producción, 0 vulnerabilidades; las 4 moderadas de desarrollo son DT-002.
+
+## Hallazgos de rondas anteriores
+| # anterior | Estado | Nota |
+|---|---|---|
+| 1 (SEC-1) — faltan los encabezados contra marcos | **Corregido** | `web/next.config.ts:4-15` declara `async headers()` con `source: "/:path*"` y los 4 encabezados con los valores exactos del plan §5.4: `X-Frame-Options: DENY`, `Content-Security-Policy: frame-ancestors 'none'`, `X-Content-Type-Options: nosniff` y `Referrer-Policy: strict-origin-when-cross-origin`. **Respuestas de `proxy.ts` (401):** según la documentación de Next.js 16.4.5 (Context7, `proxy.mdx`, "Execution order"), los `headers` de `next.config` se aplican **antes** del proxy (paso 1 de 8). Así se agregan también a la respuesta que el proxy arma él mismo (`proxy.ts:18-25`). **Rutas `route.ts`:** el 307 y el 404 de `open-short-link-handler.ts` y el 201 y 400 de `/api/links` pasan por el mismo `source: "/:path*"`. El 500 no tiene prueba, pero sale por la misma regla. **Respaldo:** `e2e/review-round-2-checks.ts:44-85`. Son 7 respuestas: `/` 200, `/admin` 401 y 200, POST 201 y 400, código existente 307 e inexistente 404. Compara los 4 valores juntos y exactos. Según el reporte del coder, las 7 fallaron sin `headers()` y pasan con él (74/74 E2E). **Lo que no está comprobado:** las 7 corrieron contra `next dev`, no contra un despliegue de Vercel. La documentación dice que el orden es el mismo, así que no es un hallazgo. Conviene que el Manager mire los encabezados del 401 de `/admin` en la previsualización (P-10) |
+| 2 (SEC-2) — sin límite de intentos | Sigue abierto (deuda aprobada) | D-026, clasificacion-9c.md:55. El usuario confirmó una clave aleatoria de 15 a 18 caracteres. La ronda no toca `admin-auth.ts` (solo agrega una prueba, `admin-auth.test.ts:46-50`) |
+| 3 (SEC-3) — guarda de gitleaks | Sigue abierto (deuda aprobada) | clasificacion-9c.md:56. `git diff 7010ac6..HEAD --name-only -- .claude .github` no lista ningún archivo: la ronda no tocó guardas |
+| 4 (SEC-4) — guarda de Stryker | Sigue abierto (deuda aprobada) | Igual que el 3 |
+| 5 (SEC-5) — breaker-user lee `.env.local` | Sigue abierto (deuda aprobada) | Igual que el 3 |
+| 6 (SEC-6) — `git diff --no-index` | Sigue abierto (deuda aprobada, preexistente) | Igual que el 3 |
+| 7 (SEC-7) — opciones de escritura de Playwright y Vitest | Sigue abierto (deuda aprobada) | Igual que el 3 |
+
+## Qué podía abrir la corrección (revisado)
+- **`decodeURI` en la dirección normalizada (`normalize-long-url.ts:12-22`):**
+  - `normalizedUrl` solo se usa para el índice único (`create-link.ts:36` y `:41`). No sale al navegador: la respuesta 201 trae 4 campos. No va a ningún encabezado: el `Location` sale de `longUrl` (`open-short-link-handler.ts:36`). Tampoco se muestra en pantalla.
+  - Si `decodeURI` dejara un salto de línea, un espacio o `<` en ese texto, solo llegaría a la base. La inserción de Drizzle lo parametriza (`insert().values()`), así que no hay inyección.
+  - `decodeURI` no decodifica los reservados (`/ ? # & = …`): `a%2Fb` sigue distinto de `a/b`, y el tester lo prueba en los dos órdenes.
+  - Un `%` mal formado no da 500: el `try/catch` de `:17-21` lo deja como estaba, y la prueba unitaria y la del tester lo cubren.
+  - El dominio no se decodifica: `url.host` queda fuera de `withAccents`.
+  - Efecto aceptado del plan §5.1.2: `%25` pasa a `%`. Eso puede juntar dos direcciones distintas (p. ej. `/%2523` y `/%23`) y dar un 409 falso. **No es de seguridad:** solo el dueño, con su clave, crea enlaces, y un 409 no guarda nada ni revela otro enlace. No lo reporto.
+  - El largo de más de 2048 con `%` mal formado y muchas letras no ASCII ya está en el plan como familia de BRK-C-4. Solo lo provoca el dueño. No se repite.
+- **Encabezados nuevos:**
+  - `Referrer-Policy: strict-origin-when-cross-origin` en el 307 público hace que el sitio de destino reciba como mucho el origen de la página que enlazó, no la dirección completa. Mejora la privacidad.
+  - `X-Content-Type-Options: nosniff` no rompe `styles.css`: Next la sirve como `text/css`, y las E2E de pantalla siguen en verde según el coder.
+  - No hay otra CSP que entre en conflicto.
+- **`AppHeader.tsx` y `layout.tsx`:** solo cambian un texto fijo por `texts.brand`. React lo escapa y no lleva entrada del usuario.
+
+## Resultado de las herramientas
+| Revisión | Comando | Resultado |
+|---|---|---|
+| Secretos en el historial | `gitleaks git --redact --no-banner .` (raíz) | **0 hallazgos** en 102 commits. En la ronda 1 fueron 0 en 91: sin cambio |
+| Secretos en los archivos | `gitleaks dir --redact --no-banner -v .` (raíz) | **12 avisos, todos en archivos ignorados (L-047):** 1 en `web/.env.local:2` (`generic-api-key`, la clave del panel, enmascarada) y 11 en `web/.next/**` (claves de vista previa y de cifrado que genera Next). `git status --short --ignored` muestra `!! web/.env.local` y `!! web/.next/`, así que hay **0 en archivos versionados**. En la ronda 1 fueron 13. La diferencia es 1 aviso menos dentro de `web/.next/`, que Next regenera en cada compilación; los versionados siguen en 0 |
+| Dependencias (todas) | `npm audit` (en `web/`) | **4 moderadas, solo de desarrollo** (`esbuild` → `drizzle-kit`): **DT-002**, la misma cifra de la ronda 1 |
+| Dependencias (producción) | `npm audit --omit=dev` (en `web/`) | **0 vulnerabilidades**, igual que en la ronda 1 |
+| Dependencias y cadena de entrega del diff | `git diff 7010ac6..HEAD --name-only -- .claude .github web/package.json web/package-lock.json` | No lista ningún archivo: la ronda no cambia dependencias, guardas ni CI |
+
+## Checklist OWASP (solo lo cambiado desde `7010ac6`)
+| # | Riesgo | Estado | Nota |
+|---|---|---|---|
+| 1 | Acceso a datos ajenos | OK | `proxy.ts`, `admin-auth.ts`, `create-link-handler.ts` y las `route.ts` no cambian (diff de `web/src`: solo `normalize-long-url.ts`, `AppHeader.tsx`, `layout.tsx` y pruebas). Hay una prueba nueva que refuerza el acceso: una clave sin `:` no entra (`admin-auth.test.ts:46-50`) |
+| 2 | Inyección | OK | `normalizedUrl` decodificado solo llega a `insert().values()` de Drizzle, que lo parametriza (`create-link.ts:31-42`). No hay SQL armado con texto en el diff |
+| 3 | Secretos | OK | gitleaks: 0 en el historial y 0 en archivos versionados. Las pruebas nuevas usan valores ficticios (`clave-de-prueba`, `ana:x@ejemplo.com`) y toman la clave E2E del entorno (`adminCredentials()`, sin valor escrito) |
+| 4 | Dependencias vulnerables | OK | Sin dependencias nuevas ni cambiadas. Producción: 0. DT-002 sin cambio |
+| 5 | Autenticación y sesiones | OK (SEC-2 sigue como deuda) | El diff no toca la autenticación; solo agrega pruebas. El límite de intentos es SEC-2, en deuda aprobada |
+| 6 | Entradas del usuario | OK | `decodeURI` revisado arriba: no abre inyección ni salida a encabezados o pantalla, y el `%` mal formado no da 500. La validación de `longUrl` no cambia: el tope de 2048 se mide sobre lo escrito (control del tester con 2049 → 400) |
+| 7 | Configuración | OK | SEC-1 corregido: 4 encabezados en todas las respuestas, también el 401 del proxy, por el orden de ejecución documentado. Queda la nota de mirarlos en la previsualización |
+| 8 | Privacidad en logs | OK | En el diff de `web/src` no hay `console.*`, y `withAccents` no registra nada en su `catch` |
+| 9 | Inyección de prompt | No aplica | La premisa sigue en pie: `package.json` no cambia (no hay SDK de IA), y el diff de `web/src` no agrega `fetch` ni llamadas de red |
+| 10 | Datos de prueba | OK | Las pruebas nuevas usan `ejemplo.com`, `app.test` y PGlite en memoria (`createTestDb`). Las E2E usan la rama `dev` local. Los temporales `tmp-ref-round2` del tester ya no existen (Glob: 0) |
+| — | Cadena de entrega | OK | La ronda no cambió `.claude/` ni `.github/`. En las pruebas nuevas de `tests/acceptance/**/*round-2*` no hay importaciones de `fs`, `child_process` ni `http`, ni lecturas de `process.env` (búsqueda: 0) |
+
+## Hallazgos
+Ninguno nuevo en esta ronda.
+
+| # | Severidad | Origen | Archivo:línea | Qué pasa (tipo de fallo) | Cómo podría aprovecharse | Cómo se corrige |
+|---|---|---|---|---|---|---|
+| — | — | — | — | — | — | — |
+
+## Deuda técnica propuesta (Media / Baja)
+- Ninguna nueva. SEC-2 a SEC-7 ya son deuda aprobada (D-026; DT-006 a DT-008 según el Manager). Todavía no están escritas en `_project/tech-debt.md`, y el Manager las registra al cierre. DT-002 no cambia.
+
+## Lecciones propuestas
+- **Un encabezado de seguridad declarado en la configuración se comprueba también en las respuestas que arma el código a mano** (el 401 del proxy, las páginas de mensaje de una ruta), no solo en las páginas. La prueba de la ronda 2 cubre las 7 respuestas del contrato, y por eso detecta un `headers()` limitado a algunas rutas. — Categoría Seguridad. Por qué: es donde se suele olvidar el encabezado.
+
+## Autorrevisión
+**Rondas:** 2 · **Ronda 1:** 1 ❌ → (7) el conteo de `gitleaks dir` decía 12 y la comparación con la ronda 1 (13) no estaba explicada. Ahora dice que la diferencia está dentro de `web/.next/` (ignorado y regenerado) y que los versionados siguen en 0. · **Ronda 2:** 0 ❌
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | Las 10 filas de OWASP | ✅ | Las 10 filas tienen estado, más la fila de cadena de entrega. El único "No aplica" es el 9, y su premisa sigue en pie: `package.json` no cambia y el diff de `web/src` no agrega `fetch` |
+| 2 | Detector y auditoría, con la cifra comparada | ✅ | gitleaks git: 0 en 102 commits (antes 0 en 91). gitleaks dir: 12, todos ignorados (antes 13, explicado). npm audit: 4 moderadas de desarrollo = DT-002 (sin cambio). `--omit=dev`: 0 (sin cambio) |
+| 3 | Dependencias nuevas en el plan y decididas | ✅ (no aplica) | `git diff 7010ac6..HEAD --name-only -- web/package.json web/package-lock.json` no lista nada |
+| 4 | Todo lo que recibe entrada del usuario, y los hallazgos de los breakers | ✅ | Leí `normalize-long-url.ts` (nuevo), `create-link.ts`, `open-short-link-handler.ts`, `schema.ts` y `proxy.ts` para seguir `normalizedUrl` y los encabezados. Los breakers no corrieron en esta ronda. BRK-C-4 (largo) ya está en el plan y solo lo provoca el dueño |
+| 5 | Cadena de entrega del diff | ✅ | La ronda no cambia `.claude/` ni `.github/` (git diff por rutas). Busqué en las pruebas nuevas importaciones de sistema de archivos, procesos o red y lecturas de `process.env`: 0 |
+| 6 | Rondas anteriores | ✅ | Tabla "Hallazgos de rondas anteriores": 1 corregido, con la prueba y la documentación; 2 a 7 siguen abiertos como deuda aprobada (clasificacion-9c.md:55-56). Detector y auditoría corridos completos |
+| 7 | `archivo:línea` existe y el origen está comprobado | ✅ | No hay hallazgos nuevos. Las líneas citadas (`next.config.ts:4-15`, `normalize-long-url.ts:12-22`, `create-link.ts:36`, `open-short-link-handler.ts:36`, `proxy.ts:18-25`, `admin-auth.test.ts:46-50`, `review-round-2-checks.ts:44-85`) las releí en el disco y en el diff |
+| 8 | Severidad con su paso de §4 | ✅ (no aplica) | Sin hallazgos nuevos. El efecto de `%25` lo descarté con el paso 1 (nadie ajeno ve ni cambia datos), el paso 2 (solo el dueño con clave) y el paso 4: no es una práctica de seguridad pendiente, sino un efecto funcional que el plan acepta |
+| 9 | Crítica o Alta alcanzable | ✅ (no aplica) | No hay Crítica ni Alta |
+| 10 | Comportamiento de herramientas verificado en Context7 | ✅ | Next.js v16.4.5, `proxy.mdx` "Execution order": los `headers` de `next.config` van en el paso 1, antes del proxy. Para `decodeURI` uso el comportamiento estándar de JavaScript, que respaldan las pruebas del coder y del tester (`a%2Fb`, `%` mal formado) |
+| 11 | Sin secretos ni ataques paso a paso | ✅ | Releí la sección: la clave aparece solo como "enmascarada" y por su tipo. Los ejemplos de `%2523` y `/%23` describen un 409 del propio dueño, no un ataque |
+| 12 | Sin repetir un `DT` | ✅ | SEC-2 a SEC-7 van como "Sigue abierto (deuda aprobada)", no como filas nuevas. DT-002 se cita sin repetirlo |
+| 13 | Prueba del coder | ✅ (no aplica) | No hay Crítica ni Alta. La nota del 401 en la previsualización es para la verificación del Manager, no para el coder |
+| 14 | Prueba del usuario | ✅ | El resumen habla de "encabezados que impiden mostrar la app dentro de otra página" (heredado del hallazgo 1) y de un "409 falso" que solo afecta al dueño, sin jerga de ataque |
+
+STATUS: DONE

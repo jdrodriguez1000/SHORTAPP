@@ -210,3 +210,131 @@ Se omitieron 0 sugerencias de estilo.
 | 14 | Prueba del usuario | ✅ | Cada "Por qué importa" describe lo que ve el dueño o quien mantiene el proyecto, sin jerga |
 
 STATUS: DONE
+
+# Ronda 2
+**Revisión de calidad — VS-001 — ronda 2** · **Fecha:** 2026-12-09 · **Rama revisada:** `feature/VS-001-acortar-y-abrir` (hasta `8ef38da`) vs. `main` · **Desde:** `7010ac6` · **Nivel:** Alto
+
+## Resumen
+La corrección cumple lo que pedía la ronda. **Mis 3 Bloqueantes están corregidos**, y también **los 3 grupos "Sería bloqueante"**. El TDD se ve en cada paso, y las pruebas nuevas del coder y del tester son buenas: tienen valores exactos, cubren los dos órdenes y traen controles.
+- **No hay Bloqueantes nuevos.** Hay **4 hallazgos nuevos, todos del cambio:** 2 de Deuda técnica y 2 de Refactor futuro.
+- **Los dos de Deuda técnica son efectos de `decodeURI`:**
+  - Una dirección con cientos de letras no ASCII **en el usuario** (`https://ñññ…@…`) todavía da 500.
+  - Dos direcciones distintas, `…/a%252Fb` y `…/a%2Fb`, se toman como la misma (409).
+  - Los dos casos son rarísimos y de la familia que el plan ya aceptó, pero el plan no los nombra. Además, su ejemplo `/%2541 = /%41` es inexacto. **El Manager debe confirmar que entran en lo aceptado.**
+- **Mutación:** 97,17 % (103 de 106 mutantes) sobre los 3 archivos pedidos. Quedan 3 vivos: 2 equivalentes y 1 Refactor futuro. Ninguno es "Sería bloqueante".
+
+## Hallazgos de rondas anteriores
+| # anterior | Estado | Nota |
+|---|---|---|
+| 1 (Bloqueante: una dirección válida con muchas ñ da 500) | **Corregido** | `normalize-long-url.ts:12` aplica `decodeURI` (con `try/catch`) a la ruta, los parámetros y el fragmento. Lo comprueban: <ul><li>las 11 pruebas de integración del tester (`review-round-2-cases.ts`): 420 ñ → 201, y enviada otra vez → 409; el borde de 2048 → 201 y el de 2049 → 400 `TOO_LONG`; `ñ` = `%C3%B1` en los dos órdenes; `a%2Fb` ≠ `a/b`; un `%` mal formado → 201;</li><li>las unitarias del coder (`normalize-long-url.test.ts:33-52`).</li></ul>Quedan dos variantes de la misma familia, que no son el caso reportado: un `%` mal formado más cientos de ñ (aceptada en el plan §5.1.2, BRK-C-4, VS-005) y el usuario con letras no ASCII (hallazgo nuevo 11) |
+| 2 (Bloqueante: el borde "sin `Content-Type`" no tenía prueba) | **Corregido** | La prueba nueva `create-link-handler.test.ts:60-75` usa un cuerpo de bytes y afirma antes que el encabezado es `null`. Espera 400, `{"error":"INVALID_BODY"}`, `no-store` y 0 enlaces. El coder confirmó con un saboteo: sin `?? ""`, la respuesta es 500 y esta prueba falla (`coder.md`, ronda 2, punto 14). <br>**Queda un resto menor:** el caso viejo `[undefined]` (`:34`) sigue ahí, y su nombre dice "Content-Type undefined" aunque en realidad manda `text/plain`. El coder no lo borró por PI-3, y el plan no lo pedía. Lo reclasifico como **Refactor futuro** (paso 3) en "Deuda técnica propuesta" |
+| 3 (Bloqueante: la marca escrita fuera de `texts.ts`) | **Corregido** | `AppHeader.tsx:11` usa `{texts.brand}` y `layout.tsx:5` usa `title: texts.brand`. Con grep, "ShortApp" en `src/` ya solo aparece en `texts.ts` y en el `realm` de `WWW-Authenticate` (`proxy.ts:21` y `create-link-handler.ts:40`), que es un valor del protocolo, no un texto de pantalla (hallazgo 5, ya es deuda) |
+| 4 a 10 | **Pasaron a deuda** (D-026, aprobada por el usuario) | No los repito. Según `clasificacion-9c.md`, son DT-006 a DT-015 en `main`; `tech-debt.md` de la rama no los tiene porque ese archivo se edita solo en `main` |
+| Mutantes `normalize-long-url.ts:9` (ahora `:10`), "Sería bloqueante" | **Corregido** | Ahora mueren `:10:23`, `:10:54` y `:10:87`. Los matan las 2 pruebas de `create-link-handler.test.ts:84-100` y la de `normalize-long-url.test.ts:44-46`. <br>Sobrevive `:10:108` (el literal `""` cuando hay usuario sin clave). **Me corrijo:** las pruebas que pedí en la ronda 1 no lo cubrían. No es "Sería bloqueante" (ver la tabla de mutación) |
+| Mutantes `admin-auth.ts:27`, "Sería bloqueante" | **Corregido** | `admin-auth.ts`: 100 % (35 de 35). Lo mata `admin-auth.test.ts:46-50` |
+| Mutante `create-link-handler.ts:14:61`, "Sería bloqueante" | **Corregido** (y **me corrijo**) | El borde ya está cubierto (ver el anterior 2). El mutante ahora tiene cobertura y **sobrevive**, pero es **equivalente**: cualquier valor por omisión distinto de `application/json` da el mismo 400. El riesgo real era **quitar** el `?? ""` (sin él, el código lanza y responde 500). Stryker no genera esa mutación, y la prueba nueva la atrapa. En la ronda 1 lo clasifiqué mal como "Sería bloqueante" |
+
+## Resultado de las herramientas
+| Revisión | Comando (desde `web/`) | Resultado |
+|---|---|---|
+| 1. Duplicación | `npx -y jscpd@5.4.3 src tests --min-lines 10` | **Código de la app: 0 clones.** En pruebas hay 9 clones: <ul><li>8 son los de la ronda 1, que ya son deuda (hallazgos 6 y 7).</li><li>1 es nuevo: `review-round-2-cases.ts` contra `duplicates-cases.ts` (hallazgo 13).</li></ul> |
+| 2. Complejidad | `npx eslint src --rule "complexity: [error, 10]"` | **0 errores** (sin salida) |
+| 3. Código sin uso | `npx -y knip@6.53.0` | **Nada nuevo en la app.** Sigue lo mismo de la ronda 1 (`Link` y `LinkInputErrors`, ya en deuda). Las ayudas del tester tienen 2 exportaciones nuevas sin uso (`SECURITY_HEADERS` y `urlOfExactLength`): son ganchos para sus corridas de referencia y de daños (L-029), así que no las reporto |
+| 4. Fuera de alcance | `git log --name-only --oneline 7010ac6..HEAD -- .`, cruzado con el plan §4 (fila "Ronda 2") | Ningún archivo agrega comportamiento fuera del plan. Ver el mapa |
+| 5. Tipos | `npx tsc --noEmit` | **0 errores** |
+| 6. Calidad de las pruebas | Lectura completa de `normalize-long-url.test.ts`, `create-link-handler.test.ts`, `admin-auth.test.ts`, `review-round-2-cases.ts`, `review-round-2.test.ts`, `review-round-2-checks.ts` y `review-round-2.spec.ts`. Corridas: `npx vitest run --maxWorkers=2`; luego `npx vitest run src/server/links/create-link-handler.test.ts src/server/links/create-link.test.ts --maxWorkers=1` y `npx vitest run src/server/links/create-link-handler.test.ts --maxWorkers=1` | <ul><li>**Corrida completa:** 267 de 271. Los 4 fallos son `Hook timed out in 10000ms` en el `beforeEach` de PGlite (2 en `create-link.test.ts` y 2 en `create-link-handler.test.ts`); ninguno es una aserción. Es el fallo conocido, y el security corría en paralelo.</li><li>**Repeticiones:** `create-link.test.ts` dio 7 de 7. `create-link-handler.test.ts`, solo, dio 11 de 11 (en la corrida doble volvió a agotar el tiempo en su primer `beforeEach`).</li><li>**Total:** 271 de 271 en verde. La CI `48315574018` también dio 271 de 271 (dato del Manager en `clasificacion-9c.md`).</li><li>**E2E de SEC-1:** no las corrí, porque Playwright no está en mi lista de comandos. Me baso en el reporte del coder (74 de 74 locales, que incluyen `review-round-2.spec.ts`) y en la CI.</li></ul>Hallazgos 13 y el resto del anterior 2 |
+| 7. TDD visible | `git log --name-only --oneline 7010ac6..HEAD -- .` | Cumple (tabla abajo) |
+| 8. Reglas del proyecto | Lectura del diff contra el plan §5.1.2, §5.4 y §6 | <ul><li>Los 4 encabezados de `next.config.ts:4-9` son idénticos al plan §5.4, con `source: "/:path*"`.</li><li>`texts.brand` está en su lugar.</li><li>La interfaz `normalizeLongUrl(longUrl: string): string` no cambia.</li><li>Hallazgos 11 y 12.</li></ul> |
+| 9. Legibilidad | Lectura | Hallazgo 14 (un comentario que ya no dice la verdad). Desde la ronda 2 no reporto pegas menores |
+| 10. Mutación | `node …/stryker.js run --testRunner vitest --reporters clear-text,progress --concurrency 2 --mutate src/server/links/normalize-long-url.ts,src/server/links/create-link-handler.ts,src/server/admin-auth.ts --timeoutMS 60000 --dryRunTimeoutMinutes 20` | La corrida inicial pasó (229 pruebas). **97,17 %.** Ver "Pruebas de mutación" |
+
+### TDD visible por paso (ronda 2)
+| Paso | Prueba primero | Código | Nota |
+|---|---|---|---|
+| R2-1 | `90d1db3 test(acceptance)`, `4c94692 test(R2-1)` (solo pruebas) | `82e34d6 feat(R2-1)` (solo `normalize-long-url.ts`) | El `feat` no toca pruebas |
+| R2-2 | `90d1db3 test(acceptance)` (E2E `review-round-2.spec.ts`) | `6a34b23 feat(R2-2)` (solo `next.config.ts`) | — |
+| R2-3 | `c3127c4 test(R2-3)` (solo pruebas) | — | Son solo pruebas, como pide el plan. Pasan a la primera porque el código ya era correcto; el coder probó cada una con un saboteo (`coder.md`, ronda 2, punto 14) |
+| R2-4 | — | `648c869 feat(R2-4)` | Mueve un texto sin cambiar comportamiento; el plan no pide prueba nueva. Lo vigilan SMOKE-1 y las E2E de las páginas de mensaje |
+
+## Mapa de archivos (diff `7010ac6..HEAD`)
+| Archivo | Paso(s) según los commits | ¿En el plan? | Nota |
+|---|---|---|---|
+| `web/src/server/links/normalize-long-url.ts` | feat(R2-1) | Sí (R2-1) | Hallazgos 11, 12 y 14 |
+| `web/src/server/links/normalize-long-url.test.ts` | test(R2-1), test(R2-3) | Sí (R2-1, R2-3) | — |
+| `web/next.config.ts` | feat(R2-2) | Sí (R2-2) | Configuración; no cuenta para el límite de líneas |
+| `web/src/server/admin-auth.test.ts` | test(R2-3) | Sí (R2-3) | — |
+| `web/src/server/links/create-link-handler.test.ts` | test(R2-3) | Sí (R2-3) | Resto del anterior 2 (caso `[undefined]`) |
+| `web/src/ui/AppHeader.tsx` | feat(R2-4) | Sí (R2-4) | — |
+| `web/src/app/layout.tsx` | feat(R2-4) | Sí (R2-4) | — |
+| `web/tests/acceptance/integration/review-round-2-cases.ts`, `review-round-2.test.ts` | test(acceptance) `90d1db3` | Tester (R2-1) | Hallazgo 13 |
+| `web/tests/acceptance/e2e/review-round-2-checks.ts`, `review-round-2.spec.ts` | test(acceptance) `90d1db3` | Tester (R2-2) | — |
+| `_project/slices/VS-001/plan.md` | docs `c043b32` | Manager / planner (D-026) | Hallazgo 12 (el ejemplo `/%2541 = /%41`) |
+| `_project/slices/VS-001/reports/` (`clasificacion-9c.md`, `coder.md`, `tester.md`, `reviewer.md`, `security.md`) | docs | Agentes / Manager | — |
+
+**Archivos del plan que no aparecen en el diff:** ninguno. Los 4 archivos de código de la fila "Ronda 2" del plan §4 están todos. Los temporales del tester (`tmp-ref-round2.*`) no llegaron al repositorio: `git status` está limpio y no aparecen en el diff.
+
+**Tamaño:** +16 / −3 líneas de código de la app (`normalize-long-url.ts`, `AppHeader.tsx` y `layout.tsx`). `next.config.ts` es configuración. Está dentro de lo estimado en el plan (~20).
+
+## Hallazgos
+| # | Tipo | Origen | Archivo:línea | Qué pasa (tipo de fallo) | Por qué importa | Sugerencia |
+|---|---|---|---|---|---|---|
+| 11 | Deuda técnica (paso 2: el plan §5.1.2 aceptó dejar para VS-005 la familia "normalizada de más de 2048 con cientos de letras no ASCII"). **Si el Manager decide que esta variante no entra en lo aceptado, pasa a Bloqueante por el paso 1** | Del cambio (`credentials` viene de R1-1, `5ce2f2e`; R2-1, `82e34d6`, no lo incluyó en el `decodeURI`) | `web/src/server/links/normalize-long-url.ts:10` y `:12` | **Una dirección válida se rechaza con 500 porque su forma normalizada no cabe en la columna.** Es la misma clase del anterior 1, pero en el **usuario** de la dirección, que no pasa por `withAccents`. `new URL` codifica lo no ASCII del usuario y de la clave (`ñ` → `%C3%B1`).<ul><li>**Caso:** `longUrl = "https://" + "ñ".repeat(400) + "@ejemplo.com/a"` (422 caracteres; pasa la validación, porque el dominio tiene punto y no hay espacios), con la descripción `"Prueba"`.</li><li>**Resultado esperado del código actual:** normalizada de 8 + 2400 + 14 = 2422 caracteres → 500 `INTERNAL_ERROR` y 0 enlaces.</li><li>**Esperado por el contrato:** 201 y 1 enlace.</li><li>Lo deduje del estándar WHATWG (el conjunto *userinfo* codifica todo lo que no es ASCII); no lo ejecuté, porque mi guarda no permite `node -e`.</li></ul> | Es un caso casi imposible en la vida real: nadie escribe 340 letras con tilde como usuario de una dirección. Aun así, contradice la regla "una dirección válida se guarda", y el plan solo nombra como aceptado el caso del `%` mal formado | Dos opciones: <ul><li>Pasar también `credentials` por `withAccents` (`decodeURI` no decodifica `:`, `@` ni `/`, que son reservados).</li><li>O la sugerencia del hallazgo 12, que cubre los dos casos.</li></ul>**Prueba que falta:** el caso de arriba → 201 y 1 enlace; enviado otra vez → 409 |
+| 12 | Deuda técnica (paso 2: el plan aceptó que `%25` se decodifique, como "un caso sin uso real") | Del cambio (R2-1, `82e34d6`) | `web/src/server/links/normalize-long-url.ts:18`; texto del plan en `plan.md` §5.1.2, viñeta "Ronda 2" | **Dos direcciones distintas se toman como repetidas** (falso 409), y el plan describe mal el efecto que aceptó.<ul><li>`decodeURI` convierte `%25` en `%`, pero no decodifica los reservados (`/`, `?`, `#`…).</li><li>Por eso `https://ejemplo.com/a%252Fb` (una ruta con el texto `%2F` dentro) queda normalizada como `https://ejemplo.com/a%2Fb`, igual que `https://ejemplo.com/a%2Fb`, que es otra dirección.</li><li>**Caso:** con `https://ejemplo.com/a%2Fb` guardada, acortar `https://ejemplo.com/a%252Fb` da **409 `DUPLICATE_LONG_URL`**, cuando se esperaba **201 y 2 enlaces**.</li><li>**El ejemplo del plan es inexacto:** dice `/%2541` = `/%41`, pero `/%41` queda como `/A`, así que esas dos no chocan. El choque real ocurre con los reservados codificados dos veces (`%252F`, `%253F`, `%2523`…).</li><li>El comportamiento de `%25` lo confirma la prueba `normalize-long-url.test.ts:39`. El caso del choque lo deduje de la especificación de `decodeURI`; no lo ejecuté.</li></ul> | El dueño no podría guardar una dirección (por ejemplo, una que lleva otra dirección codificada dentro de sus parámetros) porque la app le diría que ya existe, y le mostraría un enlace que abre otra página. Es raro, pero lo que se aceptó no es exactamente lo que pasa | Decodificar solo las secuencias de bytes no ASCII, que es justo lo que `new URL` agrega: `encoded.replace(/(?:%[89A-Fa-f][0-9A-Fa-f])+/g, (run) => { try { return decodeURIComponent(run); } catch { return run; } })`. Así `%25` y los reservados quedan como están, y un `%` mal formado en otra parte ya no impide devolver las tildes. Eso cierra este hallazgo, el 11 (aplicado también al usuario) y la variante del `%` mal formado que el plan dejó para VS-005. Además, corregir el ejemplo del plan. **Prueba que falta:** el caso de arriba → 201 y 2 enlaces |
+| 13 | Refactor futuro (paso 3) | Del cambio (test(acceptance) `90d1db3`) | `web/tests/acceptance/integration/review-round-2-cases.ts:30-43` y `duplicates-cases.ts:37-51` | **Una ayuda de prueba está copiada:** `post(...)` y `sortedLinks(...)` son casi iguales en los dos archivos (jscpd: 13 líneas) | La duplicación en pruebas pesa menos (review-checklist §2). Es la misma familia de los hallazgos 6 y 7, que ya son deuda | Mover `post` y `sortedLinks` a `create-link-support.ts` cuando se pague la deuda del hallazgo 7 |
+| 14 | Refactor futuro (paso 3) | Del cambio (la línea 4 viene de R1-1; R2-1 la dejó falsa y agregó la 15) | `web/src/server/links/normalize-long-url.ts:4` y `:15` | **Dos comentarios ya no dicen la verdad.** <ul><li>La línea 4 dice "lo demás queda tal cual", pero desde R2-1 la ruta, los parámetros y el fragmento se decodifican (`%41` → `A`, `%2541` → `%41`).</li><li>La línea 15 dice "devuelve las letras con tilde que `new URL` codificó", pero también decodifica lo que el usuario escribió codificado, no solo las tildes.</li></ul> | Quien lea el archivo para entender por qué dos direcciones chocan va a confiar en el comentario, y el comentario lo engaña (ver el hallazgo 12) | Actualizar los dos comentarios con lo que hace `decodeURI` (o lo que haga la versión del hallazgo 12) |
+
+**Ya registrados, no se repiten:** DT-005 y los hallazgos 4 a 10 (DT-006 a DT-015). La variante del `%` mal formado con cientos de ñ es un efecto aceptado en el plan §5.1.2 (familia BRK-C-4, VS-005).
+
+**Para el security (una línea):** el hallazgo 12 es un falso 409, no una fuga. Los encabezados de `next.config.ts` coinciden con el plan §5.4; no reviso su efecto en Vercel.
+
+## Pruebas de mutación
+**Archivos mutados (3, como pidió el Manager):** `src/server/links/normalize-long-url.ts`, `src/server/links/create-link-handler.ts` y `src/server/admin-auth.ts` · **Duración:** 11 min 42 s (más 1 min 21 s de la corrida inicial, con 229 pruebas). Stryker no genera mutantes en `next.config.ts`, `AppHeader.tsx` ni `layout.tsx` (configuración y pantalla, que cubren las E2E).
+
+| Archivo | Puntaje | Muertos | Sobrevivientes | Sin cobertura |
+|---|---|---|---|---|
+| `normalize-long-url.ts` | 94,12 % (ronda 1: 61,54 %) | 16 | 1 | 0 |
+| `create-link-handler.ts` | 96,30 % | 52 | 2 | 0 |
+| `admin-auth.ts` | 100 % (ronda 1: 94,29 %) | 35 | 0 | 0 |
+| **Total** | **97,17 %** (103 de 106) | 103 | 3 | 0 |
+
+| Mutante (archivo:línea) | Cambio | Clasificación | Por qué |
+|---|---|---|---|
+| `create-link-handler.ts:14:61` | `?? "Stryker was here!"` | Equivalente (paso 1) | Sin `Content-Type`, cualquier valor por omisión distinto de `application/json` da el mismo 400 `INVALID_BODY`. Ahora lo ejecuta `create-link-handler.test.ts:60` y sigue pasando, como corresponde. El riesgo real (quitar el `?? ""` → 500) lo atrapa esa misma prueba |
+| `create-link-handler.ts:18:11` | `catch {}` | Equivalente (paso 1) | Igual que en la ronda 1: devuelve `undefined` en vez de `null`, y `!parsed` responde el mismo 400 |
+| `normalize-long-url.ts:10:108` | Si hay usuario sin clave, el literal `""` pasa a ser `"Stryker was here!"` | Refactor futuro (paso 5) | Cambia el texto de la normalizada solo cuando hay usuario sin clave, y lo cambia igual para las dos direcciones que se comparan. Por eso no altera el 201 ni el 409 entre direcciones reales, y no toca el borde de C-015 que vigilan las pruebas nuevas. **Prueba que conviene:** `normalizeLongUrl("https://ana@Ejemplo.com/a")` debe dar `"https://ana@ejemplo.com/a"` |
+
+## Deuda técnica propuesta
+- DT-propuesta — (hallazgos 11 y 12, y la variante del `%` mal formado del plan) Decodificar solo las secuencias de bytes no ASCII (la expresión de la fila 12), también en el usuario y la clave, y corregir el ejemplo del plan §5.1.2 — **Impacto:** bajo (casos rarísimos), pero hoy dan un 500 o un falso 409 con direcciones válidas — **Cuándo pagarla:** en VS-005 (bordes de repetidas, junto con BRK-C-4). Si el Manager no los acepta como deuda, en esta misma ronda.
+- DT-propuesta — (resto del anterior 2) Quitar el caso `[undefined]` de `create-link-handler.test.ts:34`, que repite `text/plain`, o renombrarlo como tal. Borrarlo requiere autorización (PI-3) — **Impacto:** bajo; su nombre promete algo que no prueba — **Cuándo pagarla:** con la deuda del hallazgo 6 (pruebas del coder con una base por archivo).
+- DT-propuesta — (hallazgo 14) Actualizar los comentarios de `normalize-long-url.ts:4` y `:15` — **Impacto:** bajo — **Cuándo pagarla:** junto con la primera DT-propuesta, en el mismo archivo.
+- DT-propuesta — (hallazgo 13 y mutante `:10:108`) Mover `post` y `sortedLinks` a `create-link-support.ts`, y agregar la prueba de usuario sin clave — **Impacto:** bajo — **Cuándo pagarla:** con la deuda del hallazgo 7.
+
+## Lecciones propuestas
+- **Al usar `decodeURI` para deshacer lo que codificó `new URL`, hay que revisar qué más decodifica** (`%25` y lo que el usuario escribió codificado), no solo lo que se quería devolver. **Por qué:** R2-1 cerró la regresión del largo, pero abrió un falso 409 con reservados codificados dos veces. El ejemplo del plan (`/%2541 = /%41`) mostraba que el efecto no se había calculado del todo.
+- **Al pedir pruebas para matar un mutante, hay que comprobar que la prueba sugerida de verdad lo mata.** **Por qué:** en la ronda 1 pedí `ana:x@`, que no cubre el caso "usuario sin clave", y el mutante `:10:108` sobrevivió. Además, el mutante `?? "…"` era equivalente: lo que importaba era quitar el `??`.
+
+**Procesos:** no dejo ninguno vivo. Las 3 corridas de Vitest y la de Stryker terminaron. `git status` estaba limpio antes de escribir este reporte.
+
+## Autorrevisión
+**Rondas:** 2 · **Ronda 1:** 3 ❌ → <ul><li>**Punto 5:** había dejado el mutante `:14:61` como "sigue Sería bloqueante". Al leer la salida vi que es equivalente, y lo reclasifiqué con la explicación.</li><li>**Punto 8:** había citado `review-round-2-cases.ts:32-43` (las columnas de jscpd). Lo corregí a `:30-43` después de leer el archivo.</li><li>**Punto 10:** a los hallazgos 11 y 12 les faltaba aclarar que deduje el resultado sin ejecutarlo. Lo agregué en sus filas.</li></ul>**Ronda 2:** 0 ❌
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | Las 10 revisiones | ✅ | La tabla tiene las 10 filas con su comando. Las E2E no las corrí porque Playwright no está en mi lista; está dicho en la fila 6 |
+| 2 | El mapa cubre el diff | ✅ | `git diff 7010ac6..HEAD --stat` (17 archivos) contra el mapa: los 13 de `web/` y el plan y los reportes de `_project/`, agrupados |
+| 3 | Leí todas las pruebas | ✅ | Las 3 unitarias del coder que cambiaron (completas) y los 4 archivos nuevos del tester (completos, desde el diff) |
+| 4 | Archivos de lógica en la mutación | ✅ | El único archivo de lógica que cambió es `normalize-long-url.ts`, y está mutado, junto con los otros 2 que pidió el Manager. `next.config.ts`, `AppHeader.tsx` y `layout.tsx` no tienen lógica que mutar (dicho en la sección) |
+| 5 | Sobrevivientes clasificados | ✅ | Los 3 tienen fila con su paso (1, 1 y 5) |
+| 6 | Contraste con el coder | ✅ | <ul><li>**Punto 14** (saboteo de `?? ""`): coincide con mi análisis del mutante equivalente.</li><li>**"Desviaciones: ninguna":** es cierto, pero dejó el caso `[undefined]` (resto del anterior 2).</li><li>**Punto 12:** `withAccents` tiene un solo uso; es cierto.</li><li>**Punto 8** (interfaces exactas): es cierto.</li><li>Ningún ✅ suyo queda contradicho como Bloqueante.</li></ul> |
+| 7 | Rondas anteriores | ✅ | Los 3 Bloqueantes, los hallazgos 4 a 10 y los 3 grupos de mutantes tienen su estado. Lo nuevo va del 11 al 14, sin repetir |
+| 8 | `archivo:línea` y origen | ✅ | Comprobé con Read `normalize-long-url.ts` (líneas 4, 10, 12, 15 y 18), `create-link-handler.test.ts` (34, 60 y 84), `review-round-2-cases.ts:30-43` y `duplicates-cases.ts:37-51`. El origen sale de `git log --name-only 7010ac6..HEAD` |
+| 9 | Paso del árbol por fila | ✅ | 11 y 12: paso 2 · 13 y 14: paso 3 · los mutantes: pasos 1 y 5 |
+| 10 | Caso exacto | ✅ | No hay Bloqueantes ni "Sería bloqueante" nuevos. Aun así, 11 y 12 traen su entrada exacta, el resultado y lo esperado, y dicen que se dedujeron sin ejecutar |
+| 11 | Sin repetir un DT | ✅ | DT-005 y DT-006 a DT-015 citados sin repetirlos. La variante del `%` mal formado se cita como ya aceptada |
+| 12 | Tipo de fallo primero; sin pegas | ✅ | Cada "Qué pasa" abre con el fallo en negrita. No hay pegas menores (es la ronda 2) |
+| 13 | Prueba del coder | ✅ | No hay Bloqueantes. Si el Manager sube el 11 o el 12, la fila trae el código sugerido y la prueba con sus valores |
+| 14 | Prueba del usuario | ✅ | "Por qué importa" habla de lo que vería el dueño (un error o un "ya existe" falso), sin jerga |
+
+**Depende de una decisión del Manager (no es un ❌ mío):** confirmar que los hallazgos 11 y 12 entran en la deuda aceptada de la familia BRK-C-4. Si no entran, son Bloqueantes por el paso 1, y su corrección está en la fila 12.
+
+STATUS: DONE

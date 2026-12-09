@@ -61,3 +61,16 @@ Reproducidos por el Manager: REV-1 (`https://ejemplo.com/` + 400 `ñ`: 420 → 2
 | Entrega | Commit | Nivel | Archivos que lo deciden | Revisiones | Aprobado por el usuario |
 |---|---|---|---|---|---|
 | Corrección ronda 2 (R2-1 a R2-4) | `7010ac6`..`61d9f74` | Alto | `normalize-long-url.ts` (reglas de entrada), `next.config.ts` (despliegue y cabeceras) | tester A → coder → CI → reviewer ∥ security (ronda 2, desde `7010ac6`). Breakers no se relanzan (regla 4: los encabezados no agregan comportamiento que un usuario use). CI `48315574018` verde sobre `61d9f74`: 271/271 unitarias, 89 E2E passed / 132 skipped | 2026-12-09 (con la ronda 2) |
+
+## Ronda 2 — resultado de reviewer y security (2026-12-09)
+- **Security:** 0 Crítica/Alta, 0 hallazgos nuevos; SEC-1 corregido (los 4 encabezados también en el 401 de `proxy.ts` y en 307/404 de `route.ts`). Pendiente que sugiere: mirar los encabezados del 401 de `/admin` en la previsualización.
+- **Reviewer:** sus 3 Bloqueantes y los 3 "Sería bloqueante" corregidos; mutación 97,17 % (103/106) sobre los 3 archivos; 0 Bloqueantes nuevos. Nuevos: REV-11 y REV-12 (Deuda, reproducidos por el Manager con Node), REV-13 (clon en pruebas, Refactor futuro), REV-14 (comentario desactualizado, Refactor futuro), resto de REV-2 (caso viejo `[undefined]` con nombre engañoso, Refactor futuro).
+- **Error del Manager:** el ejemplo del plan §5.1.2 `/%2541` = `/%41` es falso (`/%41` queda `/A`); el choque real es con reservados codificados dos veces (`/a%252Fb` = `/a%2Fb`).
+
+| Cambio | Impacto | Probabilidad | Costo y riesgo | Urgencia | Veredicto propuesto | Regla |
+|---|---|---|---|---|---|---|
+| REV-11: `https://` + 400 `ñ` en el **usuario** + `@ejemplo.com/a` → normalizada de 2422 → 500 | Alto | Baja (casi nula) | Medio (`normalize-long-url.ts`) | No | **Borde que espera → VS-005** (familia BRK-C-1/BRK-C-4) | 4 |
+| REV-12: con `…/a%2Fb` guardada, `…/a%252Fb` da 409 falso | Medio | Baja | Medio | No | **Borde que espera → VS-005** | 5 |
+| REV-13, REV-14, resto de REV-2 | Bajo | Baja | Bajo | No | **Deuda** (con DT-013 y al tocar esos archivos) | 5 |
+
+Arreglo sugerido por el reviewer para REV-11 y REV-12 juntos: decodificar solo las secuencias no ASCII (`%[89A-F]X`) también en el usuario. **Decisión del usuario pendiente** (próxima sesión): bordes a VS-005 (recomendado) o ronda 3 (la última permitida).
