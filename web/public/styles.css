@@ -101,7 +101,7 @@ body { margin: 0; background: var(--color-bg); color: var(--color-text); font-fa
 .result-block { display: grid; gap: var(--space-2); }
 .result-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
 .short-url { font-family: var(--font-mono); font-size: var(--text-xl); font-weight: var(--weight-semibold); overflow-wrap: anywhere; min-width: 0; }
-.result-desc { margin: 0; overflow-wrap: break-word; }
+.result-desc { margin: 0; overflow-wrap: anywhere; }
 .copy-status { margin: 0; display: flex; align-items: center; gap: var(--space-2);
   font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--color-success); }
 .copy-status:empty { display: none; }
