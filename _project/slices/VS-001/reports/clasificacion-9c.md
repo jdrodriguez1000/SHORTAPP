@@ -114,3 +114,21 @@ Arreglo sugerido por el reviewer para REV-11 y REV-12 juntos: decodificar solo l
 3. **¿El cambio anterior funcionó?** No hay cambios de retrospectivas anteriores.
 
 **Cambios propuestos a las definiciones** (pendientes de ficha `change-triage` y aprobación del usuario, T-008): (a) architect: ampliar el punto de bordes con "formas equivalentes de escribir la misma entrada"; (b) designer: ampliar el punto de estados con "texto del usuario largo sin espacios"; (c) planner: ampliar el punto de contratos con "tipo de contenido aceptado y encabezados de seguridad de cada ruta".
+
+### Ficha `change-triage` de los cambios a las definiciones (T-008, 2026-12-09)
+| Cambio | Impacto | Probabilidad | Costo y riesgo | Urgencia | Veredicto | Regla |
+|---|---|---|---|---|---|---|
+| (a) architect: formas equivalentes de escribir la misma entrada | Bajo: lo atrapan los breakers al final (una ronda más) | Alta: VS-002 pide un correo (`Usuario@Gmail.com ` = `usuario@gmail.com`) | Medio: 2 frases en un archivo de riesgo Alto | Sí: antes de definir VS-002 | Ahora | 5 + urgencia |
+| (b) designer: estado "texto del usuario largo sin espacios" | Bajo: igual que (a) | Media: VS-002 tiene un campo de correo | Medio: igual que (a) | Sí: el designer sigue al architect | Ahora | 5 + urgencia |
+| (c) planner: tipo de contenido y encabezados de seguridad de cada ruta | Bajo: lo atrapa el security al final (costó una ronda en VS-001) | Alta: VS-002 trae rutas nuevas de servidor | Medio: igual que (a) | Sí: antes de planear VS-002 | Ahora | 5 + urgencia |
+
+**Aprobación del usuario (2026-12-09):** las tres, con nivel de riesgo **Bajo** (documentos) para esta entrega, bajado desde Alto (cadena de entrega) con su aprobación (regla 1 de `risk-levels.md`).
+
+**Criterios de aceptación (escritos antes del cambio):**
+1. `architect.md`: el punto "Bordes" y la fila 9 de la autorrevisión piden las formas equivalentes de escribir la misma entrada.
+2. `designer.md`: el punto "Estados" y la fila 2 de la autorrevisión incluyen "texto del usuario largo sin espacios".
+3. `planner.md`: el punto 5 "Interfaces públicas" pide, por cada ruta del servidor, el tipo de contenido aceptado (con la respuesta exacta si llega otro) y los encabezados de seguridad.
+4. Ninguna frase nueva nombra el producto, el stack ni rutas del proyecto (genéricas, `→ VEGU`).
+5. El diff solo toca esos 3 archivos y este reporte.
+
+**Ruta a VEGU:** se comprueban en la retrospectiva de VS-002 ("¿El cambio anterior funcionó?"); con evidencia, se llevan a VEGU junto con T-004.

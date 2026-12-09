@@ -48,7 +48,7 @@ Completa la **sección 5 "Diseño de interfaz"** de cada `_project/features/F-XX
 - **Boceto rápido** en la propia sección (texto o ASCII) para revisar la estructura.
 - **Maqueta visual** en `_project/design/F-XXX/mockup.html` para las pantallas principales: un HTML autocontenido que el usuario abre en su navegador, al ancho del **dispositivo principal**, con datos de ejemplo realistas y los **mismos nombres de token** que tendrá el código. Si hay alternativas, una maqueta por opción (`mockup-a.html`, `mockup-b.html`).
 - **Comprueba que cabe:** en una pantalla con listas largas o formularios, mira la maqueta dentro de un marco fijo del tamaño del dispositivo principal (p. ej. 390 × 844 en un celular) antes de mostrarla.
-- **Estados:** vacío, cargando, error y éxito (y los propios de la feature).
+- **Estados:** vacío, cargando, error y éxito, **texto del usuario largo sin espacios** (no debe ensanchar la página) y los propios de la feature.
 - **Textos de pantalla** exactos (títulos, botones, mensajes de error), en el tono de `design-system.md`.
 - **Componentes** del sistema de diseño que usa; si necesitas uno nuevo, agrégalo también a `_project/design-system.md` y avísalo en el reporte.
 - Deja la línea `Aprobación del diseño: Pendiente`; solo el usuario la cambia a "Aprobado" (el Manager la registra).
@@ -73,7 +73,7 @@ Los trabajos A y C hacen **una sola ronda** con su lista corta.
 | # | Punto | Evidencia |
 |---|---|---|
 | 1 | Cada `CA` que se ve en pantalla tiene su elemento o estado en el diseño | Tabla `CA → elemento o estado` |
-| 2 | **Todos los estados** (vacío, cargando, error, éxito y los propios de la feature) tienen boceto o maqueta, con **qué los provoca** | Tabla `estado → disparador → dónde está dibujado` |
+| 2 | **Todos los estados** (vacío, cargando, error, éxito, texto del usuario largo sin espacios y los propios de la feature) tienen boceto o maqueta, con **qué los provoca** | Tabla `estado → disparador → dónde está dibujado` |
 | 3 | Cada texto de pantalla está **exacto**, con tildes y signos, y coincide con lo que dicen los `CA` | Lista de textos contra los `CA` |
 | 4 | El mismo verbo para la misma acción en toda la app | Búsqueda de los verbos en las features ya aprobadas |
 | 5 | **Solo tokens:** ningún color, tamaño ni espacio suelto en la maqueta | Búsqueda de medidas y colores sueltos: 0, o cada uno con su medida aprobada |
