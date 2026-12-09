@@ -31,6 +31,23 @@ describe("P-8: normalizeLongUrl (C-015, plan §5.1.2)", () => {
   });
 
   it.each([
+    ["R2-1: a letter with a tilde stays as written", "https://ejemplo.com/ñ", "https://ejemplo.com/ñ"],
+    ["R2-1: the encoded form is returned as the letter", "https://ejemplo.com/%C3%B1", "https://ejemplo.com/ñ"],
+    ["R2-1: tildes in the path, the parameters and the fragment", "https://ejemplo.com/ñ?q=ñ#ñ", "https://ejemplo.com/ñ?q=ñ#ñ"],
+    ["R2-1: an encoded slash is not decoded", "https://ejemplo.com/a%2Fb", "https://ejemplo.com/a%2Fb"],
+    ["R2-1: a malformed percent stays as new URL returns it", "https://ejemplo.com/a%E0%A4%A", "https://ejemplo.com/a%E0%A4%A"],
+    ["R2-1: an encoded percent is decoded (accepted effect)", "https://ejemplo.com/%2541", "https://ejemplo.com/%41"],
+  ])("%s", (_name, longUrl, expected) => {
+    expect(normalizeLongUrl(longUrl)).toBe(expected);
+  });
+
+  it("R2-1: 400 letters with tilde keep their length (420 characters in total)", () => {
+    const longUrl = `https://ejemplo.com/${"ñ".repeat(400)}`;
+
+    expect(normalizeLongUrl(longUrl)).toBe(longUrl);
+  });
+
+  it.each([
     ["TC-029: http and https stay different", "http://ejemplo.com/a", "http://ejemplo.com/a"],
     ["TC-030: www. is kept", "HTTPS://WWW.EJEMPLO.COM/a", "https://www.ejemplo.com/a"],
     ["TC-031: the path keeps its uppercase", "HTTPS://EJEMPLO.COM/A", "https://ejemplo.com/A"],
