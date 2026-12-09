@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import { texts } from "@/ui/texts";
 
 export const metadata: Metadata = {
-  title: "ShortApp",
+  title: texts.brand,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
