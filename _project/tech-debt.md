@@ -1,6 +1,6 @@
 # Deuda técnica
 **Última actualización:** 2026-12-09
-**Último ID usado:** DT-015
+**Último ID usado:** DT-016
 
 > **Reglas del archivo:**
 > - Una fila por hallazgo aceptado como deuda (no bloqueante). Columnas: `ID (DT-XXX)` · `Hallazgo` · `Origen (agente, VS-XXX)` · `Severidad` · `Slice donde se atiende` · `Estado` (`Abierta` / `Atendida`). Los IDs no se reutilizan.
@@ -25,3 +25,4 @@
 | DT-013 | Bloque repetido en los 4 archivos `*.captures.spec.ts` (6 clones) y `web/README.md` de la plantilla, que contradice el proyecto (REV-7) | reviewer, VS-001 revisión de cierre ronda 1 (2026-12-09, aceptada por el usuario) | Baja | Próximo lote que agregue capturas | Abierta |
 | DT-014 | `open-short-link-handler.ts:8` repite la forma del código (6, `[A-Za-z0-9]`) en vez de usar `ALPHABET` y `CODE_LENGTH` de `short-code.ts`: una función `isShortCodeShape` (REV-8) | reviewer, VS-001 revisión de cierre ronda 1 (2026-12-09, aceptada por el usuario) | Baja | Antes de cambiar A-001 o A-002 | Abierta |
 | DT-015 | El filtro de forma de `open-short-link-handler.ts:8,24` no tiene prueba que lo vigile (sobreviven 3 mutantes: con la base caída daría 500 en vez de 404), ni el `target` de `onConflictDoNothing` en `create-link.ts:41` (REV-10) | reviewer, VS-001 revisión de cierre ronda 1 (2026-12-09, aceptada por el usuario) | Baja | Junto con DT-005 | Abierta |
+| DT-016 | Las pruebas de integración del tester fijan su propio límite (`it(..., 20_000)`), que no hereda el `hookTimeout` de 60 s: con carga extrema la primera base de PGlite tardó 22–25 s, así que podrían fallar igual (DBG-001, "probable", sin confirmar) | debugger, DBG-001 (2026-12-09, aceptada por el usuario) | Baja | VS-002, cuando el tester escriba sus pruebas | Abierta |

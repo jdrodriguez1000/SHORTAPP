@@ -1,6 +1,6 @@
 # Tareas del proyecto
 **Última actualización:** 2026-12-09
-**Último ID usado:** T-008
+**Último ID usado:** T-010
 
 > **Reglas del archivo:**
 > - Cada tarea: `ID (T-XXX)` · `Tarea` · `Prioridad` (Alta / Media / Baja) · `Estado` · `Depende de` · `Nota`. Estados: `Backlog`, `In Progress`, `Completed`, `Suspended`, `Cancelled`.
@@ -13,13 +13,13 @@
 ## Índice (tareas abiertas, por prioridad)
 | ID | Tarea | Prioridad | Estado | Depende de |
 |---|---|---|---|---|
-| T-007 | Debugger: tiempos agotados de PGlite en `npm test` local (D-027) | Media | Backlog | — |
+| T-009 | Fusionar el PR #4 (`hookTimeout` a 60 s, D-032) con el visto bueno del usuario | Alta | Backlog | — |
+| T-010 | VS-002: lanzar al designer (F-003, F-004) | Alta | Backlog | — |
 | T-004 | Propuesta para VEGU: walking skeleton mínima (D-022) | Media | Backlog | — |
-| T-005 | VS-002: revisar la copia de datos de producción en las previsualizaciones | Baja | Backlog | — |
 
 ## Detalle
 | ID | Tarea | Prioridad | Estado | Depende de | Nota |
 |---|---|---|---|---|---|
-| T-007 | Debugger: tiempos agotados de PGlite en `npm test` local (D-027) | Media | Backlog | — | `npm test` en el portátil agota tiempos al crear PGlite (coder 2/6 en lote 7 y 3/3 en ronda 1; Manager 1/1, 13 de 248; reviewer 20 de 248 con `--maxWorkers=2` en paralelo con el security); CI siempre verde. Pregunta: por qué y qué cambio mínimo lo hace confiable; pista DT-012 (base nueva por prueba). Tiempo máximo 45 min. Lanzar antes de construir VS-002 (VS-001 ya cerrada); el debugger trabaja sobre `main` (`git worktree add --detach`) |
+| T-009 | Fusionar el PR #4 (`hookTimeout` a 60 s, D-032) con el visto bueno del usuario | Alta | Backlog | — | CI del PR #4 corriendo al cierre (commit `631e8ca`). Tras fusionar: borrar `../SHORTAPP-hook` (`git worktree remove --force`), la rama local y remota; marcar D-027 como reemplazada por D-032 |
+| T-010 | VS-002: lanzar al designer (F-003, F-004) | Alta | Backlog | — | Trabajo B en la carpeta principal: pantallas de pedir el código y de escribirlo, estados y textos (propuestos por el architect en §5 de cada feature), "texto largo sin espacios" (D-029), estado "enviando" contra el doble clic. El usuario pidió no lanzarlo el 2026-12-09 |
 | T-004 | Propuesta para VEGU: walking skeleton mínima (D-022) | Media | Backlog | — | VS-001 cerrada 2026-12-09: medir por lote instalación (1, 2, 4) frente a funcionalidad (3, 5–7) y días hasta producción (métricas en `clasificacion-9c.md`); redactar el texto exacto para PI-4 (`engineering.md`), regla 2 del molde de `roadmap.md` y la definición del architect. Junto con L-030, L-031, D-029 (comprobar en la retrospectiva de VS-002) y las demás `→ VEGU` |
-| T-005 | VS-002: revisar la copia de datos de producción en las previsualizaciones | Baja | Backlog | — | Cada rama `preview/<rama>` de Neon nace como copia de `main` (D-020): con enlaces reales, las previsualizaciones (sin protección de Vercel, D-013) tendrán una copia. Decidir al definir VS-002, cuando cambia el acceso |

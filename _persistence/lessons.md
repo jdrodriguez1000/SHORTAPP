@@ -1,6 +1,6 @@
 # Lecciones aprendidas
 **Última actualización:** 2026-12-09
-**Último ID usado:** L-058
+**Último ID usado:** L-061
 
 > **Reglas del archivo:**
 > - Dos capas: índice por categoría (una línea `L-XXX — lección` por vigente, máx. ~40 líneas) + registro completo (solo se agrega).
@@ -51,11 +51,13 @@
 - L-054 — Una prueba de "sin desplazamiento horizontal" mide también que el texto quede dentro de su tarjeta (`overflow: hidden` engaña a `scrollWidth`); en `grid`/`flex`, `overflow-wrap: anywhere` reduce el ancho mínimo y `break-word` no. → VEGU
 - L-055 — Un `Request` de prueba con cuerpo de texto agrega `text/plain` solo: para probar "sin Content-Type" el cuerpo va como `Uint8Array` y se afirma `null`; y una prueba escrita para código ya correcto se valida saboteando la línea. → VEGU
 - L-058 — El dominio de producción lo asigna Vercel (`shortapp-bice.vercel.app`); `shortapp.vercel.app` de las maquetas es de otra persona: se comprueba producción con los alias de `vercel inspect` del despliegue, nunca con un nombre supuesto. → VEGU
+- L-059 — Vitest + PGlite: el primer arranque de PGlite pasa de ~1–4 s a 10–25 s si corre otra suite a la vez; el `hookTimeout` por defecto (10 s) lo corta: se fija en la configuración (60 s), no en cada prueba (DBG-001).
 
 ### Datos y supuestos
 - L-035 — Los datos de borde con largo fijo (151, 2049) se arman con el largo calculado y una guarda que lanza un error si no cuadra: contado a mano salió 153 y la prueba pasaba igual. → VEGU
 - L-048 — Validar contra lo que la base puede guardar, no solo contra la regla de pantalla: U+0000 y un largo que crece al normalizar (`İ` en minúsculas) pasaron la validación y la base los rechazó con un 500 que culpa a la conexión.
 - L-053 — Al cambiar cómo se calcula un valor que se guarda en una columna con tope, medir el largo del **resultado**, no solo el de la entrada: `new URL` volvió 6 veces más larga cada `ñ` y una dirección válida dio 500 (REV-1).
+- L-060 — Contar el cupo por día de un servicio externo, no solo por hora: 10 envíos por hora caben 240 al día y el plan gratuito de Resend da 100 (A-013). → VEGU
 
 ### Enlaces y acceso
 - L-049 — Comparar, validar y redirigir con el mismo lector de direcciones (`new URL`): la normalización hecha a mano partiendo el texto dejó pasar `///`, `\` y `%2E` como direcciones distintas del mismo destino (C-002).
@@ -81,6 +83,7 @@
 - L-019 — Mientras `main` no tenga `web/`, `web/.env.local` vive solo en la carpeta de la slice: copiarlo a la carpeta principal antes de borrar la carpeta de la slice. → VEGU
 - L-052 — Los `COMPLETAR AL DECIDIR` de las guardas de breakers, reviewer y security llegaron vacíos al cierre de la primera slice y el usuario creía que ya estaban decididos: se revisan (y se le dice al usuario que no están decididos) al aprobar el plan de la walking skeleton, no al lanzar la revisión. → VEGU
 - L-057 — Los ejemplos que el Manager escribe en un contrato se ejecutan uno por uno, las dos mitades de cada igualdad: `/%2541` = `/%41` era falso aunque se probó la primera mitad. → VEGU
+- L-061 — Antes de medir el efecto de un cambio, confirmar con `git diff` que el cambio está aplicado: una edición fallida dejó dos corridas "en verde" sin el cambio, que solo probaban que el fallo es intermitente. → VEGU
 
 ## Registro completo
 
@@ -614,3 +617,30 @@
 - **Cómo aplicarla:** antes de comprobar producción, `vercel ls <proyecto> --prod` y `vercel inspect <despliegue>` (sección Aliases); usar la dirección anotada en `AGENTS.md`.
 - **Estado:** Vigente
 - **Relacionada con:** D-013, L-045
+
+### L-059 — 2026-12-09 — `hookTimeout` de Vitest y el primer arranque de PGlite
+- **Categoría:** Herramienta · **Etapa:** Construcción
+- **Qué pasó:** en VS-001, `npm test` en el portátil agotaba tiempos (`Hook timed out in 10000ms`) en el `beforeEach` que crea PGlite, siempre en la primera prueba del archivo y casi siempre con otra suite corriendo (reviewer ∥ security). DBG-001 lo reprodujo (4 de 4 suites en rojo con dos a la vez) y lo confirmó con una prueba en rojo: la base termina de crearse en 18–25 s, pero el límite por defecto es 10 s.
+- **Lección:** no es un cuelgue ni un defecto de la app: es un límite corto para un arranque en frío bajo carga. La CPU ocupada sola no lo provoca; otro proceso que arranca PGlite a la vez sí.
+- **Por qué importa:** sin la causa se usó `--maxWorkers=2` (D-027), que duplica el tiempo y no lo garantiza.
+- **Cómo aplicarla:** `hookTimeout: 60_000` en `web/vitest.config.mts` (PR #4); las pruebas con su propio límite (`it(..., 20_000)`) no lo heredan.
+- **Estado:** Vigente
+- **Relacionada con:** DBG-001, D-027, D-032, L-028, DT-012
+
+### L-060 — 2026-12-09 — El cupo diario de un servicio externo
+- **Categoría:** Datos y supuestos · **Etapa:** Construcción
+- **Qué pasó:** al definir VS-002, el límite de envíos aprobado (1 por minuto, 10 por hora) parecía seguro, pero permite 240 envíos al día y el plan gratuito de Resend da 100, compartidos entre producción, previsualizaciones y portátil. El architect lo detectó y se agregó un máximo de 20 por día (A-013).
+- **Lección:** un límite por ventana corta no protege un cupo de ventana larga; se comprueba cada ventana del proveedor (día, mes).
+- **Por qué importa:** con el cupo agotado, el dueño no puede entrar ese día.
+- **Cómo aplicarla:** al usar un servicio con cupo, multiplicar cada límite propio hasta la ventana del cupo y compararlo, contando todos los entornos que lo comparten.
+- **Estado:** Vigente
+- **Relacionada con:** A-012, A-013, C-020, D-030 → VEGU
+
+### L-061 — 2026-12-09 — Confirmar que el cambio está aplicado antes de medirlo
+- **Categoría:** Proceso y memoria · **Etapa:** Construcción
+- **Qué pasó:** al preparar el PR #4, la edición de `vitest.config.mts` falló (el archivo no se había leído) y el Manager corrió dos veces "dos suites a la vez": salieron en verde, pero sin el cambio. Se notó al leer el error y se repitió con el cambio aplicado (3 de 3 en verde) y con la prueba en rojo de DBG-001.
+- **Lección:** un verde sin el cambio solo dice que el fallo es intermitente; la evidencia de un arreglo exige ver el diff aplicado antes de la corrida.
+- **Por qué importa:** con un fallo intermitente, un verde falso se habría reportado como prueba del arreglo.
+- **Cómo aplicarla:** `git diff --stat` justo antes de la corrida de evidencia, y una prueba determinista en rojo cuando el fallo es intermitente.
+- **Estado:** Vigente
+- **Relacionada con:** DBG-001, PI-5 → VEGU

@@ -1,6 +1,6 @@
 # Restricciones del proyecto
-**Última actualización:** 2026-12-06
-**Último ID usado:** C-018
+**Última actualización:** 2026-12-09
+**Último ID usado:** C-020
 
 > **Reglas del archivo:**
 > - Tablas por tema con: `ID` · `Restricción` · `Tipo` (`Dura`: no se rompe · `Blanda`: se flexibiliza con aprobación) · `Origen` · `Cómo se aplica en el modelo` · `Estado` · `Revisar el` · `Relacionada con`.
@@ -33,6 +33,8 @@
 | C-011 | Solo un correo autorizado (el Gmail del dueño) puede entrar al panel, con un código de acceso de un solo uso enviado por correo. A cualquier otro correo no se le envía código | Dura | Usuario (2026-12-04) | Correo autorizado en variable de entorno; valores del código, sesión e intentos en A-005 a A-008. **Flexibilizada solo durante VS-001** por D-003 (clave temporal); se cumple completa desde VS-002 | Vigente | — | A-005, A-006, A-007, A-008 |
 | C-016 | Solo vale el último código de acceso pedido: pedir uno nuevo invalida el anterior, y un código usado no sirve otra vez | Dura | Usuario (2026-12-04) | Al generar un código se anulan los pendientes | Vigente | — | C-011 |
 | C-012 | La redirección de los enlaces cortos es pública (no pide sesión); todo lo demás exige sesión | Dura | Usuario (2026-12-04) | Solo la ruta de redirección queda abierta | Vigente | — | C-011 |
+| C-019 | Los códigos de acceso y las sesiones se guardan solo como huella (*hash*, resumen de una sola vía), nunca en texto; la huella de un código no debe poder calcularse solo con los datos guardados | Dura | Usuario (2026-12-09, T-005) | Las previsualizaciones nacen como copia de producción (D-020): con esto la copia no sirve para entrar. La forma de la huella la fija el plan de VS-002 | Vigente | — | C-011, D-020 |
+| C-020 | Hay un límite de envíos de códigos de acceso, con un solo conteo para cualquier correo de formato válido; un pedido por encima del límite no genera ni envía código y muestra un aviso; un pedido cuyo envío falla no cuenta | Dura | Usuario (2026-12-09) | Números en A-012 y A-013; protege el cupo gratuito de Resend (D-030) | Vigente | — | C-011, A-012, A-013 |
 
 ## Técnicas
 | ID | Restricción | Tipo | Origen | Cómo se aplica en el modelo | Estado | Revisar el | Relacionada con |

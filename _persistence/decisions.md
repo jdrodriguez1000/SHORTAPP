@@ -1,6 +1,6 @@
 # Decisiones del proyecto
 **Última actualización:** 2026-12-09
-**Último ID usado:** D-029
+**Último ID usado:** D-033
 
 > **Reglas del archivo:**
 > - Dos capas: (1) *Índice de decisiones vigentes*, una línea `D-XXX — decisión`, máx. ~30 líneas, se lee al inicio; (2) *Registro completo*, se consulta por demanda, siempre antes que el resto de la memoria fría.
@@ -37,6 +37,10 @@
 - D-027 — El debugger del fallo de tiempos de PGlite en `npm test` local se lanza **después de cerrar VS-001**; mientras tanto, el cierre local de un lote corre `npx vitest run --maxWorkers=2` (la CI sigue siendo la regresión completa).
 - D-028 — VS-001 cierra sin ronda 3: REV-11 (`ñ` en el usuario de la dirección → 500) y REV-12 (`%252F` = `%2F` → 409 falso) son bordes que esperan para VS-005.
 - D-029 — Retrospectiva de VS-001 aplicada (T-008, PR #2): architect pide formas equivalentes de la misma entrada; designer, el estado "texto largo sin espacios"; planner, tipo de contenido y encabezados de seguridad por ruta. Se comprueban en VS-002 y, con evidencia, se llevan a VEGU. → VEGU
+- D-030 — Correo de VS-002 con **Resend**, plan gratuito (100/día desde medianoche UTC, 3.000/mes), remitente `onboarding@resend.dev` sin dominio propio: solo entrega al correo de la cuenta, que es el Gmail autorizado. La librería la instala el Manager (D-015).
+- D-031 — Guardas del debugger: escribe en `web/tests/debug` (no se versiona) y `_project/debug`; corre `npx vitest run`, `npx tsc --noEmit`, `node -v`, `cd web` y git de solo lectura (PR #3).
+- D-032 — `hookTimeout: 60_000` en `web/vitest.config.mts` por la causa de DBG-001 (PR #4); al fusionarlo reemplaza a D-027 y el cierre local de un lote vuelve a `npx vitest run`.
+- D-033 — Reglas de acceso de VS-002 (definición aprobada): respuesta igual para cualquier correo bien escrito; correo sin espacios ni mayúsculas, variantes de Gmail son otro correo; límites globales de envío (A-012, A-013) y de intentos (A-008); envío fallido no cuenta; cerrar sesión → VS-003; códigos y sesiones como huella (C-019).
 
 ## Registro completo (memoria fría — consultar por demanda)
 
@@ -242,3 +246,31 @@
 - **Alternativas descartadas:** llevarlos directo a VEGU (evidencia de una sola slice); dejarlos como deuda (se perdía la prueba en VS-002); revisión de nivel Alto para tres frases de texto.
 - **Estado:** Vigente
 - **Relacionada con:** T-008, T-004, D-025, D-026
+
+### D-030 — 2026-12-09 — Servicio de correo: Resend
+- **Decisión:** VS-002 envía el código de acceso con Resend, plan gratuito (100 correos al día con reinicio a medianoche UTC, 3.000 al mes; documentación vigente consultada el 2026-12-09), desde el remitente de prueba `onboarding@resend.dev`, sin dominio propio. Ese remitente solo entrega al correo de la cuenta de Resend, que el usuario crea con su Gmail autorizado. La clave del servicio va en variables de entorno (C-013); la librería y su versión las fija el planner y las instala el Manager (D-015).
+- **Razón:** la credencial no da acceso al correo personal; integración simple; el remitente de prueba no puede enviar a nadie más, lo que refuerza C-011.
+- **Alternativas descartadas:** SMTP de Gmail con contraseña de aplicación (guarda una credencial del correo personal y Google puede bloquear envíos automatizados).
+- **Estado:** Vigente
+- **Relacionada con:** C-011, C-013, C-020, A-013, D-015, VS-002
+
+### D-031 — 2026-12-09 — Guardas del debugger para ShortApp
+- **Decisión:** se llenan los `COMPLETAR AL DECIDIR` de `.claude/agents/debugger.md`: escribe solo en `web/tests/debug` (experimentos, solo en su carpeta, no se versionan) y `_project/debug`; comandos `npx vitest run`, `npx tsc --noEmit`, `node -v`, `cd web`, Context7, nslookup y git de solo lectura; prohibidas `-u`, `--update`, `--update-snapshots`, `-c`, `--config`, `-o`, `--outputFile`. Sin E2E hasta que un fallo lo pida. Nivel Alto (cadena de entrega), probado a mano; PR #3 (`c660c54`).
+- **Razón:** con los marcadores, el debugger no podía escribir experimentos ni correr pruebas (DBG-001 se habría bloqueado al primer minuto). Mismo molde que el breaker-code.
+- **Alternativas descartadas:** lanzar al debugger sin guardas llenas.
+- **Estado:** Vigente
+- **Relacionada con:** D-023, L-052, DBG-001
+
+### D-032 — 2026-12-09 — `hookTimeout` de Vitest a 60 s
+- **Decisión:** `hookTimeout: 60_000` en `web/vitest.config.mts` (PR #4). Al fusionarse, reemplaza a D-027: el cierre local de un lote vuelve a correr `npx vitest run` sin `--maxWorkers=2`. Los límites propios de las pruebas del tester (20 s) quedan como DT-016.
+- **Razón:** DBG-001 confirmó la causa: el primer arranque de PGlite tarda 10–25 s con otra suite a la vez y el límite por defecto de los hooks es 10 s. Evidencia: sin el cambio, la prueba en rojo falla a los 18 s; con él pasa, y 6 de 6 suites en paralelo en verde (~31–35 s).
+- **Alternativas descartadas:** seguir con `--maxWorkers=2` (duplica el tiempo y no lo garantiza); límite en cada prueba (se repite y se olvida); atender solo DT-012 (no quita el fallo).
+- **Estado:** Vigente
+- **Relacionada con:** D-027, DBG-001, L-059, DT-012, DT-016
+
+### D-033 — 2026-12-09 — Reglas de acceso de VS-002
+- **Decisión:** definición de VS-002 aprobada (F-003, F-004, esbozo de 10 pasos). Reglas: (1) la pantalla responde igual a cualquier correo de formato válido; solo el formato inválido da error; (2) el correo se compara sin espacios al inicio y al final y sin distinguir mayúsculas; variantes de Gmail (`+algo`, puntos, `googlemail`) son otro correo; tildes, `ñ`, comillas y `<` `>` son formato inválido; (3) un solo conteo global para el límite de envíos (A-012, A-013; día desde 00:00 UTC) y para los 5 intentos (A-008), que vuelven a 0 al entrar o al terminar el bloqueo; lo que no sean 6 dígitos no cuenta; (4) un envío que falla muestra el error general, no cuenta para los límites y no deja código; (5) límites exactos ya cuentan como vencidos; sesión de 7 días fijos, varias a la vez; (6) la redirección responde igual con y sin sesión; (7) cerrar sesión pasa a VS-003; (8) T-005: las previsualizaciones siguen copiando producción (D-020) con C-019.
+- **Razón:** no revelar cuál es el correo autorizado, proteger el cupo de Resend y mantener la slice en 10 pasos.
+- **Alternativas descartadas:** mensaje distinto para el correo no autorizado (permite enumerar); límites por correo (revelan el autorizado); cerrar sesión en VS-002 (paso 11); previsualizaciones desde `dev` (más configuración).
+- **Estado:** Vigente
+- **Relacionada con:** C-011, C-012, C-016, C-019, C-020, A-005 a A-008, A-011 a A-013, D-020, D-030, VS-002
