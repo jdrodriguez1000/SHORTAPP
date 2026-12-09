@@ -1,6 +1,6 @@
 # Decisiones del proyecto
 **Última actualización:** 2026-12-09
-**Último ID usado:** D-028
+**Último ID usado:** D-029
 
 > **Reglas del archivo:**
 > - Dos capas: (1) *Índice de decisiones vigentes*, una línea `D-XXX — decisión`, máx. ~30 líneas, se lee al inicio; (2) *Registro completo*, se consulta por demanda, siempre antes que el resto de la memoria fría.
@@ -36,6 +36,7 @@
 - D-026 — Ronda 2 de VS-001: la dirección normalizada devuelve las tildes con `decodeURI` (REV-1); 4 encabezados de seguridad contra marcos en todas las respuestas (`next.config.ts`, SEC-1); pruebas que faltaban (REV-2, mutantes) y la marca desde `texts.ts` (REV-3); SEC-2 a SEC-7 y REV-4 a REV-10 como deuda DT-006 a DT-015.
 - D-027 — El debugger del fallo de tiempos de PGlite en `npm test` local se lanza **después de cerrar VS-001**; mientras tanto, el cierre local de un lote corre `npx vitest run --maxWorkers=2` (la CI sigue siendo la regresión completa).
 - D-028 — VS-001 cierra sin ronda 3: REV-11 (`ñ` en el usuario de la dirección → 500) y REV-12 (`%252F` = `%2F` → 409 falso) son bordes que esperan para VS-005.
+- D-029 — Retrospectiva de VS-001 aplicada (T-008, PR #2): architect pide formas equivalentes de la misma entrada; designer, el estado "texto largo sin espacios"; planner, tipo de contenido y encabezados de seguridad por ruta. Se comprueban en VS-002 y, con evidencia, se llevan a VEGU. → VEGU
 
 ## Registro completo (memoria fría — consultar por demanda)
 
@@ -234,3 +235,10 @@
 - **Alternativas descartadas:** ronda 3 con el arreglo del reviewer (decodificar solo las secuencias no ASCII, también en el usuario).
 - **Estado:** Vigente
 - **Relacionada con:** D-026, L-057, VS-005
+
+### D-029 — 2026-12-09 — Retrospectiva de VS-001 en las definiciones de architect, designer y planner
+- **Decisión:** se agregan tres frases genéricas: architect (punto Bordes y fila 9) revisa las formas equivalentes de escribir la misma entrada; designer (Estados y fila 2) incluye el estado "texto del usuario largo sin espacios"; planner (punto 5) fija por cada ruta del servidor el tipo de contenido aceptado y los encabezados de seguridad. La entrega se hizo con nivel de riesgo **Bajo** (documentos), bajado desde Alto con aprobación del usuario. Fusionado en el PR #2 (`8a2269d`). Se comprueban en la retrospectiva de VS-002 y, con evidencia, se llevan a VEGU junto con T-004.
+- **Razón:** BRK-C-2, BRK-U-1, BRK-U-2 y SEC-1 se escaparon hasta la revisión de cierre por falta de esos puntos; VS-002 (correo y rutas nuevas de servidor) los vuelve a necesitar. Ficha `change-triage` en `_project/slices/VS-001/reports/clasificacion-9c.md`: los tres "Ahora" por urgencia.
+- **Alternativas descartadas:** llevarlos directo a VEGU (evidencia de una sola slice); dejarlos como deuda (se perdía la prueba en VS-002); revisión de nivel Alto para tres frases de texto.
+- **Estado:** Vigente
+- **Relacionada con:** T-008, T-004, D-025, D-026
