@@ -36,3 +36,9 @@ Reproducidos por el Manager el 2026-12-08 en las carpetas de los breakers: `vs00
 | BRK-C-4 | Borde que espera (VS-005) | Casi imposible; familia "dominio con tildes" | ninguna |
 
 **Aprobado por el usuario el 2026-12-08** ("seguir las recomendaciones"). Ronda 1 al coder: BRK-C-2, BRK-U-2, BRK-U-1 (pasos de ronda; las reproducciones de los reportes son la base del rojo).
+
+## Ronda 1 — corrección (2026-12-09)
+- Tester A `1d7c3a8` (3 E2E en rojo, verificadas por el Manager: 498 > 320 px, 1539 > 1366 px, envío ajeno 201) → coder `928a174`…`ef3d3df` (R1-1 a R1-3, +11/−11 líneas de la app) → CI `48301038837` en verde sobre `2a8894d`: 248/248 unitarias, 82 E2E passed / 132 skipped.
+- Tester B se salta: las pruebas de la ronda las escribió el tester A y la CI las corrió en verde; no hay otra tarea. Designer C se salta: capturas de `shorten.captures.spec.ts` repetidas por el Manager (app compilada): solo cambian el código corto aleatorio (estados 12 y 13), la rueda (estado 4) y ruido de ≤ 9 píxeles con diferencia 1/255 (estados 6 y 8); ningún estado aprobado cambia.
+- Pega menor (sin ronda ni DT): `normalizeLongUrl` no pasa a minúsculas el usuario de `usuario@dominio` (el plan §5.1.2 decía "autoridad"); el navegador también lo distingue. Se ajusta la frase del plan.
+- **Fallo repetido sin explicar:** `npm test` local agota los tiempos de PGlite (coder 2 de 6 en el lote 7 y 3 de 3 hoy; Manager 1 de 1, 13 de 248, sin procesos de prueba vivos); con `--maxWorkers=2`, 248/248; la CI, siempre en verde. Debugger propuesto (obligatorio, manual §11). **Decisión del usuario (2026-12-09): lanzarlo después de cerrar VS-001**; mientras tanto el cierre de lote local usa `npx vitest run --maxWorkers=2`.

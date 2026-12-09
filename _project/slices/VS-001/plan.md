@@ -326,8 +326,8 @@ Ninguna está registrada todavía como decisión (D-004 es solo la preferencia d
 - Si fallan los dos campos, `fields` trae los dos.
 
 #### 5.1.2 Reglas de `normalizeLongUrl` (C-015)
-**Ronda 1 (D-025, BRK-C-2):** la dirección se lee con `new URL(longUrl)`, igual que la leen la validación, la redirección y el navegador. Así, `https:///ejemplo.com/a` (barras de más), `https://ejemplo.com\a` (barra invertida) y `https://ejemplo%2Ecom/a` (punto codificado) se leen como `https://ejemplo.com/a` y dan 409 si esa dirección ya existe. Las partes son: esquema (`url.protocol`), `//`, autoridad (`url.username`/`url.password` con `@` si los hay, y `url.host`), ruta (`url.pathname`) y el resto (`url.search` + `url.hash`).
-- El esquema y la autoridad pasan a **minúsculas**.
+**Ronda 1 (D-025, BRK-C-2):** la dirección se lee con `new URL(longUrl)`, igual que la leen la validación, la redirección y el navegador. Así, `https:///ejemplo.com/a` (barras de más), `https://ejemplo.com\a` (barra invertida) y `https://ejemplo%2Ecom/a` (punto codificado) se leen como `https://ejemplo.com/a` y dan 409 si esa dirección ya existe. Las partes son: esquema (`url.protocol`), `//`, credenciales (`url.username`/`url.password` con `@` si las hay, tal cual: distinguen mayúsculas), dominio y puerto (`url.host`), ruta (`url.pathname`) y el resto (`url.search` + `url.hash`).
+- El esquema y el dominio pasan a **minúsculas** (`new URL` ya los entrega así).
 - Si la ruta termina en `/`, se quita **una** barra (`/a/` → `/a`; `/` → vacío). Así `https://ejemplo.com/` = `https://ejemplo.com` y `/a/?x=1` = `/a?x=1`.
 - La ruta (sin esa barra), los parámetros y el fragmento quedan **tal cual** (con sus mayúsculas).
 - `http` y `https` siguen distintos, y con y sin `www.` también.
