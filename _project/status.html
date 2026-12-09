@@ -73,15 +73,15 @@
   <header>
     <h1>ShortApp — Avance del proyecto</h1>
     <p class="muted">Acortador de enlaces personal en internet: un panel privado para acortar, guardar, buscar, editar e inhabilitar enlaces, y una redirección pública para quien reciba la dirección corta.</p>
-    <p class="muted">Actualizado el 08/12/2026 · Versión del producto 0.004.000 · Se actualiza en cada cierre de sesión.</p>
+    <p class="muted">Actualizado el 09/12/2026 · Versión del producto 0.004.000 · Se actualiza en cada cierre de sesión.</p>
   </header>
 
   <section aria-labelledby="ahora">
     <h2 id="ahora">Dónde estamos</h2>
     <div class="card now">
       <p><strong>Slice 1 de 6 · VS-001 "Acortar y abrir un enlace"</strong> — construcción terminada (8 de 8 lotes); revisión de cierre en curso.</p>
-      <p><strong>Ahora:</strong> la app publicada pasó el recorrido completo (entrar, acortar, copiar y abrir sin clave) en las pruebas automáticas y en su celular y portátil. Los dos agentes que intentan romperla no lograron entrar al panel sin clave; encontraron 9 detalles: 3 se corrigen ahora (direcciones escritas de forma rara que se guardaban dos veces, una página ajena que podía crear enlaces si el navegador recuerda la clave, y una descripción con una palabra muy larga que ensancha la pantalla) y 6 quedan anotados para VS-003 y VS-005.</p>
-      <p><strong>Sigue:</strong> corregir esos 3 detalles (pruebas primero), revisar calidad del código (con pruebas de mutación) y seguridad, y luego su aceptación en la previsualización y la publicación en producción.</p>
+      <p><strong>Ahora:</strong> la revisión de cierre va en su segunda ronda y está casi lista. Se corrigieron los 3 detalles de los agentes que intentan romper la app y lo que encontraron las revisiones de calidad y de seguridad: direcciones con muchas tildes que no se podían guardar, y cuatro "etiquetas" de seguridad para que ninguna otra página pueda mostrar el panel dentro de la suya. Todas las pruebas están en verde (271 internas y 89 en el navegador) y las revisiones ya no encuentran nada que impida publicar.</p>
+      <p><strong>Sigue:</strong> decidir si dos casos rarísimos de direcciones escritas de forma extraña esperan a VS-005 (recomendado); luego la verificación final, su prueba en la previsualización y la publicación en producción. Al terminar VS-001, investigar por qué las pruebas internas a veces tardan de más en el portátil.</p>
     </div>
   </section>
 
@@ -111,7 +111,9 @@
       <li class="done"><span class="mark" aria-label="Terminado">✓</span><span><span class="title">Lote 6 · P-7 — Ver la dirección corta y copiarla</span><span class="detail">El botón Acortar envía, muestra "Acortando…", los errores por campo o el aviso general, y el resultado con Copiar. 30 pruebas en el navegador y 80 capturas revisadas.</span></span></li>
       <li class="done"><span class="mark" aria-label="Terminado">✓</span><span><span class="title">Lote 7 · P-8 y P-9 — Sin direcciones repetidas y abrir la dirección corta</span><span class="detail">Aviso cuando la dirección ya estaba acortada (también con mayúsculas o barra final); la dirección corta lleva a la larga, y un código inexistente muestra "Enlace no encontrado". 54 pruebas internas, 10 en el navegador y 104 capturas.</span></span></li>
       <li class="done"><span class="mark" aria-label="Terminado">✓</span><span><span class="title">Lote 8 · P-10 — Prueba de punta a punta publicada</span><span class="detail">Recorrido completo en la versión publicada: 79 pruebas en verde contra la previsualización, el control con una clave falsa rechazado y 15 de 15 comprobaciones en su celular y portátil.</span></span></li>
-      <li class="doing"><span class="mark" aria-label="En curso">▸</span><span><span class="title">Revisión de cierre, aceptación y producción</span><span class="detail">Revisiones según el riesgo, su prueba en la previsualización, fusión a <code>main</code> y publicación.</span></span></li>
+      <li class="done"><span class="mark" aria-label="Terminado">✓</span><span><span class="title">Revisión de cierre · ronda 1 — Intentar romperla</span><span class="detail">Dos agentes atacaron la app como usuario y leyendo el código: 9 detalles, 3 corregidos con pruebas primero y 6 anotados para VS-003 y VS-005.</span></span></li>
+      <li class="done"><span class="mark" aria-label="Terminado">✓</span><span><span class="title">Revisión de cierre · rondas 1 y 2 — Calidad y seguridad</span><span class="detail">Sin fallas graves de seguridad. Se corrigieron direcciones con tildes, se agregaron encabezados contra marcos ajenos y pruebas que faltaban; 10 mejoras menores quedan anotadas como deuda técnica.</span></span></li>
+      <li class="doing"><span class="mark" aria-label="En curso">▸</span><span><span class="title">Verificación final, aceptación y producción</span><span class="detail">Decidir dos casos rarísimos, la verificación del Manager, su prueba en la previsualización, fusión a <code>main</code> y publicación.</span></span></li>
     </ul>
   </section>
 

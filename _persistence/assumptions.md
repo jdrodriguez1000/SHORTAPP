@@ -1,6 +1,6 @@
 # Supuestos del proyecto
-**Última actualización:** 2026-12-04
-**Último ID usado:** A-009
+**Última actualización:** 2026-12-09
+**Último ID usado:** A-010
 
 > **Reglas del archivo:**
 > - Un supuesto es un **valor del dominio** que se usa sin estar confirmado (una tasa, un límite, un plazo). Las decisiones de diseño o técnicas van en `decisions.md`.
@@ -27,3 +27,4 @@
 | A-006 | Vigencia del código de acceso | 10 | minutos | Usuario aceptó la referencia del Manager | 2026-12-04 | Validado | Alta | 2027-06-04 | C-011 |
 | A-007 | Duración de la sesión antes de pedir un código nuevo | 7 | días | Usuario aceptó la referencia del Manager | 2026-12-04 | Validado | Alta | 2027-06-04 | C-011 |
 | A-008 | Intentos fallidos antes de bloquear y duración del bloqueo | 5 intentos → 15 minutos | intentos / minutos | Usuario aceptó la referencia del Manager | 2026-12-04 | Validado | Alta | 2027-06-04 | C-011 |
+| A-010 | Largo y forma de la clave temporal del panel (D-003, D-005) mientras no hay límite de intentos | 15 a 18, aleatorios (mayúsculas, minúsculas, números y símbolos) | caracteres | Usuario lo confirmó (2026-12-09, SEC-2) | 2026-12-09 | Validado | Alta | Al cerrar VS-002 (se retira la clave) | DT-006, D-026 |

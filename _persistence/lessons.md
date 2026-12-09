@@ -1,6 +1,6 @@
 # Lecciones aprendidas
-**Última actualización:** 2026-12-08
-**Último ID usado:** L-051
+**Última actualización:** 2026-12-09
+**Último ID usado:** L-057
 
 > **Reglas del archivo:**
 > - Dos capas: índice por categoría (una línea `L-XXX — lección` por vigente, máx. ~40 líneas) + registro completo (solo se agrega).
@@ -48,14 +48,18 @@
 - L-046 — Stryker no corre con `npx` (no encuentra `typescript` junto a su núcleo): se instala en una carpeta de herramientas fuera del repositorio con las mismas versiones de TypeScript y Vitest del proyecto y se llama con `node <carpeta>/…/stryker.js` desde `web/` (D-024).
 - L-047 — `gitleaks dir` encuentra valores en archivos ignorados (`web/.env.local`, `web/.next/`): no son fugas; se confirma con `git status --short --ignored` que cada hallazgo está ignorado.
 - L-050 — Para reproducir con Playwright un envío desde otro sitio: `httpCredentials` con `origin` (clave recordada solo para la app) y `page.route` a un dominio inventado que sirve un formulario que se envía solo; "la página aún no cargó" se simula bloqueando `**/_next/static/**/*.js` con `goto(…, { waitUntil: "commit" })`.
+- L-054 — Una prueba de "sin desplazamiento horizontal" mide también que el texto quede dentro de su tarjeta (`overflow: hidden` engaña a `scrollWidth`); en `grid`/`flex`, `overflow-wrap: anywhere` reduce el ancho mínimo y `break-word` no. → VEGU
+- L-055 — Un `Request` de prueba con cuerpo de texto agrega `text/plain` solo: para probar "sin Content-Type" el cuerpo va como `Uint8Array` y se afirma `null`; y una prueba escrita para código ya correcto se valida saboteando la línea. → VEGU
 
 ### Datos y supuestos
 - L-035 — Los datos de borde con largo fijo (151, 2049) se arman con el largo calculado y una guarda que lanza un error si no cuadra: contado a mano salió 153 y la prueba pasaba igual. → VEGU
 - L-048 — Validar contra lo que la base puede guardar, no solo contra la regla de pantalla: U+0000 y un largo que crece al normalizar (`İ` en minúsculas) pasaron la validación y la base los rechazó con un 500 que culpa a la conexión.
+- L-053 — Al cambiar cómo se calcula un valor que se guarda en una columna con tope, medir el largo del **resultado**, no solo el de la entrada: `new URL` volvió 6 veces más larga cada `ñ` y una dirección válida dio 500 (REV-1).
 
 ### Enlaces y acceso
 - L-049 — Comparar, validar y redirigir con el mismo lector de direcciones (`new URL`): la normalización hecha a mano partiendo el texto dejó pasar `///`, `\` y `%2E` como direcciones distintas del mismo destino (C-002).
 - L-051 — Con autenticación básica el navegador recuerda la clave y la manda sola: una API que acepta cualquier tipo de cuerpo queda abierta a formularios de otros sitios (CSRF); se exige `Content-Type: application/json`.
+- L-056 — Exigir una opción en una guarda no fija su valor: `gitleaks --redact` se puede repetir como `--redact=0`; toda guarda se revisa contra todas las opciones de la herramienta (las que leen, ejecutan o borran, no solo las que escriben). → VEGU
 
 ### Proceso y memoria
 - L-003 — Pedir al designer que sus maquetas acepten `?estado=&ancho=&modo=` en la dirección, para que el Manager tome las capturas sin tocar sus archivos. → VEGU
@@ -75,6 +79,7 @@
 - L-041 — En un paso que crea una ruta nueva, el coder corre la E2E del tester justo después del commit `test`, antes de crear el archivo de la ruta: después ya no puede volver al rojo real (no puede borrar archivos). → VEGU
 - L-019 — Mientras `main` no tenga `web/`, `web/.env.local` vive solo en la carpeta de la slice: copiarlo a la carpeta principal antes de borrar la carpeta de la slice. → VEGU
 - L-052 — Los `COMPLETAR AL DECIDIR` de las guardas de breakers, reviewer y security llegaron vacíos al cierre de la primera slice y el usuario creía que ya estaban decididos: se revisan (y se le dice al usuario que no están decididos) al aprobar el plan de la walking skeleton, no al lanzar la revisión. → VEGU
+- L-057 — Los ejemplos que el Manager escribe en un contrato se ejecutan uno por uno, las dos mitades de cada igualdad: `/%2541` = `/%41` era falso aunque se probó la primera mitad. → VEGU
 
 ## Registro completo
 
@@ -554,3 +559,48 @@
 - **Cómo aplicarla:** al aprobar el plan de la walking skeleton, buscar `COMPLETAR AL DECIDIR` en `.claude/` y presentar al usuario los que siguen abiertos como "sin decidir".
 - **Estado:** Vigente
 - **Relacionada con:** D-023, D-024 → VEGU
+
+### L-053 — 2026-12-09 — Medir el largo del valor guardado, no solo el de la entrada
+- **Categoría:** Datos y supuestos · **Etapa:** Construcción
+- **Qué pasó:** R1-1 normalizó las direcciones con `new URL`, que codifica cada `ñ` como `%C3%B1`; una dirección válida de 420 caracteres quedó con una forma normalizada de 2420 y la columna `varchar(2048)` la rechazó (500). Lo encontró el reviewer (REV-1); ninguna prueba de la ronda medía el largo del resultado.
+- **Lección:** si una corrección cambia cómo se calcula un valor que se guarda en una columna con tope, hay que revisar el largo máximo del resultado.
+- **Por qué importa:** una corrección pequeña abrió una regresión con texto común en español.
+- **Cómo aplicarla:** al planear el cambio, agregar un caso con el máximo de la entrada en su forma más "cara" (letras no ASCII) y comprobar que cabe.
+- **Estado:** Vigente
+- **Relacionada con:** L-048, D-026, REV-1
+
+### L-054 — 2026-12-09 — Probar "sin desplazamiento horizontal" de verdad
+- **Categoría:** Herramienta · **Etapa:** Construcción
+- **Qué pasó:** en la ronda 1, la prueba del tester con `scrollWidth <= clientWidth` pasaba también con `overflow-x: hidden`, que solo esconde el desborde; el tester lo vio en su prueba de las pruebas y agregó medir el texto dentro de la tarjeta y la columna de 640 px. El coder vio que `overflow-wrap: break-word` no reduce el ancho mínimo en `grid`/`flex` y usó `anywhere`.
+- **Lección:** el ancho de la página no basta; se mide que el contenido quede dentro de su contenedor.
+- **Por qué importa:** una prueba que se pone en verde escondiendo el defecto no protege nada.
+- **Cómo aplicarla:** en pruebas de desborde, medir `scrollWidth`, la caja de la tarjeta y el borde del texto (`Range.getClientRects`); en CSS de textos largos dentro de `grid`/`flex`, `overflow-wrap: anywhere`.
+- **Estado:** Vigente
+- **Relacionada con:** BRK-U-1, D-025 → VEGU
+
+### L-055 — 2026-12-09 — `Request` sin Content-Type y pruebas de código ya correcto
+- **Categoría:** Herramienta · **Etapa:** Construcción
+- **Qué pasó:** la prueba "sin Content-Type" de R1-2 usaba un cuerpo de texto, y `new Request` le agregó `text/plain;charset=UTF-8`: repetía otro caso (REV-2). En R2-3, las pruebas nuevas pasaron a la primera porque el código ya era correcto; el coder saboteó cada línea vigilada y vio fallar cada prueba.
+- **Lección:** el cuerpo va como `Uint8Array` y se afirma que el encabezado es `null`; una prueba que nace en verde se valida con un saboteo.
+- **Por qué importa:** una prueba cuyo nombre promete algo que no hace engaña al que la lee y a la mutación.
+- **Cómo aplicarla:** en el reporte, cada prueba sin rojo trae el saboteo que la pone en rojo.
+- **Estado:** Vigente
+- **Relacionada con:** REV-2, D-026 → VEGU
+
+### L-056 — 2026-12-09 — Una opción obligatoria no fija su valor en una guarda
+- **Categoría:** Enlaces y acceso · **Etapa:** Construcción
+- **Qué pasó:** el security encontró que la guarda exige `gitleaks … --redact`, pero el agente podría repetir `--redact=0` al final y vale el último; también `--buildCommand` (Stryker), `--output` (Playwright, vacía la carpeta), `git diff --no-index` y `--log-opts` pasan las guardas.
+- **Lección:** cada guarda se revisa contra todas las opciones de la herramienta, no solo las que escriben reportes; una opción obligatoria también prohíbe su forma con `=`.
+- **Por qué importa:** es el único control que evita que el detector muestre secretos o que un agente de solo lectura ejecute comandos.
+- **Cómo aplicarla:** en el lote de mantenimiento de DT-007 y DT-008, con casos en `guards.test.mjs`.
+- **Estado:** Vigente
+- **Relacionada con:** DT-007, DT-008, D-024 → VEGU
+
+### L-057 — 2026-12-09 — Ejecutar los ejemplos del contrato, las dos mitades
+- **Categoría:** Proceso y memoria · **Etapa:** Construcción
+- **Qué pasó:** el Manager escribió en el plan §5.1.2 que `/%2541` = `/%41`. Corrió Node con `/%2541` (→ `/%41`) pero no con `/%41` (→ `/A`): el ejemplo era falso. El reviewer lo detectó y mostró el choque real (`/a%252Fb` = `/a%2Fb`).
+- **Lección:** cada igualdad de un ejemplo se comprueba normalizando las dos direcciones y comparándolas.
+- **Por qué importa:** el tester y el coder escriben contra esos ejemplos; uno falso termina en una prueba falsa o en un hallazgo tarde.
+- **Cómo aplicarla:** antes de escribir un ejemplo en el contrato, correr una sola línea que imprima las dos formas y su comparación.
+- **Estado:** Vigente
+- **Relacionada con:** REV-12, D-026 → VEGU

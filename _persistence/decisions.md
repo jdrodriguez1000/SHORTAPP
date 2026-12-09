@@ -1,6 +1,6 @@
 # Decisiones del proyecto
-**Última actualización:** 2026-12-08
-**Último ID usado:** D-025
+**Última actualización:** 2026-12-09
+**Último ID usado:** D-027
 
 > **Reglas del archivo:**
 > - Dos capas: (1) *Índice de decisiones vigentes*, una línea `D-XXX — decisión`, máx. ~30 líneas, se lee al inicio; (2) *Registro completo*, se consulta por demanda, siempre antes que el resto de la memoria fría.
@@ -33,6 +33,8 @@
 - D-023 — Base de cada breaker: una rama de Neon copiada de `dev` (`break-uso`, `break-codigo`), creada y borrada por el Manager con `neonctl` 9.15.3; reproducciones en `web/tests/breakers`, solo en la carpeta del breaker (no se versionan).
 - D-024 — Herramientas de la revisión de cierre: reviewer con jscpd 5.4.3, knip 6.53.0, complejidad de ESLint (máx. 10) por línea de comandos, `tsc` y Vitest, y **mutación con Stryker 10.1.1** (solo informe; instalado fuera del repositorio en `C:\Users\USUARIO\herramientas\stryker`); security con gitleaks 8.30.1 (siempre `--redact`), `npm audit` y `npm ls`. Cierra lo pendiente de D-010.
 - D-025 — `POST /api/links` solo acepta `Content-Type: application/json` (otro tipo → 400 `INVALID_BODY`), contra envíos desde otros sitios (BRK-U-2); una dirección escrita de forma rara (`///`, `\`, `%2E`) se compara como la lee el navegador y da 409 (BRK-C-2).
+- D-026 — Ronda 2 de VS-001: la dirección normalizada devuelve las tildes con `decodeURI` (REV-1); 4 encabezados de seguridad contra marcos en todas las respuestas (`next.config.ts`, SEC-1); pruebas que faltaban (REV-2, mutantes) y la marca desde `texts.ts` (REV-3); SEC-2 a SEC-7 y REV-4 a REV-10 como deuda DT-006 a DT-015.
+- D-027 — El debugger del fallo de tiempos de PGlite en `npm test` local se lanza **después de cerrar VS-001**; mientras tanto, el cierre local de un lote corre `npx vitest run --maxWorkers=2` (la CI sigue siendo la regresión completa).
 
 ## Registro completo (memoria fría — consultar por demanda)
 
@@ -210,3 +212,17 @@
 - **Alternativas descartadas:** rechazar las formas raras como inválidas (400); dejar BRK-U-1 como deuda.
 - **Estado:** Vigente
 - **Relacionada con:** C-002, C-012, C-015, D-012, DT-005
+
+### D-026 — 2026-12-09 — Correcciones de la ronda 2 de VS-001 (reviewer y security)
+- **Decisión:** (1) `normalizeLongUrl` aplica `decodeURI` (con `try/catch`) a lo que va después del dominio, para que una `ñ` no ocupe 6 caracteres y una dirección válida no pase de 2048 en su forma normalizada (REV-1, regresión de D-025). (2) Toda respuesta lleva `X-Frame-Options: DENY`, `Content-Security-Policy: frame-ancestors 'none'`, `X-Content-Type-Options: nosniff` y `Referrer-Policy: strict-origin-when-cross-origin`, declarados en `web/next.config.ts` (SEC-1, clickjacking). (3) Pruebas nuevas para "sin Content-Type", credenciales en la dirección y clave sin `:` (REV-2, mutantes "Sería bloqueante"). (4) La marca y el título salen de `texts.brand` (REV-3). (5) Deuda aprobada: DT-006 a DT-015 (límite de intentos, guardas de los agentes, `--no-index`, complejidad en la CI, refactors).
+- **Razón:** fichas de evaluación en `reports/clasificacion-9c.md`; el usuario aprobó el 2026-12-09.
+- **Alternativas descartadas:** para REV-1, ampliar la columna con índice por resumen (cambio de esquema) o rechazar como `TOO_LONG` (rompe A-009).
+- **Estado:** Vigente
+- **Relacionada con:** D-025, A-009, A-010, C-002, C-015, DT-006 a DT-015
+
+### D-027 — 2026-12-09 — Debugger después de VS-001
+- **Decisión:** el fallo repetido de `npm test` en el portátil (tiempos agotados al crear PGlite con varios archivos a la vez; la CI siempre en verde) se investiga con el debugger después de cerrar VS-001, con DT-012 como pista. Hasta entonces, el cierre local de lote usa `npx vitest run --maxWorkers=2`.
+- **Razón:** decisión del usuario el 2026-12-09; el manual exige proponer el debugger al repetirse un fallo, y el usuario eligió el momento.
+- **Alternativas descartadas:** lanzarlo en paralelo con la revisión de cierre.
+- **Estado:** Vigente
+- **Relacionada con:** D-010, DT-012, T-007
