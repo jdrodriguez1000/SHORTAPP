@@ -21,6 +21,16 @@ describe("P-8: normalizeLongUrl (C-015, plan §5.1.2)", () => {
   });
 
   it.each([
+    ["R1-1: extra slashes after the scheme are read like the browser", "https:///ejemplo.com/a", "https://ejemplo.com/a"],
+    ["R1-1: extra slashes and uppercase domain", "https:///EJEMPLO.COM/a", "https://ejemplo.com/a"],
+    ["R1-1: a backslash is a slash", "https://ejemplo.com\\a", "https://ejemplo.com/a"],
+    ["R1-1: an encoded dot in the domain is a dot", "https://ejemplo%2Ecom/a", "https://ejemplo.com/a"],
+    ["R1-1: the default port disappears", "https://ejemplo.com:443/a", "https://ejemplo.com/a"],
+  ])("%s", (_name, longUrl, expected) => {
+    expect(normalizeLongUrl(longUrl)).toBe(expected);
+  });
+
+  it.each([
     ["TC-029: http and https stay different", "http://ejemplo.com/a", "http://ejemplo.com/a"],
     ["TC-030: www. is kept", "HTTPS://WWW.EJEMPLO.COM/a", "https://www.ejemplo.com/a"],
     ["TC-031: the path keeps its uppercase", "HTTPS://EJEMPLO.COM/A", "https://ejemplo.com/A"],

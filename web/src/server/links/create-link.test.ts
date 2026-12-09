@@ -57,4 +57,17 @@ describe("P-6: createLink", () => {
 
     expect(result).toMatchObject({ kind: "created", link: { shortCode: "Zz9Yy8" } });
   });
+
+  it.each(["https:///ejemplo.com/a", "https://ejemplo.com\\a", "https://ejemplo%2Ecom/a", "https:///EJEMPLO.COM/a"])(
+    "R1-1: %s is a duplicate of https://ejemplo.com/a and nothing else is saved",
+    async (variant) => {
+      const deps = { now: () => FIXED_NOW, generateCode: () => "aB3xY9" };
+      await createLink(db, { longUrl: "https://ejemplo.com/a", description: "Uno" }, deps);
+
+      const result = await createLink(db, { longUrl: variant, description: "Dos" }, { ...deps, generateCode: () => "Zz9Yy8" });
+
+      expect(result).toStrictEqual({ kind: "duplicate" });
+      expect(await db.select().from(links)).toHaveLength(1);
+    },
+  );
 });
