@@ -42,3 +42,22 @@ Reproducidos por el Manager el 2026-12-08 en las carpetas de los breakers: `vs00
 - Tester B se salta: las pruebas de la ronda las escribió el tester A y la CI las corrió en verde; no hay otra tarea. Designer C se salta: capturas de `shorten.captures.spec.ts` repetidas por el Manager (app compilada): solo cambian el código corto aleatorio (estados 12 y 13), la rueda (estado 4) y ruido de ≤ 9 píxeles con diferencia 1/255 (estados 6 y 8); ningún estado aprobado cambia.
 - Pega menor (sin ronda ni DT): `normalizeLongUrl` no pasa a minúsculas el usuario de `usuario@dominio` (el plan §5.1.2 decía "autoridad"); el navegador también lo distingue. Se ajusta la frase del plan.
 - **Fallo repetido sin explicar:** `npm test` local agota los tiempos de PGlite (coder 2 de 6 en el lote 7 y 3 de 3 hoy; Manager 1 de 1, 13 de 248, sin procesos de prueba vivos); con `--maxWorkers=2`, 248/248; la CI, siempre en verde. Debugger propuesto (obligatorio, manual §11). **Decisión del usuario (2026-12-09): lanzarlo después de cerrar VS-001**; mientras tanto el cierre de lote local usa `npx vitest run --maxWorkers=2`.
+
+## Ronda 1 — hallazgos del reviewer y del security (etapa 10, 2026-12-09)
+Reproducidos por el Manager: REV-1 (`https://ejemplo.com/` + 400 `ñ`: 420 → 2420 caracteres normalizados, 500 y 0 enlaces), REV-2 (`new Request` con cuerpo de texto agrega `text/plain;charset=UTF-8`; con `Uint8Array`, `null`), REV-3 (`ShortApp` a mano en `AppHeader.tsx:9` y `layout.tsx:4`). Security: ninguna Crítica ni Alta; SEC-1 confirmado leyendo `next.config.ts` (sin `headers()`).
+
+| Cambio | Impacto | Probabilidad | Costo y riesgo | Urgencia | Veredicto | Regla |
+|---|---|---|---|---|---|---|
+| REV-1: una dirección válida con muchas tildes o ñ da 500 (regresión de R1-1) | Alto | Baja (copiada del navegador ya viene codificada) | Medio (`normalize-long-url.ts`, Alto) | Sí (llega a producción) | **Ahora** | 4 + urgencia |
+| SEC-1: el panel se puede mostrar en un marco ajeno (clickjacking) | Medio | Baja | Medio (`next.config.ts`) | Sí | **Ahora** | 5 + urgencia |
+| REV-2 + mutantes de `normalize-long-url.ts:9` y `admin-auth.ts:27`: pruebas que faltan | Bajo | Baja | Bajo (solo pruebas) | No | **Ahora, gratis con REV-1** | atajo |
+| REV-3: la marca fuera de `texts.ts` | Bajo | Baja | Bajo | No | **Ahora, gratis con REV-1** | atajo |
+| SEC-2: sin límite de intentos con la clave temporal | Medio | Baja (clave aleatoria de 15–18 caracteres con mayúsculas, minúsculas, números y símbolos, confirmada por el usuario) | — | No | **Deuda** (disparador: VS-002 trae el límite; supuesto nuevo sobre la clave) | 5 |
+| SEC-3 a SEC-7: opciones sin prohibir en las guardas de los agentes | Medio | Baja | Medio (cadena de entrega) | No | **Deuda** (disparador: lote de mantenimiento antes de la revisión de cierre de VS-002) | 5 |
+| REV-4 a REV-10 (tipos copiados, constantes repetidas, README, complejidad en la CI, pruebas lentas, filtro de forma) | Bajo | Baja | Bajo a Medio | No | **Deuda**, con el disparador de cada `DT-propuesta` del reviewer | 5 |
+
+**Aprobado por el usuario el 2026-12-09** (D-026): REV-1 con `decodeURI` (opción 1), SEC-1, REV-2 con las 3 pruebas y REV-3 → ronda 2; la deuda técnica propuesta, aprobada.
+
+| Entrega | Commit | Nivel | Archivos que lo deciden | Revisiones | Aprobado por el usuario |
+|---|---|---|---|---|---|
+| Corrección ronda 2 (R2-1 a R2-4) | desde `aee476e` (esperado) | Alto | `normalize-long-url.ts` (reglas de entrada), `next.config.ts` (despliegue y cabeceras) | tester A → coder → CI → reviewer ∥ security (ronda 2, desde `aee476e`). Breakers no se relanzan (regla 4: los encabezados no agregan comportamiento que un usuario use) | Pendiente de confirmar con el diff real |
