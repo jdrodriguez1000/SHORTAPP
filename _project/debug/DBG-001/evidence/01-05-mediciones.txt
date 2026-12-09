@@ -1,0 +1,25 @@
+DBG-001 — corridas 01 a 05 (2026-12-09, desde web/, máquina: 16 hilos lógicos, 16108 MB de RAM)
+
+01 12:04:19  npx vitest run                         -> 13 files, 271 passed, 18.32s
+02 12:04:43  npx vitest run                         -> 13 files, 271 passed, 17.69s
+03 12:05:17  npx vitest run tests/debug --reporter=verbose (medir createTestDb, aislado)
+             [DBG-001] cpus=16 pid=10280 createTestDb ms=1494,1092,1050,996,952
+   12:08:29  (versión con memoria)
+             [DBG-001] cpus=16 totalMB=16108 freeMB=6469 createTestDb ms=1350,960,972,940,925
+             rssMB(antes,+1..+5 abiertas,tras close)=195,461,666,879,1078,1290,1290
+04 suite completa verbose, sin carga (--exclude=tests/debug/**): 271 passed, 18.66s
+   Primera prueba de cada archivo con base (incluye crear la base):
+     review-round-2 4211ms · create-link (acept.) 4250ms · create-link-handler 4331ms · create-link (src) 4373ms
+     short-code 4483ms · duplicates 4508ms · schema 4507ms · open-link 4565ms
+   Siguientes pruebas de los 3 archivos de DT-012 (una base por prueba): 1.1–2.1 s cada una
+05 suite + 32 hilos ocupando la CPU 40 s (DBG-001 — carga de CPU externa):
+   12:06:24 272 passed, 40.68s; segunda corrida verbose: primera prueba con base 4947–5601 ms; 272 passed
+05b suite + muestreo de memoria libre cada 500 ms:
+   sin límite de procesos: [DBG-001] freeMB min=342 serie=7346,6576,4746,3327,2768,342,3291,3288,4246,4683,... ,7910  (272 passed, 22.88s)
+   --maxWorkers=2:        [DBG-001] freeMB min=7036 serie=7887,7744,7348,... (272 passed, 33.01s)
+05c crear+cerrar una base por prueba (patrón DT-012), 10 pruebas:
+   [DBG-001] rssMB tras cada prueba (crear+cerrar)=196,462,472,474,475,474,474,475,476,476,476   (close() libera)
+   ~925–1342 ms por prueba
+05d suite + proceso que retiene memoria (relleno constante): 272 passed, 51.69s (Windows comprime la memoria; experimento inválido)
+05e suite + proceso que retiene 6656 MB aleatorios (en el mismo run, llegó tarde): 272 passed, 52.81s
+05f proceso de memoria en fondo (5888 MB) y luego suite (12:13:12): 271 passed, 29.46s

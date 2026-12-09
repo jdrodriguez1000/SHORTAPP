@@ -1,0 +1,26 @@
+DBG-001 — corridas 07 a 10 (2026-12-09, desde web/)
+
+07 12:15:07  DOS suites a la vez, sin otro proceso:  [fondo] npx vitest run --exclude=tests/debug/**  +  [frente] lo mismo
+   frente: Test Files 2 failed | 11 passed · Tests 2 failed | 269 passed · 27.71s
+     × schema.test.ts > P-5: two links with the same shortCode ... 10808ms  -> Error: Hook timed out in 10000ms. (schema.test.ts:24:3, beforeEach createTestDb)
+     × create-link.test.ts > CA-3: saves an active link ...           10914ms  -> Error: Hook timed out in 10000ms. (create-link.test.ts:14:3)
+   fondo:  Test Files 2 failed | 11 passed · Tests 2 failed | 269 passed · 27.89s
+     × schema.test.ts ... 10631ms · × create-link.test.ts ... 10728ms  -> Hook timed out in 10000ms (mismas líneas)
+
+08 12:16:14  [fondo] npx vitest run --exclude=tests/debug/**  +  [frente] npx vitest run --exclude=tests/debug/** --maxWorkers=2
+   frente: 13 passed, 271 passed, 86.70s · fondo: 13 passed, 271 passed, 58.21s   (1 de 1 en verde, muy lentas)
+
+09 Prueba en rojo "tests/debug/DBG-001 — beforeEach bajo contencion (rojo).test.ts" (createTestDb en beforeEach, hookTimeout por defecto,
+   N hilos que crean PGlite en bucle):
+   N=16 12:18:23  [DBG-001] createTestDb en beforeEach: 4071 ms   ✓
+   N=32 12:18:37  [DBG-001] createTestDb en beforeEach: 7283 ms   ✓
+   N=48 12:18:54  [DBG-001] createTestDb en beforeEach: 22351 ms  ×  -> Error: Hook timed out in 10000ms. (línea 37:1, beforeEach)
+   N=48 12:19:37  misma prueba + --hookTimeout=60000: [DBG-001] createTestDb en beforeEach: 24985 ms  ✓ (1 passed, 30.94s)
+
+10 DOS suites a la vez, ambas con --hookTimeout=60000:
+   12:20:16  frente 271 passed (33.24s) · fondo 271 passed (34.09s)
+   12:21:00  frente 271 passed (34.12s) · fondo exit 0 (passed)
+   => con el cambio: 4 de 4 suites en verde; sin él (corridas 06 y 07): 4 de 4 suites en rojo.
+
+Documentación (Context7, /vitest-dev/vitest/v5.0.3): hookTimeout por defecto 10_000 en Node.js; testTimeout por defecto 5_000;
+  ambos configurables en test.hookTimeout / test.testTimeout de vitest.config y por CLI (--hookTimeout, --testTimeout).

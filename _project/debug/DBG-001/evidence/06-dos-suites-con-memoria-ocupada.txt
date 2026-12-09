@@ -1,0 +1,30 @@
+Corrida 06 — 2026-12-09 12:13:51 — DOS suites a la vez (una en segundo plano) + proceso de memoria (5888 MB retenidos, posiblemente aún activo)
+Comandos (desde web/):
+  [fondo]  npx vitest run "tests/debug/DBG-001 — memoria ocupada" --reporter=verbose   -> "[DBG-001] libre al inicio=7896 MB, retenidos=5888 MB"
+  [fondo]  npx vitest run --exclude=tests/debug/**
+  [frente] npx vitest run --exclude=tests/debug/**
+
+Salida de la suite en primer plano (la de fondo es idéntica: mismos 3 fallos, 15186/16697/15199 ms, 34.73s):
+
+ ❯ src/db/schema.test.ts (3 tests | 1 failed) 21935ms
+     × P-5: two links with the same shortCode are rejected by links_short_code_unique 15359ms
+ ❯ src/server/links/create-link.test.ts (7 tests | 1 failed) 28117ms
+     × CA-3: saves an active link with createdAt = updatedAt = now() 15298ms
+ ❯ src/server/links/create-link-handler.test.ts (11 tests | 1 failed) 32775ms
+     × R1-2: Content-Type text/plain gives 400 INVALID_BODY and saves nothing 14755ms
+
+ FAIL  src/db/schema.test.ts > P-5: links table > P-5: two links with the same shortCode are rejected by links_short_code_unique
+Error: Hook timed out in 10000ms.
+ ❯ src/db/schema.test.ts:24:3   beforeEach(async () => { ({ db, close } = await createTestDb()); });
+
+ FAIL  src/server/links/create-link-handler.test.ts > ... > R1-2: Content-Type text/plain gives 400 INVALID_BODY and saves nothing
+Error: Hook timed out in 10000ms.
+ ❯ src/server/links/create-link-handler.test.ts:20:3
+
+ FAIL  src/server/links/create-link.test.ts > P-6: createLink > CA-3: saves an active link with createdAt = updatedAt = now()
+Error: Hook timed out in 10000ms.
+ ❯ src/server/links/create-link.test.ts:14:3
+
+ Test Files  3 failed | 10 passed (13)
+      Tests  3 failed | 268 passed (271)
+   Duration  34.34s
