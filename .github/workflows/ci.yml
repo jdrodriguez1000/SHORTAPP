@@ -1,0 +1,67 @@
+# Revisión automática de cada cambio (VS-001, plan §3 P-2; D-010).
+# Corre en cada push a cualquier rama y en cada pull request a main.
+name: CI
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  revision:
+    name: Lint, tipos, pruebas y E2E
+    runs-on: ubuntu-latest
+    # Plan VS-001 P-5 (D-010): PostgreSQL 17 de verdad para migraciones, build y E2E.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # Base local de la CI (no es secreta; la real vive en Vercel).
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24 # D-016: el mismo Node 24 que Vercel
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run db:migrate
+      - run: npm run build
+      - run: npm run test:e2e
+        env:
+          CI: true
+          # Plan VS-001 P-3: usuario y clave de prueba del panel (no son secretos; los reales viven en Vercel).
+          ADMIN_USER: ci-user
+          ADMIN_KEY: ci-key-not-secret
+
+      - name: Subir el informe de Playwright si algo falla
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: web/playwright-report/
+          retention-days: 7

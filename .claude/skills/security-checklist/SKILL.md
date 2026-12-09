@@ -18,10 +18,10 @@ description: How the security agent checks each OWASP row — read-only commands
 ## 2. Comandos (uno por vez)
 | Revisión | Comando | Notas |
 |---|---|---|
-| Secretos en el historial | COMPLETAR AL DECIDIR: p. ej. `gitleaks git --redact --no-banner` | Revisa **todos** los commits, no solo el último. |
-| Secretos en los archivos | COMPLETAR AL DECIDIR: p. ej. `gitleaks dir --redact --no-banner .` | Incluye archivos aún sin commit. |
-| Dependencias | COMPLETAR AL DECIDIR: auditoría completa y solo de producción | Lo que llega a producción pesa más. |
-| Origen de una dependencia | COMPLETAR AL DECIDIR: árbol de dependencias de un paquete | Quién trae un paquete vulnerable. |
+| Secretos en el historial | `gitleaks git --redact --no-banner .` (desde la raíz) | Revisa **todos** los commits, no solo el último. |
+| Secretos en los archivos | `gitleaks dir --redact --no-banner .` (desde la raíz) | Incluye archivos aún sin commit. En ShortApp encuentra valores en archivos **ignorados por git** (`web/.env.local`, `web/.next/`): son esperados y no se suben; confirma con `git status --short --ignored` que cada hallazgo está ignorado. Lo que esté en un archivo versionado sí es hallazgo. |
+| Dependencias | `npm audit` y `npm audit --omit=dev` (en `web/`) | Lo que llega a producción pesa más. |
+| Origen de una dependencia | `npm ls <paquete>` (en `web/`) | Quién trae un paquete vulnerable. |
 
 - **El detector de secretos siempre enmascara.** Sin esa opción, imprime el secreto completo en pantalla. El hook debe exigirla.
 - Un código de salida de error puede significar "encontró algo" **o** "falló": lee el mensaje antes de concluir.

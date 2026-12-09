@@ -1,0 +1,39 @@
+
+Running 1 test using 1 worker
+
+[1/1] [chromium-desktop] › tests\acceptance\e2e\published-journey.spec.ts:11:7 › Recorrido publicado (P-10) › JOURNEY-1 — entrar con clave, acortar, copiar y abrir
+  1) [chromium-desktop] › tests\acceptance\e2e\published-journey.spec.ts:11:7 › Recorrido publicado (P-10) › JOURNEY-1 — entrar con clave, acortar, copiar y abrir › 2. entrar al panel con ADMIN_USER y ADMIN_KEY: el navegador responde al 401 con ellos y aparece el formulario (CA-1, TC-006, TC-039) 
+
+    Error: JOURNEY-1, entrada al panel con ADMIN_USER y ADMIN_KEY del entorno: se espera 200 (plan §5.4). Un 401 aquí es el rojo de control: el usuario o la clave no son los configurados en el entorno publicado
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 401
+
+       at published-journey-checks.ts:67
+
+      65 |         response!.status(),
+      66 |         "JOURNEY-1, entrada al panel con ADMIN_USER y ADMIN_KEY del entorno: se espera 200 (plan §5.4). Un 401 aquí es el rojo de control: el usuario o la clave no son los configurados en el entorno publicado",
+    > 67 |       ).toBe(200);
+         |         ^
+      68 |       await expect(page.getByTestId("shorten-form"), "con usuario y clave aparece shorten-form (CA-1, plan §5.5)").toBeVisible();
+      69 |       // React listo (sin peticiones pendientes) antes de escribir y pulsar.
+      70 |       await page.waitForLoadState("networkidle");
+        at C:\Users\USUARIO\Documents\PROYECTOS\SHORTAPP-VS-001\web\tests\acceptance\e2e\published-journey-checks.ts:67:9
+        at runJourney (C:\Users\USUARIO\Documents\PROYECTOS\SHORTAPP-VS-001\web\tests\acceptance\e2e\published-journey-checks.ts:61:5)
+        at C:\Users\USUARIO\Documents\PROYECTOS\SHORTAPP-VS-001\web\tests\acceptance\e2e\published-journey.spec.ts:12:5
+
+    Error Context: test-results\published-journey-Recorrid-a46a3-lave-acortar-copiar-y-abrir-chromium-desktop\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\published-journey-Recorrid-a46a3-lave-acortar-copiar-y-abrir-chromium-desktop\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\published-journey-Recorrid-a46a3-lave-acortar-copiar-y-abrir-chromium-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [chromium-desktop] › tests\acceptance\e2e\published-journey.spec.ts:11:7 › Recorrido publicado (P-10) › JOURNEY-1 — entrar con clave, acortar, copiar y abrir 

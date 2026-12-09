@@ -1,0 +1,57 @@
+// Único archivo de textos de la app (plan VS-001 §6). Se copian letra por letra:
+// "·" es el punto medio (U+00B7), con un espacio normal a cada lado; "…" es un solo carácter (U+2026).
+
+export const texts = {
+  brand: "ShortApp",
+  admin: {
+    tabTitle: "Acortar un enlace · ShortApp",
+    section: "Panel",
+    heading: "Acortar un enlace",
+    lead: "Escriba la dirección larga y una descripción. ShortApp le entrega una dirección corta para copiar y compartir.",
+  },
+  shortenForm: {
+    longUrlLabel: "Dirección larga",
+    longUrlHelp: "Debe empezar por http:// o https://",
+    descriptionLabel: "Descripción",
+    descriptionHelp: "Obligatoria, hasta 150 caracteres",
+    submit: "Acortar",
+    sending: "Acortando…",
+    errors: {
+      longUrl: {
+        INVALID_FORMAT:
+          "La dirección larga no es válida. Debe empezar por http:// o https://, tener un dominio como ejemplo.com y no tener espacios.",
+        TOO_LONG: "La dirección larga es demasiado larga. El máximo es 2048 caracteres.",
+      },
+      description: {
+        REQUIRED: "La descripción es obligatoria.",
+        TOO_LONG: "La descripción es demasiado larga. El máximo es 150 caracteres.",
+      },
+    },
+    // Aviso de repetida (CA-9): la primera frase va en negrita.
+    duplicateStrong: "Esta dirección larga ya está guardada.",
+    duplicateRest: "No se creó un enlace nuevo.",
+    generalError: "No se pudo crear el enlace. Revise su conexión e inténtelo de nuevo.",
+  },
+  shortUrlResult: {
+    heading: "Enlace creado",
+    shortUrlLabel: "Dirección corta",
+    copy: "Copiar",
+    copied: "Dirección corta copiada.",
+    descriptionLabel: "Descripción",
+  },
+  accessDenied: {
+    title: "Acceso restringido · ShortApp",
+    heading: "Acceso restringido",
+    text: "Para entrar al panel se necesitan el usuario y la clave. Recargue la página para volver a intentarlo.",
+  },
+  linkNotFound: {
+    title: "Enlace no encontrado · ShortApp",
+    heading: "Enlace no encontrado",
+    text: "La dirección corta que abrió no existe. Revise que esté completa y escrita igual, con las mismas mayúsculas y minúsculas.",
+  },
+  openFailed: {
+    title: "No se pudo abrir el enlace · ShortApp",
+    heading: "No se pudo abrir el enlace",
+    text: "Hubo un problema temporal. Inténtelo de nuevo en unos minutos.",
+  },
+};
