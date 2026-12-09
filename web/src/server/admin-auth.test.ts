@@ -43,6 +43,12 @@ describe("isAuthorized", () => {
     expect(isAuthorized(header, adminUser, adminKey)).toBe(false);
   });
 
+  it("R2-3: rejects credentials without a colon, even when they are the key and the key minus its last letter is the user", () => {
+    const header = basicHeader("anax");
+
+    expect(isAuthorized(header, "ana", "anax")).toBe(false);
+  });
+
   it("TC-005: rejects a missing header", () => {
     expect(isAuthorized(null, adminUser, adminKey)).toBe(false);
   });

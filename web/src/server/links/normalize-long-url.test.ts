@@ -41,6 +41,10 @@ describe("P-8: normalizeLongUrl (C-015, plan §5.1.2)", () => {
     expect(normalizeLongUrl(longUrl)).toBe(expected);
   });
 
+  it("R2-3: the user and the password are kept, and only the domain goes to lowercase", () => {
+    expect(normalizeLongUrl("https://ana:x@Ejemplo.com/a")).toBe("https://ana:x@ejemplo.com/a");
+  });
+
   it("R2-1: 400 letters with tilde keep their length (420 characters in total)", () => {
     const longUrl = `https://ejemplo.com/${"ñ".repeat(400)}`;
 
