@@ -949,3 +949,81 @@ Ninguno.
 | 15 | Prueba del saboteador | ✅ | **BRK-U-1 (320 y 1366):** solo ocultar el desborde, usar puntos suspensivos, o ensanchar la tarjeta → atrapados por tarjeta <= 640 px, texto dentro de la tarjeta y `scrollWidth`. **BRK-U-2:** rechazar con otro código (403/415) → falla el 400 exacto; responder 400 pero guardar → el dueño recibe 409; validar solo `application/x-www-form-urlencoded` → el `text/plain` sigue dando 201 |
 
 STATUS: DONE
+
+# Ronda 2 - trabajo A - VS-001
+**Fecha:** 2026-12-09
+
+## Resumen
+Escribí en rojo las pruebas de R2-1 (REV-1, 11 de integración con `createLinkHandler` y `createTestDb`) y de R2-2 (SEC-1, 7 E2E con el `request` de Playwright, una por respuesta de la lista del contrato). Corrí solo mis archivos: 6 de 11 integración en rojo y 7 de 7 E2E en rojo, por la razón correcta. Los otros 5 de integración pasan ya, como controles (explicados abajo). R2-3 y R2-4 no me tocan.
+
+## Cobertura
+| Caso | Prueba (archivo) | Tipo | Restricción | Resultado (razón del rojo) |
+|---|---|---|---|---|
+| REV-1: 420 `ñ` → 201 y 1 enlace | `integration/review-round-2-cases.ts` (corre `review-round-2.test.ts`) | Integración | §5.1.2 ronda 2; C-015 | **Rojo:** 500 en vez de 201 (`expectCreated`, `result.status`) |
+| REV-1: la de 420 otra vez → 409 y sigue 1 | ídem | Integración | CA-9, §5.4 | **Rojo:** la preparación da 500 en vez de 201 (la primera no se guarda) |
+| REV-1 borde: 2048 caracteres con `ñ` (máximo) → 201, normalizada de 2048 | ídem | Integración | §5.1.1 (2048), §5.3 | **Rojo:** 500 en vez de 201 |
+| REV-1 borde: 2049 con `ñ` → 400 `TOO_LONG`, nada guardado | ídem | Integración | §5.1.1 | **Verde ya (control):** el largo lo decide la validación sobre lo escrito, no la normalizada. Vigila que el arreglo no cambie el tope |
+| REV-1: `ñ` en ruta, parámetros y fragmento → `normalizedUrl` con `ñ` | ídem | Integración | §5.1.2 (decodeURI sobre ruta + `search` + `hash`) | **Rojo:** `normalizedUrl` = `.../a%C3%B1?q=%C3%B1#%C3%B1` en vez de `.../añ?q=ñ#ñ` |
+| REV-1: guardada `https://ejemplo.com/ñ` → `normalizedUrl` con `ñ` | ídem | Integración | §5.1.2 | **Rojo:** `%C3%B1` en vez de `ñ` |
+| REV-1: guardada `ñ`, `https://ejemplo.com/%C3%B1` → 409, sigue 1 | ídem | Integración | CA-9, §5.1.2 | **Verde ya (control):** hoy las dos formas se normalizan igual (a `%C3%B1`), así que ya da 409. Vigila que decodificar una sola de las dos las separe. La forma guardada de `normalizedUrl` la fija la prueba anterior |
+| REV-1: orden inverso (guardada `%C3%B1`, llega `ñ`) → 409 | ídem | Integración | §5.1.2 | **Rojo:** `normalizedUrl` guardada = `%C3%B1` en vez de `ñ` (afirmación de preparación del contrato) |
+| REV-1: `a%2Fb` frente a `a/b` → 201 las dos, 2 enlaces, `a%2Fb` conserva `%2F` | ídem | Integración | §5.1.2 (`decodeURI` no decodifica `/`) | **Verde ya (control):** hoy nada se decodifica. Atrapa `decodeURIComponent` (ver daños) |
+| REV-1: orden inverso (`a/b`, luego `a%2Fb`) → 201 y 2 enlaces | ídem | Integración | §5.1.2 | **Verde ya (control)**, igual razón |
+| REV-1: `%` mal formado (`a%E0%A4%A`) → 201, `normalizedUrl` igual | ídem | Integración | §5.1.2 ("si `decodeURI` lanza…") | **Verde ya (control):** hoy no se decodifica, nada lanza. Atrapa un `decodeURI` sin `try/catch` (500) |
+| SEC-1: `GET /` (200) | `e2e/review-round-2-checks.ts` (corre `review-round-2.spec.ts`) | E2E (request) | §5.4 encabezados | **Rojo:** el código HTTP pasa y los 4 encabezados son `undefined` |
+| SEC-1: `GET /admin` sin clave (401) | ídem | E2E | §5.4 | **Rojo:** 4 × `undefined` |
+| SEC-1: `GET /admin` con clave (200) | ídem | E2E | §5.4 | **Rojo:** 4 × `undefined` |
+| SEC-1: `POST /api/links` 201 | ídem | E2E | §5.4 | **Rojo:** 4 × `undefined` |
+| SEC-1: `POST /api/links` 400 | ídem | E2E | §5.4 | **Rojo:** 4 × `undefined` |
+| SEC-1: `GET` de un código existente, 307 sin seguir la redirección | ídem | E2E | §5.4 | **Rojo:** 4 × `undefined` (el 307 se obtiene: el código HTTP pasa) |
+| SEC-1: `GET /aB3x-9` (404) | ídem | E2E | §5.4 | **Rojo:** 4 × `undefined` |
+
+## Resultados de la ejecución
+- Pruebas del coder: no corridas (no me tocan).
+- Pruebas del tester (solo los archivos nuevos): integración `npx vitest run tests/acceptance/integration/review-round-2.test.ts --maxWorkers=1` → **5 en verde (controles) / 6 en rojo**; E2E `npx playwright test tests/acceptance/e2e/review-round-2.spec.ts` (servidor local `npm run dev`, con `.env.local`) → **0 en verde / 7 en rojo**.
+- Regresión: la CI (la verifica el Manager).
+- Evidencia: no guardé nada en `evidence/` (es un rojo; las capturas de un rojo se borran).
+- Revisión estática: `npx tsc --noEmit` y `npx eslint tests` sin salida (sin errores), también tras vaciar los temporales.
+- **Archivos temporales que no pude borrar** (mi guarda no permite `rm`): `web/tests/acceptance/integration/tmp-ref-round2.test.ts` y `web/tests/acceptance/e2e/tmp-ref-round2.spec.ts`. Los dejé **casi vacíos**: un comentario y una prueba `skip` (un archivo `*.test.ts` totalmente vacío haría fallar `npm test` con "No test suite found"). **Pido al Manager que los borre antes del commit.** Búsqueda de `TEMP`, `MODE` y `tmp-ref` en `web/tests`: 0 resultados.
+
+## Fallos
+Ninguno de la app que reportar todavía: es el rojo previsto antes del código.
+
+| # | Caso | Clasificación | Cómo reproducirlo | Evidencia |
+|---|---|---|---|---|
+| — | — | — | — | — |
+
+## Preguntas para el usuario o el Manager
+- **Los controles verdes (5) y el criterio del punto 8.** Pasan antes del código a propósito: protegen que el arreglo con `decodeURI` no junte ni separe de más. Si el Manager prefiere 11 de 11 en rojo, dímelo, pero perderíamos esos controles.
+- **ID de las pruebas:** la ronda no tiene `TC-XXX` propios (el plan §4 no los asigna); los nombres llevan `REV-1` y `SEC-1`. Si se quieren TC-IDs, que el Manager los asigne.
+- **Aviso para el coder (sin pedirle nada fuera del plan):** el contrato dice "ruta sin la barra final + `url.search` + `url.hash`" con `decodeURI`; mi caso de `añ?q=ñ#ñ` exige que se decodifique **también** `search` y `hash`, como dice el plan.
+
+## Fallo sin explicar
+Ninguno.
+
+## Lecciones propuestas
+- **Una prueba de rechazo o de borde con "preparación" comparte la aserción de `normalizedUrl`:** si un caso de comportamiento (409) usa la preparación del que fija la forma guardada, el rojo se contagia y deja de ser un control. Separar "comportamiento" y "forma guardada" en casos distintos. — me pasó en la primera corrida: el caso `ñ`/`%C3%B1` salió rojo por la forma guardada, no por el 409.
+- **Para probar encabezados HTTP sin tocar el código de la app, un servidor `node:http` falso en la prueba (referencia) y daños en la misma prueba funcionan con el `request` de Playwright**, sin navegador. — permitió la prueba de las pruebas del punto 9 sin leer ni cambiar la app.
+
+## Autorrevisión
+**Trabajo A — Rondas:** 2 · **Ronda 1:** 1 ❌ → el caso `ñ` frente a `%C3%B1` (409) salía rojo en la preparación por `normalizedUrl`, no por el comportamiento; lo separé en dos casos (comportamiento = control verde; forma guardada = rojo) · **Ronda 2:** 0 ❌
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | TC con su prueba | ✅ | Pasos R2-1 y R2-2 del plan §4 fila "Ronda 2": 11 casos de integración (los 4 pedidos y sus bordes) y 7 E2E (las 7 respuestas del contrato). Sin `TC-XXX` propios en la ronda (ver Preguntas). No hay restricción dura nueva citada |
+| 2 | Solo del lote | ✅ | Archivos nuevos: `review-round-2.test.ts`, `review-round-2-cases.ts`, `review-round-2.spec.ts`, `review-round-2-checks.ts`, más los 2 temporales vaciados. `git status`: solo esos. R2-3 y R2-4 no escritos |
+| 3 | Apoyo en el contrato | ✅ | Cada caso cita §5.1.2 (ronda 2), §5.1.1, §5.3 o §5.4 en su nombre, comentario o mensaje. Largos de 420, 2048 y 2049 salen del plan (420 explícito; 2048 máximo de §5.1.1) con guarda de largo (`urlOfExactLength`, L-035). El caso `%` mal formado se apoya en la frase "si `decodeURI` lanza…". `new URL` deja `a%E0%A4%A` igual: verificado con la referencia en verde |
+| 4 | Textos exactos y escapes | ✅ | Encabezados y códigos copiados del plan §5.4 (`DUPLICATE_LONG_URL`, `frame-ancestors 'none'`…). La `ñ` en datos viene de `N_TILDE` (`String.fromCharCode(0x00f1)`); en nombres y comentarios hay `ñ` escrita directamente (texto, no escape): la búsqueda de `\u` en los 4 archivos no halla nada que se convierta. Búsqueda de invisibles: ninguno |
+| 5 | Rechazos con mensaje exacto | ✅ | 409 con `expectRejection(…, 409, {error:"DUPLICATE_LONG_URL"})` y cuerpo/`no-store`; 400 `TOO_LONG` con `expectValidation`; en los dos, la tabla queda igual o vacía (`toStrictEqual`). Fallan por su razón: preparación en 500 o `normalizedUrl` equivocada, no por ruta inexistente |
+| 6 | Bordes | ✅ | 420 (pedido), 2048 (máximo), 2049 (justo después), `ñ` en ruta/`search`/`hash`, `%2F` frente a `/` en los dos órdenes, `%` mal formado, `ñ` frente a `%C3%B1` en los dos órdenes. Sin resultados sin definir. No reescribí pruebas viejas |
+| 7 | Rojo por la razón correcta | ✅ | Tabla de Cobertura. Integración: 3 × "expected 500 to be 201", 3 × `normalizedUrl` `%C3%B1` frente a `ñ`. E2E: 7 × los 4 encabezados `undefined` con el código HTTP correcto ya verificado (300 ms por prueba: sin errores de red) |
+| 8 | Ninguna pasa antes del código | ✅ (con justificación) | E2E 7/7 en rojo. Integración 6 rojos y 5 verdes **justificados como controles** (ver Cobertura y Preguntas): 2049, `ñ`→`%C3%B1` 409, `a%2Fb` ×2, `%` mal formado |
+| 9 | Prueba de las pruebas | ✅ | **Integración**, con `vi.mock` de `normalize-long-url` en un temporal: **referencia** (`new URL` + `decodeURI` en ruta+`search`+`hash`, con `try/catch`, sin la barra final) → **11/11 verde**. **Daños, cada uno visto en rojo:** `decodeURIComponent` → 3 rojos (409 en vez de 201 en `a%2Fb`/`a/b`, ambos órdenes, y 500 en el `%` mal formado); `decodeURI` sin `try/catch` → 1 rojo (500 en el `%`); decodificar solo la ruta → 1 rojo (`?q=%C3%B1#%C3%B1` sin devolver); sin decodificar (estado actual) → 6 rojos. **E2E**, con servidor `node:http` falso y los mismos casos: **referencia con los 4 encabezados → 7/7 verde**; **daños en rojo:** falta `X-Frame-Options` (GET /), CSP `frame-ancestors 'self'` (GET /), 404 sin encabezados, 307 sin encabezados, 401 sin encabezados, `X-Content-Type-Options` vacío en los POST. Los 4 valores se leen juntos y se comparan una vez. Búsqueda de temporales: ver Resultados |
+| 10 | Medidas | ✅ (no aplica) | No miden píxeles ni letra |
+| 11 | Variantes y verbos | ✅ | Los 4 casos pedidos y sus órdenes inversos; las 7 respuestas del contrato, una prueba por respuesta. `Referrer-Policy` equivocado: vigilado por la lectura conjunta, pero **no corrí ese daño** (corrí 6 de 7 modos); lo cubre la misma comparación de los 4 valores |
+| 12 | Capturas | ✅ (no aplica) | La ronda no cambia la apariencia; solo encabezados HTTP y lógica |
+| 13 | Revisión estática | ✅ | `npx tsc --noEmit` y `npx eslint tests`: salida vacía. `npm run lint`/`typecheck` no los permite mi guarda; los equivalentes dieron verde |
+| 14 | Prueba del coder | ✅ | Sí, solo con el plan: `decodeURI` sobre ruta+`search`+`hash` con `try/catch` (§5.1.2) y `headers()` con `source: "/:path*"` (§5.4). La referencia sin código de la app los pone en verde. Un único detalle del plan es implícito: la comparación de `normalizedUrl` con la `ñ` presupone que la barra final se quita antes de decodificar; no cambia el resultado |
+| 15 | Prueba del saboteador | ✅ | **REV-1:** no decodificar → 6 rojos; `decodeURIComponent` → `a%2Fb` y `%` mal formado; sin `try/catch` → `%` mal formado (500); solo ruta → caso `añ?q=ñ#ñ`; subir el tope o medir la normalizada → bordes 2048/2049. **SEC-1:** `headers()` solo en algunas rutas → el caso de esa respuesta; valor equivocado → comparación exacta; encabezado ausente en 404/307/401 → su caso |
+
+STATUS: DONE
