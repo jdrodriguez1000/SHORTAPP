@@ -286,6 +286,7 @@ Ninguna está registrada todavía como decisión (D-004 es solo la preferencia d
 | **6** | P-7 | **Estimación: ~160 líneas** · referencia: `ShortenForm.tsx` +70, `ShortUrlResult.tsx` ~40, `Alert.tsx` ~20, estilos de aviso y resultado ~25 (en la maqueta: ~20 líneas compactas), textos ~10 | `shorten.spec.ts` en verde; archivo de capturas de todos los estados |
 | **7** | P-8, P-9 | **Estimación: ~110 líneas** · referencia: `normalize-long-url.ts` ~20, cambios en `create-link.ts`, el manejador y el formulario ~20, `open-short-link-handler.ts` ~40, `[shortCode]/route.ts` ~10, textos ~15 | Integración y E2E de P-8 y P-9 en verde; `reserved-paths.test.ts` en verde |
 | **8** | P-10 | **Estimación: ~0 líneas** de código de la app (solo prueba y evidencia) · referencia: — | E2E contra la previsualización en verde; TC-039; evidencia del celular |
+| **Ronda 1** (revisión de cierre, D-025) | R1-1 (BRK-C-2: `normalizeLongUrl` lee con `new URL`, §5.1.2) · R1-2 (BRK-U-2: `createLinkHandler` exige `Content-Type: application/json`, §5.4) · R1-3 (BRK-U-1: la descripción y la dirección corta del resultado se parten dentro de la tarjeta; sin desplazamiento horizontal en 320 y 1366 px, `styles.css`) | **Estimación: ~20 líneas** · referencia: `normalize-long-url.ts` ~10 (se reescribe la lectura), `create-link-handler.ts` ~6, `styles.css` ~3 | Pruebas de la ronda en verde (unitarias del coder desde `reports/breaker-code.md`, E2E del tester desde `reports/breaker-user.md`); CI en verde |
 
 - **Código de la app** (para el límite de ~200 líneas) = `web/src/` sin los archivos `*.test.ts`, más `web/public/styles.css`. No cuentan las pruebas, la configuración (`*.config.*`, `package.json`), las migraciones generadas ni los lockfiles.
 - **Al cerrar cada lote** (comandos del coder, §2.1): `npm run lint` → `npm run typecheck` → `npm test` → las E2E del lote con `npx playwright test <archivo>`. La suite E2E completa la corre la CI.
@@ -325,12 +326,13 @@ Ninguna está registrada todavía como decisión (D-004 es solo la preferencia d
 - Si fallan los dos campos, `fields` trae los dos.
 
 #### 5.1.2 Reglas de `normalizeLongUrl` (C-015)
-Se parte la dirección en esquema, `://`, autoridad (hasta el primer `/`, `?` o `#`), ruta (hasta `?` o `#`) y el resto (parámetros y fragmento).
+**Ronda 1 (D-025, BRK-C-2):** la dirección se lee con `new URL(longUrl)`, igual que la leen la validación, la redirección y el navegador. Así, `https:///ejemplo.com/a` (barras de más), `https://ejemplo.com\a` (barra invertida) y `https://ejemplo%2Ecom/a` (punto codificado) se leen como `https://ejemplo.com/a` y dan 409 si esa dirección ya existe. Las partes son: esquema (`url.protocol`), `//`, autoridad (`url.username`/`url.password` con `@` si los hay, y `url.host`), ruta (`url.pathname`) y el resto (`url.search` + `url.hash`).
 - El esquema y la autoridad pasan a **minúsculas**.
 - Si la ruta termina en `/`, se quita **una** barra (`/a/` → `/a`; `/` → vacío). Así `https://ejemplo.com/` = `https://ejemplo.com` y `/a/?x=1` = `/a?x=1`.
 - La ruta (sin esa barra), los parámetros y el fragmento quedan **tal cual** (con sus mayúsculas).
 - `http` y `https` siguen distintos, y con y sin `www.` también.
-- Ejemplos: `HTTPS://EJEMPLO.COM/a` → `https://ejemplo.com/a` · `https://ejemplo.com/a/?x=1` → `https://ejemplo.com/a?x=1` · `https://ejemplo.com/A` → `https://ejemplo.com/A`.
+- Ejemplos: `HTTPS://EJEMPLO.COM/a` → `https://ejemplo.com/a` · `https://ejemplo.com/a/?x=1` → `https://ejemplo.com/a?x=1` · `https://ejemplo.com/A` → `https://ejemplo.com/A` · `https:///EJEMPLO.COM/a` → `https://ejemplo.com/a` · `https://ejemplo.com\a` → `https://ejemplo.com/a` · `https://ejemplo%2Ecom/a` → `https://ejemplo.com/a`.
+- Efecto aceptado de leer como el navegador: el puerto por omisión desaparece (`https://ejemplo.com:443/a` = `https://ejemplo.com/a`) y la ruta queda en su forma estándar (`/a/../b` → `/b`; lo no ASCII, codificado). Los enlaces ya guardados en las bases `dev` y de previsualización conservan su `normalized_url` anterior; producción aún no tiene enlaces.
 
 ### 5.2 Base de datos para pruebas y tipo `Db`
 - `src/db/client.ts` · `type Db` = el tipo base común de Drizzle para PostgreSQL (`PgDatabase<PgQueryResultHKT, typeof schema>` de `drizzle-orm/pg-core`), que aceptan tanto la base real (`node-postgres`) como la de pruebas (PGlite). `getDb(): Db` crea **una sola vez** un `Pool` de `pg` con `DATABASE_URL`, lo registra con `attachDatabasePool` de `@vercel/functions` y devuelve `drizzle({ client: pool, schema })`. Si falta `DATABASE_URL`, lanza `Error("DATABASE_URL_MISSING")` al llamarse (no al importarse).
@@ -362,7 +364,7 @@ Sin borrado: no existe ninguna función ni ruta que borre enlaces (C-005).
 | Caso | Código | Encabezados extra | Cuerpo exacto |
 |---|---|---|---|
 | **Sin usuario y clave, o alguno distinto** (CA-2, pedido 1) | **401** | `WWW-Authenticate: Basic realm="ShortApp", charset="UTF-8"` | `{"error":"UNAUTHORIZED"}` · no se guarda nada |
-| Cuerpo que no es JSON | 400 | — | `{"error":"INVALID_BODY"}` · no se guarda nada |
+| Cuerpo que no es JSON, o `Content-Type` que no es `application/json` (ronda 1, D-025, BRK-U-2: se compara el tipo antes del primer `;`, sin espacios y sin distinguir mayúsculas; `application/json; charset=utf-8` vale; sin el encabezado, `text/plain`, `application/x-www-form-urlencoded` o `multipart/form-data` no). Se revisa **después** del acceso | 400 | — | `{"error":"INVALID_BODY"}` · no se guarda nada |
 | **Campos inválidos** (CA-5 a CA-8, pedido 3) | **400** | — | `{"error":"VALIDATION_FAILED","fields":{…}}`, con **solo** los campos que fallan. Valores: `longUrl` → `"INVALID_FORMAT"` o `"TOO_LONG"`; `description` → `"REQUIRED"` o `"TOO_LONG"`. Ejemplo con los dos vacíos: `{"error":"VALIDATION_FAILED","fields":{"longUrl":"INVALID_FORMAT","description":"REQUIRED"}}` · no se guarda nada |
 | Dirección repetida (CA-9, desde P-8) | 409 | — | `{"error":"DUPLICATE_LONG_URL"}` · no se guarda nada |
 | **Creado** (CA-3) | **201** | — | `{"shortCode":"<6>","shortUrl":"<origen>/<shortCode>","longUrl":"<guardada>","description":"<guardada>"}`. `<origen>` = el origen de la petición (`new URL(request.url).origin`), p. ej. `https://<proyecto>.vercel.app` |
