@@ -195,3 +195,33 @@ Salieron al escribir lo aprobado; no las decidí.
 | 9 | Valores límite y formas equivalentes | ✅ | Día: 19, 20.º y 21.º (TC-102); 23:59:59 frente a 00:00:00 UTC (TC-103, propuesta P-8). Dos sesiones: T + 7 días − 1 min, T + 7 días, T + 8 días − 1 min y T + 8 días (TC-106). Caracteres del correo decididos: tilde antes y después del `@`, comillas y `<` `>` (TC-065). Forma equivalente del aviso diario: el 21.º con otro correo da la misma respuesta (TC-102). Sin reglas silenciosas nuevas |
 
 STATUS: DONE
+
+# Respuesta P-8 y P-9
+
+**Fecha:** 2026-12-09 · El usuario aprobó P-8 (el día del máximo de 20 empieza a medianoche UTC, 7:00 p. m. en Bogotá) y P-9 (un pedido cuyo envío falla no cuenta para los límites de minuto, hora y día, no deja un código pendiente nuevo, y el anterior queda anulado por C-016), tal como las recomendé.
+
+## Qué cambié
+**`_project/features/F-003.md`**
+- **CA-42:** la marca "propuesta" se reemplaza por la regla decidida: "El día empieza a las 00:00:00 UTC, 7:00 p. m. en Bogotá; usuario, 2026-12-09".
+- **CA-43:** sin la marca de pregunta. Ahora dice que, si falla el envío con el correo autorizado: (1) se ve el error general; (2) no queda ningún código pendiente nuevo y el anterior A queda anulado (C-016), así que al escribirlo se rechaza como en CA-32 de F-004; (3) el pedido fallido no cuenta para los límites de minuto, hora y día. Sigue igual: con otro correo se ve el mensaje neutro.
+- **TC-103:** sin la marca "propuesta".
+- **TC-107 nuevo (CA-43, minuto y C-016):** A se pide en t = 0; el envío falla en t = 2 min. A queda rechazado, no hay ningún código pendiente, y un pedido en t = 2 min 1 s se acepta.
+- **TC-108 nuevo (CA-43, hora y día):** 9 aceptados, falla y luego el 10.º de la hora se acepta. 19 aceptados en el día, falla y luego el 20.º se acepta; el siguiente da el aviso de máximo por día.
+- **§4, fila C-020 · A-012 · A-013:** el día empieza a las 00:00:00 UTC y un pedido cuyo envío falla no cuenta.
+
+**`_project/slices/VS-002.md`**
+- §3, "Respuestas del usuario…": se agregan la regla de la falla del servicio (P-9) y la del día del máximo (P-8).
+- §7, "Bordes que esperan": salen las dos filas (falla del servicio y cuándo empieza el día).
+- Las "P-8" y "P-9" que siguen en el archivo son los **pasos** del esbozo, no las preguntas.
+
+No quedan preguntas abiertas para el usuario en esta definición.
+
+## Autorrevisión corta (puntos 1, 4, 5 y 9)
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | CA en Dado / Cuando / Entonces | ✅ | Releí desde el disco CA-42 (3 viñetas, cada una con Dado/Cuando/Entonces, y la regla del día como nota) y CA-43 (Dado/Cuando/Entonces con 3 viñetas de resultado + Y cuando/entonces para el otro correo) |
+| 4 | Cada TC apunta a un CA que existe | ✅ | `Grep` desde el disco: TC-102 y TC-103 → CA-42; TC-104, TC-105, TC-107 y TC-108 → CA-43. CA-42 y CA-43 existen en F-003 (líneas 86 y 90) |
+| 5 | IDs nuevos sin repetir | ✅ | El último usado era TC-106 (F-004). Nuevos: TC-107 y TC-108; no hay CA nuevos. `Grep` de `TC-109` o mayores: 0 resultados |
+| 9 | Valores límite y reglas silenciosas | ✅ | Día: 23:59:59 frente a 00:00:00 UTC (TC-103). "El fallido no cuenta" (regla silenciosa) probado **pegado** a pedidos que sí cuentan, en los tres límites: minuto (falla en t = 2 min, aceptado en t = 2 min 1 s, TC-107); hora (9 + falla → el 10.º se acepta, TC-108); día (19 + falla → el 20.º se acepta y el 21.º no, TC-108). Anulación del anterior: A rechazado tras la falla (TC-107) |
+
+STATUS: DONE
