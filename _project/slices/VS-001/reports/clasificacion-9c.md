@@ -74,3 +74,5 @@ Reproducidos por el Manager: REV-1 (`https://ejemplo.com/` + 400 `ñ`: 420 → 2
 | REV-13, REV-14, resto de REV-2 | Bajo | Baja | Bajo | No | **Deuda** (con DT-013 y al tocar esos archivos) | 5 |
 
 Arreglo sugerido por el reviewer para REV-11 y REV-12 juntos: decodificar solo las secuencias no ASCII (`%[89A-F]X`) también en el usuario. **Decisión del usuario pendiente** (próxima sesión): bordes a VS-005 (recomendado) o ronda 3 (la última permitida).
+
+**Decisión del usuario (2026-12-09, sesión 2):** REV-11 y REV-12 → **bordes que esperan, VS-005** (sección 7 de `VS-001.md`); sin ronda 3. Corregido el ejemplo falso del plan §5.1.2 (L-057).
