@@ -4,6 +4,7 @@
 | Entrega | Commit | Nivel | Archivos que lo deciden | Revisiones | Aprobado por el usuario |
 |---|---|---|---|---|---|
 | Revisión inicial (ronda 1) | `4e6ca12` vs. `main` | Alto | `web/src/db/`, `web/drizzle/` (datos); `web/src/proxy.ts`, `web/src/server/admin-auth.ts`, `web/src/app/api/links/route.ts` (acceso y límite de confianza); `.github/workflows/ci.yml`, `.claude/agents/` (cadena) | breaker-user ∥ breaker-code → 9c → reviewer (con mutación) ∥ security. Tester B y designer C se saltan (capturas por lote, sin ronda, CI verde; el lote 8 no toca pantallas) | 2026-12-08 |
+| Corrección ronda 1 (R1-1 a R1-3) | desde `025a6f1` | Alto | `web/src/server/links/normalize-long-url.ts` (reglas de entrada), `web/src/server/links/create-link-handler.ts` (límite de confianza); `web/public/styles.css` sería Bajo | tester A → coder → CI → tester B (solo esos archivos) → designer C si cambia una captura → reviewer (con mutación) ∥ security. Breakers no se relanzan (regla 4: la corrección no agrega comportamiento nuevo) | 2026-12-09 |
 
 ## Ronda 1 — hallazgos de los breakers (etapa 9c)
 Reproducidos por el Manager el 2026-12-08 en las carpetas de los breakers: `vs001-breaker-code.test.ts` 9 de 9 en rojo; `vs001-breaker-user.spec.ts` 6 de 6 en rojo, cada uno por la razón de su reporte. Sospechas duplicadas unificadas: NUL (= BRK-C-1), `İ` (= BRK-C-4), tres barras (= BRK-C-2). Lo de marco ajeno (clickjacking) pasa al security.
