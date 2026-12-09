@@ -462,3 +462,69 @@ No escribí ninguna E2E propia: las del tester cubren el estado 10 y los casos d
 | 15 | Prueba del usuario | ✅ | Sección "Explicación para el usuario" |
 
 STATUS: DONE
+
+# Ronda 1
+**Fecha:** 2026-12-09 · **Rama:** feature/VS-001-acortar-y-abrir · Corrección de la revisión de cierre (D-025)
+
+## Pasos construidos
+| Paso | Commits (test → feat → refactor) | Casos de prueba cubiertos | Razón del rojo |
+|---|---|---|---|
+| R1-1 | `928a174` test → `5ce2f2e` feat · sin refactor | `normalize-long-url.test.ts` (5 casos nuevos: `https:///ejemplo.com/a`, `https:///EJEMPLO.COM/a`, `https://ejemplo.com\a`, `https://ejemplo%2Ecom/a`, puerto 443) y `create-link.test.ts` (4 formas dan `duplicate` frente a `https://ejemplo.com/a` y queda 1 enlace). Los ejemplos viejos siguen en verde | 9 fallos de aserción: `expected 'https:///ejemplo.com/a' to be 'https://ejemplo.com/a'`, igual con `\a`, `%2ecom` y `:443`; y `expected { kind: 'created' } to strictly equal { kind: 'duplicate' }` en las 4 formas |
+| R1-2 | `2d2b693` test → `0506057` feat · sin refactor | `create-link-handler.test.ts` (nuevo): `text/plain`, `x-www-form-urlencoded`, `multipart/form-data` y sin encabezado → 400, cuerpo exacto `{"error":"INVALID_BODY"}`, `Cache-Control: no-store`, tabla vacía; `application/json; charset=utf-8`, `Application/JSON` y ` application/json ;charset=utf-8` → 201; sin clave → 401 antes que el 400 | 4 fallos: `expected 201 to be 400`. Los 3 casos de 201 y el de 401 pasaban antes (son controles: el JSON ya se aceptaba y el orden acceso → cuerpo ya existía) |
+| R1-3 | rojo = `1d7c3a8` (`test(acceptance)` del tester) → `ef3d3df` feat · sin refactor | `review-round-1.spec.ts`: BRK-U-1 a 320 y 1366 px, BRK-U-2 | Antes de editar: `ancho de la página 498 px en una ventana de 320 px` y `1539 px en una ventana de 1366 px`. BRK-U-2 ya pasaba tras R1-2 (su rojo era el 201 del manejador) |
+
+Nota: `new Request(url, { body: "texto" })` sin `Content-Type` recibe `text/plain;charset=UTF-8` solo, así que mi caso "sin Content-Type" prueba en la práctica `text/plain`. La rama sin encabezado (`?? ""`) usa la misma línea de código y no tiene prueba propia.
+
+## Explicación para el usuario
+### R1-1 — Reconocer direcciones repetidas escritas de forma rara
+Antes la app comparaba las direcciones cortando el texto a mano, pero el navegador las lee distinto: `https:///ejemplo.com/a`, `https://ejemplo.com\a` y `https://ejemplo%2Ecom/a` llevan al mismo sitio que `https://ejemplo.com/a`, y la app las guardaba como enlaces nuevos. Ahora `normalizeLongUrl` le pide a la herramienta del navegador (`new URL`) que lea la dirección y arma la versión normalizada con esas partes. Así las cuatro formas dan el aviso de "repetida" y solo queda un enlace. Archivo: `web/src/server/links/normalize-long-url.ts`.
+
+### R1-2 — Rechazar envíos que no declaran ser JSON
+Otro sitio web podía hacer que tu navegador (ya con tu clave) mandara el formulario como texto plano y creara un enlace sin que lo notaras. Ahora `createLinkHandler` mira el tipo del contenido y solo acepta `application/json` (con o sin `; charset=utf-8`). Si no, responde 400 `INVALID_BODY` y no guarda nada. Primero se revisa la clave (401) y después esto. Archivo: `web/src/server/links/create-link-handler.ts`.
+
+### R1-3 — Que la descripción larga no ensanche la página
+Una descripción de una sola palabra muy larga empujaba la tarjeta fuera de la pantalla. Cambié una regla de `styles.css` (`.result-desc`) de `break-word` a `anywhere`, que permite partir la palabra en cualquier punto también al calcular el ancho mínimo de la tarjeta. El texto se parte dentro de la tarjeta, sin desplazamiento horizontal a 320 ni a 1366 px.
+
+## Estado de las pruebas
+- Revisión estática: `npm run lint` y `npm run typecheck` ok.
+- Unitarias e integración: **248/248** con `npx vitest run --maxWorkers=2` (231 antes del lote, +9 de R1-1, +8 de R1-2). Con `npm test` pasó 240/240 tras R1-1 y 248/248 tras R1-2, pero **al cierre falló 3 veces seguidas por tiempos de espera** (ver "Fallo sin explicar").
+- E2E del lote: **3/3** (`review-round-1.spec.ts`). E2E afectadas: **57/57** (`review-round-1`, `shorten`, `shorten-form` y `open-link` juntos).
+
+## Variables de entorno nuevas
+- Ninguna.
+
+## Desviaciones del plan
+- Ninguna. Las pruebas nuevas (`create-link.test.ts`, `normalize-long-url.test.ts` y el archivo nuevo `create-link-handler.test.ts`) van junto al código, como pide el plan.
+
+## Fallo sin explicar
+Después de las E2E, `npm test` (7 archivos en paralelo) falló 3 veces con 7, 11 y 10 pruebas, **todas** por `Hook timed out in 10000ms` o `Test timed out in 20000ms` al arrancar PGlite (`createTestDb`), nunca por una aserción. Un archivo suelto (`src/db/schema.test.ts`) tardó 11,6 s, y `npx vitest run --maxWorkers=2` dio 248/248 en 90 s. Sospecha: la máquina quedó con carga (procesos de Playwright o Chromium que no puedo ver ni detener con mi guarda) y varios arranques de PGlite a la vez pasan el límite. No toqué la configuración. Evidencia: las salidas de esas corridas en esta sesión. El Manager decide si lo revisa (verificar procesos vivos y repetir `npm test`).
+
+## Lecciones propuestas
+- `overflow-wrap: break-word` no reduce el ancho mínimo de un elemento dentro de una cuadrícula (`display: grid`) o de `flex`; `anywhere` sí — por qué: la prueba medía la página entera y `break-word` dejaba la tarjeta en 498 px.
+- Un `Request` de prueba con cuerpo de texto y sin `Content-Type` recibe `text/plain` solo — por qué: evita creer que se cubrió una rama distinta.
+
+## Autorrevisión
+**Rondas:** 2 · **Ronda 1:** 1 ❌ (el cierre con `npm test`, de entorno; no es corregible con un commit `refactor`) · **Ronda 2:** 1 ❌ (el mismo; depende del Manager) · **Líneas en la carpeta del código:** +11 / −11 (estimación del plan: ~20)
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | TDD visible | ✅ | `git log --oneline 142eb75..HEAD`: `928a174` test(R1-1) → `5ce2f2e` feat(R1-1) → `2d2b693` test(R1-2) → `0506057` feat(R1-2) → `ef3d3df` feat(R1-3); R1-3 usa el `test(acceptance)` `1d7c3a8` |
+| 2 | Rojo leído | ✅ | Columna "Razón del rojo": aserciones exactas de los 3 pasos, corridas antes de editar el código |
+| 3 | Verde fresco | ✅ | Cada verde fue una corrida nueva; Playwright levanta su propio servidor con el código actual; BRK-U-1 pasó de 498/1539 px a verde tras editar el CSS |
+| 4 | Ninguna prueba ablandada | ✅ | Los commits `feat` `5ce2f2e`, `0506057` y `ef3d3df` solo tocan `normalize-long-url.ts`, `create-link-handler.ts` y `styles.css` |
+| 5 | Sin "solo esta" ni "saltar" | ✅ | Búsqueda de `.only`, `.skip`, `xit(`, `fdescribe` en `web/src`: 0 |
+| 6 | Alcance | ✅ | Los 3 archivos del plan §4 más 3 de prueba junto al código; nada más |
+| 7 | Configuración intacta | ✅ | `git status` limpio; ningún `*.config.*`, `package.json` ni `.github` en los commits del lote |
+| 8 | Interfaces exactas | ✅ | Firmas sin cambio; cuerpo exacto `{"error":"INVALID_BODY"}` con `no-store` (probado); el tipo se compara antes del primer `;`, sin espacios y en minúsculas (§5.4) |
+| 9 | Escapes y opciones | ✅ | Sin regex nuevas ni banderas `i`; la barra invertida de las pruebas va como `\\` dentro de cadenas |
+| 10 | Pantalla | ✅ | (1)-(4) sin cambios: solo cambió una propiedad; (5) ningún color ni tamaño nuevo; (6) sin cambios de contraste ni zonas táctiles; (7) 320 y 1366 px sin desplazamiento (BRK-U-1) y los anchos 640/639/1024 de `shorten.spec.ts` y `shorten-form.spec.ts` en verde |
+| 11 | Refactor acotado | ✅ | No hubo commits `refactor` |
+| 12 | Sin depuración ni código muerto | ✅ | Búsqueda de `console.log` y `TODO` en `web/src`: 0; la regex vieja `URL_PARTS` se eliminó con su único uso |
+| 13 | Tamaño | ✅ | `git diff --shortstat 928a174~1..HEAD -- src public/styles.css :!src/**/*.test.ts` → 3 archivos, **+11 / −11** (estimación ~20) |
+| 14 | Prueba del saboteador | ✅ | **R1-1:** si se vuelve a cortar el texto a mano, fallan los 5 casos nuevos de `normalize-long-url.test.ts` y los 4 de `create-link.test.ts`. **R1-2:** si se borra `if (mediaType !== "application/json") return null`, fallan los 4 casos 400 de `create-link-handler.test.ts`. **R1-3:** si `.result-desc` vuelve a `break-word`, fallan BRK-U-1 a 320 y a 1366 px |
+| 15 | Prueba del usuario | ✅ | Sección "Explicación para el usuario" |
+| — | Cierre del lote en verde | ❌ (entorno) | Lint, tipos, E2E 57/57 y `vitest --maxWorkers=2` 248/248 en verde; `npm test` a secas falló 3 veces por tiempos de espera de PGlite (ver "Fallo sin explicar"). Depende de una decisión del Manager |
+
+**Procesos vivos:** no dejé servidores ni navegadores a propósito (Playwright levanta y cierra el suyo en cada corrida), pero no puedo listar procesos con mi guarda; si `npm test` sigue lento, conviene revisarlos.
+
+STATUS: DONE
