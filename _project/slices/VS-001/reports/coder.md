@@ -528,3 +528,70 @@ Después de las E2E, `npm test` (7 archivos en paralelo) falló 3 veces con 7, 1
 **Procesos vivos:** no dejé servidores ni navegadores a propósito (Playwright levanta y cierra el suyo en cada corrida), pero no puedo listar procesos con mi guarda; si `npm test` sigue lento, conviene revisarlos.
 
 STATUS: DONE
+
+# Ronda 2
+**Fecha:** 2026-12-09 · **Rama:** feature/VS-001-acortar-y-abrir (corrección de la revisión de cierre, D-026)
+
+## Pasos construidos
+| Paso | Commits (test → feat → refactor) | Casos de prueba cubiertos | Razón del rojo |
+|---|---|---|---|
+| R2-1 (REV-1) | `4c94692` test(R2-1) → `82e34d6` feat(R2-1) | Mis unitarias en `normalize-long-url.test.ts` (ñ, `%C3%B1`, ruta+parámetros+fragmento, `a%2Fb`, `%` mal formado, `%2541`, 400 ñ) y las del tester `integration/review-round-2.test.ts` | Unitarias: 5 de 30 fallan con `expected 'https://ejemplo.com/%C3%B1?q=%C3%B1#%…' to be 'https://ejemplo.com/ñ?q=ñ#ñ'` (y igual en `%2541` y en las 400 ñ). Tester: 6 de 11 fallan, con `expected 500 to be 201` (la dirección de 420 ñ da 500). Los 5 controles pasaban antes, como dice el tester |
+| R2-2 (SEC-1) | rojo = `test(acceptance)` `90d1db3` del tester → `6a34b23` feat(R2-2) | `e2e/review-round-2.spec.ts`: 7 respuestas (`/`, `/admin` 401 y 200, POST 201 y 400, código existente 307, inexistente 404) | 7 de 7 fallan: `"x-frame-options": undefined`, `"content-security-policy": undefined`, `"x-content-type-options": undefined`, `"referrer-policy": undefined` (esperados `DENY`, `frame-ancestors 'none'`, `nosniff`, `strict-origin-when-cross-origin`) |
+| R2-3 (REV-2 y mutantes) | `c3127c4` test(R2-3) (solo pruebas) | Sin `Content-Type` (bytes, control `null`) → 400 `{"error":"INVALID_BODY"}`, `no-store`, 0 enlaces · `ana@` y `ana:y@` junto a su par guardada → 201 y 2 enlaces · `normalizeLongUrl("https://ana:x@Ejemplo.com/a")` · `isAuthorized("Basic "+base64("anax"),"ana","anax")` = `false` | **Sin rojo, como se esperaba:** el código actual es correcto y las 5 pruebas pasaron al escribirlas. Para que no sean pruebas que no prueban nada, las saboteé una a una (ver autorrevisión, punto 14) y cada una falló por la razón correcta |
+| R2-4 (REV-3) | `648c869` feat(R2-4) | SMOKE-1 y las E2E de páginas de mensaje, sin cambios | **Sin rojo:** el plan dice que la marca "se ve igual"; es mover un texto, no cambia comportamiento y no hay prueba nueva en el plan. Lo vigilan SMOKE-1 (`home.spec.ts`) y `admin-access*.spec.ts`, que siguen en verde |
+
+Nota: en R2-3 cambié el ayudante `postLink` de `create-link-handler.test.ts` para aceptar un cuerpo opcional (por omisión es el mismo `BODY`), así los casos viejos no cambian. Dejé el caso `[undefined]` de la ronda 1 como estaba (no se borra nada; el caso nuevo de bytes es el que de verdad vigila el borde).
+
+## Explicación para el usuario
+### R2-1 — Las tildes se guardan como tildes
+Para saber si una dirección ya existe, la app la "normaliza" (la pone en una forma estándar). Esa forma convertía cada `ñ` en `%C3%B1` (6 caracteres), y una dirección con muchas tildes podía pasar el límite de 2048 y fallar con un error. Ahora, después de normalizar, se le devuelven las tildes a la parte de la dirección que va después del dominio. Si hay un `%` mal formado, se deja como estaba. Archivo: `web/src/server/links/normalize-long-url.ts`.
+
+### R2-2 — Que ningún otro sitio pueda mostrar ShortApp dentro de su página
+Cada respuesta de la app ahora lleva 4 "etiquetas" de seguridad que le piden al navegador no mostrar la página dentro de un marco de otro sitio (así nadie puede engañar al dueño para que haga clic en algo escondido), no adivinar el tipo de archivo y no enviar la dirección completa al salir. Se declaran una sola vez en `web/next.config.ts` y valen para todas las rutas.
+
+### R2-3 — Pruebas que faltaban (sin cambiar código)
+El reviewer encontró 5 situaciones que el código maneja bien pero que ninguna prueba vigilaba: una petición sin tipo de contenido, direcciones con usuario o clave (`ana@…`) que no deben confundirse con la misma sin usuario, y una clave de acceso sin `:`. Ahora hay una prueba por cada una, para que si alguien rompe esa línea un día, la suite lo avise.
+
+### R2-4 — El nombre "ShortApp" escrito una sola vez
+La cabecera y el título de la pestaña del inicio tenían "ShortApp" escrito a mano. Ahora lo toman de `texts.brand`, el único archivo de textos. Se ve igual; si un día cambia el nombre, cambia en todos lados a la vez. Archivos: `web/src/ui/AppHeader.tsx` y `web/src/app/layout.tsx`.
+
+## Estado de las pruebas
+- Cierre del lote: revisión estática ok (`npm run lint` y `npm run typecheck`) · unitarias e integración **271/271** (`npx vitest run --maxWorkers=2`; sin "timed out", no hizo falta `--maxWorkers=1`) · E2E del lote **74/74** (`review-round-2`, `review-round-1`, `home`, `admin-access`, `admin-access-form`, `shorten`, `open-link`, con `npx playwright test <archivos>`); el verde de R2-2 y el cierre corrieron con el servidor que Playwright levanta y cierra en cada corrida.
+
+## Variables de entorno nuevas
+- Ninguna.
+
+## Desviaciones del plan
+- Ninguna.
+
+## Fallo sin explicar
+Ninguno.
+
+## Lecciones propuestas
+- Una prueba que se escribe para un mutante que el código ya mata pasa a la primera: hay que sabotear la línea a propósito y ver el fallo antes de confiar en ella — el caso `[undefined]` de la ronda 1 parecía cubrir el borde y no lo cubría; solo el saboteo lo mostró.
+
+## Autorrevisión
+**Rondas:** 2 · **Ronda 1:** 0 ❌ · **Ronda 2:** 0 ❌ · **Líneas en la carpeta del código:** +16 / −3 (estimación del plan: ~10 de la app más ~15 de configuración que no cuenta)
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | TDD visible | ✅ | `git log --oneline main..HEAD`: `4c94692` test(R2-1) → `82e34d6` feat(R2-1); R2-2 usa el `test(acceptance)` `90d1db3` → `6a34b23` feat(R2-2); `c3127c4` test(R2-3); `648c869` feat(R2-4) (sin rojo: movimiento de texto, ver tabla) |
+| 2 | Rojo leído | ✅ | Columna "Razón del rojo": aserciones exactas de R2-1 y R2-2, corridas antes de editar; R2-3 y R2-4 sin rojo, explicado |
+| 3 | Verde fresco | ✅ | Cada verde fue una corrida nueva; Playwright levanta su servidor (`npm run dev`) en cada corrida y lo cierra; la config de `next.config.ts` se leyó al arrancar |
+| 4 | Ninguna prueba ablandada | ✅ | `git diff --stat 4c94692 82e34d6` y el de `feat(R2-2)`/`feat(R2-4)`: solo `normalize-long-url.ts`, `next.config.ts`, `AppHeader.tsx` y `layout.tsx`; ningún archivo de prueba |
+| 5 | Sin "solo esta" ni "saltar" | ✅ | Búsqueda de `.only`, `.skip`, `xit(`, `xdescribe` en `web/src`: 0 |
+| 6 | Alcance | ✅ | Archivos tocados: los 4 del plan §4 (fila Ronda 2) más 3 de prueba junto al código (`normalize-long-url.test.ts`, `create-link-handler.test.ts`, `admin-auth.test.ts`) |
+| 7 | Configuración intacta | ✅ | Solo `web/next.config.ts`, que el plan nombra en R2-2; `git status` limpio; nada de `package.json`, `.github`, `playwright`/`vitest` config ni `eslint` |
+| 8 | Interfaces exactas | ✅ | `normalizeLongUrl(longUrl: string): string` sin cambio; los 4 encabezados con nombre y valor exactos del plan §5.4; `source: "/:path*"`; `texts.brand`; `{"error":"INVALID_BODY"}` |
+| 9 | Escapes y opciones | ✅ | Sin regex ni banderas nuevas; `ñ` escrita literal en mis pruebas (UTF-8, comprobado: las pruebas fallan y pasan con el valor esperado); sin `\\u` |
+| 10 | Pantalla | ✅ | Filas 1 a 7: sin cambios visuales (la marca y el título se ven igual); sin colores ni tamaños nuevos; SMOKE-1 y E2E de acceso, formulario y abrir en verde |
+| 11 | Refactor acotado | ✅ | No hubo commits `refactor` |
+| 12 | Sin depuración ni código muerto | ✅ | Búsqueda de `console.`, `TODO`, `FIXME` en `web/src`: 0; `withAccents` tiene un solo uso real |
+| 13 | Tamaño | ✅ | `git diff --shortstat 4c94692~1..HEAD -- src public/styles.css` suma 80 líneas con las pruebas; de la app (sin `*.test.ts`): `normalize-long-url.ts` +11/−1, `AppHeader.tsx` y `layout.tsx` +5/−2 = **+16 / −3**; `next.config.ts` +11 (configuración, no cuenta) |
+| 14 | Prueba del saboteador | ✅ | **R2-1:** si `withAccents` devuelve el texto sin `decodeURI`, fallan los 5 casos de `normalize-long-url.test.ts` y 6 del tester. **R2-2:** si se quita `headers()`, fallan 7 de 7 de `review-round-2.spec.ts`. **R2-3 (saboteos reales, ya revertidos):** quitar `?? ""` → falla solo "R2-3: a request with no Content-Type at all" (500 en vez de 400; el caso viejo `[undefined]` seguía pasando); `credentials = ""` → fallan las 2 de `create-link-handler.test.ts` (409 en vez de 201) y la de `normalize-long-url.test.ts`; borrar `if (separator === -1) return false` → falla la de `admin-auth.test.ts` (`true` en vez de `false`). **R2-4:** si `AppHeader` vuelve a escribir "ShortApp" a mano, nada falla (se ve igual): el valor es de mantenimiento, no de comportamiento |
+| 15 | Prueba del usuario | ✅ | Sección "Explicación para el usuario" |
+| — | Cierre del lote en verde | ✅ | Lint, tipos, 271/271 y E2E 74/74 |
+
+**Procesos vivos:** no dejé servidores ni navegadores a propósito (Playwright levanta y cierra el suyo en cada corrida), pero no puedo listar procesos con mi guarda; si ves lentitud, conviene revisarlos.
+
+STATUS: DONE
