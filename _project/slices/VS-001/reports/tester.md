@@ -883,3 +883,69 @@ Ninguno.
 - **TC-056 / R-1:** la red de Vercel o el navegador guardan la redirección (301/308 o sin `no-store`). Lo atrapa `fromCache: false` con 307. El caso de las dos aperturas está en `open-link.spec.ts`, que también corre con `BASE_URL`.
 
 STATUS: DONE
+
+# Ronda 1 - trabajo A - VS-001
+**Fecha:** 2026-12-09
+
+## Resumen
+Escribí en rojo las E2E de dos hallazgos de la revisión de cierre (D-025): BRK-U-1 (paso R1-3, 2 pruebas: 320 px y 1366 px) y BRK-U-2 (paso R1-2, 1 prueba). Las 3 fallan por la razón correcta contra el código actual. Archivos nuevos: `web/tests/acceptance/e2e/review-round-1.spec.ts` y `review-round-1-checks.ts`. BRK-C-2 no está aquí (lo prueba el coder). Sin archivo de capturas: la ronda no cambia ningún estado aprobado salvo el texto largo.
+
+## Cobertura
+| Hallazgo | Prueba (archivo) | Tipo | Restricción o contrato | Resultado (razón del rojo) |
+|---|---|---|---|---|
+| BRK-U-1 | `BRK-U-1 — celular 320 px, nombre de archivo de 62 caracteres sin espacios: …` (review-round-1.spec.ts) | E2E | plan §4 R1-3; design-system principio 1; 9c | Rojo: `ancho de la página 498 px en una ventana de 320 px` (Expected <= 320, Received 498) |
+| BRK-U-1 | `BRK-U-1 — portátil 1366 px, 150 caracteres sin espacios: …` (ídem) | E2E | ídem; 150 = máximo de la descripción (A-003) | Rojo: `ancho de la página 1539 px en una ventana de 1366 px` |
+| BRK-U-2 | `BRK-U-2 — un formulario text/plain de otro sitio hacia /api/links, con el navegador autenticado, no responde 201 y la dirección sigue libre para el dueño` (ídem) | E2E | plan §4 R1-2, §5.4 (400 `INVALID_BODY`); C-012 | Rojo: el envío ajeno responde 201 (`Expected: not 201`; cuerpo = el enlace creado) y el dueño recibe 409 `DUPLICATE_LONG_URL` en vez de 201 |
+
+Lo que cada prueba exige además de lo pedido (todo sale del contrato):
+- **BRK-U-1:** precondición (el enlace se creó y `saved-description` muestra la descripción completa); `scrollWidth <= clientWidth`; la tarjeta del resultado, la descripción, la dirección corta y Copiar quedan dentro de la ventana; la tarjeta no pasa de la columna de 640 px; el texto de la descripción y de la dirección corta quedan dentro de la tarjeta. Esto último nació de la prueba de las pruebas (ver punto 9): `overflow-x: hidden` solo tapaba el desborde.
+- **BRK-U-2:** el envío ajeno sale de verdad como `text/plain`; el rechazo es **400** con cuerpo exacto `{"error":"INVALID_BODY"}` (plan §5.4); y "no se guardó nada" se comprueba porque el dueño crea esa misma dirección y recibe 201. Los dos primeros son `expect.soft`, así el rojo muestra juntas las tres razones.
+
+## Resultados de la ejecución
+- Pruebas del coder: no corridas (no me las pidieron).
+- Pruebas del tester: 0 en verde / 3 en rojo (solo `review-round-1.spec.ts`, local contra `npm run dev`).
+- `npx tsc --noEmit` y `npx eslint tests`: sin errores.
+- Regresión: la CI (la verifica el Manager).
+- Evidencia: no aplica (trabajo A).
+
+## Procesos y archivos que quedan
+- **Procesos vivos:** ninguno propio; Playwright levantó y cerró su servidor en cada corrida (no dejé servidor ni navegador). El Manager puede confirmarlo.
+- **Dos archivos temporales que no pude borrar** (mi guarda no permite `rm`): `web/tests/acceptance/e2e/tmp-ref-round1.spec.ts` y `web/tests/acceptance/e2e/tmp-dbg-round1.spec.ts`. Los dejé **vacíos** (solo un comentario y `export {};`, cero pruebas). **El Manager debe borrarlos antes del commit en rojo.**
+- La base de desarrollo quedó con enlaces de prueba de la ronda (direcciones únicas por corrida, sin borrado por diseño, plan §5.6), incluidos los creados por las referencias y daños.
+
+## Fallos
+Ninguno nuevo de la app más allá de los dos hallazgos que las pruebas deben poner en rojo.
+
+## Preguntas para el usuario o el Manager
+- **Medida de "dentro de la tarjeta" (BRK-U-1):** el contrato dice "la descripción y la dirección corta se parten dentro de la tarjeta" y "columna de 640 px". Exijo tarjeta <= 640 px y texto dentro de ella. Si el coder escoge un estilo que parte el texto pero ensancha la tarjeta a propósito, lo detectaría; creo que es lo correcto. Recomendación: dejarlo así.
+- **Rechazo exacto de BRK-U-2:** exijo 400 `INVALID_BODY` (plan §5.4 actualizado en 6a15e31), más estricto que "no 201" del hallazgo. Un coder que rechace con 403 u otro código fallaría; es lo que dice el plan.
+
+## Fallo sin explicar
+Ninguno.
+
+## Lecciones propuestas
+- Una prueba de "sin desplazamiento horizontal" no basta con `scrollWidth <= clientWidth`: `overflow-x: hidden` la pone en verde sin arreglar nada. Hay que medir también que el texto y la tarjeta sigan dentro del contenedor y de la columna de diseño — la prueba de las pruebas lo mostró en la primera corrida (categoría Herramienta).
+- La guarda del tester no permite borrar archivos: las pruebas temporales de "prueba de las pruebas" conviene hacerlas desde un parámetro de la línea de comandos o pedir al Manager que borre — por qué: quedaron dos archivos vacíos que él debe limpiar.
+
+## Autorrevisión
+**Trabajo A — Rondas:** 2 · **Ronda 1:** 1 ❌ (punto 9: el daño "solo oculta el desborde" salía en verde a 1366 px y el de 320 px en rojo solo por otra razón) → agregué las lecturas de caja, columna de 640 px y texto dentro de la tarjeta · **Ronda 2:** 0 ❌
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | TC con su prueba | ✅ | Esta ronda no tiene `TC-XXX`; cada prueba lleva el ID del hallazgo (`BRK-U-1` ×2, `BRK-U-2`) en el nombre. Sin restricción dura propia (C-012 queda cubierta por BRK-U-2) |
+| 2 | Solo pruebas del lote | ✅ | Solo `review-round-1.spec.ts` y `review-round-1-checks.ts`; BRK-C-2 no está. Más los dos temporales vacíos (declarados arriba) |
+| 3 | Cada aserción apoyada en el contrato | ✅ | 320/62 y 1366/150 del reporte del breaker; 400 `INVALID_BODY` del plan §5.4; 201 del §5.4; ids del §5.5; 640 px del design-system §1 y F-001 §5.5 |
+| 4 | Textos exactos y caracteres especiales | ✅ | El único texto exacto es `{"error":"INVALID_BODY"}` (ASCII, copiado del plan §5.4). Búsqueda de `\u` y `.only/.skip`: 0 coincidencias. Los acentos de comentarios y nombres están escritos directos; ninguna aserción depende de un carácter especial |
+| 5 | Rechazo con mensaje o código exacto y sin guardar | ✅ | BRK-U-2: 400 + cuerpo exacto `{"error":"INVALID_BODY"}`, y el dueño crea la misma dirección con 201 (nada se guardó) |
+| 6 | Bordes con valores límite | ✅ | 150 caracteres = máximo de la descripción; 62 de nombre de archivo; 320 px (mínimo del diseño) y 1366 px. Sin resultados sin definir. No reescribí pruebas viejas |
+| 7 | Rojo por la razón correcta | ✅ | Tabla de Cobertura: 498 > 320, 1539 > 1366, 201 en vez de 400 y 409 en vez de 201. No son errores de importación; las precondiciones (enlace creado, descripción visible, envío `text/plain` real) pasan antes del fallo |
+| 8 | Ninguna pasa antes del código | ✅ | 3 de 3 en rojo (última corrida) |
+| 9 | Prueba de las pruebas | ✅ | Con archivo temporal (ya vacío): **referencia** U-1 (`*{overflow-wrap:anywhere;min-width:0}` inyectado) verde a 320 y 1366; **referencia** U-2 (ruta que responde 400 `INVALID_BODY` si el tipo no es JSON) verde. **Daños en rojo, cada uno visto fallar:** `overflow-x:hidden` (320: caja a 497,9 px; 1366: tarjeta de 1151,6 px > 640), puntos suspensivos (texto a 480,9 > tarjeta 304 y a 1513,6 > 979), "responde 400 pero guarda" (dueño recibe 409), "responde 403 en vez de 400" (falla el 400 exacto). Primera vuelta: el daño `overflow-x:hidden` pasó en verde a 1366 px → corregí la prueba (ronda 1) y repetí todo en la ronda 2 |
+| 10 | Medidas | ✅ | Tolerancias: 0,5 px (subpíxeles) y 640,5 px; todo se calcula con lo medido en la misma prueba (`clientWidth`, borde de la tarjeta). Letra de la máquina, sin comparar con diseño; sin transiciones. Con la referencia hay margen (el texto parte dentro de la tarjeta) |
+| 11 | Variantes y verbos | ✅ | Los dos anchos del reporte tienen cada uno su corrida; BRK-U-2 es una sola variante (`text/plain`), que es la pedida. No cubro `x-www-form-urlencoded` ni `multipart` (las prueba el coder con unitarias, §5.4) |
+| 12 | Capturas de estados | ✅ (no aplica) | La ronda no cambia la apariencia de ningún estado aprobado salvo el texto largo; lo indicó el Manager |
+| 13 | Revisión estática | ✅ | `npx tsc --noEmit` y `npx eslint tests`: salida vacía, sin errores |
+| 14 | Prueba del coder | ✅ | Sí, siguiendo el plan: partir el texto dentro de la tarjeta de 640 px (R1-3) y 400 `INVALID_BODY` para `Content-Type` distinto de JSON (R1-2), ambos escritos en §4 y §5.4. Mi referencia las pone en verde sin leer código |
+| 15 | Prueba del saboteador | ✅ | **BRK-U-1 (320 y 1366):** solo ocultar el desborde, usar puntos suspensivos, o ensanchar la tarjeta → atrapados por tarjeta <= 640 px, texto dentro de la tarjeta y `scrollWidth`. **BRK-U-2:** rechazar con otro código (403/415) → falla el 400 exacto; responder 400 pero guardar → el dueño recibe 409; validar solo `application/x-www-form-urlencoded` → el `text/plain` sigue dando 201 |
+
+STATUS: DONE
