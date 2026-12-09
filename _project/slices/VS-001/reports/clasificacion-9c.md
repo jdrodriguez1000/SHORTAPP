@@ -60,4 +60,4 @@ Reproducidos por el Manager: REV-1 (`https://ejemplo.com/` + 400 `ñ`: 420 → 2
 
 | Entrega | Commit | Nivel | Archivos que lo deciden | Revisiones | Aprobado por el usuario |
 |---|---|---|---|---|---|
-| Corrección ronda 2 (R2-1 a R2-4) | desde `aee476e` (esperado) | Alto | `normalize-long-url.ts` (reglas de entrada), `next.config.ts` (despliegue y cabeceras) | tester A → coder → CI → reviewer ∥ security (ronda 2, desde `aee476e`). Breakers no se relanzan (regla 4: los encabezados no agregan comportamiento que un usuario use) | Pendiente de confirmar con el diff real |
+| Corrección ronda 2 (R2-1 a R2-4) | `7010ac6`..`61d9f74` | Alto | `normalize-long-url.ts` (reglas de entrada), `next.config.ts` (despliegue y cabeceras) | tester A → coder → CI → reviewer ∥ security (ronda 2, desde `7010ac6`). Breakers no se relanzan (regla 4: los encabezados no agregan comportamiento que un usuario use). CI `48315574018` verde sobre `61d9f74`: 271/271 unitarias, 89 E2E passed / 132 skipped | 2026-12-09 (con la ronda 2) |
