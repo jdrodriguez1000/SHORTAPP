@@ -1,6 +1,6 @@
 # Lecciones aprendidas
 **Última actualización:** 2026-12-09
-**Último ID usado:** L-057
+**Último ID usado:** L-058
 
 > **Reglas del archivo:**
 > - Dos capas: índice por categoría (una línea `L-XXX — lección` por vigente, máx. ~40 líneas) + registro completo (solo se agrega).
@@ -50,6 +50,7 @@
 - L-050 — Para reproducir con Playwright un envío desde otro sitio: `httpCredentials` con `origin` (clave recordada solo para la app) y `page.route` a un dominio inventado que sirve un formulario que se envía solo; "la página aún no cargó" se simula bloqueando `**/_next/static/**/*.js` con `goto(…, { waitUntil: "commit" })`.
 - L-054 — Una prueba de "sin desplazamiento horizontal" mide también que el texto quede dentro de su tarjeta (`overflow: hidden` engaña a `scrollWidth`); en `grid`/`flex`, `overflow-wrap: anywhere` reduce el ancho mínimo y `break-word` no. → VEGU
 - L-055 — Un `Request` de prueba con cuerpo de texto agrega `text/plain` solo: para probar "sin Content-Type" el cuerpo va como `Uint8Array` y se afirma `null`; y una prueba escrita para código ya correcto se valida saboteando la línea. → VEGU
+- L-058 — El dominio de producción lo asigna Vercel (`shortapp-bice.vercel.app`); `shortapp.vercel.app` de las maquetas es de otra persona: se comprueba producción con los alias de `vercel inspect` del despliegue, nunca con un nombre supuesto. → VEGU
 
 ### Datos y supuestos
 - L-035 — Los datos de borde con largo fijo (151, 2049) se arman con el largo calculado y una guarda que lanza un error si no cuadra: contado a mano salió 153 y la prueba pasaba igual. → VEGU
@@ -604,3 +605,12 @@
 - **Cómo aplicarla:** antes de escribir un ejemplo en el contrato, correr una sola línea que imprima las dos formas y su comparación.
 - **Estado:** Vigente
 - **Relacionada con:** REV-12, D-026 → VEGU
+
+### L-058 — 2026-12-09 — Comprobar producción en su dominio real
+- **Categoría:** Herramienta · **Etapa:** Operación
+- **Qué pasó:** al fusionar VS-001, el Manager comprobó producción en `https://shortapp.vercel.app` (el ejemplo de las maquetas) y vio "URL Shortener App" y 504: es el sitio de otra persona. `vercel inspect` del despliegue de producción mostró el dominio real, `https://shortapp-bice.vercel.app`, donde todo respondía bien.
+- **Lección:** el nombre bonito de Vercel no es nuestro por defecto; el dominio de producción sale de los alias del despliegue y queda anotado en `AGENTS.md`.
+- **Por qué importa:** una comprobación contra un sitio ajeno da falsas alarmas o, peor, falsos verdes; y una prueba E2E publicada podría enviar datos a un tercero.
+- **Cómo aplicarla:** antes de comprobar producción, `vercel ls <proyecto> --prod` y `vercel inspect <despliegue>` (sección Aliases); usar la dirección anotada en `AGENTS.md`.
+- **Estado:** Vigente
+- **Relacionada con:** D-013, L-045

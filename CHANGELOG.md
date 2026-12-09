@@ -3,6 +3,11 @@
 Versionado `X.YYY.ZZZ`: **X** mayor (cambio que rompe lo anterior: plataforma o metodología) · **YYY** menor (funcionalidad nueva compatible) · **ZZZ** parche (correcciones y ajustes). Al subir un número, los de la derecha vuelven a cero. `0.YYY.ZZZ` = en construcción; `1.000.000` = primera versión de uso real: VS-001 a VS-006 terminadas y en producción.
 Solo versionan los cambios al producto (catálogo, reglas o app); los cambios a la memoria del agente no. Cada versión lleva etiqueta git `vX.YYY.ZZZ`. Lo más reciente va arriba.
 
+## [0.005.000] — 2026-12-09
+### Agregado
+- **VS-001 "Acortar y abrir un enlace" en producción** (https://shortapp-bice.vercel.app): panel `/admin` protegido con usuario y clave temporales; acortar una dirección larga con su descripción y copiar la dirección corta; la dirección corta abre la larga para cualquiera (redirección temporal); aviso de dirección repetida; páginas "Enlace no encontrado", "No se pudo abrir el enlace" y "Acceso restringido".
+- Base de datos PostgreSQL (Neon) con la tabla `links`; CI en GitHub Actions; encabezados de seguridad contra marcos en todas las respuestas.
+
 ## [0.004.000] — 2026-12-06
 ### Agregado
 - Plan de trabajo de VS-001 aprobado (`_project/slices/VS-001/plan.md`): 10 pasos en 8 lotes, contratos del servidor y textos exactos.

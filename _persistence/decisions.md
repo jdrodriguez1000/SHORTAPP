@@ -1,6 +1,6 @@
 # Decisiones del proyecto
 **Última actualización:** 2026-12-09
-**Último ID usado:** D-027
+**Último ID usado:** D-028
 
 > **Reglas del archivo:**
 > - Dos capas: (1) *Índice de decisiones vigentes*, una línea `D-XXX — decisión`, máx. ~30 líneas, se lee al inicio; (2) *Registro completo*, se consulta por demanda, siempre antes que el resto de la memoria fría.
@@ -35,6 +35,7 @@
 - D-025 — `POST /api/links` solo acepta `Content-Type: application/json` (otro tipo → 400 `INVALID_BODY`), contra envíos desde otros sitios (BRK-U-2); una dirección escrita de forma rara (`///`, `\`, `%2E`) se compara como la lee el navegador y da 409 (BRK-C-2).
 - D-026 — Ronda 2 de VS-001: la dirección normalizada devuelve las tildes con `decodeURI` (REV-1); 4 encabezados de seguridad contra marcos en todas las respuestas (`next.config.ts`, SEC-1); pruebas que faltaban (REV-2, mutantes) y la marca desde `texts.ts` (REV-3); SEC-2 a SEC-7 y REV-4 a REV-10 como deuda DT-006 a DT-015.
 - D-027 — El debugger del fallo de tiempos de PGlite en `npm test` local se lanza **después de cerrar VS-001**; mientras tanto, el cierre local de un lote corre `npx vitest run --maxWorkers=2` (la CI sigue siendo la regresión completa).
+- D-028 — VS-001 cierra sin ronda 3: REV-11 (`ñ` en el usuario de la dirección → 500) y REV-12 (`%252F` = `%2F` → 409 falso) son bordes que esperan para VS-005.
 
 ## Registro completo (memoria fría — consultar por demanda)
 
@@ -226,3 +227,10 @@
 - **Alternativas descartadas:** lanzarlo en paralelo con la revisión de cierre.
 - **Estado:** Vigente
 - **Relacionada con:** D-010, DT-012, T-007
+
+### D-028 — 2026-12-09 — REV-11 y REV-12 a VS-005, sin ronda 3
+- **Decisión:** los hallazgos REV-11 y REV-12 del reviewer (ronda 2 de la revisión de cierre de VS-001) quedan como bordes que esperan en VS-005, junto con BRK-C-1 y BRK-C-4; VS-001 cierra sin ronda 3. Se corrige el ejemplo falso del plan §5.1.2.
+- **Razón:** casos casi imposibles en el uso real (impacto alto o medio, probabilidad baja, sin urgencia); la ronda 3 era la última permitida y costaba una sesión más.
+- **Alternativas descartadas:** ronda 3 con el arreglo del reviewer (decodificar solo las secuencias no ASCII, también en el usuario).
+- **Estado:** Vigente
+- **Relacionada con:** D-026, L-057, VS-005

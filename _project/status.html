@@ -73,15 +73,15 @@
   <header>
     <h1>ShortApp — Avance del proyecto</h1>
     <p class="muted">Acortador de enlaces personal en internet: un panel privado para acortar, guardar, buscar, editar e inhabilitar enlaces, y una redirección pública para quien reciba la dirección corta.</p>
-    <p class="muted">Actualizado el 09/12/2026 · Versión del producto 0.004.000 · Se actualiza en cada cierre de sesión.</p>
+    <p class="muted">Actualizado el 09/12/2026 · Versión del producto 0.005.000 · Se actualiza en cada cierre de sesión.</p>
   </header>
 
   <section aria-labelledby="ahora">
     <h2 id="ahora">Dónde estamos</h2>
     <div class="card now">
-      <p><strong>Slice 1 de 6 · VS-001 "Acortar y abrir un enlace"</strong> — construcción terminada (8 de 8 lotes); revisión de cierre en curso.</p>
-      <p><strong>Ahora:</strong> la revisión de cierre va en su segunda ronda y está casi lista. Se corrigieron los 3 detalles de los agentes que intentan romper la app y lo que encontraron las revisiones de calidad y de seguridad: direcciones con muchas tildes que no se podían guardar, y cuatro "etiquetas" de seguridad para que ninguna otra página pueda mostrar el panel dentro de la suya. Todas las pruebas están en verde (271 internas y 89 en el navegador) y las revisiones ya no encuentran nada que impida publicar.</p>
-      <p><strong>Sigue:</strong> decidir si dos casos rarísimos de direcciones escritas de forma extraña esperan a VS-005 (recomendado); luego la verificación final, su prueba en la previsualización y la publicación en producción. Al terminar VS-001, investigar por qué las pruebas internas a veces tardan de más en el portátil.</p>
+      <p><strong>VS-001 "Acortar y abrir un enlace" terminada y publicada</strong> (slice 1 de 6, versión 0.005.000). ShortApp ya funciona en internet: <a href="https://shortapp-bice.vercel.app">shortapp-bice.vercel.app</a>.</p>
+      <p><strong>Ahora:</strong> usted aprobó la versión en la previsualización, se fusionó a <code>main</code> y Vercel la publicó en producción. Todas las pruebas en verde (271 internas y 89 en el navegador) y la base de datos quedó lista.</p>
+      <p><strong>Sigue:</strong> mejorar las listas de revisión de tres agentes con lo aprendido, investigar por qué las pruebas internas a veces tardan de más en el portátil, y definir VS-002 (entrar con un código por correo, que retira la clave temporal).</p>
     </div>
   </section>
 
@@ -90,7 +90,7 @@
     <p class="legend"><span><span class="done">✓</span> terminado</span><span><span class="doing">▸</span> en curso</span><span>○ pendiente</span></p>
     <ol class="path">
       <li class="done"><span class="mark" aria-label="Terminado">✓</span><span><span class="title">Fase 0 — Entendimiento</span><span class="detail">Qué es ShortApp, para quién, reglas del dominio, valores de referencia y orden de las slices.</span></span></li>
-      <li class="doing"><span class="mark" aria-label="En curso">▸</span><span><span class="title">VS-001 — Acortar y abrir un enlace (walking skeleton)</span><span class="detail">Desde el panel publicado (protegido por ahora con usuario y clave temporales), acortar una dirección larga con su descripción, copiar la dirección corta y abrirla desde cualquier dispositivo.</span></span></li>
+      <li class="done"><span class="mark" aria-label="Terminado">✓</span><span><span class="title">VS-001 — Acortar y abrir un enlace (walking skeleton)</span><span class="detail">Desde el panel publicado (protegido por ahora con usuario y clave temporales), acortar una dirección larga con su descripción, copiar la dirección corta y abrirla desde cualquier dispositivo.</span></span></li>
       <li class="todo"><span class="mark" aria-label="Pendiente">○</span><span><span class="title">VS-002 — Entrar con código por correo</span><span class="detail">Entrar al panel con un código de un solo uso que llega al correo; se retira la clave temporal.</span></span></li>
       <li class="todo"><span class="mark" aria-label="Pendiente">○</span><span><span class="title">VS-003 — Ver mis enlaces</span><span class="detail">Lista paginada de enlaces activos, del más reciente al más antiguo, con Abrir y Copiar.</span></span></li>
       <li class="todo"><span class="mark" aria-label="Pendiente">○</span><span><span class="title">VS-004 — Buscar enlaces</span><span class="detail">Buscar por descripción y dirección larga, con resultados paginados.</span></span></li>
@@ -101,7 +101,7 @@
 
   <section aria-labelledby="slice">
     <h2 id="slice">VS-001 paso a paso</h2>
-    <p class="muted">Preparación hecha: definición, diseño y plan aprobados; rama y carpeta de la slice creadas. La construcción va en 8 lotes; cada lote cabe en una sesión.</p>
+    <p class="muted">Terminada el 09/12/2026: 8 lotes y 2 rondas de revisión de cierre, publicada en producción.</p>
     <ul class="steps">
       <li class="done"><span class="mark" aria-label="Terminado">✓</span><span><span class="title">Lote 1 · P-1 y P-2 — Página "ShortApp" publicada y revisión automática</span><span class="detail">La app vive en Vercel y cada cambio pasa por la CI de GitHub (lint, tipos y pruebas).</span></span></li>
       <li class="done"><span class="mark" aria-label="Terminado">✓</span><span><span class="title">Lote 2 · P-3 — Panel protegido con usuario y clave</span><span class="detail">Sin usuario y clave, el panel responde "Acceso restringido".</span></span></li>
@@ -113,7 +113,7 @@
       <li class="done"><span class="mark" aria-label="Terminado">✓</span><span><span class="title">Lote 8 · P-10 — Prueba de punta a punta publicada</span><span class="detail">Recorrido completo en la versión publicada: 79 pruebas en verde contra la previsualización, el control con una clave falsa rechazado y 15 de 15 comprobaciones en su celular y portátil.</span></span></li>
       <li class="done"><span class="mark" aria-label="Terminado">✓</span><span><span class="title">Revisión de cierre · ronda 1 — Intentar romperla</span><span class="detail">Dos agentes atacaron la app como usuario y leyendo el código: 9 detalles, 3 corregidos con pruebas primero y 6 anotados para VS-003 y VS-005.</span></span></li>
       <li class="done"><span class="mark" aria-label="Terminado">✓</span><span><span class="title">Revisión de cierre · rondas 1 y 2 — Calidad y seguridad</span><span class="detail">Sin fallas graves de seguridad. Se corrigieron direcciones con tildes, se agregaron encabezados contra marcos ajenos y pruebas que faltaban; 10 mejoras menores quedan anotadas como deuda técnica.</span></span></li>
-      <li class="doing"><span class="mark" aria-label="En curso">▸</span><span><span class="title">Verificación final, aceptación y producción</span><span class="detail">Decidir dos casos rarísimos, la verificación del Manager, su prueba en la previsualización, fusión a <code>main</code> y publicación.</span></span></li>
+      <li class="done"><span class="mark" aria-label="Terminado">✓</span><span><span class="title">Verificación final, aceptación y producción</span><span class="detail">Dos casos rarísimos quedaron para VS-005; la verificación del Manager en verde; usted aprobó en la previsualización; fusionada a <code>main</code> y publicada.</span></span></li>
     </ul>
   </section>
 
@@ -122,7 +122,8 @@
     <div class="pending">
       <h3>Decisiones y pruebas que esperan</h3>
       <ul>
-                <li>Nada por ahora: la clasificación de los hallazgos ya está aprobada. Al final de la revisión le pediré probar la previsualización y aceptar la publicación.</li>
+                <li>Probar en producción: acortar un enlace real en <code>/admin</code> y abrir su dirección corta en una ventana de incógnito.</li>
+                <li>Confirmar en Neon que la rama de la previsualización de VS-001 ya se borró.</li>
       </ul>
     </div>
   </section>

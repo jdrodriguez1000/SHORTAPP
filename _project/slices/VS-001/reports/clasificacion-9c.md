@@ -76,3 +76,41 @@ Reproducidos por el Manager: REV-1 (`https://ejemplo.com/` + 400 `ñ`: 420 → 2
 Arreglo sugerido por el reviewer para REV-11 y REV-12 juntos: decodificar solo las secuencias no ASCII (`%[89A-F]X`) también en el usuario. **Decisión del usuario pendiente** (próxima sesión): bordes a VS-005 (recomendado) o ronda 3 (la última permitida).
 
 **Decisión del usuario (2026-12-09, sesión 2):** REV-11 y REV-12 → **bordes que esperan, VS-005** (sección 7 de `VS-001.md`); sin ronda 3. Corregido el ejemplo falso del plan §5.1.2 (L-057).
+
+## Métricas de la slice
+| Rondas | Nivel por entrega | Breakers (corregidos · bordes · descartados) | Reviewer bloqueantes | Security Crítica/Alta | Designer bloqueantes | Mutación | Debugger |
+|---|---|---|---|---|---|---|---|
+| 2 | Alto · Alto · Alto | 3 · 5 (+1 deuda, BRK-C-3) · 0 | 3 en la ronda 1 (+3 "Sería bloqueante"), 0 en la ronda 2 | 0 (SEC-1 Media, corregida en la ronda 2) | 0 | 97,17 % (103/106, archivos de la ronda 2) | no usado (T-007, DBG pendiente para después de la slice) |
+
+- **Duración:** primer commit de la rama 2026-12-07 07:21 → fusión y etiqueta `v0.005.000` 2026-12-09. **Horas de trabajo** (`hours.py`, hasta la fusión): 12,6 h en 5 bloques (más 0,8 h de la Fase 0).
+- **Tiempo de la suite E2E:** no se anotó por lote; al cierre, 89 pruebas en 42,4 s en la CI (corrida `48324114439`).
+- **Líneas estimadas contra reales** (código de la app: `web/src` sin `*.test.ts` + `styles.css`, suma de los commits `test/feat/refactor` de cada paso):
+
+| Lote | Estimación | Reales | Desvío |
+|---|---|---|---|
+| 1 (P-1, P-2) | ~95 | 77 | −19 % |
+| 2 (P-3) | ~120 | 145 | +21 % |
+| 3 (P-4) | ~140 | 128 | −9 % |
+| 4 (P-5) | ~65 | 70 | +8 % |
+| 5 (P-6) | ~170 | 217 | +28 % (aceptado sobre el límite por el usuario) |
+| 6 (P-7) | ~160 | 293 | +83 % (aceptado sobre el límite por el usuario) |
+| 7 (P-8, P-9) | ~110 | 104 | −5 % |
+| 8 (P-10) | ~0 | 0 | — |
+| Ronda 1 | ~20 | 11 | −45 % |
+| Ronda 2 | ~20 | 16 | −20 % |
+
+- **Autorrevisión (❌ en la ronda 1 de cada agente):** architect 0 · designer 0 · planner 1 (punto 9, piezas del stack que dependían del usuario) · tester 3 (punto 9 "prueba de las pruebas", lo cierra el Manager, en 3 lotes) · coder 3 (punto 13 tamaño en los lotes 5 y 6; cierre local en verde en la ronda 1 por el fallo de entorno de PGlite) · reviewer 0 · security 0 · breakers 0. Puntos no confirmados por el Manager en las etapas 1a, 2a, 4a y 7a: **no se registró la cuenta** en esta slice (se anota desde VS-002).
+- **Comparación:** primera slice, sin historia previa.
+
+## Retrospectiva de agentes
+1. **¿Qué se escapó y quién debió atraparlo?**
+   - BRK-C-2 (formas raras de la misma dirección) · breakers · architect · el punto de bordes no pedía "formas equivalentes de escribir la misma entrada". REV-12 es de la misma familia.
+   - BRK-U-1 (palabra larga sin espacios ensancha la página) · breakers · designer · ningún punto pide el estado "texto del usuario largo sin espacios".
+   - BRK-U-2 (envío desde otro sitio con `text/plain`) y SEC-1 (marcos ajenos) · breakers y security · planner · el contrato de las rutas no fijaba el tipo de contenido aceptado ni los encabezados de seguridad.
+   - REV-1 (regresión de R1-1: tildes → 500) · reviewer · Manager (escribió el contrato §5.1.2 de la ronda 1 sin medir el largo después de `new URL`) y coder (sin prueba de largo con no ASCII).
+   - Ejemplo falso del plan §5.1.2 (`/%2541` = `/%41`) · reviewer · Manager (L-057).
+   - Dominio de producción confundido con `shortapp.vercel.app` (de otra persona) al comprobar producción · Manager · el dominio real (`shortapp-bice.vercel.app`) no estaba anotado en ningún lado (L-058).
+2. **¿Qué punto no sirvió?** Sin historia suficiente (primera slice con autorrevisión).
+3. **¿El cambio anterior funcionó?** No hay cambios de retrospectivas anteriores.
+
+**Cambios propuestos a las definiciones** (pendientes de ficha `change-triage` y aprobación del usuario, T-008): (a) architect: ampliar el punto de bordes con "formas equivalentes de escribir la misma entrada"; (b) designer: ampliar el punto de estados con "texto del usuario largo sin espacios"; (c) planner: ampliar el punto de contratos con "tipo de contenido aceptado y encabezados de seguridad de cada ruta".
