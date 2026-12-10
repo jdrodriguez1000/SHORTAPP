@@ -128,3 +128,115 @@ Ninguno.
 | 5 | Rojos por tiempo confirmados | ✅ | No hubo rojos después del cambio |
 
 STATUS: DONE
+
+# Lote 3
+**Trabajo A (paso P-3, pedir un código)** · **Fecha:** 2026-12-10
+
+## Resumen
+78 casos contra `requestAccessCodeHandler`, en `web/tests/acceptance/integration/request-code.test.ts`, con los casos en `request-code-cases.ts` (L-029). Hoy el archivo falla porque `@/server/auth/request-access-code-handler` no existe. Con una función vacía fallan los 78; con una referencia escrita desde el plan pasan los 78. Sin pantalla, sin E2E ni capturas. Sin commits.
+
+## Cobertura
+| Caso | Pruebas (N) | Tipo | Restricción | Resultado: rojo con la función vacía |
+|---|---|---|---|---|
+| TC-059 | Mensaje exacto, código pendiente y vencimiento exacto; código con 0 inicial; el segundo pedido anula el primero; sin `now` (4) | Integración | C-011, C-016, A-005, A-006 | 204 en vez de 200; ningún correo |
+| TC-060 | Otro correo; respuesta idéntica byte a byte con el mismo texto (2) | Integración | C-011 | 204 en vez de 200 |
+| TC-062 | Mayúsculas; autorizado configurado con mayúsculas y espacios (3) | Integración | C-011 | 204 en vez de 200 |
+| TC-063 | Espacios y tabulador en los extremos (2) | Integración | C-011 | 204 en vez de 200 |
+| TC-064 | Las 3 variantes de Gmail y 3 correos "casi iguales" (6) | Integración | C-011 | 204 en vez de 200 |
+| TC-065 | 20 formatos inválidos, 6 `email` que no son texto, 4 JSON que no son objeto, 2 con todos los caracteres permitidos (32) | Integración | C-011 | 204 en vez de 400 (200 en los 2 válidos) |
+| TC-066 | 253, 254, 255 y 254 con espacios (4) | Integración | A-011 | 204 en vez de 200 o 400 |
+| TC-073 | Búsqueda del código en todas las filas de las tablas de la app (1) | Integración | C-019 | Ningún correo |
+| TC-074 | 8 tipos de contenido rechazados, 3 cuerpos que no son JSON, 3 variantes válidas (14) | Integración | C-011 | 204 en vez de 400 o 200 |
+| TC-104 | Falla con código anterior, sin código anterior, y con otro correo (3) | Integración | C-011, C-016 | Sin código A; 204 en vez de 503 o 200 |
+| CODE-CONFIG (§5.4, sin TC) | Falta el correo o el secreto; secreto de 31 y de 32 (6) | Integración | C-011 | 204 en vez de 500 o 200 |
+| CODE-ERROR (§5.4, sin TC) | La base falla: 500 sin lanzar (1) | Integración | — | 204 en vez de 500 |
+
+**Rechazos:** exigen código HTTP, cuerpo exacto y `no-store`. Antes se siembra un código pendiente y se comprueba que la tabla queda igual, sin correos ni sesiones.
+
+**Lecciones aplicadas:** L-035 (`emailOfLength` con guarda), L-055 (sin `Content-Type` el cuerpo va como bytes y se afirma `null`), L-029 (casos como lista).
+
+**Lo que queda para otros pasos** (no creé ningún archivo `-later`):
+- TC-065, "no cuentan para el límite": P-5, en `request-code-limits.test.ts`, como dice el plan.
+- TC-104, texto en pantalla: P-4 (TC-105).
+- TC-075 (encabezados de D-026): P-4 y P-5.
+
+**Preparado para P-5:** no uso `access_code_requests`. Cada escenario cae en un día distinto del reloj y los pedidos de un mismo escenario van separados 2 minutos, así que los límites no deberían ponerlas en rojo.
+
+## Resultados de la ejecución
+- Pruebas del coder: no aplica en este trabajo.
+- Pruebas del tester: `request-code.test.ts` no carga (falta el módulo); con la función vacía, 0 en verde / 78 en rojo.
+- `npx eslint tests`: sin salida. `npx tsc --noEmit`: **un solo error, el esperado** (`TS2307`, falta `request-access-code-handler`). El commit en rojo quedará así hasta que el coder cree el módulo.
+- No corrí el resto de la suite. Regresión: la CI (la verifica el Manager).
+- Evidencia: ninguna guardada (el trabajo A no la pide).
+
+## Fallos
+Ninguno que clasificar.
+
+## Preguntas para el usuario o el Manager
+Ninguna frena al coder.
+1. **JSON válido que no es un objeto** (`null`, `[]`, `5`, `"texto"`): §5.4 no dice si es `INVALID_EMAIL` o `INVALID_BODY`. La prueba acepta cualquiera de los dos, con 400 y sin guardar nada. **Recomendación:** `INVALID_EMAIL` (§5.2, punto 1) y anotarlo en §5.4; entonces ajusto la aserción.
+2. **Pedir con otro correo cuando hay un código del dueño pendiente:** ¿sigue pendiente? `VS-002.md` §7 lo deja sin definir, así que **no lo probé**: una implementación que lo anulara pasaría. **Recomendación:** que siga pendiente (si no, cualquiera anula el código del dueño sin conocer su correo); con el sí, agrego el caso.
+3. **`AUTHORIZED_EMAIL` vacía** (`AUTHORIZED_EMAIL=`, como queda en `.env.example`): ¿cuenta como "falta" (500)? No lo probé. **Recomendación:** sí.
+
+## Fallo sin explicar
+Ninguno.
+
+## Lecciones propuestas
+- En una prueba temporal que debe imprimir un informe, lanzarlo como mensaje de un `Error` — el `console.log` de una prueba que pasaba no apareció y costó repetir una corrida de 7 minutos.
+
+## Autorrevisión
+**Trabajo A — Rondas:** 2 · **Ronda 1:** 2 ❌ → punto 7 (la salida del rojo llegó cortada: agrupé las razones de las 78) y punto 9 (la aserción "el código en texto no está" de TC-073 no se había visto fallar: agregué el daño que la ejercita) · **Ronda 2:** 0 ❌
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | TC con su prueba | ✅ | Los 10 TC del paquete están en los nombres (conteo en Cobertura). C-011, C-016 y C-019 tienen prueba; C-020 es de P-5 y C-013 (TC-076) de P-4 |
+| 2 | Solo pruebas del lote | ✅ | `git status`: solo `request-code.test.ts` y `request-code-cases.ts` |
+| 3 | Aserciones apoyadas en el contrato | ✅ | Respuestas: §5.4. Formato: §5.2. Filas: §5.1 y §5.5. Mensaje: §6.3. Huella: §5.6. Sin definir: preguntas 1 a 3 |
+| 4 | Textos y caracteres especiales | ✅ | §6.3 copiado; `ó ñ é á`, tabulador, saltos y espacio duro con `String.fromCharCode`. Búsqueda de invisibles y de escapes `\u`: 0 |
+| 5 | Rechazos exactos y sin guardar | ✅ | `withSeededCode` en formato, cuerpo y configuración; TC-104 comprueba las filas completas. Excepciones: pregunta 1, y CODE-ERROR (la base está cerrada) |
+| 6 | Bordes con valores límite | ✅ | 253/254/255, secreto 31/32, 10 minutos exactos, código con 0 inicial, solo espacio y tabulador se recortan. No reescribí pruebas viejas |
+| 7 | Rojo por la razón correcta | ✅ | 78 de 78 agrupadas: 25 "204 y no 200", 38 "204 y no 400", 4 JSON sin objeto, 6 "204 y no 500", 1 "204 y no 503", y 4 por correo o código que falta |
+| 8 | Ninguna pasa antes del código | ✅ | Ningún "PASÓ" con la función vacía; hoy el archivo entero falla al importar |
+| 9 | Prueba de las pruebas | ✅ | No lo exige el plan (no hay pantalla ni E2E); lo hice igual. Referencia: 78/78. 37 daños, todos en rojo: recorte (nada, de más); mayúsculas; reglas de Gmail; coincidencia parcial; enviar a lo escrito; devolver en minúsculas; `String(input)`; límite 253, 255 y antes de recortar; sin exigir punto; letras con tilde; caracteres de menos; no anular al fallar; borrar al fallar; 200 al fallar; no esperar el envío; SHA sin secreto; código en texto (en su columna y en otra tabla); no anular el anterior; cualquier tipo, `includes` y comparación estricta; sin revisar configuración; secreto 31 y 33; guardar antes de validar; enviar o crear código para otros; respuesta distinta; código en la respuesta; sin `no-store`; 11 minutos; ignorar `now`; lanzar. Referencia retirada (búsqueda de `TEMPORAL`, `INFORME`, `DAMAGES`: 0) |
+| 10 | Medidas | ✅ | No aplica: no hay pantalla |
+| 11 | Variantes y verbos | ✅ | Cada correo, formato, tipo de contenido y variante de configuración tiene su corrida; "no enviar" y "no guardar" se comprueban por separado |
+| 12 | Capturas | ✅ | No aplica: el lote no toca pantallas |
+| 13 | Tipos y lint | ✅ | `eslint tests` limpio; `tsc` solo con el `TS2307` del módulo que falta |
+| 14 | Prueba del coder | ✅ | Todo sale de §5 y §6. Supone, por §5.1 y §5.4, que la anulación por falla usa el `now` recibido. Ningún caso afirma algo que un paso posterior cambie |
+| 15 | Prueba del saboteador | ✅ | TC-059: guardar sin anular el anterior → filas exactas. TC-060: agregar `sent:false` para extraños → cuerpo byte a byte. TC-062: comparar con mayúsculas → 0 correos. TC-063: no recortar tabuladores → 400. TC-064: quitar puntos de Gmail → aparece un código. TC-065: `String(input)` → la lista con el autorizado da 200. TC-066: medir antes de recortar → 254 con espacios. TC-073: dejar el código en otra tabla → búsqueda. TC-074: `includes("application/json")` → `application/jsonx`. TC-104: no esperar el envío o no anular → 503 y filas |
+
+STATUS: DONE
+
+# Lote 3 - ajuste
+**Trabajo A (paso P-3)** · **Fecha:** 2026-12-10 · Plan §5.4 en el commit `d749641`
+
+## Resumen
+Apliqué las 3 respuestas del usuario: de 78 casos pasan a **83**. Con una referencia actualizada al plan pasan los 83, y cada caso nuevo o cambiado se pone en rojo con un daño que lo viola. Solo cambió `request-code-cases.ts`. Sin commits. Las 3 preguntas del lote 3 quedan cerradas.
+
+## Cambios
+| Pregunta | Antes | Después | Casos |
+|---|---|---|---|
+| 1. JSON que no es objeto (`null`, `[]`, `5`, `"texto"`) | Aceptaba `INVALID_EMAIL` o `INVALID_BODY`, con 400 y `no-store` | Exactamente 400 `{"error":"INVALID_EMAIL"}`, JSON y `no-store`; la tabla no cambia (aserción más estricta) | TC-065: los mismos 4 |
+| 2. Otro correo con un código del dueño pendiente | Sin prueba | 200 neutro, 0 correos, filas iguales (`voided_at` nulo) | TC-060: +1 (ahora 3) |
+| 3. `AUTHORIZED_EMAIL` vacía o en blanco | Sin prueba | `""`, solo espacios, solo tabulador, y espacios con tabulador: 500 `INTERNAL_ERROR`, nada guardado ni enviado | CODE-CONFIG: +4 (ahora 10) |
+
+## Resultados de la ejecución
+- `request-code.test.ts` no carga: falta `@/server/auth/request-access-code-handler`.
+- Con función vacía, los 9 casos nuevos o cambiados fallan: 4 "204 y no 400", 4 "204 y no 500", y el de TC-060 en su preparación ("no hay código del autorizado pendiente").
+- `npx eslint tests`: sin salida. `npx tsc --noEmit`: solo el `TS2307` esperado.
+
+## Autorrevisión (puntos que cambian; los demás siguen igual)
+**Rondas:** 1 · 0 ❌
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 3 | Aserciones apoyadas en el contrato | ✅ | Filas de §5.4: configuración, formato inválido y "Aceptado, otro correo". Ya no queda nada sin definir en este lote |
+| 5 | Rechazos exactos y sin guardar | ✅ | Los 4 JSON sin objeto y las 4 variantes vacías usan `withSeededCode`. Queda una sola excepción: CODE-ERROR (base cerrada) |
+| 6 | Bordes | ✅ | Vacía, espacios, tabulador y mezcla. La prueba de los 4 JSON solo se endureció |
+| 7 | Rojo por la razón correcta | ✅ | Razón leída en los 9 (arriba). La aserción propia de TC-060 ("las filas quedan iguales") se vio fallar con los daños |
+| 8 | Ninguna pasa antes del código | ✅ | 9 de 9 en rojo con la función vacía; el archivo entero falla al importar |
+| 9 | Prueba de las pruebas | ✅ | Referencia: 83/83. 8 daños nuevos, todos en rojo: anular el pendiente al pedir con otro correo (1); borrarlo (1); `INVALID_BODY` para JSON sin objeto (4); romper con `null` (1); tomar un cuerpo de texto como el correo (1); revisar solo si falta (4); no recortar (3); recortar solo espacios (2). Los 37 daños anteriores no los repetí: esos casos no cambiaron. Referencia retirada (búsqueda de `TEMPORAL`, `INFORME`, `DAMAGES`: 0) |
+| 14 | Prueba del coder | ✅ | Todo sale de §5.4 ya actualizado |
+| 15 | Prueba del saboteador | ✅ | TC-060: "anular todos los códigos antes de mirar quién pide" → filas. CODE-CONFIG: `if (!authorizedEmail)` → los 3 casos en blanco |
+
+STATUS: DONE
