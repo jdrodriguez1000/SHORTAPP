@@ -240,3 +240,34 @@ Apliqué las 3 respuestas del usuario: de 78 casos pasan a **83**. Con una refer
 | 15 | Prueba del saboteador | ✅ | TC-060: "anular todos los códigos antes de mirar quién pide" → filas. CODE-CONFIG: `if (!authorizedEmail)` → los 3 casos en blanco |
 
 STATUS: DONE
+
+# Lote 3 - tiempo
+**Trabajo A (paso P-3), ajuste sin cambio de casos** · **Fecha:** 2026-12-10 · HEAD `681284e`
+
+## Resumen
+Las 3 bases PGlite ya no se crean en un solo `beforeAll`: ahora son 3 hooks, una base por hook, cada uno con el `hookTimeout` de 60 s de la configuración. Casos y aserciones iguales (83). No toqué `vitest.config.mts` ni puse límites por caso. Sin commits.
+
+## Cambios
+- `request-code-cases.ts`: `prepareDbs` se partió en `prepareSharedDb` y `prepareSpareDb`; se actualizaron los dos mensajes de error que lo nombraban.
+- `request-code.test.ts`: `beforeAll(prepareSharedDb)` y dos veces `beforeAll(prepareSpareDb)`.
+
+## Resultados de la ejecución
+- `npx vitest run tests/acceptance/integration/request-code.test.ts`: **83 de 83** en verde, 23,10 s (una corrida, solo este archivo).
+- `npx eslint tests` y `npx tsc --noEmit`: sin salida.
+- **No verificado:** que desaparezca el fallo con `npm test` completo. No lo corrí; las corridas de comprobación son del Manager.
+
+## Fallo sin explicar
+"Hook timed out in 60000ms" en el `beforeAll` de este archivo: lo reportó el Manager (2 de 3 corridas de `npm test`); yo no lo reproduje. La causa (3 bases seguidas bajo carga) sigue siendo una sospecha. Si se repite con un hook por base, la causa es otra o cada base tarda más de 60 s, y recomiendo no subir el límite sin medir antes.
+
+## Autorrevisión (puntos que cambian; los demás siguen igual)
+**Rondas:** 1 · 0 ❌
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | TC con su prueba | ✅ | 83 casos, los mismos; ningún nombre cambió |
+| 2 | Solo pruebas del lote | ✅ | `git status`: de mis pruebas, solo los 2 archivos de arriba |
+| 3 | Aserciones apoyadas en el contrato | ✅ | No cambié ninguna |
+| 7 a 9 | Rojo y prueba de las pruebas | No aplica | El código ya existe y solo cambió la preparación de las bases |
+| 13 | Revisión estática | ✅ | `eslint tests` y `tsc --noEmit` sin salida |
+
+STATUS: DONE

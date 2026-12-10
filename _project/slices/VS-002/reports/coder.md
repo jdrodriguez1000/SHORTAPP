@@ -151,3 +151,111 @@ Ninguno.
 | 15 | Prueba del usuario | ✅ | "Explicación para el usuario" |
 
 STATUS: DONE
+
+# Lote 3 — VS-002
+**Fecha:** 2026-12-10 · **Rama:** feature/VS-002-entrar-con-codigo
+
+## Pasos construidos
+| Paso | Commits (test → feat → refactor) | Casos de prueba cubiertos | Razón del rojo |
+|---|---|---|---|
+| P-3 | `6343e53` test(P-3) → `681284e` feat(P-3) → sin refactor | TC-059, TC-060, TC-062 a TC-066 (de TC-065, los formatos), TC-073, TC-074, TC-104 | Ver abajo |
+
+**Razón del rojo** (antes de escribir las funciones):
+1. **Sin módulos:** los 4 archivos fallaban por `Cannot find module`.
+2. **Con esqueletos vacíos:** los **83** casos del tester fallaban; mis 5 del manejador, con `expected 501 to be 500`; el del correo, por asunto y cuerpo; en `email.test.ts`, 25 de 37 (p. ej. `expected { ok: true, email: 'null' } to strictly equal { ok: false }` y `expected false to be true`).
+3. Las 12 que pasaban con ese esqueleto se comprobaron con el esqueleto invertido (sin commit): las 12 fallaron.
+
+## Explicación para el usuario
+### P-3 — Pedir un código
+Es la lógica que atiende "Enviar código". Todavía no la llama la pantalla y no sale ningún correo real: eso es P-4.
+
+1. `web/src/server/auth/email.ts` revisa que lo escrito tenga forma de correo y lo compara con el autorizado sin distinguir mayúsculas.
+2. `web/src/server/auth/request-access-code-handler.ts` decide qué responder. Solo al correo autorizado le crea y le envía un código. A cualquier otro le responde **exactamente igual**, para que nadie pueda averiguar cuál es el autorizado. Si el envío falla, anula el código y avisa del error.
+3. Si falta la configuración, nadie recibe códigos. A esto se le llama **fallar cerrado**.
+4. `web/src/server/auth/access-code-email.ts` arma el correo, con el código en su propia línea; los textos están en `texts.ts`.
+5. `web/src/server/http/json.ts` junta en un solo sitio cómo se lee y se responde JSON; antes vivía dentro del código de crear enlaces.
+
+El envío es una pieza que se le entrega al manejador desde afuera: por eso las pruebas usan un envío falso, y P-4 pondrá el de verdad.
+
+## Estado de las pruebas
+- Revisión estática: **ok** (`npm run lint`, `npm run typecheck`).
+- E2E afectadas: **14/14** (`npx playwright test tests/acceptance/e2e/shorten-form.spec.ts`). Ojo: estas pruebas no crean enlaces; lo que cubre el cambio en `create-link-handler.ts` son sus pruebas de integración, en verde.
+- Unitarias e integración: **no queda estable en verde** con `npm test`.
+
+| Corrida | Comando | Resultado |
+|---|---|---|
+| 1 | `npm test` | 333 pasan, 83 saltadas: corte por tiempo |
+| 2 | `npm test` | **416/416** |
+| 3 (cierre) | `npm test` | 333 pasan, 83 saltadas: corte por tiempo |
+| 4 (diagnóstico) | `npx vitest run --maxWorkers=4` | **416/416** |
+
+El archivo del tester, solo: **83/83** en 16 s. Ninguna aserción falló en ninguna corrida. La corrida 1 fue antes de un cambio de forma del manejador (complejidad del lint); las demás son sobre el código del commit `feat`.
+
+## Variables de entorno nuevas
+- Ninguna. `AUTHORIZED_EMAIL` y `AUTH_HASH_SECRET` llegan como parámetros; entran en P-4.
+
+## Desviaciones del plan
+- `web/src/server/email/email-sender.ts` se creó ya en P-3, **solo con los dos tipos** (`EmailMessage`, `EmailSender`), porque §5.1 los pone allí y el manejador los necesita. P-4 le agrega las funciones.
+- `request-access-code-handler.test.ts` no está en la lista de "Archivos" de P-3, pero lo piden sus condiciones defensivas (c) y (d).
+
+## Fallo sin explicar
+- **Qué:** `tests/acceptance/integration/request-code.test.ts` → `Error: Hook timed out in 60000ms` en `beforeAll(prepareDbs)` (línea 10). Los 83 casos quedan saltados.
+- **Cuántas veces:** 2 de 3 corridas de `npm test`; 0 de 1 con `--maxWorkers=4`; 0 de 1 con el archivo solo. La evidencia es la tabla de arriba (no guardé archivos).
+- **Causa que sospecho (no probada):** `prepareDbs` crea **3** bases PGlite seguidas dentro de un solo `beforeAll`; con la suite en paralelo cada una tarda mucho (L-059) y entre las tres pasan de 60 s. Mi `request-access-code-handler.test.ts` suma 2 bases a esa carga, así que pudo contribuir.
+
+**Opciones para el Manager** (no toqué ni la configuración ni el archivo del tester):
+| Opción | Quién | Costo |
+|---|---|---|
+| A (recomendada): repartir las 3 bases en `beforeAll` separados, cada uno con su límite de 60 s, o usar menos bases | Tester | Una ronda corta. Ataca la causa sospechada sin tocar la configuración |
+| B: limitar los procesos en paralelo en `vitest.config.mts` | Manager | Cambio de configuración (cadena de entrega). Solo lo probé 1 vez, con 4 |
+| C: subir `hookTimeout` | Manager | Tarda más en notarse un cuelgue de verdad |
+| D: aceptar el verde con la CI | Usuario | El portátil seguiría fallando a ratos |
+
+## Lecciones propuestas
+- Un `beforeAll` que crea varias bases PGlite suma sus arranques contra un solo `hookTimeout`: una base por hook. — Es lo que sugiere este fallo; confirmarlo antes de registrarla.
+
+## Notas para el Manager
+- Este reporte queda sin commit. No subí la rama.
+
+## Autorrevisión
+**Rondas:** 1 · **Ronda 1:** 0 ❌ del código (el exceso de complejidad se corrigió antes del commit `feat`) · **Líneas en la carpeta del código:** 115 agregadas y 16 quitadas, sin pruebas (estimación del plan: ~130; límite 200)
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | TDD visible | ✅ | `git log 41385e9..HEAD`: `6343e53` test(P-3) → `681284e` feat(P-3) |
+| 2 | Rojo leído | ✅ | "Razón del rojo" |
+| 3 | Verde fresco | ✅ con una salvedad | Vitest corre el código fuente actual. En la E2E, la configuración permite reutilizar un servidor ya abierto; no abrí ninguno, pero no comprobé si Playwright reutilizó uno |
+| 4 | Ninguna prueba ablandada | ✅ | El `feat` no cambió ningún archivo de prueba |
+| 5 | Sin `only`, `skip` ni comentadas | ✅ | Búsqueda en `web/src`: 0 resultados |
+| 6 | Alcance | ✅ | `git diff --numstat 41385e9..HEAD`: archivos de P-3 más los dos de "Desviaciones". Sin límites de envío ni `access_code_requests` (P-5) |
+| 7 | Configuración sin tocar | ✅ | El mismo diff: ningún archivo de configuración |
+| 8 | Interfaces exactas | ✅ | `parseEmail`, `isAuthorizedEmail`, `buildAccessCodeEmail`, `requestAccessCodeHandler`, `jsonResponse` y `readJsonBody` como en §5.1; códigos y cuerpos de §5.4 y textos de §6.3, exigidos por las pruebas |
+| 9 | Caracteres especiales | ✅ | Sin escapes `\u` en `web/src`; las expresiones regulares no usan la bandera `i` |
+| 10 | Pantalla (filas 1 a 7) | ✅ | No aplica: el lote no toca pantallas |
+| 11 | Refactor acotado | ✅ | No aplica: sin commit de refactor |
+| 12 | Sin depuración ni código muerto | ✅ | Búsqueda de `console.`, `debugger`, `TODO`, `FIXME`: 0; lint limpio. El manejador todavía no tiene ruta (P-4) |
+| 13 | Tamaño | ✅ | handler 62 + `email.ts` 19 + `json.ts` 15 + `access-code-email.ts` 8 + `email-sender.ts` 5 + `texts.ts` 5 + `create-link-handler.ts` 1 = 115 |
+| 14 | Prueba del saboteador (por razonamiento) | ✅ | Sin `voidAccessCode` falla "TC-104 — falla el envío al autorizado"; sin `isOwner` fallan los TC-060 y TC-064; sin la revisión de configuración falla "answers 500 and saves nothing" |
+| 15 | Prueba del usuario | ✅ | "Explicación para el usuario" |
+
+STATUS: BLOCKED — P-3 está construido y con commit, pero `npm test` no cierra estable en verde: en 2 de 3 corridas el `beforeAll` de `request-code.test.ts` (tester) pasó de 60 s. Necesito que el Manager elija una de las opciones de "Fallo sin explicar" (recomiendo la A, con el tester).
+
+# Lote 3 - tiempo
+**Fecha:** 2026-12-10 · **Rama:** feature/VS-002-entrar-con-codigo · **Decisión del usuario:** opción A
+
+## Qué se hizo
+- Commit `2c47a32` `refactor(P-3)`, con un solo archivo: `web/src/server/auth/request-access-code-handler.test.ts` (4 líneas agregadas). Sus 2 bases de pruebas se crean ahora en 2 `beforeAll` separados, una por hook.
+- Sin límites propios, sin tocar `vitest.config.mts` y sin cambiar ninguna aserción. El código de la app no cambió.
+
+**En sencillo:** cada preparación tiene su propio tope de 60 s. Antes las dos bases compartían uno; ahora cada una tiene el suyo.
+
+## Estado de las pruebas
+- `npx vitest run src/server/auth/request-access-code-handler.test.ts`: **5/5** (26,5 s).
+- `npm run lint` y `npm run typecheck`: **ok**. En ese momento los dos archivos del tester (`request-code.test.ts` y `request-code-cases.ts`) tenían cambios suyos sin commit, así que la revisión también los incluyó en ese estado.
+- `npm test` completo: **no lo corrí**, por indicación del Manager. Sigue **sin comprobar** que el corte por tiempo quedó resuelto: lo verifica el Manager cuando el tester termine.
+
+## Autorrevisión (solo este cambio)
+- Alcance: `git log --stat -1` muestra 1 archivo. Los cambios del tester y este reporte quedan fuera del commit.
+- Prueba no ablandada: el diff solo agrega el cierre de un hook, la apertura del otro y un comentario.
+
+STATUS: DONE
