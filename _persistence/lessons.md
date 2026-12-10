@@ -1,6 +1,6 @@
 # Lecciones aprendidas
-**Última actualización:** 2026-12-09
-**Último ID usado:** L-061
+**Última actualización:** 2026-12-10
+**Último ID usado:** L-063
 
 > **Reglas del archivo:**
 > - Dos capas: índice por categoría (una línea `L-XXX — lección` por vigente, máx. ~40 líneas) + registro completo (solo se agrega).
@@ -52,6 +52,7 @@
 - L-055 — Un `Request` de prueba con cuerpo de texto agrega `text/plain` solo: para probar "sin Content-Type" el cuerpo va como `Uint8Array` y se afirma `null`; y una prueba escrita para código ya correcto se valida saboteando la línea. → VEGU
 - L-058 — El dominio de producción lo asigna Vercel (`shortapp-bice.vercel.app`); `shortapp.vercel.app` de las maquetas es de otra persona: se comprueba producción con los alias de `vercel inspect` del despliegue, nunca con un nombre supuesto. → VEGU
 - L-059 — Vitest + PGlite: el primer arranque de PGlite pasa de ~1–4 s a 10–25 s si corre otra suite a la vez; el `hookTimeout` por defecto (10 s) lo corta: se fija en la configuración (60 s), no en cada prueba (DBG-001).
+- L-063 — Al capturar una maqueta con visor, la ventana del navegador debe ser más alta que el marco más alto: si no, la barra fija del visor tapa la captura y parece un defecto del diseño. → VEGU
 
 ### Datos y supuestos
 - L-035 — Los datos de borde con largo fijo (151, 2049) se arman con el largo calculado y una guarda que lanza un error si no cuadra: contado a mano salió 153 y la prueba pasaba igual. → VEGU
@@ -84,6 +85,7 @@
 - L-052 — Los `COMPLETAR AL DECIDIR` de las guardas de breakers, reviewer y security llegaron vacíos al cierre de la primera slice y el usuario creía que ya estaban decididos: se revisan (y se le dice al usuario que no están decididos) al aprobar el plan de la walking skeleton, no al lanzar la revisión. → VEGU
 - L-057 — Los ejemplos que el Manager escribe en un contrato se ejecutan uno por uno, las dos mitades de cada igualdad: `/%2541` = `/%41` era falso aunque se probó la primera mitad. → VEGU
 - L-061 — Antes de medir el efecto de un cambio, confirmar con `git diff` que el cambio está aplicado: una edición fallida dejó dos corridas "en verde" sin el cambio, que solo probaban que el fallo es intermitente. → VEGU
+- L-062 — Una prueba de punta a punta puede pedir más permiso que la app (leer el correo enviado): separar la clave de la app (mínimo permiso, en el servidor) de la clave de la prueba (solo en la terminal del Manager). → VEGU
 
 ## Registro completo
 
@@ -644,3 +646,23 @@
 - **Cómo aplicarla:** `git diff --stat` justo antes de la corrida de evidencia, y una prueba determinista en rojo cuando el fallo es intermitente.
 - **Estado:** Vigente
 - **Relacionada con:** DBG-001, PI-5 → VEGU
+
+### L-062 — 2026-12-10 — Clave de la app y clave de la prueba, separadas
+- **Categoría:** Proceso y memoria
+- **Etapa:** Construcción
+- **Qué pasó:** la prueba publicada de VS-002 necesita leer el código que llega al correo; la clave de Resend de solo envío no puede leer los correos enviados.
+- **Lección:** una dependencia que el producto necesita para probarse de punta a punta puede pedir un permiso mayor que el que necesita la app; se separan las dos claves.
+- **Por qué importa:** darle a la app la clave de permiso total ampliaría el daño si se filtrara desde el servidor.
+- **Cómo aplicarla:** la app usa la clave de mínimo permiso (en Vercel); la de la prueba vive solo en `web/.env.local` del portátil, nunca en Vercel ni en la CI (D-035).
+- **Estado:** Vigente
+- **Relacionada con:** D-035, C-013, plan de VS-002 §5.7 → VEGU
+
+### L-063 — 2026-12-10 — Capturas de maqueta: ventana más alta que el marco
+- **Categoría:** Herramienta
+- **Etapa:** Construcción
+- **Qué pasó:** en la etapa 2a de VS-002, las capturas de 640 × 900 px salieron con la barra del visor encima del contenido, porque la ventana de Playwright medía 1000 px de alto y la barra es fija.
+- **Lección:** la ventana del navegador que captura el marco de una maqueta debe ser más alta que el marco más alto más la barra del visor.
+- **Por qué importa:** lo que es un defecto de la captura parecía un defecto del diseño.
+- **Cómo aplicarla:** ventana de 1600 × 1600 px para las maquetas con visor; además, medir en la captura que no haya desborde horizontal (`scrollWidth` frente a `clientWidth` del marco).
+- **Estado:** Vigente
+- **Relacionada con:** L-003, D-019 → VEGU

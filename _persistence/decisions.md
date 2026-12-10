@@ -1,6 +1,6 @@
 # Decisiones del proyecto
-**Última actualización:** 2026-12-09
-**Último ID usado:** D-033
+**Última actualización:** 2026-12-10
+**Último ID usado:** D-035
 
 > **Reglas del archivo:**
 > - Dos capas: (1) *Índice de decisiones vigentes*, una línea `D-XXX — decisión`, máx. ~30 líneas, se lee al inicio; (2) *Registro completo*, se consulta por demanda, siempre antes que el resto de la memoria fría.
@@ -34,13 +34,14 @@
 - D-024 — Herramientas de la revisión de cierre: reviewer con jscpd 5.4.3, knip 6.53.0, complejidad de ESLint (máx. 10) por línea de comandos, `tsc` y Vitest, y **mutación con Stryker 10.1.1** (solo informe; instalado fuera del repositorio en `C:\Users\USUARIO\herramientas\stryker`); security con gitleaks 8.30.1 (siempre `--redact`), `npm audit` y `npm ls`. Cierra lo pendiente de D-010.
 - D-025 — `POST /api/links` solo acepta `Content-Type: application/json` (otro tipo → 400 `INVALID_BODY`), contra envíos desde otros sitios (BRK-U-2); una dirección escrita de forma rara (`///`, `\`, `%2E`) se compara como la lee el navegador y da 409 (BRK-C-2).
 - D-026 — Ronda 2 de VS-001: la dirección normalizada devuelve las tildes con `decodeURI` (REV-1); 4 encabezados de seguridad contra marcos en todas las respuestas (`next.config.ts`, SEC-1); pruebas que faltaban (REV-2, mutantes) y la marca desde `texts.ts` (REV-3); SEC-2 a SEC-7 y REV-4 a REV-10 como deuda DT-006 a DT-015.
-- D-027 — El debugger del fallo de tiempos de PGlite en `npm test` local se lanza **después de cerrar VS-001**; mientras tanto, el cierre local de un lote corre `npx vitest run --maxWorkers=2` (la CI sigue siendo la regresión completa).
 - D-028 — VS-001 cierra sin ronda 3: REV-11 (`ñ` en el usuario de la dirección → 500) y REV-12 (`%252F` = `%2F` → 409 falso) son bordes que esperan para VS-005.
 - D-029 — Retrospectiva de VS-001 aplicada (T-008, PR #2): architect pide formas equivalentes de la misma entrada; designer, el estado "texto largo sin espacios"; planner, tipo de contenido y encabezados de seguridad por ruta. Se comprueban en VS-002 y, con evidencia, se llevan a VEGU. → VEGU
 - D-030 — Correo de VS-002 con **Resend**, plan gratuito (100/día desde medianoche UTC, 3.000/mes), remitente `onboarding@resend.dev` sin dominio propio: solo entrega al correo de la cuenta, que es el Gmail autorizado. La librería la instala el Manager (D-015).
 - D-031 — Guardas del debugger: escribe en `web/tests/debug` (no se versiona) y `_project/debug`; corre `npx vitest run`, `npx tsc --noEmit`, `node -v`, `cd web` y git de solo lectura (PR #3).
-- D-032 — `hookTimeout: 60_000` en `web/vitest.config.mts` por la causa de DBG-001 (PR #4); al fusionarlo reemplaza a D-027 y el cierre local de un lote vuelve a `npx vitest run`.
+- D-032 — `hookTimeout: 60_000` en `web/vitest.config.mts` por la causa de DBG-001 (PR #4, fusionado el 2026-12-10); reemplaza a D-027: el cierre local de un lote vuelve a `npx vitest run`.
 - D-033 — Reglas de acceso de VS-002 (definición aprobada): respuesta igual para cualquier correo bien escrito; correo sin espacios ni mayúsculas, variantes de Gmail son otro correo; límites globales de envío (A-012, A-013) y de intentos (A-008); envío fallido no cuenta; cerrar sesión → VS-003; códigos y sesiones como huella (C-019).
+- D-034 — Diseño de VS-002 aprobado: correo con `type="text"` + `inputmode="email"`; mensaje neutro como `Alert` `info` gris, con "revise Spam y Promociones"; límite diario "desde las 19:00, hora de Colombia"; código fuera del asunto; cabecera sin "Panel"; "Ya tengo un código" → DT-017 (VS-003).
+- D-035 — Plan de VS-002 aprobado (9 lotes): huella HMAC-SHA256 con `AUTH_HASH_SECRET` distinto por entorno; cookie `shortapp_session` `HttpOnly` `SameSite=Lax` de 7 días; `/admin` falla cerrado; `RESEND_READ_API_KEY` solo en el portátil (P-10); `ADMIN_*` sale de Production tras fusionar; DT-005/015 en P-8; DT-009 antes del lote 1; dependencia `resend` 6.43.1.
 
 ## Registro completo (memoria fría — consultar por demanda)
 
@@ -230,7 +231,7 @@
 - **Decisión:** el fallo repetido de `npm test` en el portátil (tiempos agotados al crear PGlite con varios archivos a la vez; la CI siempre en verde) se investiga con el debugger después de cerrar VS-001, con DT-012 como pista. Hasta entonces, el cierre local de lote usa `npx vitest run --maxWorkers=2`.
 - **Razón:** decisión del usuario el 2026-12-09; el manual exige proponer el debugger al repetirse un fallo, y el usuario eligió el momento.
 - **Alternativas descartadas:** lanzarlo en paralelo con la revisión de cierre.
-- **Estado:** Vigente
+- **Estado:** Reemplazada por D-032 (2026-12-10)
 - **Relacionada con:** D-010, DT-012, T-007
 
 ### D-028 — 2026-12-09 — REV-11 y REV-12 a VS-005, sin ronda 3
@@ -274,3 +275,17 @@
 - **Alternativas descartadas:** mensaje distinto para el correo no autorizado (permite enumerar); límites por correo (revelan el autorizado); cerrar sesión en VS-002 (paso 11); previsualizaciones desde `dev` (más configuración).
 - **Estado:** Vigente
 - **Relacionada con:** C-011, C-012, C-016, C-019, C-020, A-005 a A-008, A-011 a A-013, D-020, D-030, VS-002
+
+### D-034 — 2026-12-10 — Diseño de VS-002 aprobado
+- **Decisión:** se aprueban F-003 y F-004 §5 y las maquetas (`_project/design/F-003`, `F-004`) con las propuestas del designer: (1) el campo del correo usa `type="text"` con `inputmode="email"` y sin `maxlength` (Chrome convierte dominios con tilde y dejaría pasar `dueno@gmáil.com`, contra CA-22); (2) el mensaje neutro es un `Alert` `info` sin color de estado y dice "Si no lo ve en la bandeja de entrada, revise Spam y Promociones."; (3) el aviso del máximo diario dice "Podrá pedir otro desde las 19:00, hora de Colombia."; (4) el código no va en el asunto del correo; (5) la cabecera de la entrada muestra solo "ShortApp". Componentes nuevos en `design-system.md`: `Alert` `info`, `Button` `link`, `SentToEmail`, icono de sobre; verbos Enviar, Entrar y Cambiar.
+- **Razón:** no afirmar un envío que la app no puede confirmar (D-033), que el correo de prueba de Resend puede caer en Spam y que el día del límite cambia a las 19:00 de Colombia. Fichas en `_project/slices/VS-002/reports/fichas-diseno.md`.
+- **Alternativas descartadas:** `type="email"`; mensaje neutro en verde; "por hoy"; código en el asunto (queda a la vista en notificaciones); enlace "Ya tengo un código" en VS-002 (→ DT-017, VS-003).
+- **Estado:** Vigente
+- **Relacionada con:** D-007, D-029, D-033, F-003, F-004, DT-017
+
+### D-035 — 2026-12-10 — Plan de VS-002 aprobado
+- **Decisión:** se aprueba `_project/slices/VS-002/plan.md` (10 pasos en 9 lotes) con las recomendaciones del Manager a las 10 preguntas del planner: (1) `RESEND_READ_API_KEY` de permiso total solo en `web/.env.local` del portátil, para que la prueba publicada (P-10) lea el código; la clave de la app es de solo envío; (2) `AUTH_HASH_SECRET` distinto en portátil, Preview y Production; (3) DT-005 y DT-015 se atienden en P-8; (4) el Manager agrega la regla de complejidad (DT-009) en un commit aparte antes del lote 1; (5) `ADMIN_USER` y `ADMIN_KEY` salen de Vercel Preview en P-8 y de Production justo después de fusionar; (6) `/admin` falla cerrado si la base falla; (7) cookie `shortapp_session` `HttpOnly`, `SameSite=Lax`, `Path=/`, 7 días, `Secure` en https; (8) con varios límites manda el más largo (día → hora → minuto); (9) `dueno@gmail.`, `dueno@.com` y la forma inválida durante el bloqueo quedan como bordes que esperan; (10) dependencia **`resend` 6.43.1** (npm, 2026-12-10), que instala el Manager antes del lote 4 con `npm audit` antes y después (D-015). Huella = HMAC-SHA256 en hexadecimal; las pruebas nunca envían correos reales salvo la corrida publicada (`EMAIL_OUTBOX_DIR`).
+- **Razón:** C-019 (huella con secreto fuera de la base, que una previsualización copiada no pueda usar), mínimo permiso para la clave de la app y no dejar el panel de producción sin acceso antes de fusionar. Fichas en `_project/slices/VS-002/reports/fichas-plan.md`.
+- **Alternativas descartadas:** SHA-256 sin secreto (un código de 6 dígitos se adivina en segundos); un solo secreto para todos los entornos; `SameSite=Strict` (pediría entrar de nuevo desde un enlace de Gmail); escribir el código a mano en la prueba publicada; quitar `ADMIN_*` de Production antes de fusionar.
+- **Estado:** Vigente
+- **Relacionada con:** C-011, C-013, C-019, C-020, D-003, D-015, D-020, D-030, D-033, DT-005, DT-009, DT-015, VS-002

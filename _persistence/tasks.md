@@ -1,6 +1,6 @@
 # Tareas del proyecto
-**Última actualización:** 2026-12-09
-**Último ID usado:** T-010
+**Última actualización:** 2026-12-10
+**Último ID usado:** T-011
 
 > **Reglas del archivo:**
 > - Cada tarea: `ID (T-XXX)` · `Tarea` · `Prioridad` (Alta / Media / Baja) · `Estado` · `Depende de` · `Nota`. Estados: `Backlog`, `In Progress`, `Completed`, `Suspended`, `Cancelled`.
@@ -13,13 +13,11 @@
 ## Índice (tareas abiertas, por prioridad)
 | ID | Tarea | Prioridad | Estado | Depende de |
 |---|---|---|---|---|
-| T-009 | Fusionar el PR #4 (`hookTimeout` a 60 s, D-032) con el visto bueno del usuario | Alta | Backlog | — |
-| T-010 | VS-002: lanzar al designer (F-003, F-004) | Alta | Backlog | — |
+| T-011 | VS-002: preparar la rama y construir el lote 1 (P-1) | Alta | Backlog | — |
 | T-004 | Propuesta para VEGU: walking skeleton mínima (D-022) | Media | Backlog | — |
 
 ## Detalle
 | ID | Tarea | Prioridad | Estado | Depende de | Nota |
 |---|---|---|---|---|---|
-| T-009 | Fusionar el PR #4 (`hookTimeout` a 60 s, D-032) con el visto bueno del usuario | Alta | Backlog | — | CI del PR #4 corriendo al cierre (commit `631e8ca`). Tras fusionar: borrar `../SHORTAPP-hook` (`git worktree remove --force`), la rama local y remota; marcar D-027 como reemplazada por D-032 |
-| T-010 | VS-002: lanzar al designer (F-003, F-004) | Alta | Backlog | — | Trabajo B en la carpeta principal: pantallas de pedir el código y de escribirlo, estados y textos (propuestos por el architect en §5 de cada feature), "texto largo sin espacios" (D-029), estado "enviando" contra el doble clic. El usuario pidió no lanzarlo el 2026-12-09 |
+| T-011 | VS-002: preparar la rama y construir el lote 1 (P-1) | Alta | Backlog | — | Plan aprobado (D-035). Orden: (1) `git worktree add ../SHORTAPP-VS-002 -b feature/VS-002-entrar-con-codigo main`, `npm ci` en `web/` y copiar `web/.env.local` sin mostrarlo; confirmar repo público y minutos de Actions (plan §2.4); (2) commit aparte de DT-009 (`complexity: ["error", 10]` en `eslint.config.mjs`, lint en verde); (3) tester A del lote 1 (LOGIN-1, capturas del estado 1, DT-013 en `capture-support.ts`) → commit en rojo; (4) coder P-1; (5) cierre del lote: `git rm web/README.md` (DT-013) y push. Antes del lote 4: cuenta de Resend del usuario, H-1 e instalar `resend` 6.43.1 con auditoría |
 | T-004 | Propuesta para VEGU: walking skeleton mínima (D-022) | Media | Backlog | — | VS-001 cerrada 2026-12-09: medir por lote instalación (1, 2, 4) frente a funcionalidad (3, 5–7) y días hasta producción (métricas en `clasificacion-9c.md`); redactar el texto exacto para PI-4 (`engineering.md`), regla 2 del molde de `roadmap.md` y la definición del architect. Junto con L-030, L-031, D-029 (comprobar en la retrospectiva de VS-002) y las demás `→ VEGU` |
