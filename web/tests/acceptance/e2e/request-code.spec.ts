@@ -1,0 +1,138 @@
+// Pedir el código: de la pantalla al correo (VS-002, lote 4, paso P-4; F-003).
+// Contrato y detalle de cada escenario: request-code-checks.ts. Estado limpio y carpeta de correos: access-support.ts.
+// Antes de cada prueba se vacían las tablas de acceso (plan §5.8). Nunca corre contra BASE_URL ni llama a Resend.
+// TC-076 lo corre el Manager (plan §3 P-4).
+import { test } from "@playwright/test";
+import { resetAccessTables } from "./access-support";
+import * as checks from "./request-code-checks";
+
+test.skip(!!process.env.BASE_URL, "Necesita la base y la carpeta de correos de pruebas (plan §5.8).");
+test.beforeEach(async () => {
+  await resetAccessTables();
+});
+
+test.describe("Pedir el código (P-4)", () => {
+  test("TC-058 — con el correo autorizado: mensaje neutro exacto y 1 correo con un código de 6 dígitos, guardado como huella", async ({
+    page,
+  }) => {
+    await checks.scenarioAuthorizedRequest(page, "click");
+  });
+
+  test("TC-058 — recargar después de pedir el código vuelve al paso 1 vacío y no pide otro", async ({ page }) => {
+    await checks.scenarioReloadAfterRequest(page);
+  });
+
+  for (const width of [1366, 320]) {
+    for (const scheme of ["light", "dark"] as const) {
+      test(`TC-058 — el mensaje neutro es un aviso info (${width} px, ${scheme}): colores, franja, icono y ancho`, async ({
+        page,
+      }) => {
+        await checks.scenarioInfoAlertStyle(page, width, scheme);
+      });
+    }
+  }
+
+  test("TC-067 — con dueno@gmail: mensaje exacto de correo inválido, sigue en la pantalla de entrada y no se guarda nada", async ({
+    page,
+  }) => {
+    await checks.scenarioInvalidEmail(page, "click", "dueno@gmail");
+  });
+
+  test("TC-067 — solo espacios: se envía tal cual y recibe el mismo error", async ({ page }) => {
+    await checks.scenarioInvalidEmail(page, "enter", "   ");
+  });
+
+  test("TC-067 — estado 3: borde rojo de 2 px y mensaje con icono bajo Correo", async ({ page }) => {
+    await checks.scenarioInvalidEmailStyle(page);
+  });
+
+  for (const width of [1366, 320]) {
+    test(`TC-067 — estado 4, correo de 255 caracteres a ${width} px: mismo error y el campo no se ensancha`, async ({
+      page,
+    }) => {
+      await checks.scenarioLongEmail(page, width);
+    });
+  }
+
+  test("TC-067 — el error de correo sigue visible mientras se escribe y se borra", async ({ page }) => {
+    await checks.scenarioMessageStaysWhileTyping(page, "fieldError");
+  });
+
+  test("TC-067 — al enviar otra vez desaparece el error de correo", async ({ page }) => {
+    await checks.scenarioResubmitClears(page, "fieldError");
+  });
+
+  for (const how of ["click", "enter"] as const) {
+    test(`TC-058 — estado 2, enviado con ${how}: "Enviando…" y ni otro clic ni otro Enter mandan otra petición`, async ({
+      page,
+    }) => {
+      await checks.scenarioSending(page, how);
+    });
+  }
+
+  test("TC-105 — falla el envío (503): error general exacto, sin mensaje neutro ni pantalla del código, foco en el botón", async ({
+    page,
+  }) => {
+    await checks.scenarioGeneralError(page, checks.SEND_FAILED_MOCK, "click");
+  });
+
+  test("TC-105 — falla el envío tras Enter en Correo: el foco queda en Enviar código", async ({ page }) => {
+    await checks.scenarioGeneralError(page, checks.SEND_FAILED_MOCK, "enter");
+  });
+
+  const others: { name: string; mock: checks.Mock }[] = [
+    { name: "error del servidor (500)", mock: { status: 500, body: { error: "INTERNAL_ERROR" } } },
+    { name: "cuerpo rechazado (400 INVALID_BODY)", mock: { status: 400, body: { error: "INVALID_BODY" } } },
+    { name: "sin conexión", mock: "abort" },
+  ];
+  for (const other of others) {
+    test(`TC-105 — ${other.name}: el mismo error general`, async ({ page }) => {
+      await checks.scenarioGeneralError(page, other.mock, "click");
+    });
+  }
+
+  test("TC-105 — el error general es un aviso de peligro debajo del formulario", async ({ page }) => {
+    await checks.scenarioGeneralErrorStyle(page);
+  });
+
+  test("TC-105 — el error general sigue visible mientras se escribe y se borra", async ({ page }) => {
+    await checks.scenarioMessageStaysWhileTyping(page, "generalError");
+  });
+
+  test("TC-105 — al enviar otra vez desaparece el error general", async ({ page }) => {
+    await checks.scenarioResubmitClears(page, "generalError");
+  });
+});
+
+test.describe("Ruta de pedir el código: encabezados y respuestas (P-4)", () => {
+  test("TC-075 — la pantalla de entrada lleva los 4 encabezados de seguridad", async ({ request }) => {
+    await checks.scenarioLoginPageHeaders(request);
+  });
+
+  test("TC-075 — respuesta aceptada con el correo autorizado: 200, encabezados, 1 correo y 1 código", async ({
+    request,
+  }) => {
+    await checks.scenarioAcceptedAuthorized(request);
+  });
+
+  test("TC-075 — respuesta aceptada con otro correo: 200 neutro, encabezados, sin correo ni código", async ({
+    request,
+  }) => {
+    await checks.scenarioAcceptedOther(request);
+  });
+
+  test("TC-075 — formato inválido: 400 INVALID_EMAIL con encabezados y sin guardar nada", async ({ request }) => {
+    await checks.scenarioRejectedInvalidEmail(request);
+  });
+
+  const bodies: { name: string; kind: checks.BadBody }[] = [
+    { name: "texto plano", kind: "textPlain" },
+    { name: "formulario de otro sitio", kind: "form" },
+    { name: "JSON roto", kind: "brokenJson" },
+  ];
+  for (const body of bodies) {
+    test(`TC-075 — ${body.name}: 400 INVALID_BODY con encabezados y sin guardar nada`, async ({ request }) => {
+      await checks.scenarioRejectedBody(request, body.kind);
+    });
+  }
+});

@@ -4,7 +4,7 @@
 // (textos exactos); F-003 §5.1, §5.2 (estado 1), §5.5 (anchos); maqueta _project/design/F-003/mockup.html;
 // design-system §1 (tramos, reglas de celular por debajo de 640 px), §3 y §4 (medidas, width-message 480 px).
 // MIDDLE_DOT = U+00B7 (punto medio, plan §6), por su código (L-020).
-import { expect, type Locator, type Page, type Request } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 const MIDDLE_DOT = String.fromCharCode(0x00b7);
 
@@ -164,61 +164,6 @@ export async function expectNoValidationWhileTyping(page: Page, typed: string): 
   await expect(emailInput(page), "el foco salió del campo").not.toBeFocused();
   expect(await readMessages(page), "sin validación al salir del campo").toEqual(NO_MESSAGES);
   await expect(emailInput(page), "lo escrito se conserva tal cual").toHaveValue(typed);
-}
-
-/** Todo lo que se ve de la pantalla, para comparar antes y después de una acción que no debe hacer nada. */
-async function readScreen(page: Page) {
-  return page.evaluate(() => {
-    const email = document.querySelector('[data-testid="email-input"]') as HTMLInputElement | null;
-    const button = document.querySelector('[data-testid="request-code-button"]');
-    return {
-      title: document.title,
-      text: document.body.innerText,
-      value: email?.value ?? null,
-      emailDisabled: email?.disabled ?? null,
-      emailReadOnly: email?.readOnly ?? null,
-      button: ["disabled", "aria-disabled", "aria-busy"].map((n) => button?.getAttribute(n) ?? null),
-      historyLength: history.length,
-    };
-  });
-}
-
-/**
- * P-1: el envío todavía no hace nada (plan §3 P-1). Enter en "Correo" o clic en "Enviar código" no sacan ninguna
- * petición (ni a /api/, ni distinta de GET, ni navegación) y la pantalla queda igual. La ventana se cierra con una
- * petición centinela, sin esperas fijas (L-022, L-033).
- * OJO: P-4 cambia este comportamiento; estas comprobaciones se reemplazan en el trabajo A de ese lote.
- */
-export async function expectSubmitDoesNothing(page: Page, how: "enter" | "click", typed: string): Promise<void> {
-  await expect(emailInput(page), "existe el campo Correo").toBeFocused();
-  await emailInput(page).fill(typed);
-  const before = await readScreen(page);
-  const urlBefore = page.url();
-  const seen: Request[] = [];
-  const onRequest = (req: Request) => seen.push(req);
-  page.on("request", onRequest);
-  try {
-    if (how === "enter") await emailInput(page).press("Enter");
-    else await requestCodeButton(page).click();
-    const sentinel = page.waitForRequest((req) => req.url().includes("login-sentinel=1"));
-    // Se espera también la respuesta: da tiempo a que una navegación o una petición del envío quede registrada.
-    await page
-      .evaluate(() => fetch("/styles.css?login-sentinel=1", { cache: "no-store" }).then(() => null))
-      .catch(() => null); // si la página navegó, el fallo lo explica la lista de peticiones de abajo
-    await sentinel.catch(() => null);
-  } finally {
-    page.off("request", onRequest);
-  }
-  const forbidden = seen
-    .filter(
-      (req) => new URL(req.url()).pathname.startsWith("/api/") || req.method() !== "GET" || req.isNavigationRequest(),
-    )
-    .map((req) => `${req.method()} ${req.url()}`);
-  expect(forbidden, `${how} no envía nada en P-1: ni /api/, ni POST, ni navegación`).toEqual([]);
-  expect(page.url(), "la dirección de la página no cambió").toBe(urlBefore);
-  expect(await readScreen(page), `${how}: la pantalla queda igual`).toEqual(before);
-  expect(await readMessages(page), `${how}: sin error, sin avisos y sin paso 2`).toEqual(NO_MESSAGES);
-  if (how === "enter") await expect(emailInput(page), "Enter deja el foco en Correo").toBeFocused();
 }
 
 /** 255 caracteres sin espacios, como el estado 4 de la maqueta: el campo no se ensancha. */

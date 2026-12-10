@@ -271,3 +271,94 @@ Las 3 bases PGlite ya no se crean en un solo `beforeAll`: ahora son 3 hooks, una
 | 13 | Revisión estática | ✅ | `eslint tests` y `tsc --noEmit` sin salida |
 
 STATUS: DONE
+
+# Lote 4
+**Trabajo A (paso P-4, el código llega al Gmail)** · **Fecha:** 2026-12-10 · HEAD `d47a2f5`
+
+## Resumen
+Escribí `request-code.spec.ts` (30 pruebas), cambié las 6 pruebas "Enviar no hace nada" de `login.spec.ts` por 6 de P-4 y agregué las capturas del lote. En rojo: 35 de 46 pruebas de los dos archivos. Las 11 en verde son comportamiento que ya existía. Sin commits. **Antes del lote, revisar la pregunta 1** (riesgo de enviar correos reales desde las pruebas).
+
+## Archivos (en `web/tests/acceptance/e2e/`)
+| Archivo | Cambio |
+|---|---|
+| `request-code.spec.ts` | Nuevo: la lista de pruebas |
+| `request-code-checks.ts` | Nuevo: escenarios y textos exactos |
+| `access-support.ts` | Nuevo: vaciar tablas, leer códigos y carpeta de correos |
+| `request-code.captures.spec.ts` | Nuevo: capturas del lote |
+| `login.spec.ts` | Las 6 pruebas de "no hace nada" pasan a "Enviar (P-4)"; las demás, iguales |
+| `login-checks.ts` | Quité `expectSubmitDoesNothing` y `readScreen`, que solo usaban esas 6 |
+
+**Archivo `-later`:** ninguno. No escribí nada de P-5 en adelante.
+
+## Cobertura
+| Caso | Pruebas (N) | Tipo | Restricción | Razón del rojo |
+|---|---|---|---|---|
+| TC-058 (parte de P-4) | `request-code.spec.ts` 8: correo autorizado, recargar, aviso info (1366 y 320, claro y oscuro), estado 2 con clic y con Enter. `login.spec.ts` 2: Enter y clic | E2E | C-011, C-012, C-019 | Sale 0 peticiones y se esperaba 1; o no existe `code-requested-alert` |
+| TC-067 | `request-code.spec.ts` 7: `dueno@gmail`, solo espacios, estado 3, estado 4 (1366 y 320), escribir y borrar, volver a enviar. `login.spec.ts` 4: vacío y mal escrito, con Enter y clic | E2E | — | 0 peticiones; o no existe `email-error` |
+| TC-105 | 8: 503 con clic y con Enter, 500, 400 `INVALID_BODY`, sin conexión, dibujo, escribir y borrar, volver a enviar | E2E | C-011 | 0 peticiones; o no existe `request-error-alert` |
+| TC-075 | 7: `GET /login`, 200 autorizado, 200 otro correo, 400 `INVALID_EMAIL`, texto plano, formulario, JSON roto | E2E (`request`) | C-011 | `POST /api/login/code` da 404 (6). `GET /login` pasa (ver abajo) |
+| TC-076 | — | Manager | C-013 | No es mío |
+
+**En verde antes del código (11), justificadas:** TC-075 de `GET /login` (los encabezados ya los pone el servidor; vigila que sigan) y las 10 `LOGIN-1` de P-1 que no envían nada.
+
+**Rechazos:** exigen código y cuerpo exactos (o el texto en pantalla). Los que llegan al servidor comprueban además 0 filas en `access_codes` y 0 correos nuevos. TC-105 y los dibujos usan respuesta simulada, así que ahí no hay nada que guardar.
+
+## Resultados de la ejecución
+- `request-code.spec.ts`: 1 en verde, 29 en rojo (unos 4 minutos en rojo).
+- `login.spec.ts`: 10 en verde, 6 en rojo.
+- `request-code.captures.spec.ts`: 41 omitidas (sin `CAPTURES=1`). **No las he ejecutado:** carga y compila, pero mi guarda no me deja poner esas variables y la pantalla aún no existe.
+- `npx tsc --noEmit` y `npx eslint tests`: sin salida.
+- Regresión: la CI (la verifica el Manager).
+- Evidencia: ninguna guardada (el trabajo A no la pide).
+
+## Para correr y capturar
+- Las pruebas vacían `access_codes` y `sessions` de la base de `DATABASE_URL`; `access_code_requests` y `login_lockout` solo si ya existen. Así no chocarán con el límite de P-5.
+- Capturas: estados 2, 3, 4, 8 y 9 (en parte) en 1366, 1024, 640 y 320, claro y oscuro, en `evidence/capturas/lote-4/`. Usan respuesta simulada y correos inventados.
+- Estado 12: lo dibuja Gmail, así que se guarda el texto del correo que genera la app (`f003-estado-12-correo.txt`), sin el correo autorizado y con el código `012345`.
+
+## Para el coder (sale del diseño, no del plan)
+- Avisos (maqueta F-003): relleno 16 px, radio 6 px, borde de 1 px con el izquierdo de 4 px, icono de 20 px. `info` usa fondo `bg`, texto `text`, borde `border` y franja `border-input`.
+- Después de un error general el foco queda en **Enviar código**, también si se envió con Enter desde "Correo" (F-003 §5.2, estado 8).
+
+## Fallos
+Ninguno que clasificar.
+
+## No verificado por mis pruebas
+- El corte a los 10 s de Resend y que no responda: es del coder (`email-sender.test.ts`).
+- Petición sin `Content-Type` contra la ruta real: Playwright siempre pone uno. La cubre TC-074 (integración).
+- El dibujo del sobre: solo compruebo que hay un icono `aria-hidden` de 20 px. La forma la revisa el designer en las capturas.
+- El foco mientras envía cuando se envió con Enter (ver pregunta 2).
+
+## Preguntas para el usuario o el Manager
+1. **`EMAIL_OUTBOX_DIR` vacía en `web/.env.local`.** `playwright.config.ts` usa `??=`, que respeta un valor vacío. Si `.env.local` lleva la línea `EMAIL_OUTBOX_DIR=` (como quedará `.env.example`), la app usaría Resend de verdad en las E2E. Mis pruebas que tocan el servidor se detienen con un error, pero las capturas simuladas u otra prueba no lo harían. **Recomendación:** cambiar a `||=` (es tu archivo) y no copiar esa línea a `.env.local`.
+2. **Foco mientras envía, tras Enter en "Correo".** F-003 §5.2 dice "se queda en el botón", y con Enter el foco estaba en el campo. Solo lo exijo con clic. **Recomendación:** dejarlo así.
+
+## Fallo sin explicar
+Ninguno.
+
+## Lecciones propuestas
+- Con `request.post` de Playwright, un cuerpo de texto que no es JSON válido y va como `application/json` puede convertirse antes de salir: mandarlo como `Buffer` — así la prueba de "JSON roto" prueba lo que dice (precaución por el comportamiento de la librería; no lo medí). 
+- `??=` para poner una variable de pruebas deja pasar el valor vacío: usar `||=` — evita que las pruebas lleguen al servicio real.
+
+## Autorrevisión
+**Trabajo A — Rondas:** 2 · **Ronda 1:** 1 ❌ → punto 9 (varias reglas de dibujo no tenían su propio daño: agregué 17 y todos se pusieron en rojo) · **Ronda 2:** 0 ❌
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | TC con su prueba | ✅ | TC-058, TC-067, TC-075 y TC-105 en los nombres. C-011, C-012 y C-019 con prueba; C-013 es TC-076 (Manager). El estado 2 va bajo TC-058 |
+| 2 | Solo pruebas del lote | ✅ | `git status`: los 6 archivos de arriba. Nada de P-5 o P-6 |
+| 3 | Aserciones apoyadas en el contrato | ✅ | §5.4 (respuestas), §5.9 (identificadores), §5.10 puntos 1 a 4, 7 y 8, §5.7 (archivo de correo), §5.6 (huella), §6.1 y §6.3 (textos), maqueta F-003 (dibujo) |
+| 4 | Textos y caracteres especiales | ✅ | Copiados de §6; "…" con `String.fromCharCode`. Búsqueda de invisibles y de escapes `\u`: 0 |
+| 5 | Rechazos exactos y sin guardar | ✅ | Ver "Rechazos" |
+| 6 | Bordes | ✅ | Vacío, solo espacios, 255 caracteres, JSON roto, otro correo, 500/503/400/sin red. La prueba vieja reemplazada vigilaba "vacío, bien y mal escrito, con Enter y clic": los 6 casos siguen, ahora con su resultado de P-4 |
+| 7 | Rojo por la razón correcta | ✅ | Leídas las 35: peticiones 0 en vez de 1, elemento que no existe, o 404 en vez de 200/400. Ningún error de importación |
+| 8 | Ninguna pasa antes del código | ✅ | 11 en verde, todas justificadas arriba |
+| 9 | Prueba de las pruebas | ✅ | Referencia temporal de pantalla y ruta: 32 de 32 en verde. 38 daños de comportamiento y 17 de dibujo, todos en rojo por su aserción. Retirada (búsqueda de `TEMPORAL`, `REFBAD`, `ESTILO`, `INFORME`: 0) y corrida repetida |
+| 10 | Medidas | ✅ | Anchos calculados con la ventana medida en la misma prueba (tolerancia 0,5 px). El de 255 compara antes y después, y mira que quede dentro de la tarjeta (L-054) |
+| 11 | Variantes y verbos | ✅ | Clic y Enter; otro clic, Enter en el botón y Enter en el campo; escribir y borrar; cada respuesta de error; cada cuerpo rechazado |
+| 12 | Capturas | ✅ | Estados 2, 3, 4, 8, 9 (parte) y 12, con foco explícito en cada una. Sin ejecutar todavía (ver resultados) |
+| 13 | Tipos y lint | ✅ | `tsc --noEmit` y `eslint tests` sin salida |
+| 14 | Prueba del coder | ✅ | Todo sale de §5, §6 y el diseño aprobado (avisados arriba). Nada afirma algo que P-5 o P-6 cambien: un solo pedido aceptado por prueba y no se mira el resto del paso 2 |
+| 15 | Prueba del saboteador | ✅ | TC-058: dejar enviar dos veces → conteo de peticiones; guardar el código sin huella → huella; enviar a otra dirección → `to`. TC-067: recortar antes de enviar → cuerpo de la petición. TC-105: tratar 500 como éxito o no atrapar la falla de red → falta el error general. TC-075: enviar a cualquiera → 0 códigos con otro correo; aceptar texto plano → 400 |
+
+STATUS: DONE
