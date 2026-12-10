@@ -1,6 +1,6 @@
 # Decisiones del proyecto
 **Última actualización:** 2026-12-10
-**Último ID usado:** D-035
+**Último ID usado:** D-036
 
 > **Reglas del archivo:**
 > - Dos capas: (1) *Índice de decisiones vigentes*, una línea `D-XXX — decisión`, máx. ~30 líneas, se lee al inicio; (2) *Registro completo*, se consulta por demanda, siempre antes que el resto de la memoria fría.
@@ -42,6 +42,7 @@
 - D-033 — Reglas de acceso de VS-002 (definición aprobada): respuesta igual para cualquier correo bien escrito; correo sin espacios ni mayúsculas, variantes de Gmail son otro correo; límites globales de envío (A-012, A-013) y de intentos (A-008); envío fallido no cuenta; cerrar sesión → VS-003; códigos y sesiones como huella (C-019).
 - D-034 — Diseño de VS-002 aprobado: correo con `type="text"` + `inputmode="email"`; mensaje neutro como `Alert` `info` gris, con "revise Spam y Promociones"; límite diario "desde las 19:00, hora de Colombia"; código fuera del asunto; cabecera sin "Panel"; "Ya tengo un código" → DT-017 (VS-003).
 - D-035 — Plan de VS-002 aprobado (9 lotes): huella HMAC-SHA256 con `AUTH_HASH_SECRET` distinto por entorno; cookie `shortapp_session` `HttpOnly` `SameSite=Lax` de 7 días; `/admin` falla cerrado; `RESEND_READ_API_KEY` solo en el portátil (P-10); `ADMIN_*` sale de Production tras fusionar; DT-005/015 en P-8; DT-009 antes del lote 1; dependencia `resend` 6.43.1.
+- D-036 — DT-016 adelantada al lote 1 de VS-002: las pruebas de integración crean sus bases de PGlite en un `beforeAll` (cubierto por el `hookTimeout` de 60 s) y ninguna fija su propio límite por caso; P-8 ya no la lleva. → VEGU
 
 ## Registro completo (memoria fría — consultar por demanda)
 
@@ -289,3 +290,10 @@
 - **Alternativas descartadas:** SHA-256 sin secreto (un código de 6 dígitos se adivina en segundos); un solo secreto para todos los entornos; `SameSite=Strict` (pediría entrar de nuevo desde un enlace de Gmail); escribir el código a mano en la prueba publicada; quitar `ADMIN_*` de Production antes de fusionar.
 - **Estado:** Vigente
 - **Relacionada con:** C-011, C-013, C-019, C-020, D-003, D-015, D-020, D-030, D-033, DT-005, DT-009, DT-015, VS-002
+
+### D-036 — 2026-12-10 — DT-016 adelantada: bases de prueba en beforeAll, sin límite propio por caso
+- **Decisión:** en el lote 1 de VS-002 (y no en P-8, como decía el plan), el tester movió el arranque de las bases de PGlite de sus 5 archivos de integración (`create-link`, `duplicates`, `open-link`, `short-code`, `review-round-2`) a un `beforeAll` y quitó el límite propio de cada caso (`20_000` / `30_000`). Regla para toda prueba nueva: la base se crea en un hook, nunca dentro del caso. Nota en `plan.md` §3 de VS-002.
+- **Razón:** el cierre local del lote 1 falló 7 de 7 veces: el primer caso de cada archivo tardaba 24–25 s (arranque en frío de PGlite con los archivos en paralelo) contra un límite de 20 s; con el código de `main` fallaba igual y la CI estaba en verde. Quitar solo el límite dejaba el de Vitest por defecto (5 s). Ficha: impacto Alto (cierre de cada lote roto), probabilidad Alta, costo Bajo (solo pruebas), urgencia sí → Ahora.
+- **Alternativas descartadas:** aceptar el verde "de a un archivo" más la CI hasta P-8 (el mismo bloqueo en cada lote); `testTimeout` global en la configuración (el límite propio de cada caso lo anula y esconde pruebas lentas); el debugger (la causa ya estaba medida, DBG-001).
+- **Estado:** Vigente
+- **Relacionada con:** D-032, DT-016, DBG-001, L-059, L-064 → VEGU

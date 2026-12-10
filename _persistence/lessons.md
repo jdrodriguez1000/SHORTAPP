@@ -1,6 +1,6 @@
 # Lecciones aprendidas
 **Última actualización:** 2026-12-10
-**Último ID usado:** L-063
+**Último ID usado:** L-066
 
 > **Reglas del archivo:**
 > - Dos capas: índice por categoría (una línea `L-XXX — lección` por vigente, máx. ~40 líneas) + registro completo (solo se agrega).
@@ -53,6 +53,7 @@
 - L-058 — El dominio de producción lo asigna Vercel (`shortapp-bice.vercel.app`); `shortapp.vercel.app` de las maquetas es de otra persona: se comprueba producción con los alias de `vercel inspect` del despliegue, nunca con un nombre supuesto. → VEGU
 - L-059 — Vitest + PGlite: el primer arranque de PGlite pasa de ~1–4 s a 10–25 s si corre otra suite a la vez; el `hookTimeout` por defecto (10 s) lo corta: se fija en la configuración (60 s), no en cada prueba (DBG-001).
 - L-063 — Al capturar una maqueta con visor, la ventana del navegador debe ser más alta que el marco más alto: si no, la barra fija del visor tapa la captura y parece un defecto del diseño. → VEGU
+- L-064 — Vitest: el `hookTimeout` solo cubre los hooks; una base de PGlite creada **dentro del caso** cuenta contra el límite del caso (5 s por defecto si se quita el propio): la base se crea en un `beforeAll` (D-036).
 
 ### Datos y supuestos
 - L-035 — Los datos de borde con largo fijo (151, 2049) se arman con el largo calculado y una guarda que lanza un error si no cuadra: contado a mano salió 153 y la prueba pasaba igual. → VEGU
@@ -86,6 +87,8 @@
 - L-057 — Los ejemplos que el Manager escribe en un contrato se ejecutan uno por uno, las dos mitades de cada igualdad: `/%2541` = `/%41` era falso aunque se probó la primera mitad. → VEGU
 - L-061 — Antes de medir el efecto de un cambio, confirmar con `git diff` que el cambio está aplicado: una edición fallida dejó dos corridas "en verde" sin el cambio, que solo probaban que el fallo es intermitente. → VEGU
 - L-062 — Una prueba de punta a punta puede pedir más permiso que la app (leer el correo enviado): separar la clave de la app (mínimo permiso, en el servidor) de la clave de la prueba (solo en la terminal del Manager). → VEGU
+- L-065 — Antes de culpar a un lote por un rojo, correr la misma suite con el código de `main` en la misma carpeta (`git switch --detach main`, correr, volver): los 4 fallos de DT-016 ya estaban en `main`. → VEGU
+- L-066 — Al mover una pieza de pantalla compartida, tomar todas las capturas desde la app compilada y preguntar a git qué imágenes de slices anteriores cambiaron; explicar cada cambio (código al azar, indicador que gira, foto histórica) y restaurar con `git checkout`. → VEGU
 
 ## Registro completo
 
@@ -666,3 +669,34 @@
 - **Cómo aplicarla:** ventana de 1600 × 1600 px para las maquetas con visor; además, medir en la captura que no haya desborde horizontal (`scrollWidth` frente a `clientWidth` del marco).
 - **Estado:** Vigente
 - **Relacionada con:** L-003, D-019 → VEGU
+
+### L-064 — 2026-12-10 — El hookTimeout no protege una base creada dentro del caso
+- **Categoría:** Herramienta
+- **Etapa:** Construcción
+- **Qué pasó:** en el cierre del lote 1 de VS-002 fallaron 4 pruebas de VS-001 con `Test timed out in 20000ms` (24–25 s), aunque D-032 había subido el `hookTimeout` a 60 s: esas pruebas creaban su base de PGlite dentro del caso, no en un hook. Quitar solo su límite propio las habría dejado con 5 s.
+- **Lección:** el arranque en frío de PGlite va en un `beforeAll`/`beforeEach`; dentro del caso cuenta contra el límite del caso.
+- **Por qué importa:** un arreglo en la configuración (D-032) parecía cubrir todo y dejó fuera justo lo que DBG-001 marcó como "probable".
+- **Cómo aplicarla:** al quitar un límite propio, revisar también los casos que crean su propia base; toda prueba nueva crea la base en un hook (D-036). Una DT que puede romper el cierre local de cada lote no espera a su disparador.
+- **Estado:** Vigente
+- **Relacionada con:** L-059, D-032, D-036, DT-016, DBG-001
+
+### L-065 — 2026-12-10 — Control con main antes de culpar a un lote
+- **Categoría:** Proceso y memoria
+- **Etapa:** Construcción
+- **Qué pasó:** el coder se bloqueó porque `npx vitest run` fallaba; con su control (sin su archivo de prueba) aún fallaba, pero no sabía si venía de la rama. El Manager corrió la misma suite con el código de `main` en la misma carpeta (`git switch --detach main`) y fallaban las mismas 4: no era del lote.
+- **Lección:** un rojo se atribuye a un cambio solo después de verlo desaparecer sin ese cambio, con el mismo equipo y las mismas dependencias.
+- **Por qué importa:** evita mandar al coder a "arreglar" algo que no rompió y lleva la decisión al dueño correcto (aquí, el tester y la configuración).
+- **Cómo aplicarla:** con la carpeta limpia, `git switch --detach main`, correr la misma orden, guardar la salida y volver a la rama; comparar los nombres de los fallos.
+- **Estado:** Vigente
+- **Relacionada con:** L-009, D-036 → VEGU
+
+### L-066 — 2026-12-10 — Comparar capturas viejas tras mover una pieza compartida
+- **Categoría:** Proceso y memoria
+- **Etapa:** Construcción
+- **Qué pasó:** P-1 movió `TextField` (lo usa el formulario de acortar). Al correr las 140 capturas desde la app compilada, sobrescribieron la evidencia de VS-001; `git status` mostró 41 imágenes cambiadas, todas explicables (código corto al azar, indicador que gira, una foto histórica del lote 2 sin formulario, 5 píxeles de suavizado) y las del formulario, idénticas byte a byte. Se restauró la evidencia con `git checkout`.
+- **Lección:** la evidencia versionada sirve de referencia visual gratuita: git dice qué cambió y la diferencia de píxeles dice cuánto y dónde.
+- **Por qué importa:** demuestra que un cambio compartido no alteró otras pantallas sin pedirle una revisión completa al designer.
+- **Cómo aplicarla:** comparar por nombre de captura (sin el número de línea del archivo), medir la diferencia de píxeles de cada grupo cambiado, mirar a ojo las grandes y restaurar con `git checkout -- _project/slices/<slice anterior>`.
+- **Estado:** Vigente
+- **Relacionada con:** D-019, L-018 → VEGU
+
