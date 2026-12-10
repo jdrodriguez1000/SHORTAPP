@@ -1,6 +1,6 @@
 # Lecciones aprendidas
 **Última actualización:** 2026-12-10
-**Último ID usado:** L-066
+**Último ID usado:** L-068
 
 > **Reglas del archivo:**
 > - Dos capas: índice por categoría (una línea `L-XXX — lección` por vigente, máx. ~40 líneas) + registro completo (solo se agrega).
@@ -54,6 +54,7 @@
 - L-059 — Vitest + PGlite: el primer arranque de PGlite pasa de ~1–4 s a 10–25 s si corre otra suite a la vez; el `hookTimeout` por defecto (10 s) lo corta: se fija en la configuración (60 s), no en cada prueba (DBG-001).
 - L-063 — Al capturar una maqueta con visor, la ventana del navegador debe ser más alta que el marco más alto: si no, la barra fija del visor tapa la captura y parece un defecto del diseño. → VEGU
 - L-064 — Vitest: el `hookTimeout` solo cubre los hooks; una base de PGlite creada **dentro del caso** cuenta contra el límite del caso (5 s por defecto si se quita el propio): la base se crea en un `beforeAll` (D-036).
+- L-068 — La integración Neon de Vercel **no** borró las ramas `preview/<rama>` de VS-001, DBG-001 y T-008 tras fusionar: comprobar con `neonctl branches list` en cada cierre de slice, no darlo por hecho (D-020).
 
 ### Datos y supuestos
 - L-035 — Los datos de borde con largo fijo (151, 2049) se arman con el largo calculado y una guarda que lanza un error si no cuadra: contado a mano salió 153 y la prueba pasaba igual. → VEGU
@@ -89,6 +90,7 @@
 - L-062 — Una prueba de punta a punta puede pedir más permiso que la app (leer el correo enviado): separar la clave de la app (mínimo permiso, en el servidor) de la clave de la prueba (solo en la terminal del Manager). → VEGU
 - L-065 — Antes de culpar a un lote por un rojo, correr la misma suite con el código de `main` en la misma carpeta (`git switch --detach main`, correr, volver): los 4 fallos de DT-016 ya estaban en `main`. → VEGU
 - L-066 — Al mover una pieza de pantalla compartida, tomar todas las capturas desde la app compilada y preguntar a git qué imágenes de slices anteriores cambiaron; explicar cada cambio (código al azar, indicador que gira, foto histórica) y restaurar con `git checkout`. → VEGU
+- L-067 — En un paso de datos, el rojo del TDD va en dos tiempos: primero "la tabla no existe" y, con tablas y migración pero funciones vacías, un segundo rojo **por el valor**; solo el segundo prueba las aserciones. → VEGU
 
 ## Registro completo
 
@@ -700,3 +702,22 @@
 - **Estado:** Vigente
 - **Relacionada con:** D-019, L-018 → VEGU
 
+### L-067 — 2026-12-10 — Rojo en dos tiempos en un paso de datos
+- **Categoría:** Proceso y memoria
+- **Etapa:** Construcción
+- **Qué pasó:** en P-2 de VS-002 (tablas `access_codes` y `sessions`), el primer rojo del coder fue "la tabla no existe" (15 fallan). Antes de escribir las funciones generó las tablas y la migración y volvió a correr con las funciones vacías: 14 fallaron por el valor (huella esperada, "1 fila", largo del token, fecha exacta). La prueba del índice único pasó en ese segundo tiempo, porque su comportamiento es la tabla.
+- **Lección:** en un paso de datos, "la tabla no existe" no prueba las aserciones; hace falta un segundo rojo, con el esquema ya creado, que falle por el valor.
+- **Por qué importa:** una prueba que solo se vio fallar por la importación podría estar comparando mal y pasaría igual con cualquier código.
+- **Cómo aplicarla:** commit `test(P-X)` con funciones vacías; luego esquema y migración; correr y leer los rojos por valor; recién entonces escribir las funciones. En el reporte, los dos tiempos con su razón.
+- **Estado:** Vigente
+- **Relacionada con:** L-023, `tdd-cycle` → VEGU
+
+### L-068 — 2026-12-10 — Las ramas de previsualización de Neon no se borraron solas
+- **Categoría:** Herramienta
+- **Etapa:** Construcción
+- **Qué pasó:** al comprobar la migración del lote 2 de VS-002 con `neonctl branches list`, seguían vivas `preview/feature/VS-001-acortar-y-abrir`, `preview/chore/DBG-001-hook-timeout`, `preview/chore/DBG-001-guardas` y `preview/chore/T-008-retrospectiva-agentes`, todas de ramas ya fusionadas. D-020 y el manual suponían que la integración de Vercel las borra con su despliegue.
+- **Lección:** el borrado automático de las ramas de Neon no ocurre (o no siempre); hay que comprobarlo y, si siguen, borrarlas a mano con autorización.
+- **Por qué importa:** cada rama copia datos de producción y ocupa el cupo del plan gratuito de Neon; dejarlas acumula copias que nadie usa.
+- **Cómo aplicarla:** en el cierre de cada slice o PR, `npx -y neonctl@9.15.3 branches list --project-id green-queen-26688697 --output json` filtrando solo los nombres; las `preview/*` de ramas fusionadas se borran con `branches delete`, con el visto bueno del usuario. Revisar el texto de D-020 y de la sección 8 del manual.
+- **Estado:** Vigente
+- **Relacionada con:** D-020, D-023

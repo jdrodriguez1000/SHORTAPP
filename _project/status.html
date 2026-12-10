@@ -79,9 +79,9 @@
   <section aria-labelledby="ahora">
     <h2 id="ahora">Dónde estamos</h2>
     <div class="card now">
-      <p><strong>VS-002 "Entrar con código por correo": lote 1 de 9 terminado</strong> (slice 2 de 6). VS-001 sigue en producción: <a href="https://shortapp-bice.vercel.app">shortapp-bice.vercel.app</a>.</p>
-      <p><strong>Ahora:</strong> la pantalla "Entrar al panel" (<code>/login</code>) quedó construida, todavía sin enviar el código, con todas las pruebas en verde en el portátil y en la CI. De paso se arreglaron los tiempos límite de 5 pruebas viejas (DT-016) y se ordenó el código de las capturas (DT-013).</p>
-      <p><strong>Sigue:</strong> el lote 2: las tablas donde se guardan los códigos y las sesiones (solo como huella con un secreto). En paralelo, el designer revisa las capturas de <code>/login</code>.</p>
+      <p><strong>VS-002 "Entrar con código por correo": lote 2 de 9 terminado</strong> (slice 2 de 6). VS-001 sigue en producción: <a href="https://shortapp-bice.vercel.app">shortapp-bice.vercel.app</a>.</p>
+      <p><strong>Ahora:</strong> la base de datos ya tiene dónde guardar los códigos de acceso y las sesiones, solo como huella con un secreto (nunca el código ni la llave en texto). Las pruebas pasan en el portátil y en la CI, y las tablas quedaron creadas en la base de la previsualización. La pantalla <code>/login</code> del lote 1 pasó la revisión visual sin hallazgos.</p>
+      <p><strong>Sigue:</strong> el lote 3: pedir un código. El servidor revisa el correo escrito, crea el código y prepara el mensaje (el envío real por Resend llega en el lote 4). Primero el tester escribe las pruebas de aceptación y después el coder construye.</p>
     </div>
   </section>
 
@@ -106,7 +106,7 @@
       <li class="done"><span class="mark" aria-label="Terminado">✓</span><span><span class="title">Definición — qué debe hacer la slice</span><span class="detail">Dos features: pedir el código (F-003) y entrar con el código (F-004). La pantalla responde igual a cualquier correo, hay límites de envío (1 por minuto, 10 por hora, 20 por día) y 5 códigos equivocados bloquean 15 minutos. Cerrar sesión pasa a VS-003.</span></span></li>
       <li class="done"><span class="mark" aria-label="Terminado">✓</span><span><span class="title">Diseño de las pantallas</span><span class="detail">Una sola página "Entrar al panel" en dos pasos: escribir el correo y luego el código. Mensaje neutro igual para cualquier correo, avisos de espera y de bloqueo, y el correo que llega (sin el código en el asunto).</span></span></li>
       <li class="done"><span class="mark" aria-label="Terminado">✓</span><span><span class="title">Plan de trabajo por lotes</span><span class="detail">10 pasos en 9 lotes. El código y la sesión se guardan solo como huella con un secreto; el correo sale con Resend.</span></span></li>
-      <li class="doing"><span class="mark" aria-label="En curso">▸</span><span><span class="title">Construcción — lote 2 de 9 (siguiente)</span><span class="detail">✓ Lote 1: pantalla de entrada · 2: tablas con huella · 3: pedir el código · 4: el correo llega al Gmail · 5: límites de envío · 6: pantalla del código · 7: validar y abrir sesión · 8: el panel pide sesión y sale la clave temporal · 9: bloqueo y recorrido publicado.</span></span></li>
+      <li class="doing"><span class="mark" aria-label="En curso">▸</span><span><span class="title">Construcción — lote 3 de 9 (siguiente)</span><span class="detail">✓ Lote 1: pantalla de entrada · ✓ 2: tablas con huella · 3: pedir el código · 4: el correo llega al Gmail · 5: límites de envío · 6: pantalla del código · 7: validar y abrir sesión · 8: el panel pide sesión y sale la clave temporal · 9: bloqueo y recorrido publicado.</span></span></li>
       <li class="todo"><span class="mark" aria-label="Pendiente">○</span><span><span class="title">Revisión de cierre y producción</span><span class="detail">Pruebas de ruptura, calidad, seguridad, su aceptación en la previsualización y publicación.</span></span></li>
     </ul>
   </section>
@@ -117,7 +117,7 @@
       <h3>Decisiones y pruebas que esperan</h3>
       <ul>
                 <li>Probar en producción: acortar un enlace real en <code>/admin</code> y abrir su dirección corta en una ventana de incógnito.</li>
-                <li>Confirmar en Neon que la rama de la previsualización de VS-001 ya se borró.</li>
+                <li>Autorizar el borrado de 4 ramas de previsualización viejas en Neon (VS-001, DBG-001 y T-008): no se borraron solas.</li>
                 <li>Crear la cuenta de Resend con su Gmail autorizado y una clave "Sending access" (antes del lote 4 de VS-002; no la escriba en el chat).</li>
       </ul>
     </div>
