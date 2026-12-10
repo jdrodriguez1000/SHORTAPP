@@ -79,9 +79,9 @@
   <section aria-labelledby="ahora">
     <h2 id="ahora">Dónde estamos</h2>
     <div class="card now">
-      <p><strong>VS-002 "Entrar con código por correo": lote 4 de 9 terminado</strong> (slice 2 de 6). VS-001 sigue en producción: <a href="https://shortapp-bice.vercel.app">shortapp-bice.vercel.app</a>.</p>
+      <p><strong>VS-002 "Entrar con código por correo": lote 5 de 9 terminado</strong> (slice 2 de 6). VS-001 sigue en producción: <a href="https://shortapp-bice.vercel.app">shortapp-bice.vercel.app</a>.</p>
       <p><strong>Ahora:</strong> el servidor ya sabe atender "pedir un código": revisa que lo escrito tenga forma de correo y, solo si es el correo autorizado, crea un código de 6 dígitos que vence en 10 minutos y lo prepara para enviar. A cualquier otro correo le responde exactamente igual, sin guardar ni enviar nada, para que nadie pueda averiguar cuál es el autorizado. Las pruebas pasan en el portátil y en la CI.</p>
-      <p><strong>Sigue:</strong> el lote 5: límites de envío (un código por minuto, 10 por hora y 20 por día), con el aviso de espera en pantalla. En el lote 4 usted pidió un código desde la previsualización y le llegó a Recibidos; con un correo inventado no llegó nada.</p>
+      <p><strong>Sigue:</strong> el lote 6: la pantalla para escribir el código (muestra a qué correo se envió y permite cambiarlo). En el lote 5 usted pidió dos códigos seguidos en la previsualización: vio el aviso de espera y no le llegó un segundo correo.</p>
     </div>
   </section>
 
@@ -106,7 +106,7 @@
       <li class="done"><span class="mark" aria-label="Terminado">✓</span><span><span class="title">Definición — qué debe hacer la slice</span><span class="detail">Dos features: pedir el código (F-003) y entrar con el código (F-004). La pantalla responde igual a cualquier correo, hay límites de envío (1 por minuto, 10 por hora, 20 por día) y 5 códigos equivocados bloquean 15 minutos. Cerrar sesión pasa a VS-003.</span></span></li>
       <li class="done"><span class="mark" aria-label="Terminado">✓</span><span><span class="title">Diseño de las pantallas</span><span class="detail">Una sola página "Entrar al panel" en dos pasos: escribir el correo y luego el código. Mensaje neutro igual para cualquier correo, avisos de espera y de bloqueo, y el correo que llega (sin el código en el asunto).</span></span></li>
       <li class="done"><span class="mark" aria-label="Terminado">✓</span><span><span class="title">Plan de trabajo por lotes</span><span class="detail">10 pasos en 9 lotes. El código y la sesión se guardan solo como huella con un secreto; el correo sale con Resend.</span></span></li>
-      <li class="doing"><span class="mark" aria-label="En curso">▸</span><span><span class="title">Construcción — lote 5 de 9 (siguiente)</span><span class="detail">✓ Lote 1: pantalla de entrada · ✓ 2: tablas con huella · ✓ 3: pedir el código · ✓ 4: el correo llega al Gmail · 5: límites de envío · 6: pantalla del código · 7: validar y abrir sesión · 8: el panel pide sesión y sale la clave temporal · 9: bloqueo y recorrido publicado.</span></span></li>
+      <li class="doing"><span class="mark" aria-label="En curso">▸</span><span><span class="title">Construcción — lote 6 de 9 (siguiente)</span><span class="detail">✓ Lote 1: pantalla de entrada · ✓ 2: tablas con huella · ✓ 3: pedir el código · ✓ 4: el correo llega al Gmail · ✓ 5: límites de envío · 6: pantalla del código · 7: validar y abrir sesión · 8: el panel pide sesión y sale la clave temporal · 9: bloqueo y recorrido publicado.</span></span></li>
       <li class="todo"><span class="mark" aria-label="Pendiente">○</span><span><span class="title">Revisión de cierre y producción</span><span class="detail">Pruebas de ruptura, calidad, seguridad, su aceptación en la previsualización y publicación.</span></span></li>
     </ul>
   </section>

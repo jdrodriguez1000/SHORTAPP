@@ -1,6 +1,6 @@
 # Decisiones del proyecto
 **Última actualización:** 2026-12-10
-**Último ID usado:** D-046
+**Último ID usado:** D-047
 
 > **Reglas del archivo:**
 > - Dos capas: (1) *Índice de decisiones vigentes*, una línea `D-XXX — decisión`, máx. ~30 líneas, se lee al inicio; (2) *Registro completo*, se consulta por demanda, siempre antes que el resto de la memoria fría.
@@ -50,6 +50,7 @@
 - D-041 — Lote 4 de VS-002: `EMAIL_OUTBOX_DIR ||=` en `playwright.config.ts` (un valor vacío no manda correos reales); el foco "en el botón mientras envía" solo se exige con clic; `route.ts` pasa a `getEmailSender` las dos variables por nombre.
 - D-042 — Pilotos de velocidad pedidos desde VEGU (`temp/changes.md`, local) con 5 ajustes: marca `PV-XX` en decisión, archivo y commit; medida de partida en `_project/metrics-velocidad.md`; lo que vuelve a VEGU va por `_project/para-vegu.md`; PV-P1A y PV-P1B esperan a VS-003; el piloto del modo auto se gestiona en VEGU. → VEGU
 - D-043 a D-046 — Pilotos activos desde el 2026-12-10: PV-P2 checkpoint corto entre lotes (`AGENTS.md` §4), PV-P6 infraestructura congelada durante la slice (playbook §2), PV-P7 tutor **por hitos** (`AGENTS.md` §1), PV-CAP regla de capturas por hash cumplida tal cual (playbook §2). → VEGU
+- D-047 — Forma de trabajo: 2 o 3 lotes por sesión con checkpoint `[PV-P2]` entre lotes; cierre completo al terminar el día, al terminar una slice o cuando el Manager avise que el contexto pesa (o antes si el equipo se queda sin memoria). → VEGU
 
 ## Registro completo (memoria fría — consultar por demanda)
 
@@ -374,3 +375,10 @@
 - **Alternativas descartadas:** cambiar la regla (no hace falta: basta cumplirla).
 - **Estado:** Vigente (piloto)
 - **Relacionada con:** D-019, D-042
+
+### D-047 — 2026-12-10 — Varios lotes por sesión; cierre completo solo en ciertos momentos
+- **Decisión:** se trabajan 2 o 3 lotes por sesión. Entre lotes, solo el checkpoint `[PV-P2]` (`progress.md` + fila de métricas, commit y push). El cierre completo se hace (1) cuando el usuario termina el día, (2) al terminar una slice y (3) cuando el Manager avisa que el contexto de la sesión pesa. Si el equipo se queda sin memoria con dos agentes, se baja a 1 o 2 lotes por sesión.
+- **Razón:** el lote 5 de VS-002 tomó ~1 h 15 min y el checkpoint ya deja todo listo para seguir (comprobado el 2026-12-10: nada sin subir). Un cierre completo por lote gasta tiempo sin aportar; la meta de los pilotos es más lotes en verde por día.
+- **Alternativas descartadas:** cerrar la sesión después de cada lote (forma anterior: más tiempo en cierres); no cerrar hasta el fin de la slice (la página de avance y `tasks.md` quedarían días atrás).
+- **Estado:** Vigente
+- **Relacionada con:** D-043 (PV-P2), D-045 (PV-P7) → VEGU

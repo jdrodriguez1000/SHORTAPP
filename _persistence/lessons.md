@@ -1,6 +1,6 @@
 # Lecciones aprendidas
 **Última actualización:** 2026-12-10
-**Último ID usado:** L-079
+**Último ID usado:** L-082
 
 > **Reglas del archivo:**
 > - Dos capas: índice por categoría (una línea `L-XXX — lección` por vigente, máx. ~40 líneas) + registro completo (solo se agrega).
@@ -62,6 +62,7 @@
 - L-075 — En el navegador, leer siempre el cuerpo de la respuesta de un `fetch`, también cuando solo importa el código: si no, la prueba que espera `response.json()` en Playwright se queda colgada 30 s.
 - L-076 — `npm run lint` también revisa `web/playwright-report/`: después de una E2E en rojo da cientos de errores ajenos al código; borrar el reporte o correr con `--reporter=dot` (ignorar la carpeta en ESLint es un cambio de configuración del Manager, pendiente de proponer).
 - L-077 — Al partir un workflow en varios jobs, revisar los permisos **por job**: los del nivel del workflow los heredan todos, también el que no los necesita (SEC-1, DT-018).
+- L-082 — Después de un Edit cuyo texto nuevo termina en espacio, revisar la unión con lo que sigue: quedó `returnresponse` y `npm test` pasó igual (ninguna unitaria carga la pantalla); lo atrapó `npm run typecheck`.
 - L-079 — `gh pr merge --match-head-commit` exige el hash **completo** (40 caracteres): con uno corto falla antes de fusionar ("Could not coerce value … to GitObjectID"). Usar `$(git rev-parse <rama>)`.
 
 ### Datos y supuestos
@@ -99,6 +100,8 @@
 - L-065 — Antes de culpar a un lote por un rojo, correr la misma suite con el código de `main` en la misma carpeta (`git switch --detach main`, correr, volver): los 4 fallos de DT-016 ya estaban en `main`. → VEGU
 - L-066 — Al mover una pieza de pantalla compartida, tomar todas las capturas desde la app compilada y preguntar a git qué imágenes de slices anteriores cambiaron; explicar cada cambio (código al azar, indicador que gira, foto histórica) y restaurar con `git checkout`. → VEGU
 - L-067 — En un paso de datos, el rojo del TDD va en dos tiempos: primero "la tabla no existe" y, con tablas y migración pero funciones vacías, un segundo rojo **por el valor**; solo el segundo prueba las aserciones. → VEGU
+- L-080 — La referencia temporal con que el tester prueba sus pruebas va dentro de un archivo que ya existe y se retira con Edit: su guarda no le deja borrar, y un archivo nuevo queda sobrando para el Manager (lote 5 de VS-002). → VEGU
+- L-081 — En una prueba de aceptación en rojo, la aserción del comportamiento va antes de leer una tabla que aún no existe: si no, falla por "no existe la tabla" y no dice nada de la regla (complementa L-067). → VEGU
 - L-070 — Antes de enviar un paquete, comprobar cada ruta que nombra con `git ls-files`: una ruta escrita de memoria (`tests/e2e/` en lugar de `tests/acceptance/e2e/`) obligó a mandar una corrección al agente ya en marcha. → VEGU
 - L-072 — El Manager no puede leer `web/.env.local` ni correr programas que lo lean (regla de permisos): los secretos del portátil los escribe el usuario con un comando `!` que no imprime nada, y los scripts que usan esas claves los escribe el Manager sin imprimir valores (tapando direcciones) y los corre el usuario. En Vercel sí puede cargarlos con `node … | vercel env add … --sensitive`, sin mostrarlos. → VEGU
 - L-078 — Para un debugger de un fallo en la nube (GitHub Actions), el paquete trae los registros **y** la salida de la API (`gh api …/artifacts`), descargados por el Manager antes de que venzan (artefactos: 1 día), porque la guarda del debugger no permite `gh`; sin eso el veredicto se queda en "probable" (DBG-002). → VEGU
@@ -842,3 +845,33 @@
 - **Cómo aplicarla:** al usuario se le muestra el hash corto; al comando se le pasa `$(git rev-parse <rama>)` y se comprueba que empieza por el corto aceptado.
 - **Estado:** Vigente
 - **Relacionada con:** D-001, PR #6 → VEGU
+
+### L-080 — 2026-12-10 — Referencia temporal del tester en un archivo existente
+- **Categoría:** Proceso y memoria
+- **Etapa:** Construcción (lote 5 de VS-002)
+- **Qué pasó:** para la "prueba de las pruebas", el tester creó `zz-temporal-ref.test.ts`; retiró el código pero no pudo borrar el archivo (su guarda no permite borrar) y lo dejó con una prueba omitida para que lo borrara el Manager antes del commit en rojo.
+- **Lección:** lo temporal que un agente sin permiso de borrar crea en un archivo nuevo queda sobrando.
+- **Por qué importa:** un archivo olvidado entraría al commit y a la CI.
+- **Cómo aplicarla:** el código de referencia temporal va dentro de un archivo que ya existe y se retira con Edit; el paquete del tester lo recuerda.
+- **Estado:** Vigente
+- **Relacionada con:** L-024 → VEGU
+
+### L-081 — 2026-12-10 — La aserción del comportamiento antes que leer una tabla nueva
+- **Categoría:** Proceso y memoria
+- **Etapa:** Construcción (lote 5 de VS-002)
+- **Qué pasó:** en su primera ronda, las pruebas de TC-108 del tester fallaban por `relation "access_code_requests" does not exist` y no por la regla del límite; las reordenó para que la aserción del código HTTP vaya primero.
+- **Lección:** un rojo por algo que aún no existe no prueba la regla.
+- **Por qué importa:** con la tabla creada, una aserción que nunca se vio fallar por su valor puede estar mal escrita sin que nadie lo note.
+- **Cómo aplicarla:** en las pruebas del tester, comprobar primero la respuesta (código y cuerpo) y después contar filas de tablas que el lote crea.
+- **Estado:** Vigente
+- **Relacionada con:** L-067 → VEGU
+
+### L-082 — 2026-12-10 — Revisar la unión tras un Edit que termina en espacio
+- **Categoría:** Herramienta
+- **Etapa:** Construcción (lote 5 de VS-002)
+- **Qué pasó:** el coder hizo un Edit cuyo texto nuevo terminaba en espacio; el espacio se perdió y quedó `returnresponse`. `npm test` pasó (ninguna unitaria carga la pantalla); `npm run typecheck` lo atrapó.
+- **Lección:** la unión de un reemplazo es un punto frágil, y las unitarias no cubren los archivos de pantalla.
+- **Por qué importa:** sin el `typecheck` del cierre, el error habría llegado a la CI.
+- **Cómo aplicarla:** después de un Edit, leer la línea donde se une el texto nuevo; el cierre del lote siempre incluye `typecheck`.
+- **Estado:** Vigente
+- **Relacionada con:** D-017

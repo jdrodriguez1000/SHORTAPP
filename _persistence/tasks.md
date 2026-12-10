@@ -1,6 +1,6 @@
 # Tareas del proyecto
 **Última actualización:** 2026-12-10
-**Último ID usado:** T-015
+**Último ID usado:** T-016
 
 > **Reglas del archivo:**
 > - Cada tarea: `ID (T-XXX)` · `Tarea` · `Prioridad` (Alta / Media / Baja) · `Estado` · `Depende de` · `Nota`. Estados: `Backlog`, `In Progress`, `Completed`, `Suspended`, `Cancelled`.
@@ -13,11 +13,11 @@
 ## Índice (tareas abiertas, por prioridad)
 | ID | Tarea | Prioridad | Estado | Depende de |
 |---|---|---|---|---|
-| T-015 | VS-002: construir el lote 5 (P-5, límite de envíos) | Alta | Backlog | — |
+| T-016 | VS-002: construir el lote 6 (P-6, pantalla para escribir el código) | Alta | Backlog | — |
 | T-004 | Propuesta para VEGU: walking skeleton mínima (D-022) | Media | Backlog | — |
 
 ## Detalle
 | ID | Tarea | Prioridad | Estado | Depende de | Nota |
 |---|---|---|---|---|---|
-| T-015 | VS-002: construir el lote 5 (P-5, límite de envíos) | Alta | Backlog | — | Lote 4 cerrado (2026-12-10, rama en `8c7abb7`, CI 48604458986 de `9a4eca7` en verde). Plan §3 P-5: F-003 · TC-065 (parte "no cuentan para el límite"), TC-069, TC-070, TC-071, TC-072, TC-075 (parte aviso de espera), TC-102, TC-103, TC-108; estados 5, 6 y 7 de F-003. Flujo: tester trabajo A (`# Lote 5`; vaciar también `access_code_requests`, plan §5.8; copiar en el paquete el texto de L-074 y L-075, L-037) → verificar 15 puntos y correr sus pruebas → commit en rojo → coder (`# Lote 5 — VS-002`) → push → CI → capturas (Manager, D-019) → designer C. Antes: puerto 3000 libre. Nivel esperado: Alto. **Primer lote con pilotos PV (D-042 a D-046):** tutor por hitos (informar al terminar, sin esperar revisión), checkpoint `[PV-P2]` al cerrarlo, paquete del designer solo con capturas cambiadas por hash (recibidas/omitidas) y una fila en `_project/metrics-velocidad.md` §2 |
+| T-016 | VS-002: construir el lote 6 (P-6, pantalla para escribir el código) | Alta | Backlog | — | Lote 5 cerrado (2026-12-10, rama en `0538617`, CI 48660097433 de `9fa72c9` en verde, prueba en la previsualización 3 de 3). Plan §3 P-6: F-003 · TC-058 (completo), TC-061, estados 9, 10 y 11; F-004 · estado 1 y estructura §5.1 (Entrar no hace nada aún). Flujo: tester trabajo A (`# Lote 6`; paquete listo en el scratchpad de la sesión del 2026-12-10, se rehace desde el plan; copiar L-074, L-075, L-080, L-081, L-037) → verificar 15 puntos y correr sus pruebas → commit en rojo → coder (`# Lote 6 — VS-002`; copiar L-082) → push → CI → capturas por hash contra `lote-5/` → designer C. Antes: puerto 3000 libre. Nivel esperado: Normal (solo pantalla). Pilotos PV: checkpoint `[PV-P2]` y fila en `metrics-velocidad.md` §2. Un intento del 2026-12-10 se detuvo a pedido del usuario sin cambios |
 | T-004 | Propuesta para VEGU: walking skeleton mínima (D-022) | Media | Backlog | — | VS-001 cerrada 2026-12-09: medir por lote instalación (1, 2, 4) frente a funcionalidad (3, 5–7) y días hasta producción (métricas en `clasificacion-9c.md`); redactar el texto exacto para PI-4 (`engineering.md`), regla 2 del molde de `roadmap.md` y la definición del architect. Junto con L-030, L-031, D-029 (comprobar en la retrospectiva de VS-002) y las demás `→ VEGU`. Relacionado (2026-12-10): los pilotos de velocidad vuelven a VEGU por `_project/para-vegu.md` (D-042) |
