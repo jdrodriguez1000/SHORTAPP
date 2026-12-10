@@ -32,6 +32,13 @@ export const texts = {
     duplicateRest: "No se creó un enlace nuevo.",
     generalError: "No se pudo crear el enlace. Revise su conexión e inténtelo de nuevo.",
   },
+  login: {
+    tabTitle: "Entrar al panel · ShortApp",
+    heading: "Entrar al panel",
+    lead: "Escriba su correo y le enviaremos un código de acceso.",
+    emailLabel: "Correo",
+    submit: "Enviar código",
+  },
   shortUrlResult: {
     heading: "Enlace creado",
     shortUrlLabel: "Dirección corta",

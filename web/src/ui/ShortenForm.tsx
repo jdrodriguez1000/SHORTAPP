@@ -1,51 +1,10 @@
 "use client";
 
-import { useRef, useState, type FormEvent, type InputHTMLAttributes, type KeyboardEvent, type Ref } from "react";
-import { Alert, ErrorIcon } from "@/ui/Alert";
+import { useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { Alert } from "@/ui/Alert";
 import { ShortUrlResult } from "@/ui/ShortUrlResult";
+import { TextField } from "@/ui/TextField";
 import { texts } from "@/ui/texts";
-
-type TextFieldProps = {
-  id: string;
-  testIdPrefix: string;
-  label: string;
-  help: string;
-  error?: string;
-  inputRef?: Ref<HTMLInputElement>;
-} & InputHTMLAttributes<HTMLInputElement>;
-
-// TextField: etiqueta visible arriba, campo, ayuda y, si lo hay, el error (design-system, componente TextField).
-function TextField({ id, testIdPrefix, label, help, error, inputRef, ...inputProps }: TextFieldProps) {
-  const helpId = `${id}-help`;
-  const errorId = `${id}-error`;
-  return (
-    <div className="field">
-      <label className="field-label" htmlFor={id}>
-        {label}
-      </label>
-      <input
-        ref={inputRef}
-        className="input"
-        id={id}
-        name={id}
-        type="text"
-        data-testid={`${testIdPrefix}-input`}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? `${helpId} ${errorId}` : helpId}
-        {...inputProps}
-      />
-      <p className="field-help" id={helpId} data-testid={`${testIdPrefix}-help`}>
-        {help}
-      </p>
-      {error && (
-        <p className="field-error" id={errorId} data-testid={`${testIdPrefix}-error`}>
-          <ErrorIcon />
-          <span>{error}</span>
-        </p>
-      )}
-    </div>
-  );
-}
 
 type LinkInput = { longUrl: string; description: string };
 type CreatedLink = { shortUrl: string; description: string };

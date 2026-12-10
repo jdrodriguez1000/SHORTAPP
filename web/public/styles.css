@@ -47,6 +47,8 @@ body { margin: 0; background: var(--color-bg); color: var(--color-text); font-fa
 /* Columna del panel y MessagePage (páginas de un solo mensaje) */
 .app-main { max-width: var(--width-content); margin: 0 auto; display: grid; gap: var(--space-5);
   padding: var(--space-6) var(--space-5) var(--space-7); }
+/* Pantalla de entrada: la misma columna, angosta (F-003 §5.1) */
+.app-main-narrow { max-width: var(--width-message); }
 .message-page { max-width: var(--width-message); margin: 0 auto; display: grid; gap: var(--space-3);
   padding: var(--space-7) var(--space-5); }
 
