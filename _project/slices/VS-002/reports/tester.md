@@ -362,3 +362,94 @@ Ninguno.
 | 15 | Prueba del saboteador | ✅ | TC-058: dejar enviar dos veces → conteo de peticiones; guardar el código sin huella → huella; enviar a otra dirección → `to`. TC-067: recortar antes de enviar → cuerpo de la petición. TC-105: tratar 500 como éxito o no atrapar la falla de red → falta el error general. TC-075: enviar a cualquiera → 0 códigos con otro correo; aceptar texto plano → 400 |
 
 STATUS: DONE
+
+# Lote 5
+**Trabajo A (paso P-5, límite de envíos)** · **Fecha:** 2026-12-10 · HEAD `8c7abb7` · sin commits
+
+## Resumen
+24 pruebas de integración (23 en rojo, 1 en verde justificada) y 29 E2E nuevas (28 en rojo, 1 en verde justificada). Capturas de los estados 5, 6 y 7 agregadas, sin ejecutar. **Antes del commit hay que borrar `web/tests/acceptance/integration/zz-temporal-ref.test.ts`** (pregunta 1).
+
+## Archivos (en `web/tests/acceptance/`)
+| Archivo | Cambio |
+|---|---|
+| `integration/request-code-limits.test.ts` y `request-code-limits-cases.ts` | Nuevos |
+| `e2e/request-code-limit-checks.ts` | Nuevo: avisos, textos exactos y TC-072/TC-075 contra el servidor |
+| `e2e/request-code.spec.ts` | 29 pruebas de P-5 |
+| `e2e/request-code-checks.ts` | Solo se exportan ayudas ya existentes y se ajusta un comentario |
+| `e2e/access-support.ts` | `access_code_requests` se vacía siempre; `login_lockout` solo si existe; nueva `readCodeRequests` |
+| `e2e/request-code.captures.spec.ts` | Estados 5, 6 y 7; salida a `evidence/capturas/lote-5/` |
+| `integration/zz-temporal-ref.test.ts` | **Sobra: borrar.** Solo tiene una prueba omitida |
+
+**Archivo `-later`:** ninguno. Nada de P-6 en adelante.
+
+## Cobertura
+| Caso | Pruebas | Tipo | Restricción | Razón del rojo |
+|---|---|---|---|---|
+| TC-065 (límite) | 5 integración | Integración | C-020 | 200 en vez de 429 (4). "Un válido tras los inválidos se acepta" **pasa** (plan P-5) |
+| TC-069 | 5 integración | Integración | C-020, A-012 | 200 en vez de 429 `CODE_REQUEST_TOO_SOON` |
+| TC-070 | 3 integración | Integración | C-011, C-020 | Igual; una falla antes porque no existe la tabla de pedidos |
+| TC-071 | 3 integración; 8 E2E (estado 6) | Integración y E2E | C-020, A-012 | 200 en vez de 429 `HOURLY_CODE_LIMIT`; no existe `code-hourly-alert` |
+| TC-072 | 11 E2E (2 reales y estado 5) | E2E | C-011, C-020 | El segundo pedido da 200 en vez de 429; hoy un 429 muestra el error general |
+| TC-102 | 2 integración; 8 E2E (estado 7) | Integración y E2E | C-020, A-013, C-011 | 200 en vez de 429 `DAILY_CODE_LIMIT`; no existe `code-daily-alert` |
+| TC-103 | 3 integración | Integración | C-020, A-013 | 200 en vez de 429 `DAILY_CODE_LIMIT` |
+| TC-108 | 3 integración | Integración | C-020, A-012, A-013 | 200 en vez de 429 (hora, día y minuto) |
+| TC-075 (aviso de espera) | 1 E2E (`request`) | E2E | — | 200 en vez de 429 |
+| TC-105 (429 desconocido) | 1 E2E | E2E | — | **Pasa:** hoy ya es el error general (plan §5.10, 4); vigila que siga |
+
+**Rechazos:** cada 429 exige código y cuerpo exactos, 0 correos nuevos, `access_codes` sin cambios y ningún pedido registrado. Los estados 5, 6 y 7 con respuesta simulada no tienen nada que guardar.
+
+## Resultados de la ejecución
+- Integración (`request-code-limits` + `request-code`): 84 en verde (83 del lote 3 y 1 justificada), 23 en rojo.
+- E2E con la limpieza **definitiva**: `request-code.spec.ts` 59 de 59 en rojo y `login.spec.ts` 6 en rojo y 10 en verde. Todas las rojas se detienen en `relation "access_code_requests" does not exist` (pregunta 2).
+- E2E con la limpieza condicional anterior (para ver la razón real): 28 nuevas en rojo por su aserción; la de 429 desconocido y las 30 del lote 4 en verde.
+- `request-code.captures.spec.ts`: carga; 65 omitidas sin `CAPTURES=1`. **No las he ejecutado.**
+- `npx tsc --noEmit` y `npx eslint tests`: sin salida.
+- Regresión: la CI. Evidencia: ninguna guardada (el trabajo A no la pide).
+
+## Para el coder
+- `requested_at` debe ser el `now` de la petición: las pruebas comparan la hora exacta.
+- Aviso `warning` (maqueta F-003): los cuatro bordes en `warning-border`, el izquierdo de 4 px, relleno 16 px, radio 6 px, icono de 20 px `aria-hidden`.
+- Primero la migración en la base `dev` (`npm run db:migrate`): sin ella las E2E no llegan a su aserción.
+
+## No probado
+- Qué aviso manda con dos límites a la vez (R-12) y dos pedidos simultáneos (R-9): el plan los deja sin prueba.
+- La forma del triángulo: la revisa el designer en las capturas.
+- Estados 6 y 7 contra el servidor real: van con respuesta simulada, como pide el plan; su lógica está en integración.
+
+## Fallos
+Ninguno que clasificar.
+
+## Preguntas para el usuario o el Manager
+1. **Borrar `web/tests/acceptance/integration/zz-temporal-ref.test.ts`** antes del commit (no está en git). Lo creé para probar mis pruebas y mi guarda no me deja borrarlo. **Recomendación:** borrarlo.
+2. **Limpieza sin condición:** como pediste, `access_code_requests` se vacía siempre. Por eso, hasta aplicar la migración, también las pruebas del lote 4 salen en rojo en `beforeEach`. **Recomendación:** dejarlo; después de la migración desaparece.
+3. **TC-072 recarga `/login` para el segundo pedido:** en P-5 no hay cómo volver desde el paso 2 ("Cambiar correo" llega en P-6). Sigue valiendo después de P-6. **Recomendación:** dejarlo.
+
+## Fallo sin explicar
+Una vez, con la referencia temporal puesta, `TC-072 — estado 5 … (320 px, light)` pasó los 30 s en el `beforeEach` que limpia la base (`npx playwright test tests/acceptance/e2e/request-code.spec.ts --grep "TC-072" --timeout=30000`). Falló 1 de 2 corridas de esa prueba. Supongo que fue la conexión con la base `dev` remota, pero no lo comprobé. No guardé evidencia (las corridas siguientes reemplazaron `test-results/`).
+
+## Lecciones propuestas
+- La referencia temporal del tester va dentro de un archivo que ya existe y se retira con Edit, nunca en un archivo nuevo — su guarda no permite borrar.
+- En un rojo, la aserción de comportamiento va antes de leer una tabla que aún no existe — si no, la prueba falla por "no existe la tabla" y no dice nada de la regla.
+
+## Autorrevisión
+**Trabajo A — Rondas:** 2 · **Ronda 1:** 2 ❌ → punto 3 (un caso de TC-071 dependía de cuál límite manda, R-12: lo separé) y punto 7 (los de TC-108 fallaban por la tabla y no por la regla: reordené) · **Ronda 2:** 1 ❌ (punto 9, archivo sobrante: pregunta 1)
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | TC con su prueba | ✅ | TC-065, 069 a 072, 075, 102, 103 y 108 en los nombres; C-011 y C-020 con prueba |
+| 2 | Solo pruebas del lote | ✅ | `git status`: los archivos de la tabla. Nada de P-6 |
+| 3 | Aserciones apoyadas en el contrato | ✅ | §5.3, §5.4, §5.5, §5.9, §5.10 (1, 3, 4, 7), §6.1 y maqueta |
+| 4 | Textos y caracteres | ✅ | Copiados de §6.1. Búsqueda de invisibles y de escapes `\u` en `request-code*`: 0 |
+| 5 | Rechazos exactos y sin guardar | ✅ | Ver "Rechazos" |
+| 6 | Bordes | ✅ | 59 s, 60 s − 1 ms y 60 s; 60 min − 1 ms y 60 min; 20 y 21; 23:59:59, 23:59:59.999 y 00:00:00.000. Ninguna prueba vieja cambió su resultado |
+| 7 | Rojo por la razón correcta | ✅ | Leídas las razones (tabla de cobertura). Con la limpieza definitiva, las E2E paran en la tabla que falta (pregunta 2) |
+| 8 | Ninguna pasa antes del código | ✅ | 2 en verde nuevas, justificadas arriba |
+| 9 | Prueba de las pruebas | ❌ | Integración: referencia 24 de 24 en verde y 16 daños, todos en rojo. Pantalla: referencia en verde en las 24 de los estados 5, 6 y 7; 14 daños, todos en rojo. Las 2 reales de TC-072 pasan la pantalla y paran en la tabla que falta; TC-075 real no tiene referencia (no creé la tabla en `dev`). Código de referencia retirado (búsqueda de `TEMPORAL`: 0), **pero queda el archivo vacío** (pregunta 1) |
+| 10 | Medidas | ✅ | Ancho calculado con la ventana medida en la misma prueba (tolerancia 0,5 px), 1366 y 320 |
+| 11 | Variantes y verbos | ✅ | Clic y Enter; escribir, borrar y reenviar en cada aviso; reemplazo entre mensajes; correo autorizado y otro; envío fallido en minuto, hora y día |
+| 12 | Capturas | ✅ | Estados 2 a 9 y 12 en este archivo, con foco explícito; el 1 está en `login.captures.spec.ts`; 10 y 11 son de P-6. Sin ejecutar |
+| 13 | Tipos y lint | ✅ | `tsc --noEmit` y `eslint tests` sin salida |
+| 14 | Prueba del coder | ✅ | Todo sale de §5, §6 y la maqueta; nada afirma algo que P-6 cambie |
+| 15 | Prueba del saboteador | ✅ | TC-065: contar los inválidos → el válido da 429. TC-069: `>=` en 60 s → a los 60 no acepta. TC-070: contar por correo → falta el 429. TC-071: hora de reloj → acepta a las 16:05. TC-072: tratar el 429 como error general → falta `code-wait-alert`. TC-075: enviar antes de revisar el límite → 2 correos. TC-102: tope de 21 → acepta el 21.º. TC-103: día de Bogotá o 24 h móviles → rechaza a las 00:00 UTC. TC-108: registrar el fallido → rechaza el siguiente |
+
+STATUS: DONE

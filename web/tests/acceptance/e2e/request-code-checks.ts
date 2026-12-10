@@ -3,7 +3,8 @@
 // Contrato: plan VS-002 §3 P-4, §5.4, §5.7, §5.9, §5.10 (puntos 1 a 4, 7 y 8), §6.1 y §6.3; F-003 §5.2 (estados 2,
 // 3, 4, 8 y 9 en parte); maqueta _project/design/F-003/mockup.html (.input[aria-invalid], .field-error, .alert*);
 // design-system (Alert, iconos de 20 px aria-hidden).
-// En P-4 el paso 2 solo muestra el mensaje neutro: aquí no se afirma nada sobre lo que agrega P-6 ni los avisos de P-5.
+// En P-4 el paso 2 solo muestra el mensaje neutro: aquí no se afirma nada sobre lo que agrega P-6. Los avisos del
+// límite de envíos (P-5) están en request-code-limit-checks.ts.
 import { expect, type APIRequestContext, type APIResponse, type Page, type Request } from "@playwright/test";
 import {
   authorizedEmail,
@@ -57,7 +58,7 @@ type Submit = "click" | "enter";
 // Peticiones y lectura de la pantalla
 // ---------------------------------------------------------------------------------------------------------------
 
-function trackCodeRequests(page: Page): Request[] {
+export function trackCodeRequests(page: Page): Request[] {
   const seen: Request[] = [];
   page.on("request", (request) => {
     if (new URL(request.url()).pathname === ROUTE) seen.push(request);
@@ -70,13 +71,13 @@ async function flushRequests(page: Page): Promise<void> {
   await page.evaluate(() => fetch("/styles.css?request-sentinel=1", { cache: "no-store" }).then(() => null));
 }
 
-async function expectRequestCount(page: Page, seen: Request[], count: number, why: string): Promise<void> {
+export async function expectRequestCount(page: Page, seen: Request[], count: number, why: string): Promise<void> {
   await expect.poll(() => seen.length, { message: why }).toBe(count);
   await flushRequests(page);
   expect(seen.length, `${why} (confirmado con la petición centinela)`).toBe(count);
 }
 
-async function submit(page: Page, how: Submit): Promise<void> {
+export async function submit(page: Page, how: Submit): Promise<void> {
   if (how === "click") await requestCodeButton(page).click();
   else await emailInput(page).press("Enter");
 }
@@ -128,9 +129,9 @@ export async function readLogin(page: Page) {
   });
 }
 
-const IDLE_BUTTON = { text: REQUEST_CODE_BUTTON, busy: null, ariaDisabled: null, disabled: false };
+export const IDLE_BUTTON ={ text: REQUEST_CODE_BUTTON, busy: null, ariaDisabled: null, disabled: false };
 
-function invalidEmailState(value: string) {
+export function invalidEmailState(value: string) {
   return {
     value,
     invalid: "true",
@@ -142,7 +143,7 @@ function invalidEmailState(value: string) {
   };
 }
 
-function requestErrorState(value: string) {
+export function requestErrorState(value: string) {
   return {
     value,
     invalid: null,
@@ -154,7 +155,7 @@ function requestErrorState(value: string) {
   };
 }
 
-async function expectLoginState(page: Page, expected: object, why: string): Promise<void> {
+export async function expectLoginState(page: Page, expected: object, why: string): Promise<void> {
   await expect.poll(() => readLogin(page), { message: why }).toEqual(expected);
 }
 
@@ -478,7 +479,7 @@ export async function scenarioGeneralError(page: Page, mock: Mock, how: Submit):
 
 type Scheme = "light" | "dark";
 
-async function readAlert(page: Page, testId: string) {
+export async function readAlert(page: Page, testId: string) {
   return page.evaluate((id) => {
     const alert = document.querySelector(`[data-testid="${id}"]`)!;
     const cs = getComputedStyle(alert);
@@ -571,7 +572,7 @@ function pick(headers: Record<string, string>) {
   return Object.fromEntries(Object.keys(SECURITY_HEADERS).map((name) => [name, headers[name]]));
 }
 
-async function expectRouteResponse(response: APIResponse, status: number): Promise<unknown> {
+export async function expectRouteResponse(response: APIResponse, status: number): Promise<unknown> {
   expect(response.status(), `POST ${ROUTE} responde ${status} (plan §5.4)`).toBe(status);
   const headers = response.headers();
   expect(pick(headers), "los 4 encabezados de D-026").toEqual(SECURITY_HEADERS);

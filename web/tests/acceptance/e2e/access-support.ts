@@ -35,18 +35,17 @@ export async function withDb<T>(work: (client: Client) => Promise<T>): Promise<T
 }
 
 /**
- * Estado limpio antes de cada prueba que pide códigos (plan §5.8). Las dos últimas tablas llegan en P-5 y P-9:
- * se vacían solo si ya existen, para que estas pruebas no choquen con el límite de envíos cuando exista.
+ * Estado limpio antes de cada prueba que pide códigos (plan §5.8). Desde P-5 se vacía siempre access_code_requests
+ * (si la tabla falta, falta la migración). login_lockout llega en P-9: se vacía solo si ya existe.
  */
 export async function resetAccessTables(): Promise<void> {
   outboxDir(); // se detiene antes de tocar nada si la configuración no es la de pruebas
   await withDb(async (db) => {
     await db.query("DELETE FROM access_codes");
     await db.query("DELETE FROM sessions");
-    for (const table of ["access_code_requests", "login_lockout"]) {
-      const found = await db.query("SELECT to_regclass($1) IS NOT NULL AS exists", [table]);
-      if (found.rows[0].exists) await db.query(`DELETE FROM ${table}`);
-    }
+    await db.query("DELETE FROM access_code_requests");
+    const found = await db.query("SELECT to_regclass('login_lockout') IS NOT NULL AS exists");
+    if (found.rows[0].exists) await db.query("DELETE FROM login_lockout");
   });
 }
 
@@ -62,6 +61,14 @@ export async function readAccessCodes(): Promise<AccessCodeRow[]> {
   return withDb(async (db) => {
     const result = await db.query("SELECT code_hash, created_at, expires_at, used_at, voided_at FROM access_codes");
     return result.rows as AccessCodeRow[];
+  });
+}
+
+/** Momentos de los pedidos de código aceptados (plan §5.5, tabla access_code_requests). */
+export async function readCodeRequests(): Promise<Date[]> {
+  return withDb(async (db) => {
+    const result = await db.query("SELECT requested_at FROM access_code_requests ORDER BY requested_at");
+    return result.rows.map((row) => row.requested_at as Date);
   });
 }
 

@@ -1,10 +1,12 @@
-// Pedir el código: de la pantalla al correo (VS-002, lote 4, paso P-4; F-003).
-// Contrato y detalle de cada escenario: request-code-checks.ts. Estado limpio y carpeta de correos: access-support.ts.
+// Pedir el código: de la pantalla al correo (VS-002, lotes 4 y 5, pasos P-4 y P-5; F-003).
+// Contrato y detalle de cada escenario: request-code-checks.ts y, para el límite de envíos, request-code-limit-checks.ts.
+// Estado limpio y carpeta de correos: access-support.ts.
 // Antes de cada prueba se vacían las tablas de acceso (plan §5.8). Nunca corre contra BASE_URL ni llama a Resend.
 // TC-076 lo corre el Manager (plan §3 P-4).
 import { test } from "@playwright/test";
 import { resetAccessTables } from "./access-support";
 import * as checks from "./request-code-checks";
+import * as limits from "./request-code-limit-checks";
 
 test.skip(!!process.env.BASE_URL, "Necesita la base y la carpeta de correos de pruebas (plan §5.8).");
 test.beforeEach(async () => {
@@ -104,7 +106,60 @@ test.describe("Pedir el código (P-4)", () => {
   });
 });
 
+test.describe("Límite de envíos en pantalla (P-5)", () => {
+  for (const how of ["click", "enter"] as const) {
+    test(`TC-072 — pedir dos veces seguidas con el autorizado (${how}): aviso de espera exacto y no sale otro correo`, async ({
+      page,
+    }) => {
+      await limits.scenarioSecondRequestTooSoon(page, how);
+    });
+  }
+
+  for (const alert of limits.LIMITS) {
+    for (const how of ["click", "enter"] as const) {
+      test(`${alert.tc} — estado ${alert.state} (429 ${alert.error}, ${how}): aviso exacto en el paso 1 y foco en Enviar código`, async ({
+        page,
+      }) => {
+        await limits.scenarioLimitAlert(page, alert, how);
+      });
+    }
+
+    for (const width of [1366, 320]) {
+      for (const scheme of ["light", "dark"] as const) {
+        test(`${alert.tc} — estado ${alert.state} es un aviso warning debajo del formulario (${width} px, ${scheme})`, async ({
+          page,
+        }) => {
+          await limits.scenarioLimitAlertStyle(page, alert, width, scheme);
+        });
+      }
+    }
+
+    test(`${alert.tc} — estado ${alert.state}: el aviso sigue visible mientras se escribe y se borra`, async ({ page }) => {
+      await limits.scenarioLimitStaysWhileTyping(page, alert);
+    });
+
+    test(`${alert.tc} — estado ${alert.state}: al enviar otra vez desaparece el aviso`, async ({ page }) => {
+      await limits.scenarioLimitResubmit(page, alert);
+    });
+  }
+
+  test("TC-072 — un mensaje a la vez: cada respuesta reemplaza el aviso o el error anterior", async ({ page }) => {
+    await limits.scenarioOneMessageAtATime(page);
+  });
+
+  // §5.10 punto 4: un 429 que no es de los tres límites es "cualquier otra respuesta". Pasa antes del código.
+  test("TC-105 — 429 con un código desconocido: el error general", async ({ page }) => {
+    await checks.scenarioGeneralError(page, { status: 429, body: { error: "TOO_MANY_REQUESTS" } }, "click");
+  });
+});
+
 test.describe("Ruta de pedir el código: encabezados y respuestas (P-4)", () => {
+  test("TC-075 — aviso de espera: 429 con los 4 encabezados, sin correo nuevo ni cambio en el código (P-5)", async ({
+    request,
+  }) => {
+    await limits.scenarioTooSoonHeaders(request);
+  });
+
   test("TC-075 — la pantalla de entrada lleva los 4 encabezados de seguridad", async ({ request }) => {
     await checks.scenarioLoginPageHeaders(request);
   });
