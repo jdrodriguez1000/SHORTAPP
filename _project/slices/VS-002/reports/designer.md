@@ -215,3 +215,83 @@ Revisé las 40 capturas de `evidence/capturas/lote-4/`: estados 2 (enviando), 3 
 | 4 | Lo que la captura no muestra, listado para el dispositivo real | ✅ | Lista "Lo que estas capturas no pueden mostrar" |
 
 STATUS: DONE
+
+# Lote 5 - revision visual
+**Fecha:** 2026-12-10 · **Trabajo:** Revisión visual (lote 5, paso P-5: límite de envíos; HEAD `aae1d9f`, app en `a29ee04`)
+
+## Resumen
+Revisé una por una las 30 capturas que recibí de `evidence/capturas/lote-5/`. Hay 24 nuevas: los estados 5 (espere un minuto), 6 (máximo por hora) y 7 (máximo por día), a 1366, 1024, 640 y 320 px, en claro y en oscuro. Las otras 6 son del estado 2 (enviando) y cambiaron de hash. Comparé los avisos con F-003 §5.2, §5.3 y §5.5, con la maqueta `_project/design/F-003/mockup.html` (estados 5, 6 y 7), con `design-system.md` y con el plan §6.1. **0 bloqueantes, 0 pegas menores y 0 mejoras.** Las 6 capturas del estado 2 las comparé lado a lado con las del lote 4 que tienen el mismo nombre: **no hay ningún cambio visible**. La única diferencia posible es el cuadro de la animación de la rueda, que gira, y eso no cambia ni la estructura, ni el texto, ni los colores, ni las medidas. Las 35 capturas iguales por hash no las revisé otra vez (PV-CAP, D-046).
+
+## Archivos creados o modificados
+- `_project/slices/VS-002/reports/designer.md`: esta sección, agregada al final.
+
+## Cómo revisar
+- Ponga lado a lado `f003-estado-7-maximo-por-dia-1366-claro.png` y la maqueta F-003 en el estado 7, a 1366 px y en modo claro. Debe ver, debajo de la tarjeta, un aviso de fondo crema con una franja ámbar a la izquierda, el triángulo con "!" y el texto en 2 líneas. El foco (anillo violeta) queda en **Enviar código** y el correo sigue escrito en el campo.
+- Abra `f003-estado-6-maximo-por-hora-320-oscuro.png`. A 320 px el aviso ocupa 4 líneas, con el icono arriba a la izquierda, y no hay desplazamiento horizontal.
+
+## Hallazgos (solo en revisión visual)
+| # | Pantalla | Hallazgo | Severidad |
+|---|---|---|---|
+| — | `/login`, estados 2, 5, 6 y 7 | Sin hallazgos: las 30 capturas cumplen todas las filas que se pueden comprobar (matriz abajo) | — |
+
+**Medidas y comprobaciones tomadas de las capturas, comparadas con el diseño:**
+| Qué | Diseño (F-003 §5, maqueta, tokens) | Captura |
+|---|---|---|
+| Posición del aviso | `Alert` `warning` bajo el formulario (fuera de la tarjeta), separado por `space-5`, en la columna `width-message` | `f003-estado-5-espere-un-minuto-1366-claro.png`: la tarjeta termina en y 364 y el aviso empieza en y 389, unos 24 px más abajo. El aviso va de x 467 a 899, igual que la tarjeta. Es la misma medida que tenía el `Alert` `danger` aprobado en el lote 4 |
+| Medidas internas | Franja de 4 px, relleno `space-4`, icono de 20 px y separación `space-3` | El texto empieza en x 519 = 467 + 4 + 16 + 20 + 12, en los tres estados a 1366 px |
+| Colores (claro) | `warning-surface` #FFFBEB, `warning-text` #92400E y `warning-border` #F59E0B | Fondo crema, texto e icono marrón y borde y franja ámbar. En `styles.css`, la línea 9 tiene los mismos valores que la maqueta y la línea 95 aplica `.alert-warning` con los tres tokens |
+| Colores (oscuro) | #422006, #FCD34D y #B45309 | Fondo marrón oscuro, texto e icono amarillos y borde y franja naranja quemado. En `styles.css`, la línea 31 tiene los mismos valores que la maqueta |
+| Contraste (son pares ya verificados; no hay pares nuevos) | `warning-text` sobre `warning-surface`: 6,8 en claro y 10,1 en oscuro (mínimo 4,5) | Los colores coinciden con los tokens, así que se mantiene lo ya calculado |
+| Foco (§5.2) | Se queda en **Enviar código** | Anillo violeta (`focus-ring`) alrededor del botón en las 24 capturas, sin anillo en "Correo" |
+| El campo conserva lo escrito, sin error de campo | `dueno@gmail.com` en el campo, borde normal y sin `aria-invalid` | Lo escrito sigue en el campo y el borde es el gris normal de `border-input` en las 24 capturas. No hay mensaje de error bajo el campo |
+| Botón según el ancho (§5.5) | Ancho natural a la izquierda en ≥ 640 px y a todo el ancho en 320 px | A 1366, 1024 y 640 px el botón tiene su ancho natural. A 320 px va de x 33 a 287, a todo el ancho |
+| Aviso a 320 px (§5.5) | De 4 a 6 líneas, con el icono arriba a la izquierda | Estados 5, 6 y 7 a 320 px: 4 líneas cada uno, con el triángulo alineado a la primera línea. El aviso va de x 16 a 304 y no hay desplazamiento horizontal |
+| Alto (§5.5) | El paso 1 con un aviso mide unos 420 px y cabe en 1366 × 768 | El aviso termina en y 470 a 1366 px: cabe con espacio de sobra |
+| Icono | Triángulo con "!", de 20 px, en `currentColor` y `aria-hidden` | Coincide con el SVG `warning` de la maqueta (línea 180) y con `WarningIcon` de `Alert.tsx`, que lleva `aria-hidden="true"` |
+| Estado 2, frente al lote 4 | Sin cambios esperados | Comparé las 6 parejas: botón, rueda, texto "Enviando…", anillo, campo y tarjeta están en el mismo lugar y con el mismo color. Solo puede variar el ángulo de la rueda (animación), que no se ve como diferencia a simple vista |
+
+**Textos exactos** (§5.3 y el plan §6.1, contra las capturas y `web/src/ui/texts.ts`, líneas 47 a 49):
+- Estado 5 (CA-24, `CODE_REQUEST_TOO_SOON`): "Ya se pidió un código hace menos de un minuto. Espere un momento antes de pedir otro." ✅ Coincide letra por letra, tildes incluidas.
+- Estado 6 (CA-25, `HOURLY_CODE_LIMIT`): "Se pidieron demasiados códigos en la última hora. Inténtelo de nuevo dentro de una hora." ✅ Coincide.
+- Estado 7 (CA-42, `DAILY_CODE_LIMIT`): "Se alcanzó el máximo de 20 códigos por día. Podrá pedir otro desde las 19:00, hora de Colombia." ✅ Coincide, con la hora fija en formato de 24 h tal como dice la regla de valores del dominio.
+
+**Matriz de revisión (tabla del skill design-system §9 × estado × ancho × modo).** C = claro · O = oscuro · ✅ = coincide. Las 8 columnas de los estados 5, 6 y 7 son: 1366 C, 1366 O, 1024 C, 1024 O, 640 C, 640 O, 320 C y 320 O. El estado 2 tiene solo las 6 capturas que cambiaron de hash: 1366 C, 1024 C, 1024 O, 640 C, 640 O y 320 O.
+
+| Fila \ Estado | 2 Enviando (6, frente al lote 4) | 5 Espere un minuto | 6 Máximo por hora | 7 Máximo por día |
+|---|---|---|---|---|
+| 1 Estructura y orden | ✅ ×6, igual que en el lote 4 | ✅ ×8: h1 → apoyo → tarjeta → aviso | ✅ ×8 | ✅ ×8 |
+| 2 Textos exactos (§5.3 y §6.1) | ✅ ×6 "Enviando…" | ✅ ×8 CA-24 | ✅ ×8 CA-25 | ✅ ×8 CA-42 |
+| 3 Estado construido como en §5.2 (foco incluido) | ✅ ×6 | ✅ ×8: foco en **Enviar código**, campo conservado y sigue en el paso 1 | ✅ ×8 | ✅ ×8 |
+| 4 Formato de valores del dominio (correo y hora 19:00) | ✅ ×6 | ✅ ×8 | ✅ ×8 | ✅ ×8: "19:00", en 24 h |
+| 5 Solo tokens (colores en claro y oscuro, espacios y radios) | ✅ ×6 | ✅ ×8: `warning-*` | ✅ ×8 | ✅ ×8 |
+| 6 Accesibilidad visible (44 px, etiqueta, icono además de color, foco visible) | ✅ ×6 | ✅ ×8: triángulo y texto, sin depender del color | ✅ ×8 | ✅ ×8 |
+| 7 Anchos sin desborde; reglas de celular por debajo de 640 | ✅ ×6 | ✅ ×8 | ✅ ×8 | ✅ ×8 |
+| 8 Detalles finos | ✅ ×6 | ✅ ×8 | ✅ ×8 | ✅ ×8 |
+
+- **No es hallazgo (ya conocido desde el lote 1):** en modo oscuro, el texto del botón principal parece un poco más delgado que en claro. Es la forma en que Windows dibuja la letra oscura sobre un fondo claro; el peso en `styles.css` es el mismo.
+- **Los tres avisos se ven iguales salvo el texto.** Es lo que pide el diseño (§5.2: "Ídem, con su texto"). Los distingue el texto y no el color, que es lo correcto, porque los tres son del mismo tipo: hay que esperar.
+
+**Lo que estas capturas no pueden mostrar** (queda para la prueba E2E, la revisión del código o el dispositivo real):
+- El `role="status"` de los tres avisos: en `Alert.tsx`, la línea 46 lo pone para `warning`. Los `data-testid` (`code-wait-alert`, `code-hourly-alert` y `code-daily-alert`) los comprueba la E2E.
+- Que el foco esté de verdad en **Enviar código** (`document.activeElement`), que el campo no tenga `aria-invalid` y que no aparezca el paso 2 (§5.6, prueba E2E).
+- Que el aviso desaparezca al volver a enviar (estado 2) y que siga visible mientras se escribe (§5.2).
+- Que el lector de pantalla anuncie el aviso sin interrumpir, en el dispositivo real.
+- Los colores exactos de cada píxel: los comparé a ojo con los tokens, sin herramienta.
+
+## Preguntas para el usuario
+- Ninguna.
+
+## Decisiones o lecciones propuestas
+- Ninguna.
+
+## Autorrevisión
+**Trabajo:** C · **Rondas:** 1 (ronda única)
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | Cada fila de la tabla §9, en cada estado y cada ancho del lote (matriz completa) | ✅ | Matriz de 8 filas × 4 estados: 24 capturas de avisos y 6 del estado 2. Vi las 30 PNG una por una, y además las 6 del lote 4 para comparar |
+| 2 | Cada hallazgo cita la captura y lo aprobado | ✅ | No hay hallazgos. Cada medida cita su captura y la regla de §5, del token o del plan §6.1 |
+| 3 | Ningún bloqueante basado en algo que no estaba en el diseño aprobado | ✅ | 0 bloqueantes |
+| 4 | Lo que la captura no muestra, listado para el dispositivo real | ✅ | Lista "Lo que estas capturas no pueden mostrar" |
+
+STATUS: DONE
