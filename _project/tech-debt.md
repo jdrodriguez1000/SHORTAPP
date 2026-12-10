@@ -1,6 +1,6 @@
 # Deuda técnica
 **Última actualización:** 2026-12-10
-**Último ID usado:** DT-017
+**Último ID usado:** DT-019
 
 > **Reglas del archivo:**
 > - Una fila por hallazgo aceptado como deuda (no bloqueante). Columnas: `ID (DT-XXX)` · `Hallazgo` · `Origen (agente, VS-XXX)` · `Severidad` · `Slice donde se atiende` · `Estado` (`Abierta` / `Atendida`). Los IDs no se reutilizan.
@@ -27,3 +27,5 @@
 | DT-015 | El filtro de forma de `open-short-link-handler.ts:8,24` no tiene prueba que lo vigile (sobreviven 3 mutantes: con la base caída daría 500 en vez de 404), ni el `target` de `onConflictDoNothing` en `create-link.ts:41` (REV-10) | reviewer, VS-001 revisión de cierre ronda 1 (2026-12-09, aceptada por el usuario) | Baja | Junto con DT-005 | Abierta |
 | DT-016 | Las pruebas de integración del tester fijan su propio límite (`it(..., 20_000)`), que no hereda el `hookTimeout` de 60 s: con carga extrema la primera base de PGlite tardó 22–25 s, así que podrían fallar igual (DBG-001, "probable", sin confirmar) | debugger, DBG-001 (2026-12-09, aceptada por el usuario) | Baja | VS-002, cuando el tester escriba sus pruebas | Atendida (2026-12-10, `3b06b71`, tester, rama VS-002; adelantada de P-8 al lote 1, D-036) |
 | DT-017 | En la pantalla de entrada, si el dueño pulsa "Cambiar correo" o recarga por error, debe pedir otro código (y dentro del mismo minuto ve el aviso de espera) aunque el anterior siga vigente: falta un enlace "Ya tengo un código" en el paso 1 (pregunta 3 del designer) | designer, VS-002 trabajo B (2026-12-10, aceptada por el usuario) | Baja | VS-003 | Abierta |
+| DT-018 | `status-page.yml`: los permisos (`contents: read`, `pages: write`, `id-token: write`) están en el nivel del workflow y los recibe también el job `subir`, que no despliega: `permissions: {}` arriba, `subir` con `contents: read` + `pages: read` (sin verificar para `configure-pages`), `publicar` con `pages: write` + `id-token: write` (SEC-1, preexistente) | security, arreglo de DBG-002 (2026-12-10, aceptada por el usuario) | Baja | Lote de mantenimiento de DT-007/DT-008 | Abierta |
+| DT-019 | Las acciones de GitHub de `status-page.yml` y `ci.yml` se fijan por etiqueta (`@v5`), no por el SHA completo de 40 caracteres con la etiqueta en un comentario (SEC-2, preexistente) | security, arreglo de DBG-002 (2026-12-10, aceptada por el usuario) | Baja | Lote de mantenimiento de DT-007/DT-008 | Abierta |

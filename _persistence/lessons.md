@@ -1,6 +1,6 @@
 # Lecciones aprendidas
 **Última actualización:** 2026-12-10
-**Último ID usado:** L-072
+**Último ID usado:** L-078
 
 > **Reglas del archivo:**
 > - Dos capas: índice por categoría (una línea `L-XXX — lección` por vigente, máx. ~40 líneas) + registro completo (solo se agrega).
@@ -57,6 +57,11 @@
 - L-068 — La integración Neon de Vercel **no** borró las ramas `preview/<rama>` de VS-001, DBG-001 y T-008 tras fusionar: comprobar con `neonctl branches list` en cada cierre de slice, no darlo por hecho (D-020).
 - L-069 — Vitest + PGlite: varias bases creadas en un mismo `beforeAll` comparten un solo `hookTimeout`; bajo carga 3 bases pasaron de 60 s. Una base por hook (D-037).
 - L-071 — En una prueba temporal que debe imprimir un informe, lanzarlo como mensaje de un `Error`: el `console.log` de una prueba que pasa no aparece en la salida de Vitest.
+- L-073 — GitHub Actions: un paso que lee algo que el paso anterior acaba de crear (artefactos) puede no verlo todavía; `deploy-pages` consulta una sola vez y falla con "No artifacts named github-pages" aunque la subida terminó bien: subir y publicar van en jobs separados (`needs:`), y relanzar no es remedio fiable (DBG-002, D-040).
+- L-074 — `??=` deja pasar una variable vacía (`VAR=` en `.env.local`): para una variable de pruebas que evita llamar a un servicio real se usa `||=` (D-041).
+- L-075 — En el navegador, leer siempre el cuerpo de la respuesta de un `fetch`, también cuando solo importa el código: si no, la prueba que espera `response.json()` en Playwright se queda colgada 30 s.
+- L-076 — `npm run lint` también revisa `web/playwright-report/`: después de una E2E en rojo da cientos de errores ajenos al código; borrar el reporte o correr con `--reporter=dot` (ignorar la carpeta en ESLint es un cambio de configuración del Manager, pendiente de proponer).
+- L-077 — Al partir un workflow en varios jobs, revisar los permisos **por job**: los del nivel del workflow los heredan todos, también el que no los necesita (SEC-1, DT-018).
 
 ### Datos y supuestos
 - L-035 — Los datos de borde con largo fijo (151, 2049) se arman con el largo calculado y una guarda que lanza un error si no cuadra: contado a mano salió 153 y la prueba pasaba igual. → VEGU
@@ -95,6 +100,7 @@
 - L-067 — En un paso de datos, el rojo del TDD va en dos tiempos: primero "la tabla no existe" y, con tablas y migración pero funciones vacías, un segundo rojo **por el valor**; solo el segundo prueba las aserciones. → VEGU
 - L-070 — Antes de enviar un paquete, comprobar cada ruta que nombra con `git ls-files`: una ruta escrita de memoria (`tests/e2e/` en lugar de `tests/acceptance/e2e/`) obligó a mandar una corrección al agente ya en marcha. → VEGU
 - L-072 — El Manager no puede leer `web/.env.local` ni correr programas que lo lean (regla de permisos): los secretos del portátil los escribe el usuario con un comando `!` que no imprime nada, y los scripts que usan esas claves los escribe el Manager sin imprimir valores (tapando direcciones) y los corre el usuario. En Vercel sí puede cargarlos con `node … | vercel env add … --sensitive`, sin mostrarlos. → VEGU
+- L-078 — Para un debugger de un fallo en la nube (GitHub Actions), el paquete trae los registros **y** la salida de la API (`gh api …/artifacts`), descargados por el Manager antes de que venzan (artefactos: 1 día), porque la guarda del debugger no permite `gh`; sin eso el veredicto se queda en "probable" (DBG-002). → VEGU
 
 ## Registro completo
 
@@ -765,3 +771,63 @@
 - **Cómo aplicarla:** al planear un paso con claves locales, darle al usuario el comando exacto con `!`, revisar antes que no imprima valores (ni direcciones dentro de los mensajes de error) y verificar solo por el resultado (sí/no).
 - **Estado:** Vigente
 - **Relacionada con:** C-013, D-039, L-062 → VEGU
+
+### L-073 — 2026-12-10 — `deploy-pages` no espera a que GitHub liste el artefacto
+- **Categoría:** Herramienta
+- **Etapa:** Operación (página de avance)
+- **Qué pasó:** el workflow "Página de avance" falló 6 de 19 veces (4 seguidas) en `deploy-pages` con "No artifacts named github-pages were found", siempre medio segundo después de que `upload-pages-artifact` terminara bien. DBG-002: misma versión de las acciones, mismo artefacto, regiones e imágenes mezcladas; `gh api …/artifacts` mostró después el artefacto. Un relanzamiento manual falló igual. Con subir y publicar en dos jobs, la primera corrida salió bien.
+- **Lección:** la lista de artefactos de una corrida se actualiza con retraso variable y `deploy-pages` no reintenta.
+- **Por qué importa:** la página de avance quedó dos sesiones sin publicarse y relanzar no la arreglaba.
+- **Cómo aplicarla:** en workflows de Pages, subir y publicar en jobs separados (`needs:`); ante el mismo error, comprobar con `gh api repos/<repo>/actions/runs/<id>/artifacts` si el artefacto existe antes de culpar al workflow.
+- **Estado:** Vigente (se confirma si no vuelve a fallar en los próximos cierres)
+- **Relacionada con:** D-014, D-040, DBG-002
+
+### L-074 — 2026-12-10 — `??=` deja pasar el valor vacío
+- **Categoría:** Herramienta
+- **Etapa:** Construcción (lote 4 de VS-002)
+- **Qué pasó:** `playwright.config.ts` ponía `EMAIL_OUTBOX_DIR ??= "test-results/outbox"`. El tester vio que si `.env.local` trae `EMAIL_OUTBOX_DIR=` (como quedará `.env.example`), la variable existe vacía, `??=` no la cambia y la app usaría Resend de verdad en las E2E.
+- **Lección:** `??=` solo actúa con `undefined`/`null`; `||=` también con texto vacío.
+- **Por qué importa:** una prueba que manda correos reales gasta el cupo diario (100) y llena el Gmail del dueño.
+- **Cómo aplicarla:** las variables de prueba que protegen de un servicio real se fijan con `||=`.
+- **Estado:** Vigente
+- **Relacionada con:** D-041, A-013
+
+### L-075 — 2026-12-10 — Leer siempre el cuerpo de un `fetch`
+- **Categoría:** Herramienta
+- **Etapa:** Construcción (lote 4 de VS-002)
+- **Qué pasó:** la primera corrida en verde del coder dio 57/60: con 200, la pantalla no leía el cuerpo de la respuesta y las 3 pruebas que esperaban `response.json()` se quedaban 30 s esperando.
+- **Lección:** el cuerpo que nadie lee deja la respuesta abierta para Playwright.
+- **Por qué importa:** parece una prueba lenta o intermitente y es un detalle de la pantalla.
+- **Cómo aplicarla:** en la pantalla, leer el cuerpo (`await response.json()`) en todas las ramas, también en la de éxito.
+- **Estado:** Vigente
+- **Relacionada con:** VS-002 P-4
+
+### L-076 — 2026-12-10 — El lint revisa el reporte de Playwright
+- **Categoría:** Herramienta
+- **Etapa:** Construcción (lote 4 de VS-002)
+- **Qué pasó:** después de una E2E en rojo, `npm run lint` falló con cientos de errores dentro de `web/playwright-report/`, ajenos al código.
+- **Lección:** ESLint no ignora esa carpeta en este proyecto.
+- **Por qué importa:** un lint rojo falso puede tapar uno real o hacer perder una corrida.
+- **Cómo aplicarla:** borrar `web/playwright-report/` antes del lint o correr las E2E intermedias con `--reporter=dot`. Ignorar la carpeta en `web/eslint.config.mjs` es configuración (riesgo Alto): proponerlo con ficha.
+- **Estado:** Vigente
+- **Relacionada con:** —
+
+### L-077 — 2026-12-10 — Permisos por job al partir un workflow
+- **Categoría:** Herramienta
+- **Etapa:** Operación (arreglo de DBG-002)
+- **Qué pasó:** al partir `status-page.yml` en `subir` y `publicar`, los permisos siguieron en el nivel del workflow: `subir` recibe `pages: write` e `id-token: write` aunque no despliega (SEC-1, preexistente).
+- **Lección:** los permisos del nivel del workflow los heredan todos sus jobs.
+- **Por qué importa:** mínimo privilegio: un paso comprometido tendría permisos que no usa.
+- **Cómo aplicarla:** al crear o partir jobs, `permissions: {}` arriba y los permisos de cada job en el job (DT-018).
+- **Estado:** Vigente
+- **Relacionada con:** D-040, DT-018
+
+### L-078 — 2026-12-10 — Paquete del debugger para fallos en la nube
+- **Categoría:** Proceso y memoria
+- **Etapa:** Operación (DBG-002)
+- **Qué pasó:** el Manager descargó con `gh` los registros de 6 corridas para el debugger, cuya guarda no permite `gh` ni la API. El debugger pidió como "siguiente experimento" la lista de artefactos de la API; el Manager la consultó después y confirmó la hipótesis, a tiempo porque los artefactos vencen a 1 día.
+- **Lección:** en un fallo de herramienta en la nube, la evidencia útil no es solo el registro: también el estado que la API muestra después.
+- **Por qué importa:** con la salida de la API desde el inicio, el debugger podría haber llegado más lejos en su tiempo.
+- **Cómo aplicarla:** al preparar un DBG de CI o despliegue, guardar en su evidencia los registros, el JSON de la corrida y lo que la API diga del recurso que falla (artefactos, despliegues), antes de que venza.
+- **Estado:** Vigente
+- **Relacionada con:** D-031, DBG-002, L-073 → VEGU

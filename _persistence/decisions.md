@@ -1,6 +1,6 @@
 # Decisiones del proyecto
 **Última actualización:** 2026-12-10
-**Último ID usado:** D-039
+**Último ID usado:** D-041
 
 > **Reglas del archivo:**
 > - Dos capas: (1) *Índice de decisiones vigentes*, una línea `D-XXX — decisión`, máx. ~30 líneas, se lee al inicio; (2) *Registro completo*, se consulta por demanda, siempre antes que el resto de la memoria fría.
@@ -46,6 +46,8 @@
 - D-037 — Una base de PGlite por `beforeAll` (amplía D-036): varias bases en un mismo hook comparten un solo `hookTimeout`. En el lote 3 de VS-002 el usuario eligió este arreglo en lugar del debugger. → VEGU
 - D-038 — `POST /api/login/code` (plan VS-002 §5.4): `AUTHORIZED_EMAIL` vacía o en blanco = falta (500 `INTERNAL_ERROR`); JSON que no es objeto → 400 `INVALID_EMAIL`; pedir con otro correo **no** anula el código pendiente del autorizado.
 - D-039 — H-1 (a) hecha (llega a Recibidos como "ShortApp"; otro correo → 403 `validation_error`); H-1 (b) se pasa a antes del lote 9, con `RESEND_READ_API_KEY`. Los scripts que leen `web/.env.local` los corre el usuario con `!` (el Manager no puede).
+- D-040 — DBG-002: la página de avance se publica en dos jobs (`subir` → `publicar` con `needs:`), PR #5 (`17fc9ad`); veredicto "probable" (demora de GitHub al listar artefactos). Revisión de ese arreglo reducida por el usuario a security + Manager.
+- D-041 — Lote 4 de VS-002: `EMAIL_OUTBOX_DIR ||=` en `playwright.config.ts` (un valor vacío no manda correos reales); el foco "en el botón mientras envía" solo se exige con clic; `route.ts` pasa a `getEmailSender` las dos variables por nombre.
 
 ## Registro completo (memoria fría — consultar por demanda)
 
@@ -321,3 +323,17 @@
 - **Alternativas descartadas:** crear ya la clave de permiso total para hacer (b) (más riesgo sin necesidad); que el Manager lea `.env.local` (lo bloquea la regla de permisos y no debe saltarse).
 - **Estado:** Vigente
 - **Relacionada con:** D-030, D-035, C-013, L-062, L-072, VS-002 R-3
+
+### D-040 — 2026-12-10 — DBG-002: página de avance en dos jobs y revisión reducida
+- **Decisión:** `.github/workflows/status-page.yml` pasa de un job a dos: `subir` (checkout disperso de `status.html`, `configure-pages`, `upload-pages-artifact`) y `publicar` (`needs: subir`, entorno `github-pages`, `deploy-pages`). Rama `chore/DBG-002-pages-dos-jobs`, PR #5, aceptación del usuario del commit `69eb545`, fusión `17fc9ad`. Para este arreglo (riesgo Alto, cadena de entrega) el usuario aprobó **bajar la revisión** a security + verificación del Manager (sin breakers ni reviewer: no hay comportamiento de la app). Primera publicación tras la fusión: 48590021182, los dos jobs en verde.
+- **Razón:** DBG-002 (`_project/debug/DBG-002/report.md`), causa **probable**: `deploy-pages` consulta una sola vez la lista de artefactos 0,3–0,5 s después de subirlo y GitHub a veces aún no la actualizó ("Found 0 artifact(s)"). El Manager comprobó con `gh api …/artifacts` que el artefacto sí existía, y un relanzamiento manual (48587390442) volvió a fallar: 6 de 19, 4 seguidas. Ficha: impacto Medio, probabilidad Alta, costo Medio, urgencia Sí → Ahora.
+- **Alternativas descartadas:** relanzar a mano cuando falle (ya no era fiable); reintento acotado del despliegue dentro del mismo job (más líneas, misma idea); meter SEC-1 (permisos por job) en el mismo arreglo (permiso `pages: read` sin verificar: si fallaba no se sabría la causa; queda DT-018).
+- **Estado:** Vigente. Un solo éxito no lo confirma: se lleva la cuenta en los próximos cierres; si vuelve a fallar, el veredicto "probable" cae.
+- **Relacionada con:** D-014, DBG-002, DT-018, DT-019, L-073
+
+### D-041 — 2026-12-10 — Lote 4 de VS-002: carpeta de correos de prueba, foco con Enter y llamada a `getEmailSender`
+- **Decisión:** (1) P1 del tester: en `web/playwright.config.ts`, `process.env.EMAIL_OUTBOX_DIR ||= "test-results/outbox"` en lugar de `??=` (commit `515a861`, Manager). (2) P2 del tester: el foco "se queda en el botón" mientras envía (F-003 §5.2, estado 2) solo se exige cuando se envía con clic; con Enter puede quedar en "Correo". (3) Desviación del coder aceptada por el Manager: `route.ts` llama `getEmailSender({ EMAIL_OUTBOX_DIR, RESEND_API_KEY })` con las dos variables por nombre, porque `tsc` rechaza `process.env` contra la firma de §5.1 (TS2559); anotada en el plan (`9a4eca7`).
+- **Razón:** (1) ficha: impacto Alto (las E2E mandarían correos reales y gastarían el cupo de 100/día si `.env.local` llevara `EMAIL_OUTBOX_DIR=` vacío, como en `.env.example`), probabilidad Baja, costo Bajo → Ahora. (2) ficha: impacto Bajo (dura menos de 1 s), probabilidad Media, regla 5 → no exigirlo. (3) mismo comportamiento, la firma pública no cambia.
+- **Alternativas descartadas:** (1) dejar `??=` y confiar en no copiar la línea; (2) mover el foco al botón también con Enter (cambio de diseño sin beneficio visible).
+- **Estado:** Vigente
+- **Relacionada con:** D-030, D-035, VS-002 plan §5.1 y §5.8, L-074

@@ -1,6 +1,6 @@
 # Tareas del proyecto
 **Última actualización:** 2026-12-10
-**Último ID usado:** T-014
+**Último ID usado:** T-015
 
 > **Reglas del archivo:**
 > - Cada tarea: `ID (T-XXX)` · `Tarea` · `Prioridad` (Alta / Media / Baja) · `Estado` · `Depende de` · `Nota`. Estados: `Backlog`, `In Progress`, `Completed`, `Suspended`, `Cancelled`.
@@ -13,11 +13,11 @@
 ## Índice (tareas abiertas, por prioridad)
 | ID | Tarea | Prioridad | Estado | Depende de |
 |---|---|---|---|---|
-| T-014 | VS-002: construir el lote 4 (P-4, el código llega al Gmail) | Alta | Backlog | — |
+| T-015 | VS-002: construir el lote 5 (P-5, límite de envíos) | Alta | Backlog | — |
 | T-004 | Propuesta para VEGU: walking skeleton mínima (D-022) | Media | Backlog | — |
 
 ## Detalle
 | ID | Tarea | Prioridad | Estado | Depende de | Nota |
 |---|---|---|---|---|---|
-| T-014 | VS-002: construir el lote 4 (P-4, el código llega al Gmail) | Alta | Backlog | — | **Preparación hecha (2026-12-10):** `resend` 6.43.1 + variables de prueba en `ci.yml` + `playwright.config.ts` §5.8 (`034e7ca`, CI 48580490956 en verde); Vercel Preview con `AUTHORIZED_EMAIL`, `RESEND_API_KEY` y `AUTH_HASH_SECRET`; `web/.env.local` de la slice con las 3 (confirmado por el usuario y por H-1); H-1 (a) hecha (`d47a2f5`, `evidence/lote-4/h1.md`); H-1 (b) → antes del lote 9 (D-039). Falta: (1) **tester trabajo A** en `../SHORTAPP-VS-002`: `web/tests/acceptance/e2e/request-code.spec.ts` (plan §3 P-4, §5.7, §5.8, §5.9, §5.10, §6.1), reemplazar las 6 pruebas de "Enviar no hace nada" de `login.spec.ts`, archivo de capturas de los estados que toca (F-003 estados 2, 3, 4, 8, 12 y 9 en parte); vaciar `access_codes` y `sessions` antes de cada prueba (§5.8). (2) Manager verifica 15 puntos y hace el commit en rojo. (3) **coder** P-4 (E2E afectadas: `login.spec.ts`, `shorten-form.spec.ts`; capturas). (4) Cierre: autorrevisión, push, CI, TC-076 (búsqueda de valores §7.2), el usuario pide un código desde la previsualización y lo recibe (`evidence/lote-4/dispositivo.md`), revisar en Resend que salió 1 solo correo, designer C. Estimación ~165 líneas (si pasa de 200, el coder avisa). Nivel esperado: Alto |
+| T-015 | VS-002: construir el lote 5 (P-5, límite de envíos) | Alta | Backlog | — | Lote 4 cerrado (2026-12-10, rama en `8c7abb7`, CI 48604458986 de `9a4eca7` en verde). Plan §3 P-5: F-003 · TC-065 (parte "no cuentan para el límite"), TC-069, TC-070, TC-071, TC-072, TC-075 (parte aviso de espera), TC-102, TC-103, TC-108; estados 5, 6 y 7 de F-003. Flujo: tester trabajo A (`# Lote 5`; vaciar también `access_code_requests`, plan §5.8; copiar en el paquete el texto de L-074 y L-075, L-037) → verificar 15 puntos y correr sus pruebas → commit en rojo → coder (`# Lote 5 — VS-002`) → push → CI → capturas (Manager, D-019) → designer C. Antes: puerto 3000 libre. Nivel esperado: Alto |
 | T-004 | Propuesta para VEGU: walking skeleton mínima (D-022) | Media | Backlog | — | VS-001 cerrada 2026-12-09: medir por lote instalación (1, 2, 4) frente a funcionalidad (3, 5–7) y días hasta producción (métricas en `clasificacion-9c.md`); redactar el texto exacto para PI-4 (`engineering.md`), regla 2 del molde de `roadmap.md` y la definición del architect. Junto con L-030, L-031, D-029 (comprobar en la retrospectiva de VS-002) y las demás `→ VEGU` |
