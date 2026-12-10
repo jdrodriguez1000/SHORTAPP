@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShortApp · Maqueta F-004 — Entrar con el código</title>
+<style>
+/* ============================================================
+   TOKENS — copia de _project/design-system.md (alternativa C "Grafito")
+   ============================================================ */
+.theme-light {
+  --color-bg: #FFFFFF; --color-surface: #FAFAFA; --color-text: #18181B; --color-text-muted: #52525B;
+  --color-border: #E4E4E7; --color-border-input: #71717A;
+  --color-primary: #18181B; --color-primary-hover: #3F3F46; --color-primary-foreground: #FFFFFF;
+  --color-danger: #B91C1C; --color-danger-surface: #FEF2F2; --color-danger-border: #FCA5A5;
+  --color-warning-text: #92400E; --color-warning-surface: #FFFBEB; --color-warning-border: #F59E0B;
+  --color-success: #15803D; --color-focus-ring: #6D28D9; --shadow-card: none;
+}
+.theme-dark {
+  --color-bg: #09090B; --color-surface: #18181B; --color-text: #FAFAFA; --color-text-muted: #A1A1AA;
+  --color-border: #27272A; --color-border-input: #71717A;
+  --color-primary: #FAFAFA; --color-primary-hover: #E4E4E7; --color-primary-foreground: #18181B;
+  --color-danger: #F87171; --color-danger-surface: #450A0A; --color-danger-border: #991B1B;
+  --color-warning-text: #FCD34D; --color-warning-surface: #422006; --color-warning-border: #B45309;
+  --color-success: #4ADE80; --color-focus-ring: #A78BFA; --shadow-card: none;
+}
+.theme-light, .theme-dark {
+  --font-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-sans);
+  --font-mono: "Cascadia Mono", Consolas, ui-monospace, "SF Mono", Menlo, monospace;
+  --text-sm: 0.875rem; --text-base: 1rem; --text-lg: 1.125rem; --text-xl: 1.375rem; --text-2xl: 1.75rem;
+  --weight-regular: 400; --weight-semibold: 600; --weight-title: 600;
+  --tracking-title: -0.02em; --leading-tight: 1.2; --leading-normal: 1.5;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px; --space-7: 48px;
+  --radius-sm: 4px; --radius-md: 6px; --radius-lg: 8px;
+  --border-width: 1px; --border-width-strong: 2px; --border-width-accent: 4px;
+  --focus-ring-width: 2px; --focus-ring-offset: 2px;
+  --size-control: 44px; --size-icon: 20px; --width-content: 640px; --width-message: 480px;
+}
+
+/* ============================================================
+   COMPONENTES (solo tokens) — iguales a F-001 + lo nuevo de VS-002
+   ============================================================ */
+.app { background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans);
+  font-size: var(--text-base); line-height: var(--leading-normal); min-height: 100%; }
+.app *, .app *::before, .app *::after { box-sizing: border-box; }
+.app-header { display: flex; align-items: baseline; gap: var(--space-3);
+  padding: var(--space-4) var(--space-5); border-bottom: var(--border-width) solid var(--color-border); }
+.brand { font-family: var(--font-display); font-size: var(--text-lg); font-weight: var(--weight-semibold); letter-spacing: var(--tracking-title); }
+.header-meta { font-size: var(--text-sm); color: var(--color-text-muted); }
+.app-main { max-width: var(--width-content); margin: 0 auto; display: grid; gap: var(--space-5);
+  padding: var(--space-6) var(--space-5) var(--space-7); }
+/* NUEVO VS-002: la entrada usa la columna angosta de las páginas de mensaje */
+.login-main { max-width: var(--width-message); margin: 0 auto; display: grid; gap: var(--space-5);
+  padding: var(--space-6) var(--space-5) var(--space-7); }
+.intro { display: grid; gap: var(--space-2); }
+.title { margin: 0; font-family: var(--font-display); font-size: var(--text-2xl); font-weight: var(--weight-title);
+  line-height: var(--leading-tight); letter-spacing: var(--tracking-title); }
+.lead { margin: 0; color: var(--color-text-muted); }
+.card { background: var(--color-surface); border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-card); padding: var(--space-5); display: grid; gap: var(--space-4); }
+.field { display: grid; gap: var(--space-2); }
+.field-label { font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+.input { width: 100%; min-height: var(--size-control); padding: 0 var(--space-3); font: inherit;
+  color: var(--color-text); background: var(--color-bg);
+  border: var(--border-width) solid var(--color-border-input); border-radius: var(--radius-md); }
+.input[aria-invalid="true"] { border: var(--border-width-strong) solid var(--color-danger); }
+.input:focus-visible, .input.is-focus { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: var(--focus-ring-offset); }
+.field-help { margin: 0; font-size: var(--text-sm); color: var(--color-text-muted); }
+.field-error { margin: 0; display: flex; align-items: flex-start; gap: var(--space-2);
+  font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--color-danger); }
+.icon { width: var(--size-icon); height: var(--size-icon); flex: none; }
+.actions { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.btn { min-height: var(--size-control); padding: 0 var(--space-5); display: inline-flex; align-items: center; justify-content: center;
+  gap: var(--space-2); font: inherit; font-weight: var(--weight-semibold); border: none; border-radius: var(--radius-md); cursor: pointer; }
+.btn-primary { background: var(--color-primary); color: var(--color-primary-foreground); }
+.btn-primary:hover { background: var(--color-primary-hover); }
+.btn:focus-visible, .btn.is-focus { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: var(--focus-ring-offset); }
+.btn[aria-busy="true"] { cursor: progress; }
+/* NUEVO VS-002: Button variante link ("Cambiar correo") */
+.btn-link { padding: 0; background: none; color: var(--color-text); text-decoration: underline; }
+.spinner { width: var(--size-icon); height: var(--size-icon); border-radius: 50%;
+  border: var(--border-width-strong) solid currentColor; border-top-color: transparent; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; border-top-color: currentColor; } }
+.alert { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-4);
+  border-radius: var(--radius-md); border: var(--border-width) solid; border-left-width: var(--border-width-accent); }
+.alert p { margin: 0; }
+.alert-warning { background: var(--color-warning-surface); color: var(--color-warning-text); border-color: var(--color-warning-border); }
+.alert-danger { background: var(--color-danger-surface); color: var(--color-danger); border-color: var(--color-danger-border); }
+/* NUEVO VS-002: Alert variante info (mensaje neutro, sin color de estado) */
+.alert-info { background: var(--color-bg); color: var(--color-text); border-color: var(--color-border); border-left-color: var(--color-border-input); }
+/* NUEVO VS-002: correo escrito + "Cambiar correo" */
+.sent-to { display: grid; gap: var(--space-1); }
+.sent-to-label { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--color-text-muted); }
+.sent-to-row { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-4); }
+.sent-to-value { margin: 0; min-width: 0; overflow-wrap: anywhere; font-weight: var(--weight-semibold); }
+
+/* Reglas de celular (< 640 px). En el código serán @media (max-width: 639px);
+   en la maqueta son @container para que respondan al ancho del marco. */
+@container (max-width: 639px) {
+  .app-header { padding: var(--space-3) var(--space-4); }
+  .app-main, .login-main { padding: var(--space-5) var(--space-4) var(--space-6); }
+  .card { padding: var(--space-4); }
+  .title { font-size: var(--text-xl); }
+  .btn-block-mobile { width: 100%; }
+  .sent-to-row { flex-direction: column; align-items: flex-start; }
+}
+
+/* ============================================================
+   VISOR (no es parte del diseño)
+   ============================================================ */
+body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: #D4D4D8; color: #18181B; }
+.viewer-bar { position: sticky; top: 0; left: 0; z-index: 5; padding: 10px 20px; background: #18181B; color: #FAFAFA; display: grid; gap: 8px; }
+.viewer-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.viewer-row strong { min-width: 70px; font-size: 13px; }
+.viewer-bar h1 { margin: 0; font-size: 16px; }
+.viewer-bar button { min-height: 32px; padding: 0 10px; border-radius: 6px; border: 1px solid #A1A1AA;
+  background: transparent; color: #FAFAFA; font: inherit; font-size: 13px; cursor: pointer; }
+.viewer-bar button[aria-pressed="true"] { background: #FAFAFA; color: #18181B; }
+.viewer-bar button:focus-visible { outline: 2px solid #FAFAFA; outline-offset: 2px; }
+.viewer-stage { padding: 16px 20px 40px; }
+.viewer-info { margin: 0 0 8px; font-size: 13px; color: #27272A; max-width: 1100px; }
+.device { container-type: inline-size; overflow: auto; outline: 1px solid #52525B; border-radius: 6px; }
+</style>
+</head>
+<body>
+
+<div class="viewer-bar">
+  <h1>Maqueta F-004 — Entrar con el código</h1>
+  <div class="viewer-row" id="row-state"><strong>Estado</strong></div>
+  <div class="viewer-row" id="row-width"><strong>Ancho</strong></div>
+  <div class="viewer-row" id="row-mode"><strong>Modo</strong></div>
+</div>
+
+<div class="viewer-stage">
+  <p class="viewer-info" id="info"></p>
+  <div class="device" id="device"></div>
+</div>
+
+<script>
+/* ---------- Textos exactos (iguales a F-004 §5.3; los de arriba vienen de F-003 §5.3) ---------- */
+const T = {
+  title: 'Entrar al panel',
+  emailLabel: 'Correo',
+  neutral: 'Si el correo está autorizado, le llegará un código de 6 números. Si no lo ve en la bandeja de entrada, revise Spam y Promociones.',
+  change: 'Cambiar correo',
+  codeLabel: 'Código de acceso',
+  codeHelp: 'Los 6 números que le llegaron al correo',
+  enter: 'Entrar',
+  entering: 'Entrando…',
+  codeInvalid: 'El código no es válido o ya venció. Revise el último correo que recibió. Para pedir otro, use Cambiar correo.',
+  codeShape: 'El código debe tener 6 números, sin letras ni espacios.',
+  locked: 'Hubo demasiados intentos con códigos equivocados. Espere 15 minutos e inténtelo de nuevo.',
+  fail: 'No se pudo comprobar el código. Revise su conexión e inténtelo de nuevo.',
+  /* Panel de F-001 (destino del éxito) */
+  section: 'Panel',
+  panelTitle: 'Acortar un enlace',
+  panelLead: 'Escriba la dirección larga y una descripción. ShortApp le entrega una dirección corta para copiar y compartir.',
+  urlLabel: 'Dirección larga', urlHelp: 'Debe empezar por http:// o https://',
+  descLabel: 'Descripción', descHelp: 'Obligatoria, hasta 150 caracteres',
+  shorten: 'Acortar'
+};
+
+/* ---------- Datos de ejemplo ---------- */
+const EMAIL = 'dueno@gmail.com';
+const EMAIL_LONG_254 = 'cuentadepruebaconnombremuylargo'.repeat(8).slice(0, 244) + '@gmail.com';
+const CODE_LONG = '0123456789'.repeat(20);
+
+const ICON = {
+  error: '<svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 5.5v5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14.2" r="1.2" fill="currentColor"/></svg>',
+  warning: '<svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5 18.5 17h-17z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 7.5v4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14.4" r="1.1" fill="currentColor"/></svg>',
+  mail: '<svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="4.5" width="16" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m2.8 5.5 7.2 5.6 7.2-5.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>'
+};
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+function field(o) {
+  const ids = [o.help ? o.id + '-help' : '', o.error ? o.id + '-error' : ''].filter(Boolean).join(' ');
+  return `<div class="field">
+    <label class="field-label" for="${o.id}">${o.label}</label>
+    <input class="input${o.focus ? ' is-focus' : ''}" id="${o.id}" type="text" ${o.attrs} value="${esc(o.value || '')}"${o.error ? ' aria-invalid="true"' : ''}${ids ? ` aria-describedby="${ids}"` : ''}>
+    ${o.help ? `<p class="field-help" id="${o.id}-help">${o.help}</p>` : ''}
+    ${o.error ? `<p class="field-error" id="${o.id}-error">${ICON.error}<span>${o.error}</span></p>` : ''}
+  </div>`;
+}
+function alertBox(kind) {
+  const map = {
+    locked: ['warning', 'status', ICON.warning, T.locked],
+    fail: ['danger', 'alert', ICON.error, T.fail]
+  };
+  if (!map[kind]) return '';
+  const [v, role, icon, text] = map[kind];
+  return `<div class="alert alert-${v}" role="${role}">${icon}<p>${text}</p></div>`;
+}
+
+/* Pantalla del código (F-004) */
+function stepCode(s) {
+  const submit = s.busy
+    ? `<button class="btn btn-primary btn-block-mobile is-focus" type="submit" aria-busy="true" aria-disabled="true"><span class="spinner" aria-hidden="true"></span>${T.entering}</button>`
+    : `<button class="btn btn-primary btn-block-mobile${s.focus === 'submit' ? ' is-focus' : ''}" type="submit">${T.enter}</button>`;
+  return `<div class="app">
+    <header class="app-header"><span class="brand">ShortApp</span></header>
+    <main class="login-main">
+      <div class="intro"><h1 class="title">${T.title}</h1></div>
+      <div class="alert alert-info" role="status">${ICON.mail}<p>${T.neutral}</p></div>
+      <form class="card" novalidate onsubmit="return false">
+        <div class="sent-to">
+          <p class="sent-to-label">${T.emailLabel}</p><!-- SentToEmail -->
+          <div class="sent-to-row">
+            <p class="sent-to-value">${esc(s.email || EMAIL)}</p>
+            <button class="btn btn-link" type="button">${T.change}</button>
+          </div>
+        </div>
+        ${field({ id: 'code', label: T.codeLabel, help: T.codeHelp, value: s.code, error: s.error, focus: s.focus === 'code',
+          attrs: 'inputmode="numeric" autocomplete="one-time-code" spellcheck="false" enterkeyhint="go"' })}
+        <div class="actions">${submit}</div>
+      </form>
+      ${alertBox(s.alert)}
+    </main>
+  </div>`;
+}
+
+/* Destino del éxito: panel de F-001, estado 3 (Vacío) */
+function panel() {
+  return `<div class="app">
+    <header class="app-header"><span class="brand">ShortApp</span><span class="header-meta">${T.section}</span></header>
+    <main class="app-main">
+      <div class="intro"><h1 class="title">${T.panelTitle}</h1><p class="lead">${T.panelLead}</p></div>
+      <form class="card" novalidate onsubmit="return false">
+        ${field({ id: 'longUrl', label: T.urlLabel, help: T.urlHelp, focus: true, attrs: 'inputmode="url"' })}
+        ${field({ id: 'description', label: T.descLabel, help: T.descHelp, attrs: '' })}
+        <div class="actions"><button class="btn btn-primary btn-block-mobile" type="submit">${T.shorten}</button></div>
+      </form>
+    </main>
+  </div>`;
+}
+
+/* ---------- Estados (iguales a F-004 §5.2) ---------- */
+const STATES = [
+  { n: 1, name: 'Vacío (código pedido)', why: 'Llegar desde F-003 tras pedir el código (F-003, estado 9). Foco en "Código de acceso".', html: () => stepCode({ focus: 'code' }) },
+  { n: 2, name: 'Entrando', why: 'Pulsar "Entrar" o Enter en "Código de acceso". El botón no acepta otro clic ni otro Enter hasta la respuesta.', html: () => stepCode({ code: '012345', busy: true }) },
+  { n: 3, name: 'Error: código no válido', why: '6 dígitos que no son el código pendiente vigente: equivocado, usado, anterior, vencido o tras pedir con otro correo (CA-32, CA-34). Foco en "Código de acceso"; lo escrito se conserva.', html: () => stepCode({ code: '483920', error: T.codeInvalid, focus: 'code' }) },
+  { n: 4, name: 'Error: forma del código', why: 'Lo escrito, sin los espacios del inicio y del final, no son exactamente 6 dígitos 0-9: vacío, 5 o 7 dígitos, letras, espacio en medio, dígitos de otra escritura (CA-33). No cuenta como intento. Foco en "Código de acceso".', html: () => stepCode({ code: '12345', error: T.codeShape, focus: 'code' }) },
+  { n: 5, name: 'Texto largo sin espacios', why: '200 dígitos pegados en el código y correo de 254 caracteres (D-029). El campo no se ensancha (el texto se desplaza dentro) y el correo pasa de línea en cualquier carácter.', html: () => stepCode({ email: EMAIL_LONG_254, code: CODE_LONG, error: T.codeShape, focus: 'code' }) },
+  { n: 6, name: 'Bloqueo', why: 'El 5.º código equivocado en total, o cualquier código durante los 15 minutos siguientes, incluso el bueno (CA-36). Foco en "Entrar"; lo escrito se conserva, sin borde rojo.', html: () => stepCode({ code: '012345', alert: 'locked', focus: 'submit' }) },
+  { n: 7, name: 'Error general', why: 'Error inesperado del servidor o sin conexión. Foco en "Entrar".', html: () => stepCode({ code: '012345', alert: 'fail', focus: 'submit' }) },
+  { n: 8, name: 'Éxito', why: 'Código pendiente y vigente (CA-31): se abre la sesión y se ve el panel "Acortar un enlace" (F-001, estado 3), con el foco en "Dirección larga".', html: panel }
+];
+const WIDTHS = [[1440, 900], [1366, 768], [1024, 768], [640, 900], [390, 844], [320, 568]];
+const view = { state: 0, width: 1, mode: 'claro' };
+
+function render() {
+  const st = STATES[view.state], [w, h] = WIDTHS[view.width];
+  const dev = document.getElementById('device');
+  dev.className = 'device ' + (view.mode === 'claro' ? 'theme-light' : 'theme-dark');
+  dev.style.width = w + 'px'; dev.style.height = h + 'px';
+  dev.innerHTML = st.html();
+  document.getElementById('info').textContent = `Estado ${st.n} · ${st.name} — ${st.why}  |  Marco ${w} × ${h} px, modo ${view.mode}. El contorno violeta marca dónde queda el foco.`;
+  document.querySelectorAll('[data-k]').forEach(b => b.setAttribute('aria-pressed', String(view[b.dataset.k] == b.dataset.v)));
+}
+function addButtons(rowId, key, items) {
+  const row = document.getElementById(rowId);
+  items.forEach(([v, label]) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.dataset.k = key; b.dataset.v = v; b.textContent = label;
+    b.addEventListener('click', () => { view[key] = key === 'mode' ? v : Number(v); render(); });
+    row.appendChild(b);
+  });
+}
+addButtons('row-state', 'state', STATES.map((s, i) => [i, s.n + ' · ' + s.name]));
+addButtons('row-width', 'width', WIDTHS.map(([w, h], i) => [i, w + ' × ' + h]));
+addButtons('row-mode', 'mode', [['claro', 'Claro'], ['oscuro', 'Oscuro']]);
+render();
+</script>
+</body>
+</html>

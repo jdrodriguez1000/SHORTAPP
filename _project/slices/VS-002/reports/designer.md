@@ -1,0 +1,78 @@
+# Trabajo B - F-003 y F-004
+**Fecha:** 2026-12-10 · **Trabajo:** Diseño de feature
+
+## Resumen
+La pantalla de entrada (`login`) tiene dos pasos en la misma página, bajo "Entrar al panel": (1) escribir el correo y pulsar **Enviar código**; (2) un mensaje neutro igual para cualquier correo bien escrito, el correo escrito con **Cambiar correo**, y el campo "Código de acceso" con **Entrar**. Usa la columna angosta de 480 px y los componentes de Grafito. Agrega 2 variantes, 1 bloque y 1 icono, sin tokens nuevos. Los dos botones tienen estado "enviando" (rueda, `aria-busy`, una sola petición), así que el doble clic no da el aviso de espera ni gasta dos intentos. Están cubiertos todos los estados pedidos: formato inválido, espera de 1 minuto, máximo por hora y por día, error general, código no válido o vencido, forma inválida, bloqueo y texto largo sin espacios en cada campo.
+
+## Archivos creados o modificados
+- `_project/features/F-003.md` §5: solo la sección 5 (estructura de los dos pasos, 12 estados, textos exactos incluido el correo enviado, anchos, transiciones y lo que solo confirma el dispositivo real).
+- `_project/features/F-004.md` §5: solo la sección 5 (8 estados, textos exactos, anchos, transiciones y dispositivo real).
+- `_project/design/F-003/mockup.html`: maqueta con 12 estados (incluye la ilustración del correo en Gmail), 6 anchos y modos claro y oscuro.
+- `_project/design/F-004/mockup.html`: maqueta con 8 estados (incluye el panel de F-001 como destino del éxito), 6 anchos y modos claro y oscuro.
+- `_project/design-system.md`: variantes `Alert` `info` y `Button` `link`, bloque `SentToEmail`, icono de sobre, verbos **Enviar**, **Entrar** y **Cambiar**, filas de hora fija, correo y código de acceso en Valores del dominio, acceso al panel en Navegación (la línea de VS-001 queda marcada "se retira con VS-002", sin borrarla). En el Historial queda como **pendiente de aprobación**.
+
+## Cómo revisar
+- Abra `_project/design/F-003/mockup.html` en el navegador. Use la barra de arriba para cambiar estado, ancho y modo. Mire sobre todo:
+  - el estado 9 (lo que ve cualquiera tras pedir el código);
+  - el estado 10 en 320 px (correo de 254 caracteres sin espacios, sin desbordar);
+  - los estados 5 a 8 (avisos y error);
+  - el estado 12 (el correo que llega).
+- Abra `_project/design/F-004/mockup.html` y mire:
+  - el estado 3 (código no válido);
+  - el estado 5 en 320 px (texto largo pegado en el código);
+  - el estado 6 (bloqueo: aviso ámbar y el campo **sin** borde rojo, porque el código puede ser el bueno);
+  - el estado 8 (llega al panel).
+- El contorno violeta muestra dónde queda el foco (el elemento activo, donde caen el teclado y la tecla Tab) en cada estado.
+- **Capturas que debe tomar el Manager:** las dos maquetas en 1366, 1024, 640 y 320 px, en claro y en oscuro. Como mínimo, los estados 1, 2, 3, 5, 8, 9, 10 y 12 de F-003 y del 1 al 8 de F-004. Con eso se confirma el punto 7 de la autorrevisión, que yo no pude ver en pantalla.
+
+## Hallazgos (solo en revisión visual)
+No aplica (trabajo B).
+
+## Preguntas para el usuario
+1. **Mensaje neutro.** Propongo cambiar "Revise su bandeja de entrada." por "Si no lo ve en la bandeja de entrada, revise Spam y Promociones.". El remitente de prueba de Resend puede caer en esas carpetas (riesgo de `VS-002.md` §6). **Recomiendo aceptarlo.**
+2. **Aviso del máximo por día.** Propongo "Se alcanzó el máximo de 20 códigos por día. Podrá pedir otro desde las 19:00, hora de Colombia." en lugar de "…por hoy. Inténtelo más tarde.". El día del límite cambia a las 19:00 de Colombia, y "hoy" confundiría si usted pide a las 6 p. m. **Recomiendo aceptarlo.** El texto es fijo: no calcula ni muestra cuánto falta.
+3. **Volver al paso 1 por error.** Si pulsa "Cambiar correo" o recarga la página por error, para volver a escribir un código tiene que pedir otro. Dentro del mismo minuto verá el aviso de espera, aunque el código anterior todavía sirva. **Recomiendo aceptarlo así en VS-002**, porque cambiarlo agrega comportamiento. Dejo la idea como sugerencia para VS-003: un enlace "Ya tengo un código" en el paso 1.
+4. **Código en el asunto del correo.** Ponerlo en el asunto ("Su código de acceso a ShortApp: 012345") ahorra abrir el correo, pero lo deja a la vista en las notificaciones de la pantalla bloqueada. **Recomiendo no ponerlo** (así quedó el diseño).
+5. **Cabecera sin "Panel".** En la pantalla de entrada, la cabecera muestra solo "ShortApp", porque aún no se está en el panel. **Recomiendo dejarla así.**
+
+## Decisiones o lecciones propuestas
+- **Decisión:** el campo del correo usa `type="text"` con `inputmode="email"`, no `type="email"`. Chrome convierte a otra forma (punycode) los dominios con tilde, y `dueno@gmáil.com` llegaría al servidor como válido, en contra de CA-22. Por la misma razón, ningún campo lleva `maxlength`. Así lo que se escribe llega intacto y lo juzga el servidor.
+- **Decisión:** el mensaje neutro usa una variante `Alert` `info` sin color de estado. No usa el verde de éxito, porque la app no puede afirmar que el código se envió (D-033).
+- **Para el planner:**
+  - Pasar del paso 1 al 2 no cambia la dirección de la página ni el historial.
+  - El correo escrito se muestra sin los espacios de los extremos y con sus mayúsculas (CA-21); da igual si lo recorta el servidor o la página, siempre que el resultado sea ese.
+  - Hay que confirmar si Resend permite el nombre "ShortApp" con su remitente de prueba.
+  - El correo va solo en texto.
+- **Sugerencias fuera de alcance:**
+  - "Ya tengo un código" (pregunta 3);
+  - completar el código desde el correo pegado completo (borde ya listado);
+  - mostrar el tiempo restante del bloqueo (fuera de alcance por decisión del usuario).
+
+## Autorrevisión
+**Trabajo:** B · **Rondas:** 2 · **Ronda 1:** 3 ❌. Corregí estas tres cosas:
+- En la maqueta de F-004, la descripción del bloqueo decía "en los últimos 15 minutos"; la cambié a "el 5.º equivocado en total, o cualquier código durante los 15 minutos siguientes".
+- Puse un `aria-labelledby` sin efecto en un `<p>` de las dos maquetas; lo quité.
+- Faltaba decir qué hace "Cambiar correo" mientras se comprueba el código; ahora dice que no responde hasta la respuesta.
+
+**Ronda 2:** 0 ❌.
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | Cada CA en pantalla tiene su elemento o estado | ✅ | CA-19 → F-003 est. 9 y 12 · CA-20 → est. 9 (mismo dibujo) · CA-21 → regla del correo escrito §5.1 · CA-22 → est. 3 y 4 · CA-23 → F-004 est. 3 · CA-24 → est. 5 · CA-25 → est. 6 · CA-42 → est. 7 · CA-43 → est. 8 · CA-29 → F-003 est. 1 / F-004 §5.1 · CA-31 → F-004 est. 8 · CA-32 y CA-34 → est. 3 · CA-33 → est. 4 y 5 · CA-36 → est. 6. CA-26 a 28, 30, 35, 37 a 41 y 44 no se ven en pantalla, salvo que la sesión vencida lleva a F-003 est. 1 |
+| 2 | Todos los estados, con su disparador y dónde están dibujados | ✅ | F-003 §5.2: 12 filas (vacío, enviando, error, texto largo de 255 y de 254, 3 avisos, error general, éxito, Cambiar correo, correo recibido); "cargando" no aplica (sin datos). F-004 §5.2: 8 filas (vacío, entrando, 2 errores, texto largo, bloqueo, error general, éxito). Cada fila tiene "Qué lo provoca" y "Dónde está dibujado" |
+| 3 | Textos exactos, con tildes y signos, iguales a los CA | ✅ | Tablas §5.3 de las dos features comparadas una por una con el objeto `T` de las dos maquetas: 14 textos de F-003 y 8 de F-004 coinciden. "Enviando…" y "Entrando…" con un solo carácter "…". Los CA remiten al "texto exacto de la sección 5" |
+| 4 | Mismo verbo para la misma acción | ✅ | Verbos aprobados: Acortar y Copiar (F-001); los reservados no chocan. Nuevos: Enviar, Entrar y Cambiar, agregados a `design-system.md` §8 |
+| 5 | Solo tokens | ✅ | Búsqueda de `px`, `rem`, `em`, `s` y `#hex` en las dos maquetas: solo aparecen en la definición de tokens; `0.8s` del giro y `639px` del corte (los mismos de F-001 aprobada); lo demás está en "VISOR" y en la ilustración de Gmail (marcados como fuera del diseño) |
+| 6 | Contraste, 44 px, etiquetas, nunca solo color, foco | ✅ | No hay pares de color nuevos. `Alert` `info`: `text` sobre `bg` 17,7 · 19,0; franja `border-input` sobre `bg` 4,8 · 4,1 (decorativa). "Cambiar correo": `text` sobre `surface` 16,9 · 16,9. Etiqueta "Correo": `text-muted` sobre `surface` 7,4 · 6,9. Avisos `warning` y `danger` con los pares ya verificados. 44 px: botones, campos y `Button` `link` (`min-height: size-control`, unos 120 px de ancho). Etiquetas: "Correo" y "Código de acceso" con `<label>`. Nunca solo color: cada estado tiene icono y texto, y el error de campo además un borde de 2 px. El foco es el anillo violeta en todos los controles, también en `link` |
+| 7 | Anchos: cuentas en el más angosto de cada tramo | ✅ | §5.5 de las dos features: a 1024 y 640 px quedan unos 382 px útiles (columna de 480 − 2×24 − 2×(24 + 1)); a 320 px, unos 254 px (320 − 2×16 − 2×(16 + 1)). El alto se revisó en 1366 × 768 y 320 × 568. Comprobación visual pendiente: las capturas del Manager |
+| 8 | Lo que depende de la letra dice "puede" y los dos casos | ✅ | "Cambiar correo" en la misma línea o debajo (1024/640, correo de más de unos 30 caracteres); el mensaje neutro en 2 a 4 líneas; el paso 2 con correo largo puede pasar del alto de 768; el teclado puede tapar "Entrar" |
+| 9 | Cada transición dice qué la comprueba | ✅ | F-003 §5.6: 6 transiciones y F-004 §5.6: 6. Cada una dice cómo se comprueba: E2E con respuesta retenida y conteo de peticiones, texto exacto + `aria-invalid` + `document.activeElement`, `scrollWidth` frente al ancho de la ventana, o captura con `prefers-color-scheme` |
+| 10 | Lo que solo confirma el dispositivo real | ✅ | F-003 §5.7: letra, foco, autocompletar del correo, teclado con `@`, Enter "Enviar", correo real (carpeta, remitente, código seleccionable). F-004 §5.7: teclado numérico, `one-time-code`, Enter "Ir", foco con Tab, recorrido real P-8 y P-10, modo oscuro |
+| 11 | Formato de los valores del dominio | ✅ | La hora fija va en 24 h ("19:00", AGENTS.md) y está agregada como regla en `design-system.md` §6. "20" y "15" son cifras fijas. El correo y el código de acceso están agregados a Valores del dominio |
+| 12 | Componentes nuevos en `design-system.md` y avisados | ✅ | `Alert` `info`, `Button` `link`, `SentToEmail` e icono de sobre, en §5; avisados en este reporte, en F-003 §5.4 y en el Historial (pendiente de aprobación) |
+| 13 | Solo la sección de diseño; nada fuera de la slice | ✅ | Solo se editó §5 de F-003 y F-004 (además de las maquetas, `design-system.md` y este reporte). Sin pantallas nuevas: "Ya tengo un código", el tiempo del bloqueo y cerrar sesión quedaron como sugerencias o fuera de alcance |
+| 14 | `Aprobación del diseño: Pendiente` | ✅ | Línea 2 de §5 en F-003 y F-004 |
+| 15 | El tester y el coder pueden probar y construir sin preguntar | ✅ | Sí en los 20 estados: cada uno tiene disparador, qué se ve, foco y texto exacto. Quedan cerrados el doble clic (una petición), Enter, Cambiar correo (valor, foco, sin petición, inactivo mientras entra), recarga (paso 1 vacío), que el campo no se recorte, el bloqueo sin borde rojo y "un mensaje a la vez" |
+| 16 | Prueba del usuario real | ✅ | "El dueño escribe su correo (el navegador puede ofrecerlo), pulsa Enviar código, copia los 6 números del Gmail y pulsa Entrar: 2 campos y 2 botones, y queda en el panel listo para acortar". Cumple el principio 2 (la tarea frecuente en pocos pasos) y el 5 (nada ambiguo: cada estado con texto e icono, y el mensaje neutro dice qué hacer si el correo no llega) |
+
+STATUS: DONE

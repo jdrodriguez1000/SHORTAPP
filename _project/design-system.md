@@ -81,11 +81,13 @@ Contraste calculado con la fórmula de WCAG 2 y redondeado hacia abajo. Mínimos
 | `TextField` | Por decidir | normal · con foco · con error | Campo con etiqueta visible arriba, ayuda abajo y error debajo de la ayuda. Con error: borde `danger` de 2 px, `aria-invalid="true"` y mensaje con icono enlazado por `aria-describedby` |
 | `Button` | Por decidir | `primary` · estado enviando | Una acción principal por tarjeta. Enviando: rueda de carga + texto en gerundio (p. ej. "Acortando…"), `aria-busy="true"` y no acepta otro clic |
 | `Spinner` | Por decidir | — | Rueda de carga dentro de un botón; se queda quieta si el sistema pide reducir el movimiento |
-| `Alert` | Por decidir | `warning` (`role="status"`) · `danger` (`role="alert"`) | Mensaje de toda la pantalla, no de un campo: icono + texto, franja izquierda de 4 px |
+| `Alert` | Por decidir | `warning` (`role="status"`) · `danger` (`role="alert"`) · `info` (`role="status"`, VS-002) | Mensaje de toda la pantalla, no de un campo: icono + texto, franja izquierda de 4 px. **`info`** es un mensaje neutro, sin color de estado: fondo `bg`, texto `text`, borde `border` y franja `border-input`, icono de sobre (p. ej. el mensaje neutro tras pedir el código, F-003) |
+| `Button` `link` (VS-002) | Propio (variante de `Button`) | — | Acción secundaria con aspecto de enlace: texto `text`, `weight-semibold`, subrayado, sin fondo ni relleno lateral, alto mínimo `size-control` y el mismo anillo de foco. Es un `<button type="button">`, no navega (p. ej. "Cambiar correo") |
+| `SentToEmail` (VS-002) | Propio | — | Correo escrito en la pantalla del código: etiqueta "Correo" (`text-sm`, `weight-semibold`, `text-muted`) y debajo el correo (`text-base`, `weight-semibold`, pasa de línea en cualquier carácter) junto a un `Button` `link`; por debajo de 640 px el botón va debajo del correo |
 | `ShortUrlResult` | Propio (sobre `Card` y `Button`) | sin copiar · copiada | Resultado de acortar: título con icono de éxito, dirección corta en `font-mono`, botón **Copiar** y confirmación `role="status"` |
 | `MessagePage` | Propio | — | Página pública de un solo mensaje (p. ej. "Enlace no encontrado"): `AppHeader` sin sección + `PageTitle` + texto, en una columna de `width-message` |
 
-Iconos: trazos simples de 20 px que toman el color del texto (`currentColor`): error (círculo con "!"), aviso (triángulo con "!") y éxito (círculo con ✓). Siempre `aria-hidden="true"`, porque el texto de al lado ya dice lo mismo.
+Iconos: trazos simples de 20 px que toman el color del texto (`currentColor`): error (círculo con "!"), aviso (triángulo con "!"), éxito (círculo con ✓) y sobre (rectángulo con solapa, para `Alert` `info`; VS-002). Siempre `aria-hidden="true"`, porque el texto de al lado ya dice lo mismo.
 
 ## 6. Valores del dominio
 | Valor | Cómo se muestra | Cómo se ingresa |
@@ -96,18 +98,22 @@ Iconos: trazos simples de 20 px que toman el color del texto (`currentColor`): e
 | Descripción (`description`) | Tal como se guardó, en texto normal; pasa de línea por palabras | Campo de texto de una línea (`type="text"`), sin `maxlength`, por la misma razón |
 | Fechas (`createdAt`, `updatedAt`) | `DD/MM/AAAA HH:mm` (24 h), en hora de Bogotá (`America/Bogota`), con **una sola función** `formatDateTime`. Ejemplo: `31/12/2026 23:30`. Se muestran desde VS-003 | No se ingresan |
 | Límites en los mensajes (150, 2048) | Cifras fijas escritas tal cual en el texto aprobado, sin separador de miles: "150", "2048" | — |
+| Hora fija en un mensaje (VS-002) | `HH:mm` de 24 h, en hora de Colombia, dicho en el texto: "desde las 19:00, hora de Colombia" | — |
+| Correo (`authorizedEmail` y el escrito) (VS-002) | Tal como se escribió, sin los espacios de los extremos y con sus mayúsculas; pasa de línea en cualquier carácter | Campo de una línea: `type="text"` (no `email`), `inputmode="email"`, `autocomplete="email"`, `autocapitalize="none"`, `spellcheck="false"`, sin `maxlength` |
+| Código de acceso (`accessCode`) (VS-002) | No se muestra en la app; en el correo, solo en su propia línea | Campo de una línea: `type="text"`, `inputmode="numeric"`, `autocomplete="one-time-code"`, sin `maxlength` ni filtro |
 
 No hay valores en cero ni negativos, ni moneda.
 
 ## 7. Navegación
 - **Panel (VS-001):** una sola pantalla, "Acortar un enlace", bajo `AppHeader` con la sección "Panel". No hay menú. Cuando lleguen más pantallas (VS-003 en adelante), su navegación se diseña y se agrega aquí.
 - **Páginas públicas** ("Enlace no encontrado" y, en VS-006, "Enlace inhabilitado"): `MessagePage`, sin enlaces al panel ni a otras páginas.
-- **Acceso al panel (VS-001):** lo pide la ventana propia del navegador (autenticación básica, D-003). Esa ventana no es parte de este sistema: su aspecto y sus textos los pone el navegador.
+- **Acceso al panel (VS-001):** lo pide la ventana propia del navegador (autenticación básica, D-003). Esa ventana no es parte de este sistema: su aspecto y sus textos los pone el navegador. *(Se retira con VS-002.)*
+- **Acceso al panel (desde VS-002):** sin sesión, el panel muestra la pantalla de entrada "Entrar al panel" (`AppHeader` sin sección, columna de `width-message`), con dos pasos en la misma página: pedir el código y escribirlo (F-003, F-004). Al entrar se ve el panel.
 - En portátil y celular la estructura es la misma; solo cambian los márgenes y los tamaños (sección 1, Anchos).
 
 ## 8. Textos
 - **Trato de usted**, en español de Colombia: "Escriba", "Revise", "inténtelo".
-- **Verbos de las acciones** (el mismo en toda la app): **Acortar**, **Copiar**. Reservados para las siguientes slices: **Abrir**, **Buscar**, **Guardar**, **Inhabilitar**, **Restaurar** y **Cancelar**.
+- **Verbos de las acciones** (el mismo en toda la app): **Acortar**, **Copiar**; desde VS-002, **Enviar** ("Enviar código"), **Entrar** y **Cambiar** ("Cambiar correo"). Reservados para las siguientes slices: **Abrir**, **Buscar**, **Guardar**, **Inhabilitar**, **Restaurar** y **Cancelar**.
 - **Botones:** un verbo en infinitivo, sin punto. **Mientras se envía:** el gerundio con puntos suspensivos de un solo carácter ("Acortando…").
 - **Títulos:** sin punto final. **Ayudas de campo:** frase corta, sin punto final.
 - **Mensajes de error:** frase completa con punto final. Dicen qué pasó y, si no es obvio, qué hacer ("La dirección larga no es válida. Debe empezar por…"). No culpan al usuario y no muestran códigos técnicos.
@@ -131,3 +137,4 @@ No hay valores en cero ni negativos, ni moneda.
 |---|---|---|
 | 2026-12-06 | Creación a partir de la alternativa C "Grafito": modo claro y oscuro, letra del sistema, trato de usted, portátil primero | Elección del usuario entre las alternativas A, B y C (VS-001) |
 | 2026-12-06 | Se agregan `danger-surface`, `danger-border`, `width-message` y los componentes `ShortUrlResult` y `MessagePage` | Los necesitan el error general de F-001 y las páginas públicas de F-002 |
+| 2026-12-10 | **Aprobado por el usuario el 2026-12-10 (VS-002):** `Alert` `info`, `Button` `link`, `SentToEmail`, icono de sobre, verbos Enviar, Entrar y Cambiar, hora fija, correo y código de acceso en Valores del dominio, y acceso al panel en Navegación. Sin tokens nuevos | Pantalla de entrada con código por correo (F-003, F-004) |

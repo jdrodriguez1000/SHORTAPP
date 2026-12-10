@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShortApp · Maqueta F-003 — Pedir el código de acceso</title>
+<style>
+/* ============================================================
+   TOKENS — copia de _project/design-system.md (alternativa C "Grafito")
+   ============================================================ */
+.theme-light {
+  --color-bg: #FFFFFF; --color-surface: #FAFAFA; --color-text: #18181B; --color-text-muted: #52525B;
+  --color-border: #E4E4E7; --color-border-input: #71717A;
+  --color-primary: #18181B; --color-primary-hover: #3F3F46; --color-primary-foreground: #FFFFFF;
+  --color-danger: #B91C1C; --color-danger-surface: #FEF2F2; --color-danger-border: #FCA5A5;
+  --color-warning-text: #92400E; --color-warning-surface: #FFFBEB; --color-warning-border: #F59E0B;
+  --color-success: #15803D; --color-focus-ring: #6D28D9; --shadow-card: none;
+}
+.theme-dark {
+  --color-bg: #09090B; --color-surface: #18181B; --color-text: #FAFAFA; --color-text-muted: #A1A1AA;
+  --color-border: #27272A; --color-border-input: #71717A;
+  --color-primary: #FAFAFA; --color-primary-hover: #E4E4E7; --color-primary-foreground: #18181B;
+  --color-danger: #F87171; --color-danger-surface: #450A0A; --color-danger-border: #991B1B;
+  --color-warning-text: #FCD34D; --color-warning-surface: #422006; --color-warning-border: #B45309;
+  --color-success: #4ADE80; --color-focus-ring: #A78BFA; --shadow-card: none;
+}
+.theme-light, .theme-dark {
+  --font-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-sans);
+  --font-mono: "Cascadia Mono", Consolas, ui-monospace, "SF Mono", Menlo, monospace;
+  --text-sm: 0.875rem; --text-base: 1rem; --text-lg: 1.125rem; --text-xl: 1.375rem; --text-2xl: 1.75rem;
+  --weight-regular: 400; --weight-semibold: 600; --weight-title: 600;
+  --tracking-title: -0.02em; --leading-tight: 1.2; --leading-normal: 1.5;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px; --space-7: 48px;
+  --radius-sm: 4px; --radius-md: 6px; --radius-lg: 8px;
+  --border-width: 1px; --border-width-strong: 2px; --border-width-accent: 4px;
+  --focus-ring-width: 2px; --focus-ring-offset: 2px;
+  --size-control: 44px; --size-icon: 20px; --width-content: 640px; --width-message: 480px;
+}
+
+/* ============================================================
+   COMPONENTES (solo tokens) — iguales a F-001 + lo nuevo de VS-002
+   ============================================================ */
+.app { background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans);
+  font-size: var(--text-base); line-height: var(--leading-normal); min-height: 100%; }
+.app *, .app *::before, .app *::after { box-sizing: border-box; }
+.app-header { display: flex; align-items: baseline; gap: var(--space-3);
+  padding: var(--space-4) var(--space-5); border-bottom: var(--border-width) solid var(--color-border); }
+.brand { font-family: var(--font-display); font-size: var(--text-lg); font-weight: var(--weight-semibold); letter-spacing: var(--tracking-title); }
+.header-meta { font-size: var(--text-sm); color: var(--color-text-muted); }
+.app-main { max-width: var(--width-content); margin: 0 auto; display: grid; gap: var(--space-5);
+  padding: var(--space-6) var(--space-5) var(--space-7); }
+/* NUEVO VS-002: la entrada usa la columna angosta de las páginas de mensaje */
+.login-main { max-width: var(--width-message); margin: 0 auto; display: grid; gap: var(--space-5);
+  padding: var(--space-6) var(--space-5) var(--space-7); }
+.intro { display: grid; gap: var(--space-2); }
+.title { margin: 0; font-family: var(--font-display); font-size: var(--text-2xl); font-weight: var(--weight-title);
+  line-height: var(--leading-tight); letter-spacing: var(--tracking-title); }
+.lead { margin: 0; color: var(--color-text-muted); }
+.card { background: var(--color-surface); border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-card); padding: var(--space-5); display: grid; gap: var(--space-4); }
+.field { display: grid; gap: var(--space-2); }
+.field-label { font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+.input { width: 100%; min-height: var(--size-control); padding: 0 var(--space-3); font: inherit;
+  color: var(--color-text); background: var(--color-bg);
+  border: var(--border-width) solid var(--color-border-input); border-radius: var(--radius-md); }
+.input[aria-invalid="true"] { border: var(--border-width-strong) solid var(--color-danger); }
+.input:focus-visible, .input.is-focus { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: var(--focus-ring-offset); }
+.field-help { margin: 0; font-size: var(--text-sm); color: var(--color-text-muted); }
+.field-error { margin: 0; display: flex; align-items: flex-start; gap: var(--space-2);
+  font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--color-danger); }
+.icon { width: var(--size-icon); height: var(--size-icon); flex: none; }
+.actions { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.btn { min-height: var(--size-control); padding: 0 var(--space-5); display: inline-flex; align-items: center; justify-content: center;
+  gap: var(--space-2); font: inherit; font-weight: var(--weight-semibold); border: none; border-radius: var(--radius-md); cursor: pointer; }
+.btn-primary { background: var(--color-primary); color: var(--color-primary-foreground); }
+.btn-primary:hover { background: var(--color-primary-hover); }
+.btn:focus-visible, .btn.is-focus { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: var(--focus-ring-offset); }
+.btn[aria-busy="true"] { cursor: progress; }
+/* NUEVO VS-002: Button variante link ("Cambiar correo") */
+.btn-link { padding: 0; background: none; color: var(--color-text); text-decoration: underline; }
+.spinner { width: var(--size-icon); height: var(--size-icon); border-radius: 50%;
+  border: var(--border-width-strong) solid currentColor; border-top-color: transparent; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; border-top-color: currentColor; } }
+.alert { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-4);
+  border-radius: var(--radius-md); border: var(--border-width) solid; border-left-width: var(--border-width-accent); }
+.alert p { margin: 0; }
+.alert-warning { background: var(--color-warning-surface); color: var(--color-warning-text); border-color: var(--color-warning-border); }
+.alert-danger { background: var(--color-danger-surface); color: var(--color-danger); border-color: var(--color-danger-border); }
+/* NUEVO VS-002: Alert variante info (mensaje neutro, sin color de estado) */
+.alert-info { background: var(--color-bg); color: var(--color-text); border-color: var(--color-border); border-left-color: var(--color-border-input); }
+/* NUEVO VS-002: correo escrito + "Cambiar correo" */
+.sent-to { display: grid; gap: var(--space-1); }
+.sent-to-label { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--color-text-muted); }
+.sent-to-row { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-4); }
+.sent-to-value { margin: 0; min-width: 0; overflow-wrap: anywhere; font-weight: var(--weight-semibold); }
+
+/* Reglas de celular (< 640 px). En el código serán @media (max-width: 639px);
+   en la maqueta son @container para que respondan al ancho del marco. */
+@container (max-width: 639px) {
+  .app-header { padding: var(--space-3) var(--space-4); }
+  .app-main, .login-main { padding: var(--space-5) var(--space-4) var(--space-6); }
+  .card { padding: var(--space-4); }
+  .title { font-size: var(--text-xl); }
+  .btn-block-mobile { width: 100%; }
+  .sent-to-row { flex-direction: column; align-items: flex-start; }
+}
+
+/* ============================================================
+   VISOR (no es parte del diseño)
+   ============================================================ */
+body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: #D4D4D8; color: #18181B; }
+.viewer-bar { position: sticky; top: 0; left: 0; z-index: 5; padding: 10px 20px; background: #18181B; color: #FAFAFA; display: grid; gap: 8px; }
+.viewer-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.viewer-row strong { min-width: 70px; font-size: 13px; }
+.viewer-bar h1 { margin: 0; font-size: 16px; }
+.viewer-bar button { min-height: 32px; padding: 0 10px; border-radius: 6px; border: 1px solid #A1A1AA;
+  background: transparent; color: #FAFAFA; font: inherit; font-size: 13px; cursor: pointer; }
+.viewer-bar button[aria-pressed="true"] { background: #FAFAFA; color: #18181B; }
+.viewer-bar button:focus-visible { outline: 2px solid #FAFAFA; outline-offset: 2px; }
+.viewer-stage { padding: 16px 20px 40px; }
+.viewer-info { margin: 0 0 8px; font-size: 13px; color: #27272A; max-width: 1100px; }
+.device { container-type: inline-size; overflow: auto; outline: 1px solid #52525B; border-radius: 6px; }
+/* Ilustración del correo en Gmail: NO es diseño nuestro (lo dibuja Gmail) */
+.mail-frame { min-height: 100%; background: #F6F8FC; padding: 24px; font: 14px/1.5 Arial, sans-serif; color: #202124; }
+.mail-card { max-width: 640px; background: #FFFFFF; border-radius: 12px; padding: 20px 24px; display: grid; gap: 12px; }
+.mail-card h2 { margin: 0; font-size: 20px; font-weight: 400; }
+.mail-from { font-size: 13px; color: #5F6368; }
+.mail-body { margin: 0; white-space: pre-wrap; font: inherit; }
+.mail-note { margin: 0; font-size: 12px; color: #5F6368; font-style: italic; }
+</style>
+</head>
+<body>
+
+<div class="viewer-bar">
+  <h1>Maqueta F-003 — Pedir el código de acceso</h1>
+  <div class="viewer-row" id="row-state"><strong>Estado</strong></div>
+  <div class="viewer-row" id="row-width"><strong>Ancho</strong></div>
+  <div class="viewer-row" id="row-mode"><strong>Modo</strong></div>
+</div>
+
+<div class="viewer-stage">
+  <p class="viewer-info" id="info"></p>
+  <div class="device" id="device"></div>
+</div>
+
+<script>
+/* ---------- Textos exactos (iguales a F-003 §5.3 y F-004 §5.3) ---------- */
+const T = {
+  title: 'Entrar al panel',
+  lead: 'Escriba su correo y le enviaremos un código de acceso.',
+  emailLabel: 'Correo',
+  submit: 'Enviar código',
+  sending: 'Enviando…',
+  emailInvalid: 'El correo no es válido. Escríbalo completo, como nombre@gmail.com, sin espacios ni tildes.',
+  neutral: 'Si el correo está autorizado, le llegará un código de 6 números. Si no lo ve en la bandeja de entrada, revise Spam y Promociones.',
+  change: 'Cambiar correo',
+  waitMinute: 'Ya se pidió un código hace menos de un minuto. Espere un momento antes de pedir otro.',
+  maxHour: 'Se pidieron demasiados códigos en la última hora. Inténtelo de nuevo dentro de una hora.',
+  maxDay: 'Se alcanzó el máximo de 20 códigos por día. Podrá pedir otro desde las 19:00, hora de Colombia.',
+  fail: 'No se pudo enviar el código. Revise su conexión e inténtelo de nuevo en unos minutos.',
+  /* F-004 (para dibujar la pantalla del código a la que se llega) */
+  codeLabel: 'Código de acceso',
+  codeHelp: 'Los 6 números que le llegaron al correo',
+  enter: 'Entrar',
+  /* Correo enviado */
+  mailFrom: 'ShortApp <onboarding@resend.dev>',
+  mailSubject: 'Su código de acceso a ShortApp',
+  mailBody: 'Su código de acceso a ShortApp es:\n\n012345\n\nVence en 10 minutos y sirve una sola vez. Si usted no lo pidió, ignore este correo.'
+};
+
+/* ---------- Datos de ejemplo ---------- */
+const EMAIL = 'dueno@gmail.com';
+const EMAIL_LONG_254 = 'cuentadepruebaconnombremuylargo'.repeat(8).slice(0, 244) + '@gmail.com';
+const EMAIL_LONG_255 = 'cuentadepruebaconnombremuylargo'.repeat(8).slice(0, 245) + '@gmail.com';
+
+const ICON = {
+  error: '<svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 5.5v5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14.2" r="1.2" fill="currentColor"/></svg>',
+  warning: '<svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5 18.5 17h-17z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 7.5v4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14.4" r="1.1" fill="currentColor"/></svg>',
+  mail: '<svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="4.5" width="16" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m2.8 5.5 7.2 5.6 7.2-5.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>'
+};
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+function field(o) {
+  const ids = [o.help ? o.id + '-help' : '', o.error ? o.id + '-error' : ''].filter(Boolean).join(' ');
+  return `<div class="field">
+    <label class="field-label" for="${o.id}">${o.label}</label>
+    <input class="input${o.focus ? ' is-focus' : ''}" id="${o.id}" type="text" ${o.attrs} value="${esc(o.value || '')}"${o.error ? ' aria-invalid="true"' : ''}${ids ? ` aria-describedby="${ids}"` : ''}>
+    ${o.help ? `<p class="field-help" id="${o.id}-help">${o.help}</p>` : ''}
+    ${o.error ? `<p class="field-error" id="${o.id}-error">${ICON.error}<span>${o.error}</span></p>` : ''}
+  </div>`;
+}
+function button(label, busyLabel, s) {
+  return s.busy
+    ? `<button class="btn btn-primary btn-block-mobile is-focus" type="submit" aria-busy="true" aria-disabled="true"><span class="spinner" aria-hidden="true"></span>${busyLabel}</button>`
+    : `<button class="btn btn-primary btn-block-mobile${s.focus === 'submit' ? ' is-focus' : ''}" type="submit">${label}</button>`;
+}
+function alertBox(kind) {
+  const map = {
+    waitMinute: ['warning', 'status', ICON.warning, T.waitMinute],
+    maxHour: ['warning', 'status', ICON.warning, T.maxHour],
+    maxDay: ['warning', 'status', ICON.warning, T.maxDay],
+    fail: ['danger', 'alert', ICON.error, T.fail]
+  };
+  if (!map[kind]) return '';
+  const [v, role, icon, text] = map[kind];
+  return `<div class="alert alert-${v}" role="${role}">${icon}<p>${text}</p></div>`;
+}
+function shell(inner) {
+  return `<div class="app">
+    <header class="app-header"><span class="brand">ShortApp</span></header>
+    <main class="login-main">${inner}</main>
+  </div>`;
+}
+
+/* Paso 1 — pedir el código (F-003) */
+function stepEmail(s) {
+  return shell(`
+    <div class="intro"><h1 class="title">${T.title}</h1><p class="lead">${T.lead}</p></div>
+    <form class="card" novalidate onsubmit="return false">
+      ${field({ id: 'email', label: T.emailLabel, value: s.email, error: s.error, focus: s.focus === 'email',
+        attrs: 'inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" enterkeyhint="send"' })}
+      <div class="actions">${button(T.submit, T.sending, s)}</div>
+    </form>
+    ${alertBox(s.alert)}`);
+}
+
+/* Paso 2 — pantalla del código (de F-004), tal como queda al pedir el código */
+function stepCode(s) {
+  return shell(`
+    <div class="intro"><h1 class="title">${T.title}</h1></div>
+    <div class="alert alert-info" role="status">${ICON.mail}<p>${T.neutral}</p></div>
+    <form class="card" novalidate onsubmit="return false">
+      <div class="sent-to">
+        <p class="sent-to-label">${T.emailLabel}</p>
+        <div class="sent-to-row">
+          <p class="sent-to-value">${esc(s.email)}</p>
+          <button class="btn btn-link" type="button" data-change>${T.change}</button>
+        </div>
+      </div>
+      ${field({ id: 'code', label: T.codeLabel, help: T.codeHelp, value: '', focus: true,
+        attrs: 'inputmode="numeric" autocomplete="one-time-code" spellcheck="false" enterkeyhint="go"' })}
+      <div class="actions">${button(T.enter, '', {})}</div>
+    </form>`);
+}
+
+function mailIllustration() {
+  return `<div class="mail-frame" role="img" aria-label="Ilustración del correo en Gmail">
+    <div class="mail-card">
+      <h2>${esc(T.mailSubject)}</h2>
+      <div class="mail-from">De: ${esc(T.mailFrom)} · Para: ${EMAIL}</div>
+      <pre class="mail-body">${esc(T.mailBody)}</pre>
+      <p class="mail-note">Ilustración aproximada: el aspecto lo pone Gmail. ShortApp solo fija el remitente, el asunto y el texto (correo de solo texto, sin HTML).</p>
+    </div>
+  </div>`;
+}
+
+/* ---------- Estados (iguales a F-003 §5.2) ---------- */
+const STATES = [
+  { n: 1, name: 'Vacío', why: 'Abrir la pantalla de entrada, o abrir el panel sin sesión (F-004, CA-29). Foco en "Correo".', html: () => stepEmail({ focus: 'email' }) },
+  { n: 2, name: 'Enviando', why: 'Pulsar "Enviar código" o Enter en "Correo". El botón no acepta otro clic ni otro Enter hasta la respuesta.', html: () => stepEmail({ email: EMAIL, busy: true }) },
+  { n: 3, name: 'Error: correo no válido', why: 'Formato inválido o vacío (CA-22), aquí "dueno@gmail". Foco en "Correo"; lo escrito se conserva.', html: () => stepEmail({ email: 'dueno@gmail', error: T.emailInvalid, focus: 'email' }) },
+  { n: 4, name: 'Error: correo de 255 caracteres', why: 'Texto largo sin espacios: 255 caracteres (CA-22, A-011). El campo no se ensancha: el texto se desplaza dentro del campo.', html: () => stepEmail({ email: EMAIL_LONG_255, error: T.emailInvalid, focus: 'email' }) },
+  { n: 5, name: 'Aviso: espere un minuto', why: 'Hace menos de 60 s se aceptó otro pedido, con cualquier correo (CA-24). Foco en "Enviar código".', html: () => stepEmail({ email: EMAIL, alert: 'waitMinute', focus: 'submit' }) },
+  { n: 6, name: 'Aviso: máximo por hora', why: '10 pedidos aceptados en los últimos 60 minutos (CA-25). Foco en "Enviar código".', html: () => stepEmail({ email: EMAIL, alert: 'maxHour', focus: 'submit' }) },
+  { n: 7, name: 'Aviso: máximo por día', why: '20 pedidos aceptados desde las 00:00 UTC (19:00 en Colombia) (CA-42). Foco en "Enviar código".', html: () => stepEmail({ email: EMAIL, alert: 'maxDay', focus: 'submit' }) },
+  { n: 8, name: 'Error general', why: 'Falla el servicio de correo con el correo autorizado, error inesperado o sin conexión (CA-43). Foco en "Enviar código".', html: () => stepEmail({ email: EMAIL, alert: 'fail', focus: 'submit' }) },
+  { n: 9, name: 'Código pedido', why: 'Pedido aceptado con cualquier correo de formato válido, autorizado o no (CA-19, CA-20, CA-21). Pasa a la pantalla del código (F-004, estado 1). Foco en "Código de acceso". Pulse "Cambiar correo" para ver el estado 11.', html: () => stepCode({ email: EMAIL }) },
+  { n: 10, name: 'Código pedido con correo de 254 caracteres', why: 'Texto largo sin espacios (D-029, A-011): el correo pasa de línea en cualquier carácter y nunca ensancha la página.', html: () => stepCode({ email: EMAIL_LONG_254 }) },
+  { n: 11, name: 'De vuelta con "Cambiar correo"', why: 'Pulsar "Cambiar correo" en la pantalla del código: vuelve al paso 1 con el correo escrito y el foco en "Correo".', html: () => stepEmail({ email: EMAIL, focus: 'email' }) },
+  { n: 12, name: 'Correo recibido', why: 'Lo que llega al Gmail autorizado (CA-19). Solo texto.', html: mailIllustration }
+];
+const WIDTHS = [[1440, 900], [1366, 768], [1024, 768], [640, 900], [390, 844], [320, 568]];
+const view = { state: 0, width: 1, mode: 'claro' };
+
+function render() {
+  const st = STATES[view.state], [w, h] = WIDTHS[view.width];
+  const dev = document.getElementById('device');
+  dev.className = 'device ' + (view.mode === 'claro' ? 'theme-light' : 'theme-dark');
+  dev.style.width = w + 'px'; dev.style.height = h + 'px';
+  dev.innerHTML = st.html();
+  document.getElementById('info').textContent = `Estado ${st.n} · ${st.name} — ${st.why}  |  Marco ${w} × ${h} px, modo ${view.mode}. El contorno violeta marca dónde queda el foco.`;
+  document.querySelectorAll('[data-k]').forEach(b => b.setAttribute('aria-pressed', String(view[b.dataset.k] == b.dataset.v)));
+}
+function addButtons(rowId, key, items) {
+  const row = document.getElementById(rowId);
+  items.forEach(([v, label]) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.dataset.k = key; b.dataset.v = v; b.textContent = label;
+    b.addEventListener('click', () => { view[key] = key === 'mode' ? v : Number(v); render(); });
+    row.appendChild(b);
+  });
+}
+addButtons('row-state', 'state', STATES.map((s, i) => [i, s.n + ' · ' + s.name]));
+addButtons('row-width', 'width', WIDTHS.map(([w, h], i) => [i, w + ' × ' + h]));
+addButtons('row-mode', 'mode', [['claro', 'Claro'], ['oscuro', 'Oscuro']]);
+document.addEventListener('click', e => {
+  if (!e.target.closest('[data-change]')) return;
+  view.state = STATES.findIndex(s => s.n === 11); render();
+});
+render();
+</script>
+</body>
+</html>
