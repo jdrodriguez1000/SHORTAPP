@@ -6,6 +6,9 @@ export default defineConfig({
   test: {
     // Las pruebas corren en Node.js, sin navegador.
     environment: "node",
+    // DBG-001: el primer arranque de PGlite tarda 10–25 s si corre otra suite a la vez; el
+    // límite por defecto de los hooks (10 s) lo cortaba. 60 s deja margen sin ocultar cuelgues.
+    hookTimeout: 60_000,
     // Pruebas del coder (junto al código) y pruebas de integración del tester.
     include: ["src/**/*.test.ts", "tests/acceptance/integration/**/*.test.ts"],
     // El atajo "@/..." apunta a src/. fileURLToPath (y no .pathname) para que en Windows
