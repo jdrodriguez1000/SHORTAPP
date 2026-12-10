@@ -30,4 +30,4 @@
 - Bordes que esperan: BRK-U-3/4/5 → VS-003; BRK-C-1/4, REV-11, REV-12 → VS-005; los de VS-002 en `VS-002.md` §7. Deuda abierta: DT-001 a DT-008, DT-010 a DT-012, DT-014, DT-015, DT-017 a DT-019.
 
 ## Por registrar (PV-P2)
-- Lección propuesta: `gh pr merge --match-head-commit` exige el hash **completo** (40 caracteres); con uno corto falla antes de fusionar ("Could not coerce value … to GitObjectID"). Usar `$(git rev-parse <rama>)`.
+- Nada: el cierre completo del 2026-12-10 registró L-079.

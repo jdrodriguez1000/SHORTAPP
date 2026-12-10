@@ -1,6 +1,6 @@
 # Lecciones aprendidas
 **Última actualización:** 2026-12-10
-**Último ID usado:** L-078
+**Último ID usado:** L-079
 
 > **Reglas del archivo:**
 > - Dos capas: índice por categoría (una línea `L-XXX — lección` por vigente, máx. ~40 líneas) + registro completo (solo se agrega).
@@ -62,6 +62,7 @@
 - L-075 — En el navegador, leer siempre el cuerpo de la respuesta de un `fetch`, también cuando solo importa el código: si no, la prueba que espera `response.json()` en Playwright se queda colgada 30 s.
 - L-076 — `npm run lint` también revisa `web/playwright-report/`: después de una E2E en rojo da cientos de errores ajenos al código; borrar el reporte o correr con `--reporter=dot` (ignorar la carpeta en ESLint es un cambio de configuración del Manager, pendiente de proponer).
 - L-077 — Al partir un workflow en varios jobs, revisar los permisos **por job**: los del nivel del workflow los heredan todos, también el que no los necesita (SEC-1, DT-018).
+- L-079 — `gh pr merge --match-head-commit` exige el hash **completo** (40 caracteres): con uno corto falla antes de fusionar ("Could not coerce value … to GitObjectID"). Usar `$(git rev-parse <rama>)`.
 
 ### Datos y supuestos
 - L-035 — Los datos de borde con largo fijo (151, 2049) se arman con el largo calculado y una guarda que lanza un error si no cuadra: contado a mano salió 153 y la prueba pasaba igual. → VEGU
@@ -831,3 +832,13 @@
 - **Cómo aplicarla:** al preparar un DBG de CI o despliegue, guardar en su evidencia los registros, el JSON de la corrida y lo que la API diga del recurso que falla (artefactos, despliegues), antes de que venza.
 - **Estado:** Vigente
 - **Relacionada con:** D-031, DBG-002, L-073 → VEGU
+
+### L-079 — 2026-12-10 — `--match-head-commit` pide el hash completo
+- **Categoría:** Herramienta
+- **Etapa:** Operación (PR #6, pilotos de velocidad)
+- **Qué pasó:** `gh pr merge 6 --merge --match-head-commit 143ca1f6` falló con "Could not coerce value \"143ca1f6\" to GitObjectID". No se fusionó nada y la cadena de limpieza se detuvo a tiempo. Con `$(git rev-parse chore/PV-pilotos)` fusionó bien.
+- **Lección:** la API de GitHub compara el commit esperado por su hash completo; el corto que se muestra al usuario no sirve.
+- **Por qué importa:** la fusión con `--match-head-commit` es la que liga la aceptación del usuario a un commit (playbook §8); si falla, no hay que buscar otra forma de fusionar, sino pasar el hash completo.
+- **Cómo aplicarla:** al usuario se le muestra el hash corto; al comando se le pasa `$(git rev-parse <rama>)` y se comprueba que empieza por el corto aceptado.
+- **Estado:** Vigente
+- **Relacionada con:** D-001, PR #6 → VEGU
