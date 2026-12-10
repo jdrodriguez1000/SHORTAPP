@@ -20,7 +20,7 @@
 - Nada abierto: sin paneles de agentes; la rama queda limpia y subida.
 
 ## Próximos pasos (desde tasks.md)
-1. **Página de avance:** `gh run list --workflow "Página de avance" --limit 1` sobre el commit de este cierre (toca `status.html`, así que vuelve a publicar). Si falla otra vez con "No artifacts named github-pages", es disparador (d) de `debugging-method`: proponer el debugger.
+1. **Página de avance sin publicar (3 fallos seguidos):** el workflow "Página de avance" falló en `ccc0e12` (2 intentos) y en `02e3052`, siempre en `deploy-pages` con "No artifacts named github-pages were found" (githubstatus.com: todo operativo; antes había fallado en `8286676` y luego salió bien). Cumple el disparador (b)/(d) de `debugging-method`: **proponer el debugger** al iniciar. La página publicada sigue mostrando el lote 2.
 2. **T-014, lote 4:** tester trabajo A en `../SHORTAPP-VS-002` → `web/tests/acceptance/e2e/request-code.spec.ts` (plan §3 P-4) + reemplazar las 6 pruebas de "Enviar no hace nada" de `login.spec.ts` + capturas de los estados que toca. Título `# Lote 4`. Comprobar las rutas del paquete con `git ls-files` (L-070).
 3. Verificar 15 puntos → commit en rojo → coder P-4 (E2E afectadas: `login.spec.ts`, `shorten-form.spec.ts`) → autorrevisión → push → CI → TC-076 → el usuario pide un código desde la previsualización y lo recibe → designer C.
 4. T-004 (propuesta VEGU) cuando convenga.
