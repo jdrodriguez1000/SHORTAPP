@@ -18,5 +18,5 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Notas personales del usuario (se llevan a VEGU, no van al repositorio)
-/my_notes.md
+# Notas personales del usuario y archivos de trabajo con VEGU (no van al repositorio)
+/temp/
