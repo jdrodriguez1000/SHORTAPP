@@ -8,6 +8,13 @@
       "when": 1796660711914,
       "tag": "0000_create_links",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796908881983,
+      "tag": "0001_create_access_codes_and_sessions",
+      "breakpoints": true
     }
   ]
 }

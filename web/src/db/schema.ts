@@ -17,3 +17,24 @@ export const links = pgTable(
     uniqueIndex("links_normalized_url_unique").on(table.normalizedUrl),
   ],
 );
+
+// Códigos de acceso y sesiones: se guarda solo la huella, nunca el código ni el token (C-019).
+export const accessCodes = pgTable("access_codes", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  codeHash: varchar("code_hash", { length: 64 }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  usedAt: timestamp("used_at", { withTimezone: true }),
+  voidedAt: timestamp("voided_at", { withTimezone: true }),
+});
+
+export const sessions = pgTable(
+  "sessions",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    tokenHash: varchar("token_hash", { length: 64 }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  },
+  (table) => [uniqueIndex("sessions_token_hash_unique").on(table.tokenHash)],
+);
