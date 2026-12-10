@@ -23,9 +23,7 @@
 4. T-004 (propuesta VEGU) cuando convenga.
 
 ## Bloqueos / pendientes del usuario
-- **Opcional:** en resend.com → Emails, confirmar que el 2026-12-10 solo salieron los correos pedidos a su Gmail y ninguno al correo inventado (la clave de la app no puede leer ese registro).
-- Comprobar a mano en producción: acortar un enlace real en `/admin` y abrirlo en incógnito.
-- **Autorizar el borrado** de las ramas de Neon `preview/feature/VS-001-acortar-y-abrir`, `preview/chore/DBG-001-hook-timeout`, `preview/chore/DBG-001-guardas` y `preview/chore/T-008-retrospectiva-agentes` (L-068), y revisar 4 ramas sin nombre o de prueba (`""`, `delete`, `delete-rw-endpoint`, `move-rw-endpoint-using-api`). Nueva: `preview/chore/DBG-002-pages-dos-jobs` (comprobar si la creó Vercel).
+- **Hecho el 2026-12-10:** borradas en Neon (autorizado por el usuario) las 5 ramas de previsualización de PR ya fusionados (VS-001, T-008, DBG-001 ×2, DBG-002); quedan `main`, `dev` y `preview/feature/VS-002-entrar-con-codigo`. Las 4 "ramas raras" no existían. Prueba manual en producción: el usuario ya la había hecho. Panel de Resend: no hace falta (su prueba ya lo cubrió).
 - Antes del lote 9: crear en Resend la clave "Full access" (`RESEND_READ_API_KEY`) para H-1 (b) y P-10. Antes de fusionar VS-002: `AUTHORIZED_EMAIL`, `RESEND_API_KEY` y otro `AUTH_HASH_SECRET` en Vercel **Production**.
 - **Por clasificar con ficha (del coder, lote 4):** (a) Enter antes de que cargue el JavaScript envía el formulario por GET y deja el correo en la dirección (`/login?email=…`), viene de P-1, sin probar; (b) botón con rueda repetido en `ShortenForm` y `LoginScreen` (decidir en P-6/P-8); (c) ignorar `web/playwright-report/` en ESLint (L-076).
 - Bordes que esperan: BRK-U-3/4/5 → VS-003; BRK-C-1/4, REV-11, REV-12 → VS-005; los de VS-002 en `VS-002.md` §7. Deuda abierta: DT-001 a DT-008, DT-010 a DT-012, DT-014, DT-015, DT-017 a DT-019.
