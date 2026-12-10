@@ -76,3 +76,70 @@ No aplica (trabajo B).
 | 16 | Prueba del usuario real | ✅ | "El dueño escribe su correo (el navegador puede ofrecerlo), pulsa Enviar código, copia los 6 números del Gmail y pulsa Entrar: 2 campos y 2 botones, y queda en el panel listo para acortar". Cumple el principio 2 (la tarea frecuente en pocos pasos) y el 5 (nada ambiguo: cada estado con texto e icono, y el mensaje neutro dice qué hacer si el correo no llega) |
 
 STATUS: DONE
+
+# Trabajo C - Lote 1
+**Fecha:** 2026-12-10 · **Trabajo:** Revisión visual (lote 1, paso P-1: `/login`, estado 1 "Vacío" de F-003)
+
+## Resumen
+Las 8 capturas del estado 1 (1366, 1024, 640 y 320 px, en claro y en oscuro) coinciden con el diseño aprobado de F-003 §5, con la maqueta `_project/design/F-003/mockup.html` (estado 1) y con `design-system.md`. **0 bloqueantes y 0 menores.** Las medidas que se pueden tomar de la captura (columna, rellenos, alto de 44 px, botón a todo el ancho en celular, título más pequeño) cuadran con los tokens. Según lo indicado, no revisé el envío, los estados 2 a 12 ni el formulario de acortar.
+
+## Archivos creados o modificados
+- `_project/slices/VS-002/reports/designer.md`: esta sección, agregada al final.
+
+## Cómo revisar
+- Ponga lado a lado `evidence/capturas/lote-1/f003-estado-1-vacio-1366-claro.png` y la maqueta F-003 en el estado 1, a 1366 px y en modo claro. Después compare `…-320-claro.png` con la maqueta a 320 px: el botón va a todo el ancho y el texto de apoyo ocupa 2 líneas.
+
+## Hallazgos (solo en revisión visual)
+| # | Pantalla | Hallazgo | Severidad |
+|---|---|---|---|
+| — | `/login`, estado 1 | Sin hallazgos: las 8 capturas cumplen las 7 filas que se pueden comprobar (matriz abajo) | — |
+
+**Medidas tomadas de las capturas, comparadas con el diseño:**
+| Qué | Diseño (F-003 §5.1 y §5.5, maqueta) | Captura |
+|---|---|---|
+| Ancho de la tarjeta a 1366, 1024 y 640 | Columna `width-message` 480 menos 2 × `space-5` = 432 | x 467→899, 296→728, 104→536: 432 en los tres, centrada |
+| Ancho útil del campo (≥ 640) | unos 382 px | x 492→875: unos 383 |
+| Tarjeta y campo a 320 | Márgenes `space-4`; unos 254 px útiles | Tarjeta x 16→304; campo x 33→288: unos 255 |
+| Alto del campo y del botón | `size-control` 44 px | Campo y 236→280 y botón 296→340 (≥ 640); 228→272 y 288→332 (320): 44 en todos |
+| Cabecera | `space-4`/`space-5` (≥ 640); `space-3`/`space-4` (celular) | Unos 60 px de alto con la marca a 24 px (≥ 640); unos 52 px con la marca a 16 px (320) |
+| Título | `text-2xl` (≥ 640) y `text-xl` (< 640) | Más pequeño a 320 que a 640, como en la maqueta |
+| Botón **Enviar código** | Ancho natural a la izquierda (≥ 640); a todo el ancho en celular | Coincide en los 4 anchos |
+| Foco inicial | En "Correo" (§5.2, estado 1) | Anillo violeta (`focus-ring`) separado del borde, en el campo, en las 8 capturas |
+
+**Matriz de revisión (tabla del skill design-system §9 × ancho × modo).** ✅ = coincide · n/a = no aplica a este estado.
+| Fila | 1366 C | 1366 O | 1024 C | 1024 O | 640 C | 640 O | 320 C | 320 O |
+|---|---|---|---|---|---|---|---|---|
+| 1 Estructura y orden: AppHeader sin sección → h1 → apoyo → Card (etiqueta, campo, botón); sin aviso | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 2 Textos exactos: "ShortApp", "Entrar al panel", "Escriba su correo y le enviaremos un código de acceso.", "Correo", "Enviar código" | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 3 Estados del lote: estado 1 (vacío, sin error ni aviso, foco en "Correo"); los estados 2 a 12 llegan en lotes posteriores | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 4 Formato de valores del dominio: el estado 1 no muestra ninguno | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| 5 Tokens: colores de `bg`, `surface`, `border`, `text`, `text-muted`, `border-input`, `primary` y `focus-ring` en cada modo; espacios y radios de la escala | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 6 Accesibilidad visible: 44 px, etiqueta visible, foco visible; contraste con los pares ya verificados (no hay pares nuevos) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 7 Anchos: sin desborde ni desplazamiento horizontal; reglas de celular por debajo de 640 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 8 Detalles finos | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+
+**Lo que estas capturas no pueden mostrar** (queda para la prueba E2E, la revisión del código o el dispositivo real):
+- Los atributos del campo: `type="text"`, `inputmode="email"`, `autocomplete="email"`, `autocapitalize="none"`, `spellcheck="false"`, `enterkeyhint="send"`, que no tenga `maxlength` y que el formulario lleve `novalidate`.
+- El título de la pestaña `Entrar al panel · ShortApp` y `lang="es-CO"`.
+- Que el foco esté de verdad en "Correo" (`document.activeElement`). En la captura se ve el anillo, pero no se puede saber si es el foco real o un estilo.
+- Los colores exactos de cada píxel: los comparé a ojo con los tokens, sin medirlos con herramienta.
+- La letra Segoe UI, el anillo de foco al navegar con Tab, el autocompletado del correo en Chrome o Edge y el teclado del celular (F-003 §5.7).
+- La ampliación al 200 % sin desplazamiento horizontal.
+
+## Preguntas para el usuario
+- Ninguna.
+
+## Decisiones o lecciones propuestas
+- Ninguna.
+
+## Autorrevisión
+**Trabajo:** C · **Rondas:** 1 (ronda única)
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | Cada fila de la tabla §9, en cada estado y ancho de este lote (matriz completa) | ✅ | Matriz de 8 filas × 8 capturas, arriba; fila 4 en n/a con su motivo |
+| 2 | Cada hallazgo cita la captura y lo aprobado | ✅ | No hay hallazgos. Cada medida cita la captura y la regla de §5.1/§5.5 o del token |
+| 3 | Ningún bloqueante basado en algo fuera del diseño aprobado | ✅ | 0 bloqueantes |
+| 4 | Lo que la captura no muestra, listado para el dispositivo real | ✅ | Lista "Lo que estas capturas no pueden mostrar" |
+
+STATUS: DONE
