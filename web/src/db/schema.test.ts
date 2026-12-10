@@ -1,6 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { Db } from "./client";
-import { links } from "./schema";
+import { links, sessions } from "./schema";
 import { createTestDb } from "./test-db";
 
 // Un enlace de ejemplo con todos los campos obligatorios.
@@ -62,5 +62,34 @@ describe("P-5: links table", () => {
     const [saved] = await db.select().from(links);
 
     expect(saved.isActive).toBe(true);
+  });
+});
+
+describe("P-2: sessions table", () => {
+  let db: Db;
+  let close: () => Promise<void>;
+
+  beforeAll(async () => {
+    ({ db, close } = await createTestDb());
+  });
+
+  afterAll(async () => {
+    await close();
+  });
+
+  it("P-2: two sessions with the same tokenHash are rejected by sessions_token_hash_unique", async () => {
+    const session = {
+      tokenHash: "a".repeat(64),
+      createdAt: new Date("2026-12-10T15:00:00.000Z"),
+      expiresAt: new Date("2026-12-17T15:00:00.000Z"),
+    };
+    await db.insert(sessions).values(session);
+
+    const insertRepeated = db.insert(sessions).values(session);
+
+    await expect(insertRepeated).rejects.toMatchObject({
+      cause: { constraint: "sessions_token_hash_unique" },
+    });
+    expect(await db.select().from(sessions)).toHaveLength(1);
   });
 });
