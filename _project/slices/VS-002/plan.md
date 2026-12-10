@@ -358,12 +358,12 @@ El orden sigue la infraestructura **justo a tiempo**:
 **`POST /api/login/code`** (pedir un código; P-3 manejador, P-4 ruta). Acepta **solo** `Content-Type: application/json`: se compara el tipo antes del primer `;`, sin espacios y sin distinguir mayúsculas; `application/json; charset=utf-8` vale. Cuerpo `{ "email": string }`. Respuestas JSON con `Cache-Control: no-store`. **Orden:** configuración → cuerpo → formato → límites (P-5) → autorizado o no.
 | Caso | Código | Cuerpo exacto | Qué guarda o envía |
 |---|---|---|---|
-| Falta `AUTHORIZED_EMAIL`, o `AUTH_HASH_SECRET` falta o tiene < 32 caracteres | 500 | `{"error":"INTERNAL_ERROR"}` | Nada |
+| Falta `AUTHORIZED_EMAIL` o está vacía (también si solo tiene espacios o tabuladores), o `AUTH_HASH_SECRET` falta o tiene < 32 caracteres | 500 | `{"error":"INTERNAL_ERROR"}` | Nada |
 | Sin `Content-Type`, otro tipo, o cuerpo que no es JSON | 400 | `{"error":"INVALID_BODY"}` | Nada |
-| Correo con formato inválido (§5.2) | 400 | `{"error":"INVALID_EMAIL"}` | Nada; no cuenta para el límite |
+| Correo con formato inválido (§5.2), también un cuerpo JSON que no es un objeto (`null`, `[]`, `5`, `"texto"`: `email` se lee como `""`) | 400 | `{"error":"INVALID_EMAIL"}` | Nada; no cuenta para el límite |
 | Límite (P-5, §5.3) | 429 | `{"error":"DAILY_CODE_LIMIT"}` · `{"error":"HOURLY_CODE_LIMIT"}` · `{"error":"CODE_REQUEST_TOO_SOON"}` | Nada; el código pendiente sigue pendiente |
 | **Aceptado**, correo autorizado, envío correcto | **200** | `{"email":"<lo escrito sin espacios ni tabuladores de los extremos, con sus mayúsculas>"}` | 1 código pendiente nuevo (el anterior, anulado); 1 correo **a `AUTHORIZED_EMAIL` sin espacios de los extremos**; 1 pedido registrado (P-5) |
-| **Aceptado**, otro correo de formato válido | **200** | Igual: `{"email":"<lo escrito, sin espacios ni tabuladores de los extremos>"}` | 0 códigos, 0 correos; 1 pedido registrado (P-5) |
+| **Aceptado**, otro correo de formato válido | **200** | Igual: `{"email":"<lo escrito, sin espacios ni tabuladores de los extremos>"}` | 0 códigos, 0 correos; 1 pedido registrado (P-5). **No** anula el código pendiente del autorizado: sigue sirviendo |
 | Correo autorizado y el envío falla (Resend con error, 10 s sin respuesta, o sin clave) | 503 | `{"error":"EMAIL_SEND_FAILED"}` | El código nuevo queda **anulado** (`voidAccessCode`) y el anterior también: **ningún** código pendiente. No cuenta para el límite |
 | Error inesperado (base caída) | 500 | `{"error":"INTERNAL_ERROR"}` | — |
 
