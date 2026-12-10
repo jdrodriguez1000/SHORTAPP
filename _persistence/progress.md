@@ -1,11 +1,11 @@
 # Progreso del proyecto
-**Última actualización:** 2026-12-10 · **Versión del producto:** 0.005.000
+**Última actualización:** 2026-12-10 (checkpoint lote 5) · **Versión del producto:** 0.005.000
 
 > **Reglas del archivo:** gerencial, no acumulativo: se **reemplaza** en cada cierre (historial en git). Máx. **50 líneas**. Estructura fija: Última actualización · Dónde estamos · Última sesión · En curso · Próximos pasos (desde `tasks.md`) · Bloqueos / pendientes del usuario · Por registrar (PV-P2, D-043: lo propuesto que espera al cierre completo).
 
 ## Dónde estamos
-- **Fase actual:** VS-002 "Entrar con código por correo" (slice 2 de 6). **Lotes 1 a 4 terminados**; sigue el **lote 5 (P-5, límite de envíos)**. VS-001 en producción (`v0.005.000`).
-- **Rama y carpeta:** `feature/VS-002-entrar-con-codigo` en `../SHORTAPP-VS-002` (con `npm ci`, `resend` y `web/.env.local` con `RESEND_API_KEY`, `AUTHORIZED_EMAIL` y `AUTH_HASH_SECRET`), subida en `8c7abb7`, limpia. Último commit de código: `9a4eca7` (CI 48604458986 en verde: unitarias 424, E2E 135 + 181 omitidas de capturas).
+- **Fase actual:** VS-002 "Entrar con código por correo" (slice 2 de 6). **Lotes 1 a 5 terminados**; sigue el **lote 6 (P-6, pantalla para escribir el código)**. VS-001 en producción (`v0.005.000`).
+- **Rama y carpeta:** `feature/VS-002-entrar-con-codigo` en `../SHORTAPP-VS-002` (con `npm ci`, `resend` y `web/.env.local` con `RESEND_API_KEY`, `AUTHORIZED_EMAIL` y `AUTH_HASH_SECRET`), subida en `0538617`, limpia. Último commit de código: `a29ee04`; CI 48660097433 de `9fa72c9` en verde: unitarias 459, E2E 164 + 205 omitidas de capturas. Migración `0002_create_access_code_requests` aplicada en `dev`.
 - **Producción:** https://shortapp-bice.vercel.app (`/admin` con usuario y clave temporales hasta el lote 8).
 
 ## Última sesión (2026-12-10, noche)
@@ -14,13 +14,14 @@
 - Antes, el mismo día: análisis 2x → 5x; DBG-002 (PR #5, D-040) y lote 4 de VS-002 terminado.
 
 ## En curso
-- Nada abierto: sin paneles de agentes; la rama queda limpia y subida.
+- **Checkpoint [PV-P2] 2026-12-10 17:22 — lote 5 (P-5) terminado:** tester A (`b3e2cf2`, 24 integración + 29 E2E) → coder (`69a56bd` test → `a29ee04` feat, 105 líneas contra ~95) → CI en verde → 65 capturas (`aae1d9f`; al designer 30, omitidas 35 por hash) → designer C 0/0/0 (`0538617`). Fila en `metrics-velocidad.md` §2. Sin paneles abiertos.
+- Pendiente del lote 5 (dispositivo del usuario, plan P-5 "Terminado"): en la previsualización, pedir el código dos veces seguidas → aviso de espera y sin segundo correo.
 
 ## Próximos pasos (desde tasks.md)
 1. **Página de avance:** seguir la cuenta de D-040 (3 de 3 en verde). Si una falla, el veredicto cae y se vuelve a investigar.
    **Pilotos:** desde el lote 5, una fila por lote en `metrics-velocidad.md` §2; paquete del designer con capturas recibidas/omitidas (D-046); checkpoint `[PV-P2]` entre lotes.
-2. **T-015, lote 5 (P-5, límite de envíos):** tester trabajo A en `../SHORTAPP-VS-002` (`# Lote 5`, plan §3 P-5; vaciar también `access_code_requests`) → verificar 15 puntos y correr sus pruebas → commit en rojo → coder → CI → capturas → designer C.
-3. Lotes 6 a 9 de VS-002 (plan), luego la revisión de cierre de la slice.
+2. **Lote 6 (P-6, pantalla para escribir el código):** tester trabajo A (`# Lote 6`, plan §3 P-6) → verificar 15 puntos → commit en rojo → coder → CI → capturas por hash → designer C. T-015 pasa a cerrada en el cierre completo; abrir la tarea del lote 6.
+3. Lotes 7 a 9 de VS-002 (plan), luego la revisión de cierre de la slice.
 4. T-004 (propuesta VEGU) cuando convenga; lo de los pilotos vuelve por `_project/para-vegu.md`.
 
 ## Bloqueos / pendientes del usuario
@@ -30,4 +31,7 @@
 - Bordes que esperan: BRK-U-3/4/5 → VS-003; BRK-C-1/4, REV-11, REV-12 → VS-005; los de VS-002 en `VS-002.md` §7. Deuda abierta: DT-001 a DT-008, DT-010 a DT-012, DT-014, DT-015, DT-017 a DT-019.
 
 ## Por registrar (PV-P2)
-- Nada: el cierre completo del 2026-12-10 registró L-079.
+- Lección (tester, lote 5): la referencia temporal del tester va dentro de un archivo que ya existe y se retira con Edit, nunca en un archivo nuevo (su guarda no permite borrar).
+- Lección (tester, lote 5): en un rojo, la aserción de comportamiento va antes de leer una tabla que aún no existe; si no, falla por "no existe la tabla" y no dice nada de la regla.
+- Lección (coder, lote 5): tras un Edit cuyo texto nuevo termina en espacio, revisar la unión (quedó `returnresponse`; lo atrapó `typecheck`, no `npm test`).
+- Observación: 1 vez (1 de 2) un `beforeEach` de TC-072 pasó 30 s limpiando la base `dev` remota (tester, lote 5); no se repitió en el cierre del coder ni en la CI. Si vuelve, proponer el debugger.
