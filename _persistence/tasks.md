@@ -1,6 +1,6 @@
 # Tareas del proyecto
 **Última actualización:** 2026-12-10
-**Último ID usado:** T-013
+**Último ID usado:** T-014
 
 > **Reglas del archivo:**
 > - Cada tarea: `ID (T-XXX)` · `Tarea` · `Prioridad` (Alta / Media / Baja) · `Estado` · `Depende de` · `Nota`. Estados: `Backlog`, `In Progress`, `Completed`, `Suspended`, `Cancelled`.
@@ -13,11 +13,11 @@
 ## Índice (tareas abiertas, por prioridad)
 | ID | Tarea | Prioridad | Estado | Depende de |
 |---|---|---|---|---|
-| T-013 | VS-002: construir el lote 3 (P-3, pedir un código) | Alta | Backlog | — |
+| T-014 | VS-002: preparar y construir el lote 4 (P-4, el código llega al Gmail) | Alta | Backlog | — |
 | T-004 | Propuesta para VEGU: walking skeleton mínima (D-022) | Media | Backlog | — |
 
 ## Detalle
 | ID | Tarea | Prioridad | Estado | Depende de | Nota |
 |---|---|---|---|---|---|
-| T-013 | VS-002: construir el lote 3 (P-3, pedir un código) | Alta | Backlog | — | Lote 2 cerrado (`55a9cab`, CI 48556620372 en verde, tablas e índice único en la rama de Neon de la previsualización). Lote 3: (1) **tester trabajo A** en `../SHORTAPP-VS-002`: `web/tests/acceptance/integration/request-code.test.ts` contra `requestAccessCodeHandler` (plan §3 P-3 "Prueba que va primero", §5.1, §5.2, §5.4, §6.3; lecciones L-035, L-055, L-029); sin pantalla nueva, sin capturas. (2) Manager verifica sus 15 puntos (corre él las pruebas y lee cada rojo) y hace el commit en rojo `test(acceptance): VS-002 — ...`. (3) **coder** P-3 (mueve `jsonResponse`/`readJsonBody` a `src/server/http/json.ts`; `email.ts`, `access-code-email.ts`, `request-access-code-handler.ts`); E2E afectada: `shorten-form.spec.ts` (toca `create-link-handler.ts`). Cierre: autorrevisión, push, CI en verde. Estimación ~130 líneas. Nivel esperado: Alto |
+| T-014 | VS-002: preparar y construir el lote 4 (P-4, el código llega al Gmail) | Alta | Backlog | — | Lote 3 cerrado (`ed8fd70`, CI 48571775156 en verde; notas en `reports/clasificacion-9c.md`). Lote 4: (1) **preparación** (plan §2.4 y §2.5): usuario crea la cuenta de Resend y su clave "Sending access", genera 3 `AUTH_HASH_SECRET` y guarda en Vercel Preview `AUTHORIZED_EMAIL`, `RESEND_API_KEY` y su secreto; Manager: H-1 (§9, R-3), `resend` (D-035: 6.43.1; antes `npm view resend version`) con `npm audit` antes y después, variables de prueba en `ci.yml` (§2.3), `playwright.config.ts` (§5.8), `web/.env.local` sin mostrar valores. (2) **tester trabajo A**: `web/tests/acceptance/e2e/request-code.spec.ts` (plan §3 P-4), reemplazar las 6 pruebas de "Enviar no hace nada" de `login.spec.ts`, capturas de los estados que toca; cada base PGlite en su propio `beforeAll` (D-037). (3) Manager verifica 15 puntos y hace el commit en rojo. (4) **coder** P-4 (E2E afectadas: `login.spec.ts`, `shorten-form.spec.ts`). (5) Cierre: autorrevisión, push, CI, correo recibido en el Gmail desde la previsualización (`evidence/lote-4/dispositivo.md`), designer C. Estimación ~165 líneas (si pasa de 200, el coder avisa). Nivel esperado: Alto |
 | T-004 | Propuesta para VEGU: walking skeleton mínima (D-022) | Media | Backlog | — | VS-001 cerrada 2026-12-09: medir por lote instalación (1, 2, 4) frente a funcionalidad (3, 5–7) y días hasta producción (métricas en `clasificacion-9c.md`); redactar el texto exacto para PI-4 (`engineering.md`), regla 2 del molde de `roadmap.md` y la definición del architect. Junto con L-030, L-031, D-029 (comprobar en la retrospectiva de VS-002) y las demás `→ VEGU` |

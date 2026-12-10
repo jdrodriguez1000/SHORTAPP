@@ -4,28 +4,27 @@
 > **Reglas del archivo:** gerencial, no acumulativo: se **reemplaza** en cada cierre (historial en git). Máx. **50 líneas**. Estructura fija: Última actualización · Dónde estamos · Última sesión · En curso · Próximos pasos (desde `tasks.md`) · Bloqueos / pendientes del usuario.
 
 ## Dónde estamos
-- **Fase actual:** VS-002 "Entrar con código por correo" (slice 2 de 6), **lote 2 de 9 terminado** (P-2, tablas `access_codes` y `sessions` con huella HMAC), con la CI en verde. Sigue el lote 3 (P-3, pedir un código, riesgo Alto). VS-001 en producción (`v0.005.000`).
-- **Rama y carpeta:** `feature/VS-002-entrar-con-codigo` en `../SHORTAPP-VS-002` (con `npm ci` y `web/.env.local`), subida en `55a9cab`, limpia.
+- **Fase actual:** VS-002 "Entrar con código por correo" (slice 2 de 6), **lote 3 de 9 terminado** (P-3, pedir un código), con la CI en verde. Sigue el lote 4 (P-4, el código llega al Gmail, riesgo Alto, ~165 líneas: el lote más cerca del límite). VS-001 en producción (`v0.005.000`).
+- **Rama y carpeta:** `feature/VS-002-entrar-con-codigo` en `../SHORTAPP-VS-002` (con `npm ci` y `web/.env.local`), subida en `18305b9`, limpia.
 - **Producción:** https://shortapp-bice.vercel.app (`/admin` con usuario y clave temporales hasta el lote 8).
 
-## Última sesión (2026-12-10, tarde 2)
-- Designer trabajo C del lote 1 (8 capturas de `/login`): **0 bloqueantes, 0 menores**.
-- Coder P-2: `3d3195e` test → `5074b65` feat (sin refactor), 93 líneas de la app (estimado ~100), 290/290 unitarias; migración `0001_create_access_codes_and_sessions` aplicada a `dev`. Autorrevisión verificada con git (puntos 1, 4, 6, 7, 13).
-- Reportes `bc3c3df`; CI 48556620372 en verde (17/17 archivos, `db:migrate` ok, E2E 105 en verde, 140 capturas saltadas).
-- Previsualización: tablas, columnas e índice único `sessions_token_hash_unique` comprobados por consulta a la rama de Neon `preview/feature/VS-002-entrar-con-codigo` (evidencia de texto en `evidence/lote-2/neon-preview.md`, `55a9cab`, en lugar de captura de consola).
-- Hallazgo: las ramas de Neon `preview/*` de ramas ya fusionadas **no** se borraron solas (L-068).
+## Última sesión (2026-12-10, noche)
+- Tester trabajo A: 78 casos de `request-code.test.ts`. 3 preguntas aprobadas por el usuario con ficha (D-038, plan §5.4 en `d749641`) → 83 casos. Manager: rojo verificado con función vacía temporal (83/83 por la razón correcta); commit en rojo `41385e9`.
+- Coder P-3: `6343e53` test → `681284e` feat → `2c47a32` refactor; 115 líneas (estimado ~130).
+- Fallo sin explicar: `beforeAll` con 3 bases PGlite > 60 s en 2 de 3 `npm test` (2.º del tipo DBG-001). Debugger propuesto; el usuario eligió el arreglo directo (D-037): una base por `beforeAll` (`d4ea81a`). Manager: 3 de 3 `npm test` en verde (416/416).
+- CI 48571775156 en verde sobre `ed8fd70` (21 archivos, 416/416; E2E 105). Notas del lote en `reports/clasificacion-9c.md` (`18305b9`).
 
 ## En curso
-- Nada abierto: sin paneles de agentes; la rama de la slice queda en su carpeta, limpia y subida.
+- Nada abierto: paneles de agentes cerrados; la rama de la slice queda en su carpeta, limpia y subida.
 
 ## Próximos pasos (desde tasks.md)
-1. **T-013, lote 3 (P-3):** tester trabajo A en `../SHORTAPP-VS-002` → `web/tests/acceptance/integration/request-code.test.ts` (plan §3 P-3, §5.1, §5.2, §5.4, §6.3; L-035, L-055, L-029). Sin pantalla nueva: sin capturas, sin designer C. Título de su sección: `# Lote 3`.
-2. Verificar los 15 puntos del tester (correr sus pruebas y leer cada rojo) → commit en rojo → coder P-3 (E2E afectada: `shorten-form.spec.ts`, porque `create-link-handler.ts` pasa a importar `json.ts`) → autorrevisión → push → CI en verde.
-3. Antes del lote 4: cuenta de Resend, secretos `AUTH_HASH_SECRET`, H-1, instalar `resend` 6.43.1 con `npm audit` antes y después; en el paquete del tester del lote 4, reemplazar las 6 pruebas de "Enviar no hace nada" de `login.spec.ts`.
+1. **T-014, preparación del lote 4 (plan §2.4 y §2.5):** el usuario crea la cuenta de Resend (Gmail autorizado, clave "Sending access") y genera los 3 `AUTH_HASH_SECRET` guiado por el Manager; guarda en Vercel **Preview** `AUTHORIZED_EMAIL`, `RESEND_API_KEY` y su `AUTH_HASH_SECRET`. El Manager: H-1 (§9, R-3); `npm view resend version` y, con la versión aprobada (D-035: 6.43.1), `npm audit` → `npm install` → `npm audit`; variables de prueba en `ci.yml` (§2.3); `playwright.config.ts` según §5.8; las 3 variables en `web/.env.local` de la carpeta de la slice, sin mostrarlas.
+2. Tester trabajo A del lote 4: `web/tests/acceptance/e2e/request-code.spec.ts` (plan §3 P-4) + reemplazar las 6 pruebas de "Enviar no hace nada" de `login.spec.ts` + capturas (toca pantalla). Título `# Lote 4`.
+3. Verificar 15 puntos → commit en rojo → coder P-4 → autorrevisión → push → CI → el usuario pide un código desde la previsualización y lo recibe; designer C de las capturas.
 4. T-004 (propuesta VEGU) cuando convenga.
 
 ## Bloqueos / pendientes del usuario
-- Crear la cuenta de Resend con su Gmail autorizado y una clave "Sending access" (antes del lote 4; no dictarla en el chat).
+- Crear la cuenta de Resend y su clave "Sending access" (antes del lote 4; no dictarla en el chat).
 - Comprobar a mano en producción: acortar un enlace real en `/admin` y abrirlo en incógnito.
-- **Autorizar el borrado** de las ramas de Neon `preview/feature/VS-001-acortar-y-abrir`, `preview/chore/DBG-001-hook-timeout`, `preview/chore/DBG-001-guardas` y `preview/chore/T-008-retrospectiva-agentes` (siguen vivas; L-068). Hay además 4 ramas sin nombre o de prueba de Neon (`""`, `delete`, `delete-rw-endpoint`, `move-rw-endpoint-using-api`) por revisar.
+- **Autorizar el borrado** de las ramas de Neon `preview/feature/VS-001-acortar-y-abrir`, `preview/chore/DBG-001-hook-timeout`, `preview/chore/DBG-001-guardas` y `preview/chore/T-008-retrospectiva-agentes` (L-068). Hay además 4 ramas sin nombre o de prueba (`""`, `delete`, `delete-rw-endpoint`, `move-rw-endpoint-using-api`) por revisar.
 - Bordes que esperan: BRK-U-3/4/5 → VS-003; BRK-C-1/4, REV-11, REV-12 → VS-005; los de VS-002 en `VS-002.md` §7. Deuda abierta: DT-001 a DT-008, DT-010 a DT-012, DT-014, DT-015, DT-017.

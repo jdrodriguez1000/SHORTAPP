@@ -1,6 +1,6 @@
 # Decisiones del proyecto
 **Última actualización:** 2026-12-10
-**Último ID usado:** D-036
+**Último ID usado:** D-038
 
 > **Reglas del archivo:**
 > - Dos capas: (1) *Índice de decisiones vigentes*, una línea `D-XXX — decisión`, máx. ~30 líneas, se lee al inicio; (2) *Registro completo*, se consulta por demanda, siempre antes que el resto de la memoria fría.
@@ -43,6 +43,8 @@
 - D-034 — Diseño de VS-002 aprobado: correo con `type="text"` + `inputmode="email"`; mensaje neutro como `Alert` `info` gris, con "revise Spam y Promociones"; límite diario "desde las 19:00, hora de Colombia"; código fuera del asunto; cabecera sin "Panel"; "Ya tengo un código" → DT-017 (VS-003).
 - D-035 — Plan de VS-002 aprobado (9 lotes): huella HMAC-SHA256 con `AUTH_HASH_SECRET` distinto por entorno; cookie `shortapp_session` `HttpOnly` `SameSite=Lax` de 7 días; `/admin` falla cerrado; `RESEND_READ_API_KEY` solo en el portátil (P-10); `ADMIN_*` sale de Production tras fusionar; DT-005/015 en P-8; DT-009 antes del lote 1; dependencia `resend` 6.43.1.
 - D-036 — DT-016 adelantada al lote 1 de VS-002: las pruebas de integración crean sus bases de PGlite en un `beforeAll` (cubierto por el `hookTimeout` de 60 s) y ninguna fija su propio límite por caso; P-8 ya no la lleva. → VEGU
+- D-037 — Una base de PGlite por `beforeAll` (amplía D-036): varias bases en un mismo hook comparten un solo `hookTimeout`. En el lote 3 de VS-002 el usuario eligió este arreglo en lugar del debugger. → VEGU
+- D-038 — `POST /api/login/code` (plan VS-002 §5.4): `AUTHORIZED_EMAIL` vacía o en blanco = falta (500 `INTERNAL_ERROR`); JSON que no es objeto → 400 `INVALID_EMAIL`; pedir con otro correo **no** anula el código pendiente del autorizado.
 
 ## Registro completo (memoria fría — consultar por demanda)
 
@@ -297,3 +299,17 @@
 - **Alternativas descartadas:** aceptar el verde "de a un archivo" más la CI hasta P-8 (el mismo bloqueo en cada lote); `testTimeout` global en la configuración (el límite propio de cada caso lo anula y esconde pruebas lentas); el debugger (la causa ya estaba medida, DBG-001).
 - **Estado:** Vigente
 - **Relacionada con:** D-032, DT-016, DBG-001, L-059, L-064 → VEGU
+
+### D-037 — 2026-12-10 — Una base de PGlite por beforeAll; arreglo directo en lugar del debugger
+- **Decisión:** toda prueba que necesita varias bases de PGlite crea **una por `beforeAll`**, cada una con el `hookTimeout` de 60 s de la configuración, sin límites propios ni cambios en `vitest.config.mts`. En el lote 3 de VS-002 se aplicó a `request-code.test.ts` (tester, `d4ea81a`: 3 bases → 3 hooks) y a `request-access-code-handler.test.ts` (coder, `2c47a32`: 2 → 2). El debugger, de propuesta obligatoria por ser el 2.º fallo del tipo DBG-001, **no se lanzó** por decisión del usuario.
+- **Razón:** con `npm test` completo, el `beforeAll` con 3 bases pasó de 60 s en 2 de 3 corridas (bajo carga cada base tarda 18–25 s, DBG-001: 3 × 18–25 = 54–75 s). Con una base por hook: 3 de 3 corridas seguidas en verde (416/416, 113–119 s, 0 cortes). Arreglo barato (solo pruebas) y con salida clara: si volvía a fallar, entraba el debugger. La causa queda como **muy probable**, no probada.
+- **Alternativas descartadas:** debugger DBG-002 (una sesión más para una causa ya medida en DBG-001); limitar los procesos en paralelo en `vitest.config.mts` (toca la cadena de entrega, probado 1 vez); subir el `hookTimeout` (esconde cuelgues de verdad); aceptar el verde solo en la CI (el portátil seguiría fallando a ratos).
+- **Estado:** Vigente
+- **Relacionada con:** D-032, D-036, DBG-001, L-059, L-064, L-069 → VEGU
+
+### D-038 — 2026-12-10 — Tres reglas más de "pedir un código" (plan VS-002 §5.4)
+- **Decisión:** en `POST /api/login/code`: (1) `AUTHORIZED_EMAIL` vacía o con solo espacios o tabuladores cuenta como que falta → 500 `INTERNAL_ERROR`, nada guardado ni enviado; (2) un cuerpo JSON que no es objeto (`null`, `[]`, `5`, `"texto"`) se lee con `email = ""` → 400 `INVALID_EMAIL`; (3) pedir con otro correo de formato válido **no** anula el código pendiente del autorizado. Plan §5.4 en `d749641`; 5 casos nuevos y 4 más estrictos en `request-code-cases.ts`.
+- **Razón:** preguntas 1 a 3 del tester del lote 3, con ficha de evaluación. (3) y (1): impacto Alto (un extraño anularía el código del dueño sin conocer su correo; con la variable vacía la app diría "revise su correo" y nunca llegaría nada, sin aviso), probabilidad Baja, costo Bajo → Ahora. (2): impacto Bajo, sale gratis con las otras dos y deja el contrato sin ambigüedad.
+- **Alternativas descartadas:** dejar las tres sin definir (la prueba aceptaba dos respuestas y no cubría la anulación ni la variable vacía); `INVALID_BODY` para el JSON sin objeto (el plan §5.2, punto 1, ya trata un valor que no es texto como `""`).
+- **Estado:** Vigente
+- **Relacionada con:** C-011, C-016, D-033, D-035, VS-002

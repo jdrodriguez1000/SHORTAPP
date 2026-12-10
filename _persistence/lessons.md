@@ -1,6 +1,6 @@
 # Lecciones aprendidas
 **Última actualización:** 2026-12-10
-**Último ID usado:** L-068
+**Último ID usado:** L-071
 
 > **Reglas del archivo:**
 > - Dos capas: índice por categoría (una línea `L-XXX — lección` por vigente, máx. ~40 líneas) + registro completo (solo se agrega).
@@ -55,6 +55,8 @@
 - L-063 — Al capturar una maqueta con visor, la ventana del navegador debe ser más alta que el marco más alto: si no, la barra fija del visor tapa la captura y parece un defecto del diseño. → VEGU
 - L-064 — Vitest: el `hookTimeout` solo cubre los hooks; una base de PGlite creada **dentro del caso** cuenta contra el límite del caso (5 s por defecto si se quita el propio): la base se crea en un `beforeAll` (D-036).
 - L-068 — La integración Neon de Vercel **no** borró las ramas `preview/<rama>` de VS-001, DBG-001 y T-008 tras fusionar: comprobar con `neonctl branches list` en cada cierre de slice, no darlo por hecho (D-020).
+- L-069 — Vitest + PGlite: varias bases creadas en un mismo `beforeAll` comparten un solo `hookTimeout`; bajo carga 3 bases pasaron de 60 s. Una base por hook (D-037).
+- L-071 — En una prueba temporal que debe imprimir un informe, lanzarlo como mensaje de un `Error`: el `console.log` de una prueba que pasa no aparece en la salida de Vitest.
 
 ### Datos y supuestos
 - L-035 — Los datos de borde con largo fijo (151, 2049) se arman con el largo calculado y una guarda que lanza un error si no cuadra: contado a mano salió 153 y la prueba pasaba igual. → VEGU
@@ -91,6 +93,7 @@
 - L-065 — Antes de culpar a un lote por un rojo, correr la misma suite con el código de `main` en la misma carpeta (`git switch --detach main`, correr, volver): los 4 fallos de DT-016 ya estaban en `main`. → VEGU
 - L-066 — Al mover una pieza de pantalla compartida, tomar todas las capturas desde la app compilada y preguntar a git qué imágenes de slices anteriores cambiaron; explicar cada cambio (código al azar, indicador que gira, foto histórica) y restaurar con `git checkout`. → VEGU
 - L-067 — En un paso de datos, el rojo del TDD va en dos tiempos: primero "la tabla no existe" y, con tablas y migración pero funciones vacías, un segundo rojo **por el valor**; solo el segundo prueba las aserciones. → VEGU
+- L-070 — Antes de enviar un paquete, comprobar cada ruta que nombra con `git ls-files`: una ruta escrita de memoria (`tests/e2e/` en lugar de `tests/acceptance/e2e/`) obligó a mandar una corrección al agente ya en marcha. → VEGU
 
 ## Registro completo
 
@@ -721,3 +724,33 @@
 - **Cómo aplicarla:** en el cierre de cada slice o PR, `npx -y neonctl@9.15.3 branches list --project-id green-queen-26688697 --output json` filtrando solo los nombres; las `preview/*` de ramas fusionadas se borran con `branches delete`, con el visto bueno del usuario. Revisar el texto de D-020 y de la sección 8 del manual.
 - **Estado:** Vigente
 - **Relacionada con:** D-020, D-023
+
+### L-069 — 2026-12-10 — Una base de PGlite por beforeAll
+- **Categoría:** Herramienta
+- **Etapa:** Construcción
+- **Qué pasó:** en el lote 3 de VS-002, `request-code.test.ts` creaba 3 bases de PGlite seguidas en un solo `beforeAll`. Con `npm test` completo, el hook pasó de 60 s en 2 de 3 corridas y los 83 casos quedaron saltados, sin ninguna aserción fallida. Con una base por hook: 3 de 3 corridas en verde.
+- **Lección:** el `hookTimeout` cuenta por hook, no por base: los arranques en frío de varias bases dentro de un mismo hook se suman (18–25 s cada una bajo carga, DBG-001).
+- **Por qué importa:** el corte deja la suite en rojo a ratos en el portátil, aunque el código esté bien, y bloquea el cierre de cada lote.
+- **Cómo aplicarla:** una base por `beforeAll`; nunca un límite propio en el caso ni subir el `hookTimeout` sin medir.
+- **Estado:** Vigente
+- **Relacionada con:** D-036, D-037, DBG-001, L-059, L-064
+
+### L-070 — 2026-12-10 — Comprobar las rutas del paquete antes de enviarlo
+- **Categoría:** Proceso y memoria
+- **Etapa:** Construcción
+- **Qué pasó:** el paquete del coder del lote 3 nombró la E2E afectada como `tests/e2e/shorten-form.spec.ts`; la ruta real es `tests/acceptance/e2e/shorten-form.spec.ts`. Hubo que mandar una corrección con el agente ya trabajando (quedó en cola hasta su siguiente pausa).
+- **Lección:** una ruta escrita de memoria en un paquete puede estar mal, y el agente la sigue al pie de la letra.
+- **Por qué importa:** una ruta equivocada hace que el agente corra nada o busque un archivo que no existe, y la corrección llega tarde.
+- **Cómo aplicarla:** antes de enviar un paquete, `git ls-files | grep <nombre>` por cada archivo que nombra.
+- **Estado:** Vigente
+- **Relacionada con:** `orchestrator-playbook` §4 → VEGU
+
+### L-071 — 2026-12-10 — Informe de una prueba temporal: como mensaje de un Error
+- **Categoría:** Herramienta
+- **Etapa:** Construcción
+- **Qué pasó:** el tester del lote 3 de VS-002 usó una prueba temporal para imprimir un informe con `console.log`; como la prueba pasaba, la salida no apareció y tuvo que repetir una corrida de 7 minutos.
+- **Lección:** Vitest no siempre muestra el `console.log` de una prueba que pasa; lanzar el informe como mensaje de un `Error` lo muestra siempre.
+- **Por qué importa:** evita repetir corridas largas solo para leer un resultado.
+- **Cómo aplicarla:** en pruebas temporales de diagnóstico, `throw new Error(informe)` y retirar la prueba al terminar.
+- **Estado:** Vigente
+- **Relacionada con:** L-069
