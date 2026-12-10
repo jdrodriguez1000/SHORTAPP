@@ -1,0 +1,257 @@
+Publicar status.html	Set up job	﻿2026-12-10T15:03:46.4682900Z Current runner version: '2.338.2'
+Publicar status.html	Set up job	2026-12-10T15:03:46.4709379Z ##[group]Runner Image Provisioner
+Publicar status.html	Set up job	2026-12-10T15:03:46.4710869Z Hosted Compute Agent
+Publicar status.html	Set up job	2026-12-10T15:03:46.4711512Z Version: 20261111.635
+Publicar status.html	Set up job	2026-12-10T15:03:46.4712305Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Publicar status.html	Set up job	2026-12-10T15:03:46.4713057Z Build Date: 2026-11-11T01:49:01Z
+Publicar status.html	Set up job	2026-12-10T15:03:46.4713771Z Worker ID: {4922b111-78f6-459c-8c98-3907de5e7071}
+Publicar status.html	Set up job	2026-12-10T15:03:46.4714525Z Region: eastus
+Publicar status.html	Set up job	2026-12-10T15:03:46.4715091Z Cloud: Azure
+Publicar status.html	Set up job	2026-12-10T15:03:46.4715695Z ##[endgroup]
+Publicar status.html	Set up job	2026-12-10T15:03:46.4717206Z ##[group]Operating System
+Publicar status.html	Set up job	2026-12-10T15:03:46.4717930Z Ubuntu
+Publicar status.html	Set up job	2026-12-10T15:03:46.4718487Z 26.04.1
+Publicar status.html	Set up job	2026-12-10T15:03:46.4719034Z LTS
+Publicar status.html	Set up job	2026-12-10T15:03:46.4719598Z ##[endgroup]
+Publicar status.html	Set up job	2026-12-10T15:03:46.4720149Z ##[group]Runner Image
+Publicar status.html	Set up job	2026-12-10T15:03:46.4721078Z Image: ubuntu-26.04
+Publicar status.html	Set up job	2026-12-10T15:03:46.4721803Z Version: 20261129.15.1
+Publicar status.html	Set up job	2026-12-10T15:03:46.4722924Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+Publicar status.html	Set up job	2026-12-10T15:03:46.4725136Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+Publicar status.html	Set up job	2026-12-10T15:03:46.4726170Z ##[endgroup]
+Publicar status.html	Set up job	2026-12-10T15:03:46.4727440Z ##[group]GITHUB_TOKEN Permissions
+Publicar status.html	Set up job	2026-12-10T15:03:46.4729709Z Contents: read
+Publicar status.html	Set up job	2026-12-10T15:03:46.4730546Z Metadata: read
+Publicar status.html	Set up job	2026-12-10T15:03:46.4731147Z Pages: write
+Publicar status.html	Set up job	2026-12-10T15:03:46.4731781Z ##[endgroup]
+Publicar status.html	Set up job	2026-12-10T15:03:46.4734206Z Secret source: Actions
+Publicar status.html	Set up job	2026-12-10T15:03:46.4735274Z Cache mode: write
+Publicar status.html	Set up job	2026-12-10T15:03:46.4736246Z Prepare workflow directory
+Publicar status.html	Set up job	2026-12-10T15:03:46.5071439Z Prepare all required actions
+Publicar status.html	Set up job	2026-12-10T15:03:46.5140329Z Getting action download info
+Publicar status.html	Set up job	2026-12-10T15:03:46.8033696Z Download action repository 'actions/checkout@v7' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+Publicar status.html	Set up job	2026-12-10T15:03:46.9058714Z Download action repository 'actions/configure-pages@v6' (SHA:45bfe0192ca1faeb007ade9deae92b16b8254a0d)
+Publicar status.html	Set up job	2026-12-10T15:03:47.0202519Z Download action repository 'actions/upload-pages-artifact@v5' (SHA:fc324d3547104276b827a68afc52ff2a11cc49c9)
+Publicar status.html	Set up job	2026-12-10T15:03:47.0911950Z Download action repository 'actions/deploy-pages@v5' (SHA:368f82528645a54fb793d4d04e342629a3f51346)
+Publicar status.html	Set up job	2026-12-10T15:03:47.3482728Z Getting action download info
+Publicar status.html	Set up job	2026-12-10T15:03:47.5625340Z Download action repository 'actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f' (SHA:bbbca2ddaa5d8feaa63e36b76fdaad77386f024f)
+Publicar status.html	Set up job	2026-12-10T15:03:47.6869964Z Complete job name: Publicar status.html
+Publicar status.html	Run actions/checkout@v7	﻿2026-12-10T15:03:47.7774248Z ##[group]Run actions/checkout@v7
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:47.7775176Z with:
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:47.7775648Z   sparse-checkout: _project/status.html
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:47.7776248Z   sparse-checkout-cone-mode: false
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:47.7776810Z   repository: jdrodriguez1000/SHORTAPP
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:47.7780654Z   token: ***
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:47.7781111Z   ssh-strict: true
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:47.7781554Z   ssh-user: git
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:47.7782324Z   persist-credentials: true
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:47.7782925Z   clean: true
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:47.7783513Z   fetch-depth: 1
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:47.7784072Z   fetch-tags: false
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:47.7784674Z   show-progress: true
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:47.7785268Z   lfs: false
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:47.7785780Z   submodules: false
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:47.7786329Z   set-safe-directory: true
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:47.7787008Z   allow-unsafe-pr-checkout: false
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:47.7788039Z ##[endgroup]
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.1223418Z Syncing repository: jdrodriguez1000/SHORTAPP
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.1226536Z ##[group]Getting Git version info
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.1229317Z Working directory is '/home/runner/work/SHORTAPP/SHORTAPP'
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.1231835Z [command]/usr/bin/git version
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.1234644Z git version 2.56.1
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.1259553Z ##[endgroup]
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.1270322Z Temporarily overriding HOME='/home/runner/work/_temp/9083fa15-255b-4455-911e-3d148e03de5b' before making global git config changes
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.1275087Z Adding repository directory to the temporary git global config as a safe directory
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.1279060Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/SHORTAPP/SHORTAPP
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.1367131Z Deleting the contents of '/home/runner/work/SHORTAPP/SHORTAPP'
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.1372552Z ##[group]Determining repository object format
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.1376625Z ##[endgroup]
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.1379185Z ##[group]Initializing the repository
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.1386099Z [command]/usr/bin/git init /home/runner/work/SHORTAPP/SHORTAPP
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.1522079Z hint: Using 'master' as the name for the initial branch. This default branch name
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.1525454Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.1528503Z hint: to use in all of your new repositories, which will suppress this warning,
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.1531073Z hint: call:
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.1532472Z hint:
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.1533974Z hint: 	git config --global init.defaultBranch <name>
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.1537748Z hint:
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.1542832Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.1547095Z hint: 'development'. The just-created branch can be renamed via this command:
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.1553467Z hint:
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.1555349Z hint: 	git branch -m <name>
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.1557397Z hint:
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.1560003Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.1563746Z Initialized empty Git repository in /home/runner/work/SHORTAPP/SHORTAPP/.git/
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.1568468Z [command]/usr/bin/git remote add origin https://github.com/jdrodriguez1000/SHORTAPP
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.1631254Z ##[endgroup]
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.1633936Z ##[group]Disabling automatic garbage collection
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.1636039Z [command]/usr/bin/git config --local gc.auto 0
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.1695997Z ##[endgroup]
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.1698301Z ##[group]Setting up auth
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.1700229Z Removing SSH command configuration
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.1703556Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.1741866Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.2274801Z Removing HTTP extra header
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.2280603Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.2316882Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.2594546Z Removing includeIf entries pointing to credentials config files
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.2599025Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.2633839Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.2907148Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-6da831f2-f21c-4fe3-ae57-7a28152212cb.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.2946794Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/SHORTAPP/SHORTAPP/.git.path /home/runner/work/_temp/git-credentials-6da831f2-f21c-4fe3-ae57-7a28152212cb.config
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.2982300Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/SHORTAPP/SHORTAPP/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-6da831f2-f21c-4fe3-ae57-7a28152212cb.config
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.3019706Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-6da831f2-f21c-4fe3-ae57-7a28152212cb.config
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.3054912Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-6da831f2-f21c-4fe3-ae57-7a28152212cb.config
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.3084725Z ##[endgroup]
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.3086637Z ##[group]Fetching the repository
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.3091458Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --filter=blob:none --depth=1 origin +ccc0e1239742c83586cd7ca2ee726924e59d6cbd:refs/remotes/origin/main
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.5418810Z From https://github.com/jdrodriguez1000/SHORTAPP
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.5421345Z  * [new ref]         ccc0e1239742c83586cd7ca2ee726924e59d6cbd -> origin/main
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.5516398Z [command]/usr/bin/git branch --list --remote origin/main
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.5518321Z   origin/main
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.5521199Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.5522794Z ccc0e1239742c83586cd7ca2ee726924e59d6cbd
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.5526622Z ##[endgroup]
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.5528232Z ##[group]Determining the checkout info
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.5530092Z ##[endgroup]
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.5531992Z ##[group]Setting up sparse checkout
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.5533904Z [command]/usr/bin/git config core.sparseCheckout true
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.5554100Z [command]/usr/bin/git rev-parse --git-path info/sparse-checkout
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.5578791Z .git/info/sparse-checkout
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.5587202Z ##[endgroup]
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.5588829Z ##[group]Checking out the ref
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.5591573Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.7614711Z Switched to a new branch 'main'
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.7623586Z branch 'main' set up to track 'origin/main'.
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.7634792Z ##[endgroup]
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.7693640Z [command]/usr/bin/git log -1 --format=%H
+Publicar status.html	Run actions/checkout@v7	2026-12-10T15:03:48.7723839Z ccc0e1239742c83586cd7ca2ee726924e59d6cbd
+Publicar status.html	Preparar solo la página de avance	﻿2026-12-10T15:03:48.7999181Z ##[group]Run mkdir -p sitio
+Publicar status.html	Preparar solo la página de avance	2026-12-10T15:03:48.8000670Z ^[[36;1mmkdir -p sitio^[[0m
+Publicar status.html	Preparar solo la página de avance	2026-12-10T15:03:48.8001982Z ^[[36;1mcp _project/status.html sitio/index.html^[[0m
+Publicar status.html	Preparar solo la página de avance	2026-12-10T15:03:48.8042257Z shell: /usr/bin/bash -e {0}
+Publicar status.html	Preparar solo la página de avance	2026-12-10T15:03:48.8043373Z ##[endgroup]
+Publicar status.html	Run actions/configure-pages@v6	﻿2026-12-10T15:03:48.8316970Z ##[group]Run actions/configure-pages@v6
+Publicar status.html	Run actions/configure-pages@v6	2026-12-10T15:03:48.8318201Z with:
+Publicar status.html	Run actions/configure-pages@v6	2026-12-10T15:03:48.8327037Z   token: ***
+Publicar status.html	Run actions/configure-pages@v6	2026-12-10T15:03:48.8327950Z   enablement: false
+Publicar status.html	Run actions/configure-pages@v6	2026-12-10T15:03:48.8328882Z ##[endgroup]
+Publicar status.html	Run actions/upload-pages-artifact@v5	﻿2026-12-10T15:03:49.2905330Z ##[group]Run actions/upload-pages-artifact@v5
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.2906613Z with:
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.2907435Z   path: sitio
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.2908316Z   name: github-pages
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.2909244Z   retention-days: 1
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.2910185Z   include-hidden-files: false
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.2911581Z env:
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.2912403Z   GITHUB_PAGES: true
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.2913310Z ##[endgroup]
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.2985794Z ##[start-action display=Archive artifact;id=__actions_upload-pages-artifact.__run]
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.3081046Z ##[group]Run echo ::group::Archive artifact
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.3082383Z ^[[36;1mecho ::group::Archive artifact^[[0m
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.3083502Z ^[[36;1mtar \^[[0m
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.3084481Z ^[[36;1m  --dereference --hard-dereference \^[[0m
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.3085723Z ^[[36;1m  --directory "$INPUT_PATH" \^[[0m
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.3086945Z ^[[36;1m  -cvf "$RUNNER_TEMP/artifact.tar" \^[[0m
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.3088151Z ^[[36;1m  --exclude=.git \^[[0m
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.3089174Z ^[[36;1m  --exclude=.github \^[[0m
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.3090249Z ^[[36;1m  --exclude=.[^/]* \^[[0m
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.3091349Z ^[[36;1m  .^[[0m
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.3092217Z ^[[36;1mecho ::endgroup::^[[0m
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.3141828Z shell: /usr/bin/sh -e {0}
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.3142833Z env:
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.3143637Z   GITHUB_PAGES: true
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.3144549Z   INPUT_PATH: sitio
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.3145420Z ##[endgroup]
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.3216229Z ##[group]Archive artifact
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.3231560Z ./
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.3232652Z ./index.html
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.3235745Z ##[endgroup]
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.3256579Z ##[end-action id=__actions_upload-pages-artifact.__run;outcome=success;conclusion=success;duration_ms=26]
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.3264846Z ##[start-action display=Archive artifact;id=__actions_upload-pages-artifact.__run_2]
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.3278511Z ##[end-action id=__actions_upload-pages-artifact.__run_2;outcome=skipped;conclusion=skipped;duration_ms=0]
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.3287113Z ##[start-action display=Archive artifact;id=__actions_upload-pages-artifact.__run_3]
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.3299767Z ##[end-action id=__actions_upload-pages-artifact.__run_3;outcome=skipped;conclusion=skipped;duration_ms=0]
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.3306848Z ##[start-action display=Upload artifact;id=__actions_upload-pages-artifact.upload-artifact]
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.3421492Z ##[group]Run actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.3423107Z with:
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.3423954Z   name: github-pages
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.3424963Z   path: /home/runner/work/_temp/artifact.tar
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.3426169Z   retention-days: 1
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.3427091Z   if-no-files-found: error
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.3428095Z   compression-level: 6
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.3429043Z   overwrite: false
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.3429970Z   include-hidden-files: false
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.3431247Z   archive: true
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.3432104Z env:
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.3432911Z   GITHUB_PAGES: true
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.3433812Z ##[endgroup]
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.4920147Z With the provided path, there will be 1 file uploaded
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.4925104Z Artifact name is valid!
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.4927830Z Root directory input is valid!
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.7106398Z Uploading artifact: github-pages.zip
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.7148541Z Beginning upload of artifact content to blob storage
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.7842744Z Uploaded bytes 4624
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.7985013Z Finished uploading artifact content to blob storage!
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.7989584Z SHA256 digest of uploaded artifact is c944933c3bcb905740b82c747fef6e137167619ef8a49c754498962221d547a2
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:49.7993527Z Finalizing artifact upload
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:50.1651453Z Artifact github-pages successfully finalized. Artifact ID 16419725907
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:50.1657219Z Artifact github-pages has been successfully uploaded! Final size is 4624 bytes. Artifact ID is 16419725907
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:50.1659069Z Artifact download URL: https://github.com/jdrodriguez1000/SHORTAPP/actions/runs/48575283785/artifacts/16419725907
+Publicar status.html	Run actions/upload-pages-artifact@v5	2026-12-10T15:03:50.1769345Z ##[end-action id=__actions_upload-pages-artifact.upload-artifact;outcome=success;conclusion=success;duration_ms=846]
+Publicar status.html	Run actions/deploy-pages@v5	﻿2026-12-10T15:03:50.1866066Z ##[group]Run actions/deploy-pages@v5
+Publicar status.html	Run actions/deploy-pages@v5	2026-12-10T15:03:50.1866439Z with:
+Publicar status.html	Run actions/deploy-pages@v5	2026-12-10T15:03:50.1868789Z   token: ***
+Publicar status.html	Run actions/deploy-pages@v5	2026-12-10T15:03:50.1869059Z   timeout: 600000
+Publicar status.html	Run actions/deploy-pages@v5	2026-12-10T15:03:50.1893025Z   error_count: 10
+Publicar status.html	Run actions/deploy-pages@v5	2026-12-10T15:03:50.1893577Z   reporting_interval: 5000
+Publicar status.html	Run actions/deploy-pages@v5	2026-12-10T15:03:50.1894112Z   artifact_name: github-pages
+Publicar status.html	Run actions/deploy-pages@v5	2026-12-10T15:03:50.1894697Z   preview: false
+Publicar status.html	Run actions/deploy-pages@v5	2026-12-10T15:03:50.1895166Z env:
+Publicar status.html	Run actions/deploy-pages@v5	2026-12-10T15:03:50.1895653Z   GITHUB_PAGES: true
+Publicar status.html	Run actions/deploy-pages@v5	2026-12-10T15:03:50.1896131Z ##[endgroup]
+Publicar status.html	Run actions/deploy-pages@v5	2026-12-10T15:03:50.3866016Z (node:2452) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Publicar status.html	Run actions/deploy-pages@v5	2026-12-10T15:03:50.3867689Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Publicar status.html	Run actions/deploy-pages@v5	2026-12-10T15:03:50.4823740Z Fetching artifact metadata for "github-pages" in this workflow run
+Publicar status.html	Run actions/deploy-pages@v5	2026-12-10T15:03:50.6144345Z Found 0 artifact(s)
+Publicar status.html	Run actions/deploy-pages@v5	2026-12-10T15:03:50.6168999Z ##[error]Fetching artifact metadata failed. Is githubstatus.com reporting issues with API requests, Pages, or Actions? Please re-run the deployment at a later time.
+Publicar status.html	Run actions/deploy-pages@v5	2026-12-10T15:03:50.7823369Z ##[error]Error: No artifacts named "github-pages" were found for this workflow run. Ensure artifacts are uploaded with actions/upload-artifact@v4 or later.
+Publicar status.html	Run actions/deploy-pages@v5	    at getArtifactMetadata (/home/runner/work/_actions/actions/deploy-pages/v5/src/internal/api-client.js:85:1)
+Publicar status.html	Run actions/deploy-pages@v5	    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+Publicar status.html	Run actions/deploy-pages@v5	    at Deployment.create (/home/runner/work/_actions/actions/deploy-pages/v5/src/internal/deployment.js:74:1)
+Publicar status.html	Run actions/deploy-pages@v5	    at main (/home/runner/work/_actions/actions/deploy-pages/v5/src/index.js:30:1)
+Publicar status.html	Run actions/deploy-pages@v5	2026-12-10T15:03:50.7830621Z ##[error]Error: No artifacts named "github-pages" were found for this workflow run. Ensure artifacts are uploaded with actions/upload-artifact@v4 or later.
+Publicar status.html	Post Run actions/checkout@v7	﻿2026-12-10T15:03:50.8303635Z Post job cleanup.
+Publicar status.html	Post Run actions/checkout@v7	2026-12-10T15:03:50.9230861Z [command]/usr/bin/git version
+Publicar status.html	Post Run actions/checkout@v7	2026-12-10T15:03:50.9281908Z git version 2.56.1
+Publicar status.html	Post Run actions/checkout@v7	2026-12-10T15:03:50.9325271Z Temporarily overriding HOME='/home/runner/work/_temp/5b8ee981-ccb9-47c2-b6cc-5b93532571ea' before making global git config changes
+Publicar status.html	Post Run actions/checkout@v7	2026-12-10T15:03:50.9326844Z Adding repository directory to the temporary git global config as a safe directory
+Publicar status.html	Post Run actions/checkout@v7	2026-12-10T15:03:50.9338166Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/SHORTAPP/SHORTAPP
+Publicar status.html	Post Run actions/checkout@v7	2026-12-10T15:03:50.9404471Z Removing SSH command configuration
+Publicar status.html	Post Run actions/checkout@v7	2026-12-10T15:03:50.9405555Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Publicar status.html	Post Run actions/checkout@v7	2026-12-10T15:03:50.9448386Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Publicar status.html	Post Run actions/checkout@v7	2026-12-10T15:03:50.9823716Z Removing HTTP extra header
+Publicar status.html	Post Run actions/checkout@v7	2026-12-10T15:03:50.9830860Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Publicar status.html	Post Run actions/checkout@v7	2026-12-10T15:03:50.9873736Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Publicar status.html	Post Run actions/checkout@v7	2026-12-10T15:03:51.0199209Z Removing includeIf entries pointing to credentials config files
+Publicar status.html	Post Run actions/checkout@v7	2026-12-10T15:03:51.0200581Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Publicar status.html	Post Run actions/checkout@v7	2026-12-10T15:03:51.0222178Z includeif.gitdir:/home/runner/work/SHORTAPP/SHORTAPP/.git.path
+Publicar status.html	Post Run actions/checkout@v7	2026-12-10T15:03:51.0223331Z includeif.gitdir:/home/runner/work/SHORTAPP/SHORTAPP/.git/worktrees/*.path
+Publicar status.html	Post Run actions/checkout@v7	2026-12-10T15:03:51.0224424Z includeif.gitdir:/github/workspace/.git.path
+Publicar status.html	Post Run actions/checkout@v7	2026-12-10T15:03:51.0225289Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Publicar status.html	Post Run actions/checkout@v7	2026-12-10T15:03:51.0235022Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/SHORTAPP/SHORTAPP/.git.path
+Publicar status.html	Post Run actions/checkout@v7	2026-12-10T15:03:51.0259782Z /home/runner/work/_temp/git-credentials-6da831f2-f21c-4fe3-ae57-7a28152212cb.config
+Publicar status.html	Post Run actions/checkout@v7	2026-12-10T15:03:51.0270208Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/SHORTAPP/SHORTAPP/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-6da831f2\-f21c\-4fe3\-ae57\-7a28152212cb\.config
+Publicar status.html	Post Run actions/checkout@v7	2026-12-10T15:03:51.0310238Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/SHORTAPP/SHORTAPP/.git/worktrees/*.path
+Publicar status.html	Post Run actions/checkout@v7	2026-12-10T15:03:51.0335106Z /home/runner/work/_temp/git-credentials-6da831f2-f21c-4fe3-ae57-7a28152212cb.config
+Publicar status.html	Post Run actions/checkout@v7	2026-12-10T15:03:51.0344956Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/SHORTAPP/SHORTAPP/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-6da831f2\-f21c\-4fe3\-ae57\-7a28152212cb\.config
+Publicar status.html	Post Run actions/checkout@v7	2026-12-10T15:03:51.0380149Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+Publicar status.html	Post Run actions/checkout@v7	2026-12-10T15:03:51.0403888Z /github/runner_temp/git-credentials-6da831f2-f21c-4fe3-ae57-7a28152212cb.config
+Publicar status.html	Post Run actions/checkout@v7	2026-12-10T15:03:51.0413455Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-6da831f2\-f21c\-4fe3\-ae57\-7a28152212cb\.config
+Publicar status.html	Post Run actions/checkout@v7	2026-12-10T15:03:51.0457522Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Publicar status.html	Post Run actions/checkout@v7	2026-12-10T15:03:51.0480136Z /github/runner_temp/git-credentials-6da831f2-f21c-4fe3-ae57-7a28152212cb.config
+Publicar status.html	Post Run actions/checkout@v7	2026-12-10T15:03:51.0489074Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-6da831f2\-f21c\-4fe3\-ae57\-7a28152212cb\.config
+Publicar status.html	Post Run actions/checkout@v7	2026-12-10T15:03:51.0523516Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Publicar status.html	Post Run actions/checkout@v7	2026-12-10T15:03:51.0797865Z Removing credentials config '/home/runner/work/_temp/git-credentials-6da831f2-f21c-4fe3-ae57-7a28152212cb.config'
+Publicar status.html	Complete job	﻿2026-12-10T15:03:51.0953129Z Evaluate and set environment url
+Publicar status.html	Complete job	2026-12-10T15:03:51.0957088Z Evaluated environment url: 
+Publicar status.html	Complete job	2026-12-10T15:03:51.0957892Z Cleaning up orphan processes

@@ -1,0 +1,257 @@
+Publicar status.html	UNKNOWN STEP	﻿2026-12-09T15:16:54.8909140Z Current runner version: '2.338.2'
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:54.8935582Z ##[group]Runner Image Provisioner
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:54.8936603Z Hosted Compute Agent
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:54.8937240Z Version: 20261207.648
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:54.8938148Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:54.8938974Z Build Date: 2026-12-07T12:11:09Z
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:54.8939723Z Worker ID: {678b6d6b-4106-40ee-8bef-e54365dba9f5}
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:54.8940468Z Region: westus
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:54.8941049Z Cloud: Azure
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:54.8941635Z ##[endgroup]
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:54.8943206Z ##[group]Operating System
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:54.8943849Z Ubuntu
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:54.8944370Z 26.04.1
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:54.8944960Z LTS
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:54.8945523Z ##[endgroup]
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:54.8946118Z ##[group]Runner Image
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:54.8946775Z Image: ubuntu-26.04
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:54.8947868Z Version: 20261207.23.1
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:54.8949304Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261207.23/images/ubuntu/Ubuntu2604-Readme.md
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:54.8950930Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261207.23
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:54.8951908Z ##[endgroup]
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:54.8953162Z ##[group]GITHUB_TOKEN Permissions
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:54.8955465Z Contents: read
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:54.8956082Z Metadata: read
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:54.8956765Z Pages: write
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:54.8957544Z ##[endgroup]
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:54.8959740Z Secret source: Actions
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:54.8960721Z Cache mode: write
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:54.8961460Z Prepare workflow directory
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:54.9305441Z Prepare all required actions
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:54.9380093Z Getting action download info
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:55.4132302Z Download action repository 'actions/checkout@v7' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:55.5590697Z Download action repository 'actions/configure-pages@v6' (SHA:45bfe0192ca1faeb007ade9deae92b16b8254a0d)
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:55.8852865Z Download action repository 'actions/upload-pages-artifact@v5' (SHA:fc324d3547104276b827a68afc52ff2a11cc49c9)
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:56.0946298Z Download action repository 'actions/deploy-pages@v5' (SHA:368f82528645a54fb793d4d04e342629a3f51346)
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:56.6051405Z Getting action download info
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:56.8418590Z Download action repository 'actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f' (SHA:bbbca2ddaa5d8feaa63e36b76fdaad77386f024f)
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.1213042Z Complete job name: Publicar status.html
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.2099434Z ##[group]Run actions/checkout@v7
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.2100228Z with:
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.2100643Z   sparse-checkout: _project/status.html
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.2101151Z   sparse-checkout-cone-mode: false
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.2101716Z   repository: jdrodriguez1000/SHORTAPP
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.2104585Z   token: ***
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.2105071Z   ssh-strict: true
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.2105685Z   ssh-user: git
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.2106240Z   persist-credentials: true
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.2106732Z   clean: true
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.2107292Z   fetch-depth: 1
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.2107973Z   fetch-tags: false
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.2108509Z   show-progress: true
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.2109089Z   lfs: false
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.2109537Z   submodules: false
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.2110092Z   set-safe-directory: true
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.2110714Z   allow-unsafe-pr-checkout: false
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.2111608Z ##[endgroup]
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.5191949Z Syncing repository: jdrodriguez1000/SHORTAPP
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.5194084Z ##[group]Getting Git version info
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.5194848Z Working directory is '/home/runner/work/SHORTAPP/SHORTAPP'
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.5195922Z [command]/usr/bin/git version
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.5228742Z git version 2.56.1
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.5254126Z ##[endgroup]
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.5273693Z Temporarily overriding HOME='/home/runner/work/_temp/0c8b1bd1-a5c8-4786-9f41-47c148e8ca19' before making global git config changes
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.5275467Z Adding repository directory to the temporary git global config as a safe directory
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.5285673Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/SHORTAPP/SHORTAPP
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.5346415Z Deleting the contents of '/home/runner/work/SHORTAPP/SHORTAPP'
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.5350681Z ##[group]Determining repository object format
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.5352499Z ##[endgroup]
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.5353939Z ##[group]Initializing the repository
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.5358051Z [command]/usr/bin/git init /home/runner/work/SHORTAPP/SHORTAPP
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.5499119Z hint: Using 'master' as the name for the initial branch. This default branch name
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.5500803Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.5502223Z hint: to use in all of your new repositories, which will suppress this warning,
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.5503265Z hint: call:
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.5504286Z hint:
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.5505222Z hint: 	git config --global init.defaultBranch <name>
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.5506276Z hint:
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.5507329Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.5510981Z hint: 'development'. The just-created branch can be renamed via this command:
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.5512689Z hint:
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.5513781Z hint: 	git branch -m <name>
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.5514791Z hint:
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.5515866Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.5517757Z Initialized empty Git repository in /home/runner/work/SHORTAPP/SHORTAPP/.git/
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.5528818Z [command]/usr/bin/git remote add origin https://github.com/jdrodriguez1000/SHORTAPP
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.5588228Z ##[endgroup]
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.5589766Z ##[group]Disabling automatic garbage collection
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.5592917Z [command]/usr/bin/git config --local gc.auto 0
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.5633131Z ##[endgroup]
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.5634802Z ##[group]Setting up auth
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.5635708Z Removing SSH command configuration
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.5644014Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.5692322Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.6219765Z Removing HTTP extra header
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.6226325Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.6263446Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.6553163Z Removing includeIf entries pointing to credentials config files
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.6558045Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.6594023Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.6877177Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-0e2da9ca-129e-4975-b41a-2db3298db4e2.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.6916593Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/SHORTAPP/SHORTAPP/.git.path /home/runner/work/_temp/git-credentials-0e2da9ca-129e-4975-b41a-2db3298db4e2.config
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.6949385Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/SHORTAPP/SHORTAPP/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-0e2da9ca-129e-4975-b41a-2db3298db4e2.config
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.6985173Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-0e2da9ca-129e-4975-b41a-2db3298db4e2.config
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.7016752Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-0e2da9ca-129e-4975-b41a-2db3298db4e2.config
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.7048488Z ##[endgroup]
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.7049887Z ##[group]Fetching the repository
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:57.7054026Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --filter=blob:none --depth=1 origin +43e5da36ddc45757f458ed31971c7728422b272d:refs/remotes/origin/main
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.0316801Z From https://github.com/jdrodriguez1000/SHORTAPP
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.0317872Z  * [new ref]         43e5da36ddc45757f458ed31971c7728422b272d -> origin/main
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.0327072Z [command]/usr/bin/git branch --list --remote origin/main
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.0357232Z   origin/main
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.0366490Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.0394340Z 43e5da36ddc45757f458ed31971c7728422b272d
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.0400250Z ##[endgroup]
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.0401784Z ##[group]Determining the checkout info
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.0403281Z ##[endgroup]
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.0404832Z ##[group]Setting up sparse checkout
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.0408274Z [command]/usr/bin/git config core.sparseCheckout true
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.0446006Z [command]/usr/bin/git rev-parse --git-path info/sparse-checkout
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.0470618Z .git/info/sparse-checkout
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.0478396Z ##[endgroup]
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.0479525Z ##[group]Checking out the ref
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.0483790Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.2829569Z Switched to a new branch 'main'
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.2837120Z branch 'main' set up to track 'origin/main'.
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.2841260Z ##[endgroup]
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.2894083Z [command]/usr/bin/git log -1 --format=%H
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.2921152Z 43e5da36ddc45757f458ed31971c7728422b272d
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.3159534Z ##[group]Run mkdir -p sitio
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.3159982Z ^[[36;1mmkdir -p sitio^[[0m
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.3160355Z ^[[36;1mcp _project/status.html sitio/index.html^[[0m
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.3199239Z shell: /usr/bin/bash -e {0}
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.3199590Z ##[endgroup]
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.3384751Z ##[group]Run actions/configure-pages@v6
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.3385157Z with:
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.3388018Z   token: ***
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.3388313Z   enablement: false
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.3388597Z ##[endgroup]
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8360363Z ##[group]Run actions/upload-pages-artifact@v5
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8360733Z with:
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8360939Z   path: sitio
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8361161Z   name: github-pages
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8361405Z   retention-days: 1
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8361643Z   include-hidden-files: false
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8361894Z env:
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8362089Z   GITHUB_PAGES: true
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8362310Z ##[endgroup]
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8423394Z ##[start-action display=Archive artifact;id=__actions_upload-pages-artifact.__run]
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8489177Z ##[group]Run echo ::group::Archive artifact
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8489566Z ^[[36;1mecho ::group::Archive artifact^[[0m
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8489854Z ^[[36;1mtar \^[[0m
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8490115Z ^[[36;1m  --dereference --hard-dereference \^[[0m
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8490450Z ^[[36;1m  --directory "$INPUT_PATH" \^[[0m
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8490779Z ^[[36;1m  -cvf "$RUNNER_TEMP/artifact.tar" \^[[0m
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8491094Z ^[[36;1m  --exclude=.git \^[[0m
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8491385Z ^[[36;1m  --exclude=.github \^[[0m
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8491645Z ^[[36;1m  --exclude=.[^/]* \^[[0m
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8491881Z ^[[36;1m  .^[[0m
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8492092Z ^[[36;1mecho ::endgroup::^[[0m
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8540574Z shell: /usr/bin/sh -e {0}
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8540847Z env:
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8541055Z   GITHUB_PAGES: true
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8541295Z   INPUT_PATH: sitio
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8541515Z ##[endgroup]
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8601800Z ##[group]Archive artifact
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8615689Z ./
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8616069Z ./index.html
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8619038Z ##[endgroup]
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8631916Z ##[end-action id=__actions_upload-pages-artifact.__run;outcome=success;conclusion=success;duration_ms=20]
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8635308Z ##[start-action display=Archive artifact;id=__actions_upload-pages-artifact.__run_2]
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8640795Z ##[end-action id=__actions_upload-pages-artifact.__run_2;outcome=skipped;conclusion=skipped;duration_ms=0]
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8643861Z ##[start-action display=Archive artifact;id=__actions_upload-pages-artifact.__run_3]
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8647878Z ##[end-action id=__actions_upload-pages-artifact.__run_3;outcome=skipped;conclusion=skipped;duration_ms=0]
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8650054Z ##[start-action display=Upload artifact;id=__actions_upload-pages-artifact.upload-artifact]
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8698621Z ##[group]Run actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8699059Z with:
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8699268Z   name: github-pages
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8699531Z   path: /home/runner/work/_temp/artifact.tar
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8699854Z   retention-days: 1
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8700086Z   if-no-files-found: error
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8700336Z   compression-level: 6
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8700564Z   overwrite: false
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8700792Z   include-hidden-files: false
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8701040Z   archive: true
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8701254Z env:
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8701457Z   GITHUB_PAGES: true
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:58.8701690Z ##[endgroup]
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:59.0224990Z With the provided path, there will be 1 file uploaded
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:59.0255296Z Artifact name is valid!
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:59.0256227Z Root directory input is valid!
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:59.5565097Z Uploading artifact: github-pages.zip
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:59.5623360Z Beginning upload of artifact content to blob storage
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:59.8745310Z Uploaded bytes 4803
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:59.9501487Z Finished uploading artifact content to blob storage!
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:59.9502633Z SHA256 digest of uploaded artifact is c9eeb55c231d298977fbfce08d65111010df18dc4babce988f9f6519a016534e
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:16:59.9508432Z Finalizing artifact upload
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:00.5281002Z Artifact github-pages successfully finalized. Artifact ID 16298394210
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:00.5282238Z Artifact github-pages has been successfully uploaded! Final size is 4803 bytes. Artifact ID is 16298394210
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:00.5286159Z Artifact download URL: https://github.com/jdrodriguez1000/SHORTAPP/actions/runs/48334277165/artifacts/16298394210
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:00.5406667Z ##[end-action id=__actions_upload-pages-artifact.upload-artifact;outcome=success;conclusion=success;duration_ms=1675]
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:00.5495788Z ##[group]Run actions/deploy-pages@v5
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:00.5496127Z with:
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:00.5498893Z   token: ***
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:00.5499382Z   timeout: 600000
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:00.5523977Z   error_count: 10
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:00.5524277Z   reporting_interval: 5000
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:00.5524568Z   artifact_name: github-pages
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:00.5524847Z   preview: false
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:00.5525083Z env:
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:00.5525308Z   GITHUB_PAGES: true
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:00.5525559Z ##[endgroup]
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:00.7489779Z (node:2467) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:00.7490813Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:01.0219443Z Fetching artifact metadata for "github-pages" in this workflow run
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:01.3369194Z Found 0 artifact(s)
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:01.3390260Z ##[error]Fetching artifact metadata failed. Is githubstatus.com reporting issues with API requests, Pages, or Actions? Please re-run the deployment at a later time.
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:01.5030863Z ##[error]Error: No artifacts named "github-pages" were found for this workflow run. Ensure artifacts are uploaded with actions/upload-artifact@v4 or later.
+Publicar status.html	UNKNOWN STEP	    at getArtifactMetadata (/home/runner/work/_actions/actions/deploy-pages/v5/src/internal/api-client.js:85:1)
+Publicar status.html	UNKNOWN STEP	    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+Publicar status.html	UNKNOWN STEP	    at Deployment.create (/home/runner/work/_actions/actions/deploy-pages/v5/src/internal/deployment.js:74:1)
+Publicar status.html	UNKNOWN STEP	    at main (/home/runner/work/_actions/actions/deploy-pages/v5/src/index.js:30:1)
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:01.5037944Z ##[error]Error: No artifacts named "github-pages" were found for this workflow run. Ensure artifacts are uploaded with actions/upload-artifact@v4 or later.
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:01.5481235Z Post job cleanup.
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:01.6351241Z [command]/usr/bin/git version
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:01.6398742Z git version 2.56.1
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:01.6441363Z Temporarily overriding HOME='/home/runner/work/_temp/783e7355-26fc-4004-aff1-925e402ba60e' before making global git config changes
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:01.6442777Z Adding repository directory to the temporary git global config as a safe directory
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:01.6446253Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/SHORTAPP/SHORTAPP
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:01.6486989Z Removing SSH command configuration
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:01.6493871Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:01.6534888Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:01.6898278Z Removing HTTP extra header
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:01.6904844Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:01.6956976Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:01.7291528Z Removing includeIf entries pointing to credentials config files
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:01.7297729Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:01.7331153Z includeif.gitdir:/home/runner/work/SHORTAPP/SHORTAPP/.git.path
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:01.7332303Z includeif.gitdir:/home/runner/work/SHORTAPP/SHORTAPP/.git/worktrees/*.path
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:01.7333463Z includeif.gitdir:/github/workspace/.git.path
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:01.7334256Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:01.7340133Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/SHORTAPP/SHORTAPP/.git.path
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:01.7366526Z /home/runner/work/_temp/git-credentials-0e2da9ca-129e-4975-b41a-2db3298db4e2.config
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:01.7389092Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/SHORTAPP/SHORTAPP/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-0e2da9ca\-129e\-4975\-b41a\-2db3298db4e2\.config
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:01.7440062Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/SHORTAPP/SHORTAPP/.git/worktrees/*.path
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:01.7468515Z /home/runner/work/_temp/git-credentials-0e2da9ca-129e-4975-b41a-2db3298db4e2.config
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:01.7478439Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/SHORTAPP/SHORTAPP/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-0e2da9ca\-129e\-4975\-b41a\-2db3298db4e2\.config
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:01.7519991Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:01.7547331Z /github/runner_temp/git-credentials-0e2da9ca-129e-4975-b41a-2db3298db4e2.config
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:01.7560519Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-0e2da9ca\-129e\-4975\-b41a\-2db3298db4e2\.config
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:01.7603472Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:01.7632175Z /github/runner_temp/git-credentials-0e2da9ca-129e-4975-b41a-2db3298db4e2.config
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:01.7642986Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-0e2da9ca\-129e\-4975\-b41a\-2db3298db4e2\.config
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:01.7684989Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:01.7960639Z Removing credentials config '/home/runner/work/_temp/git-credentials-0e2da9ca-129e-4975-b41a-2db3298db4e2.config'
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:01.8109393Z Evaluate and set environment url
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:01.8113220Z Evaluated environment url: 
+Publicar status.html	UNKNOWN STEP	2026-12-09T15:17:01.8113917Z Cleaning up orphan processes
