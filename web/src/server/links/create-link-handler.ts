@@ -1,24 +1,9 @@
 import type { Db } from "@/db/client";
 import { isAuthorized } from "@/server/admin-auth";
+import { jsonResponse, readJsonBody } from "@/server/http/json";
 import { createLink } from "./create-link";
 import { generateShortCode } from "./short-code";
 import { validateLinkInput } from "./validate-link-input";
-
-/** Respuesta JSON que ningún navegador ni intermediario guarda. */
-function jsonResponse(body: unknown, status: number, extraHeaders: Record<string, string> = {}): Response {
-  return Response.json(body, { status, headers: { "Cache-Control": "no-store", ...extraHeaders } });
-}
-
-/** Lee el cuerpo como JSON; si el Content-Type no es application/json o el cuerpo no es JSON, devuelve null. */
-async function readJsonBody(request: Request): Promise<{ body: unknown } | null> {
-  const mediaType = (request.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
-  if (mediaType !== "application/json") return null;
-  try {
-    return { body: await request.json() };
-  } catch {
-    return null;
-  }
-}
 
 /**
  * Atiende POST /api/links: revisa el usuario y la clave, lee el cuerpo, valida y crea el enlace.

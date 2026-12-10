@@ -39,6 +39,11 @@ export const texts = {
     emailLabel: "Correo",
     submit: "Enviar código",
   },
+  accessCodeEmail: {
+    subject: "Su código de acceso a ShortApp",
+    intro: "Su código de acceso a ShortApp es:",
+    closing: "Vence en 10 minutos y sirve una sola vez. Si usted no lo pidió, ignore este correo.",
+  },
   shortUrlResult: {
     heading: "Enlace creado",
     shortUrlLabel: "Dirección corta",
