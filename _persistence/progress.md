@@ -15,7 +15,7 @@
 
 ## En curso
 - **Checkpoint [PV-P2] 2026-12-10 17:22 — lote 5 (P-5) terminado:** tester A (`b3e2cf2`, 24 integración + 29 E2E) → coder (`69a56bd` test → `a29ee04` feat, 105 líneas contra ~95) → CI en verde → 65 capturas (`aae1d9f`; al designer 30, omitidas 35 por hash) → designer C 0/0/0 (`0538617`). Fila en `metrics-velocidad.md` §2. Sin paneles abiertos.
-- Pendiente del lote 5 (dispositivo del usuario, plan P-5 "Terminado"): en la previsualización, pedir el código dos veces seguidas → aviso de espera y sin segundo correo.
+- Prueba del lote 5 en la previsualización (`0538617`, plan P-5 "Terminado"), hecha por el usuario el 2026-12-10: 1 correo con el primer pedido, aviso amarillo de espera con el segundo y sin segundo correo — 3 de 3 ok.
 
 ## Próximos pasos (desde tasks.md)
 1. **Página de avance:** seguir la cuenta de D-040 (3 de 3 en verde). Si una falla, el veredicto cae y se vuelve a investigar.
