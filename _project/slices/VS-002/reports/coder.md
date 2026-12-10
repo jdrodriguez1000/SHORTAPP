@@ -259,3 +259,95 @@ STATUS: BLOCKED — P-3 está construido y con commit, pero `npm test` no cierra
 - Prueba no ablandada: el diff solo agrega el cierre de un hook, la apertura del otro y un comentario.
 
 STATUS: DONE
+
+# Lote 4 — VS-002
+**Fecha:** 2026-12-10 · **Rama:** feature/VS-002-entrar-con-codigo
+
+## Pasos construidos
+| Paso | Commits (test → feat → refactor) | Casos de prueba cubiertos | Razón del rojo |
+|---|---|---|---|
+| P-4 | `b589bb8` test(P-4) → `0f39e59` feat(P-4) → sin refactor | TC-058 (parte de P-4), TC-067, TC-075 (sin el 429, que es de P-5), TC-105. Estados 2, 3, 4, 8 y 9 en parte. TC-076 lo corre el Manager | Ver abajo |
+
+**Razón del rojo, prueba del coder** (`email-sender.test.ts`, con esqueletos vacíos sin commit): **8 de 8** en rojo.
+- La carpeta no se creaba (`ENOENT … scandir`).
+- `send` no se llamaba (`expected [] to strictly equal [ [ … ] ]`).
+- El error de Resend y la falta de configuración no rechazaban (`promise resolved "undefined" instead of rejecting`).
+- Con carpeta no había archivo (`length of 1 but got +0`) y con clave no se creaba el cliente (`expected [] to deeply equal [ 're_test' ]`).
+
+**Razón del rojo de la E2E del tester (L-041):** corrida después del commit `test` y **antes** de crear `route.ts`: **35 en rojo y 11 en verde** (46).
+- La ruta no existía: `POST /api/login/code responde 200 … Expected: 200, Received: 404`.
+- El botón no hacía nada: `Enviar saca POST /api/login/code … Expected: 1, Received: 0`. En el estado 3 simulado no aparecían `email-error` ni el foco en "Correo".
+- Leí la razón en esos ejemplos, no una por una en los 35.
+
+## Explicación para el usuario
+### P-4 — El código llega al Gmail
+Ahora **Enviar código** sí funciona.
+
+1. La pantalla (`web/src/ui/LoginScreen.tsx`) manda el correo escrito al servidor y muestra "Enviando…". Mientras espera, otro clic u otro Enter no mandan nada.
+2. La **ruta** `web/src/app/api/login/code/route.ts` es la puerta del servidor: recibe el pedido y se lo entrega a la lógica del lote 3.
+3. `web/src/server/email/email-sender.ts` es el "cartero". En Vercel usa **Resend**; si Resend no responde en 10 segundos, se corta y la pantalla avisa del error.
+4. En las pruebas el cartero es otro: en vez de enviar, guarda cada correo como un archivo en una carpeta. Así se prueba todo sin gastar correos reales.
+5. Si todo sale bien, la pantalla muestra el mensaje "Si el correo está autorizado…" (el aviso nuevo, con un sobre). El campo para escribir el código llega en P-6.
+
+## Estado de las pruebas
+| Prueba | Antes | Después (cierre, sobre `0f39e59`) |
+|---|---|---|
+| `npm run lint` · `npm run typecheck` | — | ok · ok |
+| `npm test` | 416/416 (21 archivos) | **424/424** (22 archivos; +8 de `email-sender.test.ts`) |
+| `npx playwright test request-code.spec.ts login.spec.ts` | 11 en verde, 35 en rojo | **46/46** |
+| `npx playwright test shorten-form.spec.ts` (afectada) | no la corrí antes | **14/14** |
+
+- Las E2E del cierre se corrieron en un solo comando: **60/60**.
+- Además corrí `npm run build`: compila sin avisos y lista `/api/login/code` como ruta dinámica.
+- No corrí las capturas. No dejé servidores abiertos por mi cuenta (el de las E2E lo abre y lo cierra Playwright).
+
+**Un fallo intermedio, ya corregido antes del commit `feat`:** la primera corrida en verde dio 57/60. Los 3 de "correo autorizado" por pantalla se quedaban esperando en `response.json()` (30 s). La pantalla, con 200, no leía el cuerpo de la respuesta. Ahora lo lee siempre; un solo intento y 60/60.
+
+## Variables de entorno nuevas
+Agregadas **sin valor** a `web/.env.example`:
+- `AUTHORIZED_EMAIL`: el único correo que recibe códigos.
+- `RESEND_API_KEY`: clave de Resend, solo envío.
+- `AUTH_HASH_SECRET`: secreto de las huellas.
+- `EMAIL_OUTBOX_DIR`: solo pruebas; **nunca en Vercel**.
+
+No leí ni edité `web/.env.local`.
+
+## Desviaciones del plan
+- En `route.ts`, en vez de `getEmailSender(process.env)` paso las dos variables por su nombre (`EMAIL_OUTBOX_DIR`, `RESEND_API_KEY`). `npm run typecheck` rechaza la forma literal (`TS2559: Type 'ProcessEnv' has no properties in common…`). La firma de `getEmailSender` es la de §5.1, y el comportamiento es el mismo. Requiere tu visto bueno.
+
+## Fallo sin explicar
+Ninguno.
+
+## Lecciones propuestas
+- En el navegador, leer siempre el cuerpo de un `fetch`, también cuando solo importa el código: si no, Playwright se queda esperando en `response.json()`. — Costó una corrida.
+- `npm run lint` también revisa `web/playwright-report/`: después de una E2E en rojo falla con cientos de errores ajenos al código. Una corrida con `--reporter=dot` no reescribe ese reporte. — Conviene ignorar la carpeta en ESLint (configuración: Manager).
+
+## Notas para el Manager
+- **Pendiente tuyo:** subir la rama, la entrega real desde la previsualización, TC-076, `evidence/lote-4/` y las capturas.
+- Si en la previsualización sale "No se pudo enviar el código", la app no registra la causa: revisar el panel de Resend y las variables de Vercel.
+- El botón con la rueda de "enviando" quedó repetido en `ShortenForm.tsx` y `LoginScreen.tsx`. No lo moví porque P-4 no toca `ShortenForm`. P-6 y P-8 agregan "Entrar": conviene decidir ahí si se vuelve un componente.
+- Observación que **no probé**: si se pulsa Enter antes de que cargue el JavaScript, el navegador envía el formulario por su cuenta y el correo queda en la dirección (`/login?email=…`). Viene de P-1 y el plan no lo cubre.
+- Este reporte queda sin commit.
+
+## Autorrevisión
+**Rondas:** 2 · **Ronda 1:** 0 ❌ (los errores de tipos y el 57/60 se corrigieron antes del commit `feat`) · **Ronda 2:** 0 ❌ · **Líneas en la carpeta del código:** 166 agregadas y 20 quitadas, sin pruebas (estimación del plan: ~165; límite 200)
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | TDD visible | ✅ | `git log 3d46570..HEAD`: `b589bb8` test(P-4) → `0f39e59` feat(P-4); la pantalla usa el `test(acceptance)` `3d46570` |
+| 2 | Rojo leído | ✅ | "Razón del rojo" |
+| 3 | Verde fresco | ✅ | Cierre sobre `0f39e59` con la carpeta limpia; `reuseExistingServer: false` |
+| 4 | Ninguna prueba ablandada | ✅ | `0f39e59` no toca ningún archivo de prueba |
+| 5 | Sin `only`, `skip` ni comentadas | ✅ | Búsqueda en `web/src`: 0 resultados |
+| 6 | Alcance | ✅ | `git diff --numstat 3d46570..HEAD`: 8 archivos, todos de P-4. Sin límites de envío (P-5) ni paso 2 completo (P-6) |
+| 7 | Configuración sin tocar | ✅ | El mismo diff: solo `.env.example`, que lo pide el plan |
+| 8 | Interfaces exactas | ✅ | `createResendSender`, `createOutboxSender`, `getEmailSender`, identificadores de §5.9 y textos de §6.1, exigidos por las pruebas. Única salvedad en "Desviaciones" |
+| 9 | Caracteres especiales | ✅ | "…" es el carácter real (la prueba lo compara con U+2026); sin escapes `\u` en `web/src` |
+| 10 | Pantalla (filas 1 a 7) | ✅ | Orden, textos, estados, colores y anchos (1366 y 320, claro y oscuro) los miden las E2E; `.alert-info` usa solo tokens; el icono es `aria-hidden` y el aviso lleva texto. La revisión visual con capturas está pendiente |
+| 11 | Refactor acotado | ✅ | No aplica: sin commit de refactor |
+| 12 | Sin depuración ni código muerto | ✅ | Búsqueda de `console.`, `debugger`, `TODO`, `FIXME`: 0; lint limpio |
+| 13 | Tamaño | ✅ | `LoginScreen.tsx` 80 + `email-sender.ts` 40 + `route.ts` 22 + `Alert.tsx` 17 + `texts.ts` 5 + `styles.css` 2 = 166 |
+| 14 | Prueba del saboteador (por razonamiento) | ✅ | Sin `if (error) throw` falla "rejects when the email is refused by Resend"; sin el `signal`, "cuts the request after 10 seconds"; sin `if (sending) return`, el "estado 2"; sin `onRequested()`, TC-058; sin leer el cuerpo, TC-058 por pantalla. **Sin prueba:** el `catch` de `route.ts` (falta `DATABASE_URL`) |
+| 15 | Prueba del usuario | ✅ | "Explicación para el usuario" |
+
+STATUS: DONE
