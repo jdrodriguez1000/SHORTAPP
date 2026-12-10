@@ -351,3 +351,62 @@ Ninguno.
 | 15 | Prueba del usuario | ✅ | "Explicación para el usuario" |
 
 STATUS: DONE
+
+# Lote 5 — VS-002
+**Fecha:** 2026-12-10 · **Rama:** feature/VS-002-entrar-con-codigo
+
+## Pasos construidos
+| Paso | Commits (test → feat → refactor) | Casos de prueba cubiertos | Razón del rojo |
+|---|---|---|---|
+| P-5 | `b3e2cf2` (tester) y `69a56bd` → `a29ee04` · sin refactor | TC-065 (límite), TC-069 a TC-072, TC-075 (429), TC-102, TC-103, TC-108 | Prueba propia: primero `Cannot find module './code-request-limits'`; con funciones vacías, 5 de 11 en rojo (`expected null to be 'CODE_REQUEST_TOO_SOON'`, `'HOURLY_CODE_LIMIT'`, `'DAILY_CODE_LIMIT'` ×2 y `expected []` al registrar). E2E con la migración ya aplicada y la app sin límite: `Expected: 429 · Received: 200` (TC-072 y TC-075) y `code-wait-alert` no existe |
+
+Los 6 casos propios que pasaban en el rojo son los que esperan `null` (justo fuera de cada límite).
+
+## Explicación para el usuario
+### P-5 — Límite de envíos
+Cada vez que la app acepta un pedido de código, anota la hora en una tabla nueva (`access_code_requests`). Antes de atender el siguiente, cuenta esas anotaciones: máximo 20 en el día (contado en hora UTC, que empieza a las 19:00 de Colombia), 10 en los últimos 60 minutos y 1 en los últimos 60 segundos. Si se llegó al máximo, no genera ni envía nada y la pantalla muestra un aviso amarillo. El conteo es uno solo para cualquier correo, así nadie descubre cuál es el autorizado. Los correos mal escritos y los envíos que fallan no se anotan. Archivos principales: `code-request-limits.ts` (la regla), `request-access-code-handler.ts` (cuándo se aplica) y `LoginScreen.tsx` (el aviso).
+
+## Estado de las pruebas
+- Cierre del lote, sobre el código final: `npm run lint` ok · `npm run typecheck` ok · `npm test` 459/459 en 24 archivos (unitarias e integración juntas; 11 son nuevas, de `code-request-limits.test.ts`) · `npx playwright test tests/acceptance/e2e/request-code.spec.ts tests/acceptance/e2e/login.spec.ts` 75/75.
+- No corrí las capturas (las corre el Manager).
+- Migración `0002_create_access_code_requests` aplicada a la base `dev` con `npm run db:migrate`.
+- Servidores: solo los que levanta Playwright, que los cierra al terminar. No lo comprobé con una consulta del puerto 3000.
+
+## Líneas de código de la app
+105 agregadas y 17 quitadas (`git diff --shortstat 69a56bd~1..HEAD -- src public ":(exclude)src/**/*.test.ts"`); estimación del plan ~95. `styles.css` no cambió: `.alert-warning` ya existía.
+
+## Variables de entorno nuevas
+- Ninguna.
+
+## Desviaciones del plan
+- Ninguna. Para saber: en el manejador, el límite, el envío y el registro quedaron en una función aparte (`acceptCodeRequest`), porque la regla de complejidad (máximo 10) marcaba 11. El comportamiento y las interfaces públicas son los del plan.
+- Como dice R-12, no hay prueba de qué aviso manda cuando se cumplen dos límites a la vez; el código sigue el orden de §5.3 (día, hora, minuto).
+
+## Fallo sin explicar
+Ninguno. El `beforeEach` lento de TC-072 que vio el tester no apareció en la corrida de cierre (75/75).
+
+## Lecciones propuestas
+- Después de un Edit cuyo texto nuevo termina en espacio, revisar la unión — el espacio se perdió y quedó `returnresponse`; lo atrapó `npm run typecheck` (`npm test` pasó igual, porque ninguna unitaria carga la pantalla).
+
+## Autorrevisión
+**Rondas:** 1 · **Ronda 1:** 0 ❌ (sin correcciones, así que el cierre corrido es el del código final) · **Líneas en la carpeta del código:** 105 (estimación del plan: ~95)
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | TDD visible | ✅ | `git log`: `b3e2cf2` test(acceptance) → `69a56bd` test(P-5) → `a29ee04` feat(P-5) |
+| 2 | Rojo leído | ✅ | Aserciones copiadas en "Razón del rojo" |
+| 3 | Verde fresco | ✅ | `npm test` y E2E corridos después de la última edición; Playwright levanta su propio servidor (`reuseExistingServer: false`) |
+| 4 | Ninguna prueba ablandada | ✅ | `a29ee04` no toca archivos de prueba; `web/tests/acceptance/` sin cambios míos |
+| 5 | Sin `only`, `skip` ni comentadas | ✅ | Búsqueda en `web/src`: 0 resultados |
+| 6 | Alcance | ✅ | `git diff --stat 69a56bd~1..HEAD`: 9 archivos, todos de P-5 (esquema, migración, límites y su prueba, manejador, pantalla, textos) |
+| 7 | Configuración sin tocar | ✅ | El mismo diff: de `drizzle/`, solo la migración generada |
+| 8 | Interfaces exactas | ✅ | `checkCodeRequestLimits`, `recordCodeRequest`, columnas e índice de §5.5, identificadores de §5.9 y textos de §6.1 |
+| 9 | Caracteres especiales | ✅ | Los tres avisos no llevan "…" ni "·"; sin escapes ni expresiones regulares nuevas |
+| 10 | Pantalla (filas 1 a 7) | ✅ | Estados 5, 6 y 7: orden, textos, `role="status"`, icono `aria-hidden`, colores y anchos (1366 y 320, claro y oscuro) los miden las E2E; sin estilos nuevos. La forma del icono la revisa el designer en las capturas |
+| 11 | Refactor acotado | ✅ | No aplica: sin commit de refactor |
+| 12 | Sin depuración ni código muerto | ✅ | Búsqueda de `console.`, `debugger`, `TODO`, `FIXME`: 0; lint limpio |
+| 13 | Tamaño | ✅ | 105 líneas, bajo el límite de ~200 |
+| 14 | Prueba del saboteador (por razonamiento) | ✅ | Sin `if (limit) return`, TC-069 "a los 59 s" y TC-072; sin la llamada a `recordCodeRequest` en el manejador, TC-065 "los inválidos no se registran"; sin la línea del día, "20 are in the UTC day"; sin la línea 429 de la pantalla, TC-072 estado 5 |
+| 15 | Prueba del usuario | ✅ | "Explicación para el usuario" |
+
+STATUS: DONE
