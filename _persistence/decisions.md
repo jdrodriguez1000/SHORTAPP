@@ -1,6 +1,6 @@
 # Decisiones del proyecto
 **Última actualización:** 2026-12-10
-**Último ID usado:** D-041
+**Último ID usado:** D-046
 
 > **Reglas del archivo:**
 > - Dos capas: (1) *Índice de decisiones vigentes*, una línea `D-XXX — decisión`, máx. ~30 líneas, se lee al inicio; (2) *Registro completo*, se consulta por demanda, siempre antes que el resto de la memoria fría.
@@ -48,6 +48,8 @@
 - D-039 — H-1 (a) hecha (llega a Recibidos como "ShortApp"; otro correo → 403 `validation_error`); H-1 (b) se pasa a antes del lote 9, con `RESEND_READ_API_KEY`. Los scripts que leen `web/.env.local` los corre el usuario con `!` (el Manager no puede).
 - D-040 — DBG-002: la página de avance se publica en dos jobs (`subir` → `publicar` con `needs:`), PR #5 (`17fc9ad`); veredicto "probable" (demora de GitHub al listar artefactos). Revisión de ese arreglo reducida por el usuario a security + Manager.
 - D-041 — Lote 4 de VS-002: `EMAIL_OUTBOX_DIR ||=` en `playwright.config.ts` (un valor vacío no manda correos reales); el foco "en el botón mientras envía" solo se exige con clic; `route.ts` pasa a `getEmailSender` las dos variables por nombre.
+- D-042 — Pilotos de velocidad pedidos desde VEGU (`temp/changes.md`, local) con 5 ajustes: marca `PV-XX` en decisión, archivo y commit; medida de partida en `_project/metrics-velocidad.md`; lo que vuelve a VEGU va por `_project/para-vegu.md`; PV-P1A y PV-P1B esperan a VS-003; el piloto del modo auto se gestiona en VEGU. → VEGU
+- D-043 a D-046 — Pilotos activos desde el 2026-12-10: PV-P2 checkpoint corto entre lotes (`AGENTS.md` §4), PV-P6 infraestructura congelada durante la slice (playbook §2), PV-P7 tutor **por hitos** (`AGENTS.md` §1), PV-CAP regla de capturas por hash cumplida tal cual (playbook §2). → VEGU
 
 ## Registro completo (memoria fría — consultar por demanda)
 
@@ -337,3 +339,38 @@
 - **Alternativas descartadas:** (1) dejar `??=` y confiar en no copiar la línea; (2) mover el foco al botón también con Enter (cambio de diseño sin beneficio visible).
 - **Estado:** Vigente
 - **Relacionada con:** D-030, D-035, VS-002 plan §5.1 y §5.8, L-074
+
+### D-042 — 2026-12-10 — Pilotos de velocidad (2x → 5x) pedidos desde VEGU, con 5 ajustes
+- **Decisión:** se adopta el plan de pilotos que la sesión de VEGU propuso en `temp/changes.md` (archivo local del usuario, fuera de git), con 5 ajustes del Manager aprobados por el usuario: (1) PV-P1B fusiona trayendo `main` a la rama con un **merge**, no con rebase (D-001/engineering-proyecto: commit de fusión, aceptación ligada al hash, sin `push --force`); (2) PV-P1A pone al tester del lote N+1 en **su propio worktree** para no dejar en rojo la suite del coder del lote N; (3) el piloto del modo auto y de las reglas `deny` se gestiona **en VEGU**, no aquí (decisión del usuario); (4) se crea `_project/para-vegu.md`; (5) los pilotos de riesgo bajo entran por una rama corta `chore/PV-pilotos` con PR **antes del lote 5 de VS-002**. Cada ajuste lleva la marca `PV-XX` (decisión, comentario `<!-- PILOTO PV-XX (D-XXX) -->` en el archivo y `[PV-XX]` en el commit). Medida de partida en `_project/metrics-velocidad.md`. PV-P3, PV-P4, PV-P5 y PV-P8 no se prueban todavía.
+- **Razón:** una mejora no entra al molde de VEGU sin evidencia de un proyecto real; el análisis del 2026-12-10 mostró que el freno es el costo fijo por lote y el trabajo en fila (~60 % de los commits son memoria y documentos).
+- **Alternativas descartadas:** aplicar `changes.md` sin ajustes (rebase y tester en la misma carpeta rompen reglas vigentes); esperar al final de VS-002 (el lote 5 no mediría nada).
+- **Estado:** Vigente
+- **Relacionada con:** D-043, D-044, D-045, D-046, T-004
+
+### D-043 — 2026-12-10 — Piloto PV-P2 — checkpoint corto entre lotes
+- **Decisión:** entre lotes de una misma sesión solo se reescribe `progress.md` (dónde quedamos, siguiente paso y lista **"Por registrar"**) y se hace commit y push (`docs: [PV-P2] checkpoint — …`). El cierre completo (8 pasos de `AGENTS.md` §4) se hace al terminar la sesión o la slice y vacía la lista. Desde el 2026-12-10. Medida de partida: 7 cierres completos el 2026-12-10 (ver `metrics-velocidad.md`).
+- **Razón:** el cierre completo se corría como si fuera un checkpoint (6–7 por día).
+- **Alternativas descartadas:** quitar el commit entre lotes (se perdería el punto de retorno).
+- **Estado:** Vigente (piloto; se mide hasta el cierre de VS-002)
+- **Relacionada con:** D-042
+
+### D-044 — 2026-12-10 — Piloto PV-P6 — infraestructura congelada durante la slice
+- **Decisión:** durante una slice, CI, guardas, hooks y definiciones de agentes solo se tocan si **bloquean** (veredicto de la ficha `change-triage`); lo demás va a `tech-debt.md` con la marca `PV-P6` y se atiende en un `MANT-XXX` entre slices. Regla en el playbook §2. Este mismo PR es la excepción de arranque de los pilotos.
+- **Razón:** DBG-001, DBG-002 y T-008 se llevaron ~1 día dentro de las slices.
+- **Alternativas descartadas:** prohibir todo cambio de infraestructura durante la slice (un bloqueo real tiene que poder arreglarse).
+- **Estado:** Vigente (piloto)
+- **Relacionada con:** D-042
+
+### D-045 — 2026-12-10 — Piloto PV-P7 — tutor por hitos
+- **Decisión:** el usuario eligió el nivel **por hitos**: el Manager explica a fondo solo lo nuevo; el usuario aprueba definición, diseño, plan, nivel de riesgo de cada entrega y aceptación; los lotes avanzan sin esperar su revisión, con un informe al terminar cada uno. Las decisiones de alcance, diseño o técnica (PI-1) y las pruebas en el dispositivo del usuario se siguen consultando en el momento. `AGENTS.md` §1.
+- **Razón:** el modo tutor completo es el mayor costo deliberado por lote.
+- **Alternativas descartadas:** completo (como antes); ejecutor (el usuario quiere seguir entendiendo lo nuevo).
+- **Estado:** Vigente (piloto; se mide también si el usuario siente que dejó de entender algo)
+- **Relacionada con:** D-042
+
+### D-046 — 2026-12-10 — Piloto PV-CAP — cumplir la regla de capturas por hash
+- **Decisión:** la regla del playbook §2 ("Revisión visual por lote") no cambia: desde el lote 5 de VS-002 se cumple tal cual. El designer (trabajo C) se lanza solo si el lote cambia pantallas y recibe solo las capturas que cambiaron frente al lote anterior (`md5sum`); su paquete dice cuántas recibe y cuántas se omitieron.
+- **Razón:** en el lote 4 de VS-002 se tomaron 41 capturas y en VS-001 hubo lotes con 80 y 104; no quedó registrado cuántas recibió el designer.
+- **Alternativas descartadas:** cambiar la regla (no hace falta: basta cumplirla).
+- **Estado:** Vigente (piloto)
+- **Relacionada con:** D-019, D-042

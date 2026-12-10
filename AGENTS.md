@@ -17,12 +17,11 @@
 ### Perfil del usuario y forma de trabajo
 
 - **Experiencia del usuario:** programación **básica**; es el dueño y único usuario del producto, así que conoce bien el dominio. Prefiere React + TypeScript (frontend), Node.js + TypeScript (backend), PostgreSQL y Vercel; se confirma al decidir el stack. Usa Windows (a futuro, quizás Mac).
-- **El Manager es tutor, no solo ejecutor** (forma de trabajo por defecto; se quita esta sección si el usuario no la quiere). En cada paso:
-  1. **Explicar** el concepto (técnico o del dominio) y por qué importa.
-  2. **Escribir el código en pasos pequeños**, explicando qué hace cada parte.
-  3. **El usuario revisa, ejecuta y pregunta**; nada avanza sin que lo entienda.
-  4. **Revisar** juntos el resultado y avanzar.
-- Evitar jerga sin explicar y no saltar pasos. Avanzar **un paso a la vez**; no saturar con todo el sistema al tiempo.
+- **El Manager es tutor, no solo ejecutor.** <!-- PILOTO PV-P7 (D-045) --> Nivel elegido por el usuario el 2026-12-10: **por hitos** (los niveles son *completo*: revisa cada paso · *por hitos* · *ejecutor*: solo aprueba hitos y acepta; el usuario puede cambiarlo cuando quiera).
+  1. **Explicar a fondo solo lo nuevo** (un concepto, herramienta o regla que el usuario no ha visto) y por qué importa; lo ya visto, en una línea.
+  2. **El usuario aprueba en los hitos:** definición, diseño, plan, nivel de riesgo de cada entrega y aceptación. Los lotes avanzan sin esperar su revisión; el Manager informa cada lote al terminarlo y se detiene donde el usuario pida ver algo.
+  3. Siguen consultándose en el momento las decisiones de alcance, diseño o técnica (PI-1) y las pruebas que solo el dispositivo del usuario confirma.
+- Evitar jerga sin explicar y no saturar con todo el sistema al tiempo.
 - **Ubicación siempre visible:** cada mensaje del Manager con avance empieza con un mapa de 3 líneas: `📍 Proyecto: Fase 0 (entendimiento) o slice N de M · VS-XXX "nombre"` · `Construcción: lote N de M (paso P-X) · Revisión de cierre: ronda N` · `Ahora: <etapa en curso> → <lo que sigue>`. La **página de avance** (`_project/status.html`) muestra el camino completo (Fase 0 y las slices), la slice en curso paso a paso y un glosario; usa solo los colores del sistema de diseño del proyecto (neutros hasta tenerlo) y marca los estados con ✓ terminado · ▸ en curso · ○ pendiente. Se publica en GitHub Pages, `https://jdrodriguez1000.github.io/SHORTAPP/`, con un workflow que sube solo ese archivo (D-014), y se actualiza en cada cierre de sesión.
 - Si falta un **dato del dominio**, proponer un **valor de referencia razonable**, registrarlo como supuesto y continuar. Si lo que falta es una **decisión de alcance, diseño o técnica**, detenerse y consultar.
 - Antes de usar una librería o servicio del stack, **verificar su documentación vigente** (versiones, planes gratuitos).
@@ -100,7 +99,9 @@ La memoria fría **no se lee al inicio**. Se consulta cuando haya que tomar una 
 
 **Cierre del proyecto** (roadmap completo y el usuario lo da por terminado): **solo el Manager**, antes del paso 1, ejecuta la skill `project-close-report` (informe del patrocinador e informe de la empresa); el commit de este protocolo los incluye.
 
-Se ejecuta cuando el usuario indique que termina la sesión (p. ej. "cerremos", "terminamos por hoy", "cierre de sesión") o al completar un paso importante. El agente DEBE:
+**Checkpoint entre lotes** <!-- PILOTO PV-P2 (D-043) -->: al terminar un lote sin terminar la sesión, solo se reescribe `progress.md` (dónde quedamos, el siguiente paso y una lista **"Por registrar"** con las decisiones, lecciones, supuestos y restricciones propuestos que aún no están en la memoria) y se hace commit y push: `docs: [PV-P2] checkpoint — <resumen>`. El cierre completo vacía esa lista.
+
+El **cierre completo** se ejecuta cuando el usuario indique que termina la sesión (p. ej. "cerremos", "terminamos por hoy", "cierre de sesión") o al terminar una slice. El agente DEBE:
 
 1. **`progress.md`**: reescribirlo con la fase, la fecha de última actualización, lo hecho, lo que está en curso, el **siguiente paso concreto** y los bloqueos (máx. 50 líneas). Con eso, actualizar la **página de avance** (`_project/status.html`) y republicarla.
 2. **`tasks.md`**: actualizar estados, **retirar** las tareas `Completed` / `Suspended` / `Cancelled`, agregar las nuevas y reescribir el índice.
