@@ -17,3 +17,6 @@ coverage/
 Thumbs.db
 .vscode/
 .idea/
+
+# Notas personales del usuario (se llevan a VEGU, no van al repositorio)
+/my_notes.md
