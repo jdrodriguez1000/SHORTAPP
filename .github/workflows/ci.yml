@@ -32,6 +32,10 @@ jobs:
     env:
       # Base local de la CI (no es secreta; la real vive en Vercel).
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+      # Plan VS-002 §2.3: correo autorizado y secreto de la huella de prueba, para el servidor y las
+      # pruebas (no son secretos; los reales viven en Vercel). La CI nunca llama a Resend (§5.7).
+      AUTHORIZED_EMAIL: owner@example.com
+      AUTH_HASH_SECRET: ci-hash-secret-not-a-real-secret-0000000
     defaults:
       run:
         working-directory: web
