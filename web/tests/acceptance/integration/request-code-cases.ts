@@ -68,13 +68,17 @@ const plus = (date: Date, ms: number) => new Date(date.getTime() + ms);
 let sharedDb: TestDb | null = null;
 const spareDbs: Awaited<ReturnType<typeof createTestDb>>[] = [];
 
-export async function prepareDbs(): Promise<void> {
+// Una base por hook: las tres juntas pasaban el hookTimeout de 60 s con la suite completa (L-059).
+export async function prepareSharedDb(): Promise<void> {
   sharedDb = (await createTestDb()).db;
-  spareDbs.push(await createTestDb(), await createTestDb());
+}
+
+export async function prepareSpareDb(): Promise<void> {
+  spareDbs.push(await createTestDb());
 }
 
 async function withDb(fn: (db: TestDb) => Promise<void>): Promise<void> {
-  if (!sharedDb) throw new Error("falta prepareDbs en beforeAll");
+  if (!sharedDb) throw new Error("falta prepareSharedDb en beforeAll");
   await sharedDb.delete(accessCodes);
   await sharedDb.delete(sessions);
   await fn(sharedDb);
@@ -82,7 +86,7 @@ async function withDb(fn: (db: TestDb) => Promise<void>): Promise<void> {
 
 function ownDb() {
   const own = spareDbs.pop();
-  if (!own) throw new Error("no quedan bases propias: súbalas en prepareDbs");
+  if (!own) throw new Error("no quedan bases propias: agregue otro beforeAll(prepareSpareDb)");
   return own;
 }
 

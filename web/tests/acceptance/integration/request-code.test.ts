@@ -4,10 +4,13 @@
 // Rojo esperado antes del código (plan §3 P-3): requestAccessCodeHandler no existe.
 import { beforeAll, describe, it } from "vitest";
 import { requestAccessCodeHandler } from "@/server/auth/request-access-code-handler";
-import { prepareDbs, requestCodeCases } from "./request-code-cases";
+import { prepareSharedDb, prepareSpareDb, requestCodeCases } from "./request-code-cases";
 
 describe("Pedir un código (plan VS-002 §3 P-3, §5.2, §5.4)", () => {
-  beforeAll(prepareDbs);
+  // Una base por hook, cada una con su propio hookTimeout (vitest.config.mts).
+  beforeAll(prepareSharedDb);
+  beforeAll(prepareSpareDb);
+  beforeAll(prepareSpareDb);
 
   for (const testCase of requestCodeCases) {
     it(testCase.name, () => testCase.run({ requestAccessCodeHandler }));
