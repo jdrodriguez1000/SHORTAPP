@@ -38,6 +38,11 @@ export const texts = {
     lead: "Escriba su correo y le enviaremos un código de acceso.",
     emailLabel: "Correo",
     submit: "Enviar código",
+    sending: "Enviando…",
+    invalidEmail: "El correo no es válido. Escríbalo completo, como nombre@gmail.com, sin espacios ni tildes.",
+    codeRequested:
+      "Si el correo está autorizado, le llegará un código de 6 números. Si no lo ve en la bandeja de entrada, revise Spam y Promociones.",
+    requestError: "No se pudo enviar el código. Revise su conexión e inténtelo de nuevo en unos minutos.",
   },
   accessCodeEmail: {
     subject: "Su código de acceso a ShortApp",
