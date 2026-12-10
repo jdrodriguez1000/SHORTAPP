@@ -10,17 +10,18 @@
 | Campo | Qué va |
 |---|---|
 | Origen | El cierre completo de 8 pasos se corría como checkpoint: 7 cierres el 2026-12-10 |
-| Evidencia | Partida en `metrics-velocidad.md` §1. Pendiente: cierres y checkpoints por día, proporción de commits de memoria, si algo se perdió por no cerrar completo |
+| Evidencia | Partida en `metrics-velocidad.md` §1. **2026-12-10 (lote 5 de VS-002):** 2 checkpoints `[PV-P2]` (`dc470b5`, `9803bd3`) y 1 cierre completo (`c7a379d`) para 1 lote, frente a 7 cierres completos el mismo día antes del piloto. Comprobado antes del cierre: con solo el checkpoint, nada quedaba sin subir y `progress.md` bastaba para retomar. La lista "Por registrar" llevó 3 lecciones y 1 observación al cierre (L-080 a L-082) sin perder ninguna. Pendiente: proporción de commits de memoria al cerrar VS-002 |
 | Veredicto | Pendiente (se decide al cerrar VS-002) |
 | Destino en VEGU | `AGENTS.md` §4 (protocolo de cierre) y estructura de `progress.md` (sección "Por registrar") |
 | Texto genérico | Pendiente |
-| Líneas que suma | ~3 en `AGENTS.md` (aplicado aquí) |
+| Ampliación (D-047, 2026-12-10) | El usuario fijó cuándo va cada cierre: 2 o 3 lotes por sesión con checkpoint entre lotes; cierre completo al terminar el día, al terminar una slice o cuando el Manager avise que el contexto pesa; si el equipo se queda sin memoria con dos agentes, 1 o 2 lotes por sesión. D-047 es parte de este piloto (su commit de cierre, `c7a379d`, no lleva la marca `[PV-P2]`: esta fila la liga) |
+| Líneas que suma | ~3 en `AGENTS.md` (aplicado aquí); D-047 suma ~2 más si se lleva al molde |
 
 ### PV-P6 — Infraestructura congelada durante la slice (D-044)
 | Campo | Qué va |
 |---|---|
 | Origen | DBG-001, DBG-002 y T-008 se llevaron ~1 día dentro de las slices |
-| Evidencia | Pendiente: cada caso (bloqueaba o esperó, con su `DT-XXX`) y si esperar costó algo después |
+| Evidencia | **2026-12-10 (lote 5 de VS-002):** 0 casos; nadie propuso tocar CI, guardas, hooks ni agentes. Sigue pendiente un caso de "espera" de antes del piloto: ignorar `web/playwright-report/` en ESLint (L-076), por clasificar con ficha. Pendiente: cada caso (bloqueaba o esperó, con su `DT-XXX`) y si esperar costó algo después |
 | Veredicto | Pendiente |
 | Destino en VEGU | `orchestrator-playbook` §2 y skill `change-triage` (veredicto "bloquea" frente a "entre slices") |
 | Texto genérico | Pendiente |
@@ -30,7 +31,7 @@
 | Campo | Qué va |
 |---|---|
 | Origen | Explicar y aprobar cada lote es el mayor costo deliberado |
-| Evidencia | Pendiente: lotes por día antes y después; si el usuario siente que dejó de entender algo |
+| Evidencia | **2026-12-10 (lote 5 de VS-002):** el lote fue de tester A a designer C en ~1 h 15 min (16:08 → 17:22) sin que el usuario revisara pasos intermedios; el Manager informó al terminar cada etapa. El usuario solo intervino en la prueba en la previsualización (3 de 3 ok) y para pedir detenerse antes del lote 6. No dijo haber dejado de entender algo; preguntó cómo funciona la memoria al cerrar sin el cierre completo y cuándo cerrar (de ahí D-047). Pendiente: lotes por día de VS-002 completa |
 | Veredicto | Pendiente |
 | Destino en VEGU | `AGENTS.md` §1 (perfil del usuario): el nivel como campo que se elige en la Fase 0 |
 | Texto genérico | Pendiente |
@@ -40,7 +41,7 @@
 | Campo | Qué va |
 |---|---|
 | Origen | El designer recibía todas las capturas del lote (41 en el lote 4 de VS-002) aunque la regla pide solo las que cambiaron |
-| Evidencia | Pendiente: capturas recibidas y omitidas por lote; si se escapó algún defecto visual |
+| Evidencia | **2026-12-10 (lote 5 de VS-002):** 65 capturas tomadas; el designer recibió 30 (24 nuevas + 6 del estado 2 que cambiaron de hash solo por el cuadro de la animación de la rueda, sin cambio visible) y se omitieron 35 iguales al lote 4. Resultado: 0 bloqueantes, 0 pegas, 0 mejoras; 0 defectos en la prueba en la previsualización. Antes: el lote 4 envió las 41. Observación: una animación cambia el hash sin cambiar la pantalla; si se repite, considerar desactivar animaciones en las capturas. Pendiente: si se escapa algún defecto visual hasta la aceptación de VS-002 |
 | Veredicto | Pendiente |
 | Destino en VEGU | Ninguno si funciona tal cual; si falla, `orchestrator-playbook` §2 |
 | Texto genérico | — (la regla ya existe en el molde) |

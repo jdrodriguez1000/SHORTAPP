@@ -31,4 +31,5 @@
 - Bordes que esperan: BRK-U-3/4/5 → VS-003; BRK-C-1/4, REV-11, REV-12 → VS-005; los de VS-002 en `VS-002.md` §7. Deuda abierta: DT-001 a DT-008, DT-010 a DT-012, DT-014, DT-015, DT-017 a DT-019.
 
 ## Por registrar (PV-P2)
-- Nada: el cierre completo del 2026-12-10 (tarde) registró D-047 y L-080 a L-082.
+- Nada: el cierre completo del 2026-12-10 (tarde) registró D-047 y L-080 a L-082. `para-vegu.md` ya tiene la evidencia del lote 5 de PV-P2, PV-P6, PV-P7 y PV-CAP, y liga D-047 a PV-P2.
+- **Pilotos:** después de cada lote, además de la fila en `metrics-velocidad.md` §2, completar la evidencia de cada piloto en `_project/para-vegu.md` (D-042).
