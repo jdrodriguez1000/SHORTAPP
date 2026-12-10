@@ -1,6 +1,6 @@
 # Lecciones aprendidas
 **Última actualización:** 2026-12-10
-**Último ID usado:** L-071
+**Último ID usado:** L-072
 
 > **Reglas del archivo:**
 > - Dos capas: índice por categoría (una línea `L-XXX — lección` por vigente, máx. ~40 líneas) + registro completo (solo se agrega).
@@ -94,6 +94,7 @@
 - L-066 — Al mover una pieza de pantalla compartida, tomar todas las capturas desde la app compilada y preguntar a git qué imágenes de slices anteriores cambiaron; explicar cada cambio (código al azar, indicador que gira, foto histórica) y restaurar con `git checkout`. → VEGU
 - L-067 — En un paso de datos, el rojo del TDD va en dos tiempos: primero "la tabla no existe" y, con tablas y migración pero funciones vacías, un segundo rojo **por el valor**; solo el segundo prueba las aserciones. → VEGU
 - L-070 — Antes de enviar un paquete, comprobar cada ruta que nombra con `git ls-files`: una ruta escrita de memoria (`tests/e2e/` en lugar de `tests/acceptance/e2e/`) obligó a mandar una corrección al agente ya en marcha. → VEGU
+- L-072 — El Manager no puede leer `web/.env.local` ni correr programas que lo lean (regla de permisos): los secretos del portátil los escribe el usuario con un comando `!` que no imprime nada, y los scripts que usan esas claves los escribe el Manager sin imprimir valores (tapando direcciones) y los corre el usuario. En Vercel sí puede cargarlos con `node … | vercel env add … --sensitive`, sin mostrarlos. → VEGU
 
 ## Registro completo
 
@@ -754,3 +755,13 @@
 - **Cómo aplicarla:** en pruebas temporales de diagnóstico, `throw new Error(informe)` y retirar la prueba al terminar.
 - **Estado:** Vigente
 - **Relacionada con:** L-069
+
+### L-072 — 2026-12-10 — Secretos del portátil: los maneja el usuario, sin que pasen por el chat
+- **Categoría:** Proceso y memoria
+- **Etapa:** Construcción (preparación del lote 4 de VS-002)
+- **Qué pasó:** el Manager quiso listar solo los nombres de `web/.env.local` y luego correr la prueba H-1 con las claves de ese archivo; las dos acciones las bloqueó la regla de permisos. El secreto del portátil lo agregó el usuario con un `! node -e "…appendFileSync…"` que no imprime nada, y H-1 la corrió el usuario con un script del Manager que no imprime claves y tapa direcciones (el error de Resend trae el correo de la cuenta). En Vercel Preview, el Manager cargó `AUTH_HASH_SECRET` con `node -e … \| vercel env add AUTH_HASH_SECRET preview --project shortapp --scope … --sensitive --yes`, sin mostrarlo y sin enlazar la carpeta (`vercel link` podría bajar variables a `.env.local`).
+- **Lección:** todo lo que lee `.env.local` lo corre el usuario; el Manager prepara el comando o el script, sin salida sensible.
+- **Por qué importa:** evita perder tiempo con bloqueos y que un secreto o el correo autorizado terminen en el chat.
+- **Cómo aplicarla:** al planear un paso con claves locales, darle al usuario el comando exacto con `!`, revisar antes que no imprima valores (ni direcciones dentro de los mensajes de error) y verificar solo por el resultado (sí/no).
+- **Estado:** Vigente
+- **Relacionada con:** C-013, D-039, L-062 → VEGU

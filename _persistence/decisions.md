@@ -1,6 +1,6 @@
 # Decisiones del proyecto
 **Última actualización:** 2026-12-10
-**Último ID usado:** D-038
+**Último ID usado:** D-039
 
 > **Reglas del archivo:**
 > - Dos capas: (1) *Índice de decisiones vigentes*, una línea `D-XXX — decisión`, máx. ~30 líneas, se lee al inicio; (2) *Registro completo*, se consulta por demanda, siempre antes que el resto de la memoria fría.
@@ -45,6 +45,7 @@
 - D-036 — DT-016 adelantada al lote 1 de VS-002: las pruebas de integración crean sus bases de PGlite en un `beforeAll` (cubierto por el `hookTimeout` de 60 s) y ninguna fija su propio límite por caso; P-8 ya no la lleva. → VEGU
 - D-037 — Una base de PGlite por `beforeAll` (amplía D-036): varias bases en un mismo hook comparten un solo `hookTimeout`. En el lote 3 de VS-002 el usuario eligió este arreglo en lugar del debugger. → VEGU
 - D-038 — `POST /api/login/code` (plan VS-002 §5.4): `AUTHORIZED_EMAIL` vacía o en blanco = falta (500 `INTERNAL_ERROR`); JSON que no es objeto → 400 `INVALID_EMAIL`; pedir con otro correo **no** anula el código pendiente del autorizado.
+- D-039 — H-1 (a) hecha (llega a Recibidos como "ShortApp"; otro correo → 403 `validation_error`); H-1 (b) se pasa a antes del lote 9, con `RESEND_READ_API_KEY`. Los scripts que leen `web/.env.local` los corre el usuario con `!` (el Manager no puede).
 
 ## Registro completo (memoria fría — consultar por demanda)
 
@@ -313,3 +314,10 @@
 - **Alternativas descartadas:** dejar las tres sin definir (la prueba aceptaba dos respuestas y no cubría la anulación ni la variable vacía); `INVALID_BODY` para el JSON sin objeto (el plan §5.2, punto 1, ya trata un valor que no es texto como `""`).
 - **Estado:** Vigente
 - **Relacionada con:** C-011, C-016, D-033, D-035, VS-002
+
+### D-039 — 2026-12-10 — Prueba de humo H-1: (a) hecha, (b) antes del lote 9
+- **Decisión:** la parte (a) de H-1 (plan VS-002 §9, R-3) se hizo antes del lote 4: 1 correo con `from = "ShortApp <onboarding@resend.dev>"` llegó a la bandeja principal del Gmail autorizado, con remitente visible "ShortApp" y el código en su propia línea; el control a otra dirección fue rechazado con `validation_error` (403). La parte (b) (leer el `text` con `GET /emails/{id}` y la clave de permiso total; control con la de solo envío) se hace **antes del lote 9**, cuando el usuario cree `RESEND_READ_API_KEY` (plan §2.5, P-10). El script de H-1 lo escribió el Manager y lo corrió el usuario con `!`, porque el sistema de permisos no deja al Manager correr programas que lean `web/.env.local`; el script no imprime claves ni direcciones. Evidencia: `evidence/lote-4/h1.md` (`d47a2f5`).
+- **Razón:** (b) solo la necesita P-10, y crear ahora la clave de permiso total dejaría antes de tiempo una clave más poderosa en el portátil. Si (b) falla, el plan ya tiene la alternativa: en la corrida publicada el código se escribe a mano.
+- **Alternativas descartadas:** crear ya la clave de permiso total para hacer (b) (más riesgo sin necesidad); que el Manager lea `.env.local` (lo bloquea la regla de permisos y no debe saltarse).
+- **Estado:** Vigente
+- **Relacionada con:** D-030, D-035, C-013, L-062, L-072, VS-002 R-3
