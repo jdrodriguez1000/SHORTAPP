@@ -1,0 +1,74 @@
+# Para VEGU — lo que ShortApp prueba y devuelve al molde
+
+> **Para qué:** una entrada por piloto de velocidad (`PV-XX`, D-042) o propuesta para VEGU. Lo que no quede aquí no vuelve al molde.
+> **Reglas:** la entrada se abre **el mismo día en que empieza el piloto** y se completa a medida que haya datos (medidas en `metrics-velocidad.md`). Campos: Código · Origen · Evidencia · Veredicto (adoptar · ajustar · descartar, con motivo) · Destino en VEGU · Texto genérico (sin ShortApp ni tecnologías) · Líneas que suma.
+> **Para encontrar todo:** `grep -rn "PV-" . --exclude-dir=.git --exclude-dir=node_modules` y `git log --oneline --grep "\[PV-"`.
+
+## Pilotos activos (desde el 2026-12-10)
+
+### PV-P2 — Checkpoint corto entre lotes (D-043)
+| Campo | Qué va |
+|---|---|
+| Origen | El cierre completo de 8 pasos se corría como checkpoint: 7 cierres el 2026-12-10 |
+| Evidencia | Partida en `metrics-velocidad.md` §1. Pendiente: cierres y checkpoints por día, proporción de commits de memoria, si algo se perdió por no cerrar completo |
+| Veredicto | Pendiente (se decide al cerrar VS-002) |
+| Destino en VEGU | `AGENTS.md` §4 (protocolo de cierre) y estructura de `progress.md` (sección "Por registrar") |
+| Texto genérico | Pendiente |
+| Líneas que suma | ~3 en `AGENTS.md` (aplicado aquí) |
+
+### PV-P6 — Infraestructura congelada durante la slice (D-044)
+| Campo | Qué va |
+|---|---|
+| Origen | DBG-001, DBG-002 y T-008 se llevaron ~1 día dentro de las slices |
+| Evidencia | Pendiente: cada caso (bloqueaba o esperó, con su `DT-XXX`) y si esperar costó algo después |
+| Veredicto | Pendiente |
+| Destino en VEGU | `orchestrator-playbook` §2 y skill `change-triage` (veredicto "bloquea" frente a "entre slices") |
+| Texto genérico | Pendiente |
+| Líneas que suma | 1 en el playbook (aplicado aquí) |
+
+### PV-P7 — Tutor por hitos (D-045)
+| Campo | Qué va |
+|---|---|
+| Origen | Explicar y aprobar cada lote es el mayor costo deliberado |
+| Evidencia | Pendiente: lotes por día antes y después; si el usuario siente que dejó de entender algo |
+| Veredicto | Pendiente |
+| Destino en VEGU | `AGENTS.md` §1 (perfil del usuario): el nivel como campo que se elige en la Fase 0 |
+| Texto genérico | Pendiente |
+| Líneas que suma | ±0 en `AGENTS.md` (aplicado aquí: reemplaza los 4 pasos del tutor) |
+
+### PV-CAP — Cumplir la regla de capturas por hash (D-046)
+| Campo | Qué va |
+|---|---|
+| Origen | El designer recibía todas las capturas del lote (41 en el lote 4 de VS-002) aunque la regla pide solo las que cambiaron |
+| Evidencia | Pendiente: capturas recibidas y omitidas por lote; si se escapó algún defecto visual |
+| Veredicto | Pendiente |
+| Destino en VEGU | Ninguno si funciona tal cual; si falla, `orchestrator-playbook` §2 |
+| Texto genérico | — (la regla ya existe en el molde) |
+| Líneas que suma | 0 |
+
+## Pilotos que esperan a VS-003 (ficha `change-triage` y aprobación del usuario antes de empezar)
+
+### PV-P1A — Hasta 3 agentes a la vez
+| Campo | Qué va |
+|---|---|
+| Origen | Los agentes trabajan en fila aunque no dependan entre sí |
+| Ajuste de ShortApp (D-042) | El tester del lote N+1 trabaja en **su propio worktree**: si escribe en la carpeta del coder del lote N, sus pruebas nuevas (en rojo) dejan en rojo la suite del coder. El Manager trae su commit al cerrar el lote N |
+| Evidencia · Veredicto · Texto genérico · Líneas | Pendientes |
+| Destino en VEGU | `orchestrator-playbook` §2 ("Máximo 2 agentes a la vez") |
+
+### PV-P1B — Slices independientes en paralelo
+| Campo | Qué va |
+|---|---|
+| Origen | Varias slices que dependen solo de una ya terminada se construyen en fila |
+| Ajuste de ShortApp (D-042) | Antes de fusionar cada una, se trae `main` a la rama con un **merge** (no rebase): el proyecto fusiona con commit de fusión, liga la aceptación al hash de un commit y prohíbe `push --force`. Tras el merge: CI en verde y aceptación sobre el commit nuevo |
+| Evidencia · Veredicto · Texto genérico · Líneas | Pendientes |
+| Destino en VEGU | `roadmap.md` (marcar slices paralelas y orden de fusión) y `orchestrator-playbook` §8 |
+
+## Se gestiona en VEGU, no en ShortApp
+
+### Modo auto y reglas `deny`
+- **Decisión del usuario (2026-12-10):** el piloto se lleva y se gestiona en VEGU; ShortApp no le abre decisión ni lo mide.
+- Si en el trabajo diario aparece algo útil (bloqueos en "Recently blocked" de `/permissions`, agentes que no abren en auto, algo que se coló por las reglas `deny`), se anota aquí como observación, con fecha.
+
+## No se prueban todavía
+- P3 (script de verificación del Manager), P4 (lotes más grandes según el riesgo), P5 (plantillas de slices), P8 (esfuerzo del modelo según el riesgo). Si aparece evidencia que los justifique, se anota aquí sin aplicarlos.
