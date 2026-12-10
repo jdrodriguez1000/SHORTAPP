@@ -1,4 +1,4 @@
-import { boolean, integer, pgTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core";
+import { boolean, index, integer, pgTable,timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core";
 
 export const links = pgTable(
   "links",
@@ -37,4 +37,14 @@ export const sessions = pgTable(
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   },
   (table) => [uniqueIndex("sessions_token_hash_unique").on(table.tokenHash)],
+);
+
+// Pedidos de código aceptados: con ellos se calcula el límite de envíos (C-020).
+export const accessCodeRequests = pgTable(
+  "access_code_requests",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    requestedAt: timestamp("requested_at", { withTimezone: true }).notNull(),
+  },
+  (table) => [index("access_code_requests_requested_at_idx").on(table.requestedAt)],
 );

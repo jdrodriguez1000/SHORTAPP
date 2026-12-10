@@ -5,9 +5,22 @@ import { Alert } from "@/ui/Alert";
 import { TextField } from "@/ui/TextField";
 import { texts } from "@/ui/texts";
 
-type RequestOutcome = "requested" | "invalidEmail" | "failed";
+// El identificador de prueba de cada aviso del límite de envíos (plan §5.9).
+const LIMIT_TEST_IDS = {
+  CODE_REQUEST_TOO_SOON: "code-wait-alert",
+  HOURLY_CODE_LIMIT: "code-hourly-alert",
+  DAILY_CODE_LIMIT: "code-daily-alert",
+};
 
-// Pide el código (POST /api/login/code, plan §5.4) y resume la respuesta en tres casos.
+type LimitCode = keyof typeof LIMIT_TEST_IDS;
+type RequestOutcome = "requested" | "invalidEmail" | "failed" | LimitCode;
+type Status = "idle" | "sending" | RequestOutcome;
+
+function isLimit(value: string): value is LimitCode {
+  return Object.hasOwn(LIMIT_TEST_IDS, value);
+}
+
+// Pide el código (POST /api/login/code, plan §5.4) y resume la respuesta en un caso.
 async function postCodeRequest(email: string): Promise<RequestOutcome> {
   try {
     const response = await fetch("/api/login/code", {
@@ -18,17 +31,35 @@ async function postCodeRequest(email: string): Promise<RequestOutcome> {
     // El cuerpo se lee siempre, también con 200: si no, el navegador no da la respuesta por terminada.
     const body = await response.json();
     if (response.status === 200) return "requested";
+    if (response.status === 429 && isLimit(body.error)) return body.error;
     return response.status === 400 && body.error === "INVALID_EMAIL" ? "invalidEmail" : "failed";
   } catch {
     return "failed";
   }
 }
 
+// El aviso debajo del formulario: el límite alcanzado o el error general.
+function RequestMessage({ status }: { status: Status }) {
+  if (isLimit(status)) {
+    return (
+      <Alert tone="warning" testId={LIMIT_TEST_IDS[status]}>
+        {texts.login.limits[status]}
+      </Alert>
+    );
+  }
+  if (status !== "failed") return null;
+  return (
+    <Alert tone="danger" testId="request-error-alert">
+      {texts.login.requestError}
+    </Alert>
+  );
+}
+
 // Paso 1: el formulario del correo y sus mensajes.
 function RequestCodeForm({ onRequested }: { onRequested: () => void }) {
   const emailRef = useRef<HTMLInputElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const [status, setStatus] = useState<"idle" | "sending" | RequestOutcome>("idle");
+  const [status, setStatus] = useState<Status>("idle");
   const sending = status === "sending";
 
   // Comportamiento del envío: plan §5.10, puntos 1 a 4.
@@ -75,11 +106,7 @@ function RequestCodeForm({ onRequested }: { onRequested: () => void }) {
           </button>
         </div>
       </form>
-      {status === "failed" && (
-        <Alert tone="danger" testId="request-error-alert">
-          {texts.login.requestError}
-        </Alert>
-      )}
+      <RequestMessage status={status} />
     </>
   );
 }

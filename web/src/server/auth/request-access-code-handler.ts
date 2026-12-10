@@ -3,6 +3,7 @@ import type { EmailSender } from "@/server/email/email-sender";
 import { jsonResponse, readJsonBody } from "@/server/http/json";
 import { createAccessCode, voidAccessCode } from "./access-code";
 import { buildAccessCodeEmail } from "./access-code-email";
+import { checkCodeRequestLimits, recordCodeRequest } from "./code-request-limits";
 import { isAuthorizedEmail, parseEmail } from "./email";
 
 const MIN_SECRET_LENGTH = 32;
@@ -24,8 +25,7 @@ function readConfig(deps: Deps): { authorizedEmail: string; secret: string } | n
 }
 
 /** Crea un código y lo envía; si el envío falla, lo anula y devuelve false. */
-async function sendNewCode(to: string, secret: string, deps: Deps): Promise<boolean> {
-  const now = deps.now?.() ?? new Date();
+async function sendNewCode(to: string, secret: string, now: Date, deps: Deps): Promise<boolean> {
   const { id, code } = await createAccessCode(deps.db, { now, hashSecret: secret, generateCode: deps.generateCode });
   try {
     await deps.sendEmail(buildAccessCodeEmail(to, code));
@@ -36,8 +36,27 @@ async function sendNewCode(to: string, secret: string, deps: Deps): Promise<bool
   }
 }
 
+/** Con un correo de formato válido: respeta el límite, envía solo al autorizado y anota el pedido aceptado. */
+async function acceptCodeRequest(
+  email: string,
+  config: { authorizedEmail: string; secret: string },
+  deps: Deps,
+): Promise<Response> {
+  // El límite se revisa antes de mirar cuál es el correo: así cuenta igual para todos (C-020).
+  const now = deps.now?.() ?? new Date();
+  const limit = await checkCodeRequestLimits(deps.db, now);
+  if (limit) return jsonResponse({ error: limit }, 429);
+
+  const isOwner = isAuthorizedEmail(email, config.authorizedEmail);
+  if (isOwner && !(await sendNewCode(config.authorizedEmail, config.secret, now, deps))) {
+    return jsonResponse({ error: "EMAIL_SEND_FAILED" }, 503);
+  }
+  await recordCodeRequest(deps.db, now);
+  return jsonResponse({ email }, 200);
+}
+
 /**
- * Atiende POST /api/login/code: revisa la configuración, el cuerpo y el correo, y envía el código solo al autorizado.
+ * Atiende POST /api/login/code: revisa la configuración, el cuerpo, el correo y el límite, y envía el código solo al autorizado.
  * A cualquier otro correo le responde igual, para no revelar cuál es el autorizado. Nunca lanza.
  */
 export async function requestAccessCodeHandler(request: Request, deps: Deps): Promise<Response> {
@@ -51,11 +70,7 @@ export async function requestAccessCodeHandler(request: Request, deps: Deps): Pr
     const typed = parseEmail((parsed.body as { email?: unknown } | null)?.email);
     if (!typed.ok) return jsonResponse({ error: "INVALID_EMAIL" }, 400);
 
-    const isOwner = isAuthorizedEmail(typed.email, config.authorizedEmail);
-    if (isOwner && !(await sendNewCode(config.authorizedEmail, config.secret, deps))) {
-      return jsonResponse({ error: "EMAIL_SEND_FAILED" }, 503);
-    }
-    return jsonResponse({ email: typed.email }, 200);
+    return await acceptCodeRequest(typed.email, config, deps);
   } catch {
     return jsonResponse({ error: "INTERNAL_ERROR" }, 500);
   }
