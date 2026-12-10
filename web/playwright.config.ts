@@ -14,7 +14,7 @@ const bypassSecret = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
 // Plan VS-002 §5.7 y §5.8: en el portátil y en la CI (sin BASE_URL), la app escribe cada correo
 // como archivo en esta carpeta y no llama a Resend; el servidor que arranca Playwright la hereda.
 if (!process.env.BASE_URL) {
-  process.env.EMAIL_OUTBOX_DIR ??= "test-results/outbox";
+  process.env.EMAIL_OUTBOX_DIR ||= "test-results/outbox"; // ||= : un valor vacío no apaga la carpeta (lote 4, P1)
 }
 
 export default defineConfig({
