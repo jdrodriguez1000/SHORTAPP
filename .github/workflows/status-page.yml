@@ -20,12 +20,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  publicar:
-    name: Publicar status.html
+  # Dos jobs a propósito (DBG-002): deploy-pages consulta UNA sola vez la lista de
+  # artefactos; si corre en el mismo job justo después de subir, GitHub a veces aún
+  # no la actualizó ("No artifacts named github-pages were found"). Separarlos da margen.
+  subir:
+    name: Subir status.html
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.despliegue.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -43,5 +43,13 @@ jobs:
         with:
           path: sitio
 
+  publicar:
+    name: Publicar status.html
+    needs: subir
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
       - id: despliegue
         uses: actions/deploy-pages@v5
