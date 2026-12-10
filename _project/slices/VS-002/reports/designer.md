@@ -143,3 +143,75 @@ Las 8 capturas del estado 1 (1366, 1024, 640 y 320 px, en claro y en oscuro) coi
 | 4 | Lo que la captura no muestra, listado para el dispositivo real | ✅ | Lista "Lo que estas capturas no pueden mostrar" |
 
 STATUS: DONE
+
+# Trabajo C - Lote 4
+**Fecha:** 2026-12-10 · **Trabajo:** Revisión visual (lote 4, paso P-4: pedir el código; commit de la app `9a4eca7`)
+
+## Resumen
+Revisé las 40 capturas de `evidence/capturas/lote-4/`: estados 2 (enviando), 3 (correo no válido), 4 (correo de 255), 8 (error general) y 9 en parte (mensaje neutro), a 1366, 1024, 640 y 320 px, en claro y en oscuro. También revisé `f003-estado-12-correo.txt`. Todo coincide con F-003 §5, con la maqueta `_project/design/F-003/mockup.html` y con `design-system.md`. **0 bloqueantes, 0 pegas menores y 0 mejoras futuras.** El `Alert` `info`, que es nuevo, usa exactamente los tokens aprobados: fondo `bg`, texto `text`, borde `border`, franja `border-input` y el icono de sobre de 20 px. El SVG del icono es idéntico al de la maqueta. Los textos de `web/src/ui/texts.ts` son, letra por letra, los de §5.3, incluido "Enviando…" con un solo carácter "…". Según lo indicado, no revisé los estados 5, 6, 7, 10 y 11 ni el resto del paso 2 (lo de `SentToEmail`, "Cambiar correo" y el campo del código llega en P-6).
+
+## Archivos creados o modificados
+- `_project/slices/VS-002/reports/designer.md`: esta sección, agregada al final.
+
+## Cómo revisar
+- Ponga lado a lado `f003-estado-9-en-parte-mensaje-neutro-1366-claro.png` y la maqueta F-003 en el estado 9, a 1366 px y en modo claro. Debe ver el aviso gris con franja izquierda más oscura, el sobre y el mismo texto en 3 líneas. Sobre la tarjeta del código: en la maqueta se ve debajo del aviso y en esta captura aún no aparece, porque se construye en P-6.
+- Compare `f003-estado-8-error-general-320-claro.png` con la maqueta en el estado 8 a 320 px. El aviso rojo queda debajo de la tarjeta, con el icono arriba a la izquierda y el texto en 3 líneas.
+
+## Hallazgos (solo en revisión visual)
+| # | Pantalla | Hallazgo | Severidad |
+|---|---|---|---|
+| — | `/login`, estados 2, 3, 4, 8 y 9 (parcial) | Sin hallazgos: las 40 capturas cumplen las filas que se pueden comprobar (matriz abajo) | — |
+
+**Medidas tomadas de las capturas, comparadas con el diseño:**
+| Qué | Diseño (F-003 §5, maqueta, tokens) | Captura |
+|---|---|---|
+| Tarjeta y campo (≥ 640) | 432 px de tarjeta y unos 382 útiles | `…-1366-*`: tarjeta x 467→899 y campo x 492→874, igual que en el lote 1 |
+| Botón "Enviando…" (estado 2) | Rueda de 20 px + gerundio, ancho natural (≥ 640), a todo el ancho (320), foco en el botón | `f003-estado-2-enviando-1366-claro.png`: botón y 296→340 (44 px) con rueda y anillo violeta. `…-320-claro.png`: botón x 33→287, a todo el ancho |
+| Error de campo (estados 3 y 4) | Borde `danger` de 2 px, icono de círculo con "!", texto `text-sm` semibold en `danger`, `space-2` bajo el campo y foco en "Correo" | `f003-estado-3-correo-no-valido-1366-claro.png`: borde rojo más grueso dentro del anillo violeta, error en 2 líneas (y 290→330) y botón y 346→390. A 320 px el error ocupa 4 líneas, sin desborde |
+| Campo con 255 caracteres (estado 4) | El campo no se ensancha y el texto se desplaza por dentro | `f003-estado-4-correo-de-255-320-claro.png`: el campo conserva sus 254 px útiles y muestra el final, "…@gmail.com". Igual en los 4 anchos |
+| `Alert` `danger` (estado 8) | `space-5` bajo la tarjeta, franja de 4 px, relleno `space-4`, icono de 20 px y separación `space-3` | `f003-estado-8-error-general-1366-claro.png`: tarjeta hasta y 364 y aviso desde y 389 (unos 24 px). El texto empieza en x 519 = 467 + 4 + 16 + 20 + 12. El foco queda en **Enviar código** y no aparece el mensaje neutro |
+| `Alert` `info` (estado 9) | Sin texto de apoyo, aviso `space-5` bajo el h1, mismas medidas internas que los otros avisos, sin color de estado | `f003-estado-9-en-parte-mensaje-neutro-1366-claro.png`: aviso x 467→899 y y 150→255, texto desde x 519. A 320 px, aviso x 16→304, texto en 5 líneas y sobre arriba a la izquierda |
+| Contraste del `Alert` `info` (pares ya verificados; no hay pares nuevos) | `text` sobre `bg` 17,7 · 19,0; franja `border-input` sobre `bg` 4,8 · 4,1 (mínimo 3) | Coincide en las dos variantes (claro y oscuro). En `styles.css`, línea 97, la regla es idéntica a la de la maqueta (línea 92) |
+| Correo enviado (estado 12, texto) | Remitente `ShortApp`, asunto exacto, 3 párrafos y el código solo en su línea | `f003-estado-12-correo.txt`: `ShortApp <onboarding@resend.dev>`, "Su código de acceso a ShortApp" y el código `012345` solo en la línea 7. En el dispositivo, el correo llegó a Recibidos como "ShortApp" (`evidence/lote-4/dispositivo.md`) |
+
+**Matriz de revisión (tabla del skill design-system §9 × estado × ancho × modo).** C = claro · O = oscuro · ✅ = coincide · n/a = no aplica. Las 8 columnas de cada estado son: 1366 C, 1366 O, 1024 C, 1024 O, 640 C, 640 O, 320 C y 320 O.
+
+| Fila \ Estado | 2 Enviando | 3 No válido | 4 Correo de 255 | 8 Error general | 9 Mensaje neutro (parcial) |
+|---|---|---|---|---|---|
+| 1 Estructura y orden | ✅ ×8 | ✅ ×8 | ✅ ×8 | ✅ ×8: aviso bajo la tarjeta | ✅ ×8: h1 → aviso, sin texto de apoyo; la tarjeta del paso 2 es de P-6 |
+| 2 Textos exactos (§5.3) | ✅ ×8 "Enviando…" | ✅ ×8 CA-22 | ✅ ×8 CA-22 | ✅ ×8 CA-43 | ✅ ×8 CA-19/CA-20 |
+| 3 Estado construido como en §5.2 (foco incluido) | ✅ ×8: rueda, foco en el botón y campo conservado | ✅ ×8: foco en "Correo" y lo escrito conservado | ✅ ×8: ídem, con desplazamiento dentro del campo | ✅ ×8: foco en **Enviar código** y sin paso 2 | ✅ ×8 en lo que entra en P-4; foco en "Código de acceso" queda para P-6 |
+| 4 Formato de valores del dominio (correo con sus mayúsculas y sin cortar) | ✅ ×8 | ✅ ×8 | ✅ ×8: el campo no se ensancha | ✅ ×8 | n/a: el correo escrito se muestra en P-6 |
+| 5 Solo tokens (colores en claro y oscuro, espacios y radios) | ✅ ×8 | ✅ ×8 | ✅ ×8 | ✅ ×8 | ✅ ×8 |
+| 6 Accesibilidad visible (44 px, etiqueta, icono además de color, foco visible) | ✅ ×8 | ✅ ×8 | ✅ ×8 | ✅ ×8 | ✅ ×8: sobre y texto, sin depender del color |
+| 7 Anchos sin desborde; reglas de celular por debajo de 640 | ✅ ×8 | ✅ ×8 | ✅ ×8 | ✅ ×8 | ✅ ×8 |
+| 8 Detalles finos | ✅ ×8 | ✅ ×8 | ✅ ×8 | ✅ ×8 | ✅ ×8 |
+
+- **No es hallazgo:** en modo oscuro, el texto del botón principal parece un poco más delgado que en claro. `styles.css` le da a `.btn` el mismo `weight-semibold` en los dos modos. La diferencia viene de cómo Windows dibuja la letra oscura sobre un fondo claro, igual que en el lote 1.
+- **Decisión del usuario aplicada:** con Enter, el foco puede quedarse en "Correo" mientras envía. Las capturas del estado 2 muestran el foco en el botón, que es el caso del clic, así que se cumple lo exigido.
+
+**Lo que estas capturas no pueden mostrar** (queda para la prueba E2E, la revisión del código o el dispositivo real):
+- `aria-busy="true"` y que un segundo clic o Enter no envíe otra petición (§5.6). En el código, `LoginScreen.tsx`, línea 70, pone `aria-busy`. El conteo de peticiones es de la prueba E2E.
+- `aria-invalid` y `aria-describedby` en el error de campo (en `TextField.tsx`, líneas 31 y 32), el `role="alert"` del aviso de error y el `role="status"` del aviso `info` (`Alert.tsx`, línea 46).
+- Que el foco esté de verdad donde se ve el anillo (`document.activeElement`), y la regla de Enter frente a clic.
+- Que la rueda se quede quieta con el movimiento reducido activado.
+- Los colores exactos de cada píxel: los comparé a ojo con los tokens, sin herramienta.
+- En el dispositivo, todavía falta comprobar que el código se seleccione con un toque en el celular (`dispositivo.md` lo deja para P-6/P-8). También falta lo del teclado del celular de §5.7 y confirmar en el panel de Resend que salió 1 solo correo, aunque esto último es del plan y no visual.
+
+## Preguntas para el usuario
+- Ninguna.
+
+## Decisiones o lecciones propuestas
+- Ninguna.
+
+## Autorrevisión
+**Trabajo:** C · **Rondas:** 1 (ronda única)
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | Cada fila de la tabla §9, en cada estado y cada ancho del lote (matriz completa) | ✅ | Matriz de 8 filas × 5 estados × 8 capturas (40 PNG vistas una por una); n/a solo en la fila 4 del estado 9, con su motivo |
+| 2 | Cada hallazgo cita la captura y lo aprobado | ✅ | No hay hallazgos. Cada medida cita su captura y la regla de §5 o del token |
+| 3 | Ningún bloqueante basado en algo que no estaba en el diseño aprobado | ✅ | 0 bloqueantes; lo que llega en P-6 no se juzgó |
+| 4 | Lo que la captura no muestra, listado para el dispositivo real | ✅ | Lista "Lo que estas capturas no pueden mostrar" |
+
+STATUS: DONE
