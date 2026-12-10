@@ -68,3 +68,63 @@ Ninguno.
 | 15 | Prueba del saboteador | ✅ | `LOGIN-1`: copiar el campo de VS-001 con `type="email"` o `maxlength` lo atrapa la lectura de atributos; un formulario sin `preventDefault` lo atrapa la lista de peticiones (`GET /login?email=…`); dejar la columna del panel (640 px) lo atrapa el ancho de la tarjeta |
 
 STATUS: DONE
+
+# Lote 1 — DT-016
+**Fecha:** 2026-12-10
+
+## Resumen
+Las bases de PGlite de los 5 archivos se crean ahora en un `beforeAll` (60 s) y ningún `it(...)` fija su propio límite. `npx vitest run` pasó 275 de 275 en 3 corridas seguidas; antes del cambio reproduje los 4 fallos. No toqué ningún caso ni ninguna aserción. Sin commits.
+
+## Cambios (antes → después)
+| Archivo (`web/tests/acceptance/integration/`) | Antes | Después |
+|---|---|---|
+| `create-link.test.ts` | `it(testCase.name, () => testCase.run({ createLinkHandler }), 20_000)` | `beforeAll(prepareSharedDb)` + `beforeAll(() => prepareOwnDbs(3))`; el mismo `it` sin `20_000` |
+| `open-link.test.ts` | `it(…, () => testCase.run({ createLinkHandler, openShortLinkHandler }), 20_000)` | `beforeAll(prepareSharedDb)` + `beforeAll(() => prepareOwnDbs(2))`; el mismo `it` sin `20_000` |
+| `duplicates.test.ts` | `it(…, () => testCase.run({ createLinkHandler }), 20_000)` | `beforeAll(prepareSharedDb)`; sin `20_000` |
+| `short-code.test.ts` | `it(…, () => testCase.run({ generateShortCode, generateUniqueShortCode, createLinkHandler }), 20_000)` | `beforeAll(prepareSharedDb)`; sin `20_000` |
+| `review-round-2.test.ts` | `it(…, () => testCase.run({ createLinkHandler }), 30_000)` | `beforeAll(prepareSharedDb)`; sin `30_000` |
+| `create-link-support.ts` | `withDb`: `sharedDb ??= createTestDb()…` dentro del caso. `withOwnDb`: `await createTestDb()` | `prepareSharedDb` y `prepareOwnDbs(n)` nuevas. `withDb` usa la misma base y **sigue** con `db.delete(links)` y su `expect` de tabla vacía. `withOwnDb` toma una base preparada, usada una sola vez (si no hay, la crea) |
+
+**Un cambio más allá del pedido literal:** además de la base compartida, preparo en el hook las bases propias de los 5 casos de "base cerrada" (3 en `create-link`, 2 en `open-link`). Cada una se creaba dentro del caso y, sin límite propio, quedaba con 5 s (`web/vitest.config.mts` no fija `testTimeout`).
+
+## Resultados de la ejecución
+- `npx vitest run` antes: 4 en rojo / 271 en verde ("Test timed out in 20000ms", 25,1 a 25,9 s).
+- `npx vitest run` después: 275 de 275 en las 3 corridas (14 de 14 archivos). Incluye las pruebas del coder y las del tester.
+- `npx tsc --noEmit` y `npx eslint tests`: en verde.
+- Playwright: no lo corrí (no cambié nada de `e2e/`).
+- Regresión: la CI (la verifica el Manager; no hay commit todavía).
+- Evidencia: `_project/slices/VS-002/evidence/dt-016.md`
+
+| Primer caso | Antes | Corrida 2 | Corrida 3 |
+|---|---|---|---|
+| `create-link` (TC-002) | 25127 ms ✗ | 221 ms | 183 ms |
+| `duplicates` (TC-024) | 25135 ms ✗ | 665 ms | 483 ms |
+| `open-link` (TC-042) | 25395 ms ✗ | 316 ms | 306 ms |
+| `short-code` (TC-036 servidor) | 25899 ms ✗ | 1291 ms | 1043 ms |
+| `review-round-2` (REV-1, 400 ñ) | no medido (pasaba) | 628 ms | 472 ms |
+
+## Fallos
+Ninguno después del cambio.
+
+## Preguntas para el usuario o el Manager
+- **Pruebas del coder:** en la corrida 2 varias de `web/src/` tardaron de 24 a 28 s y pasaron (`src/db/schema.test.ts`, `src/server/links/create-link.test.ts`, `create-link-handler.test.ts`). No puedo leer esos archivos, así que no sé qué límite tienen. Recomendación: que el coder revise si arrancan la base dentro del caso; con más carga podrían fallar igual.
+- **DT-016** queda atendida en las pruebas del tester; cerrarla en `_project/tech-debt.md` y ajustar el plan (P-8) le toca al Manager.
+
+## Fallo sin explicar
+Ninguno.
+
+## Lecciones propuestas
+- Al quitar el límite propio de unas pruebas, revisar también las que crean su propia base dentro del caso, no solo la primera de cada archivo — con el límite por defecto de 5 s quedan expuestas.
+
+## Autorrevisión
+**Trabajo B — ronda única**
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | Corrí solo lo pedido | ✅ | `npx vitest run` completo, como pidió el paquete (más la línea base y una tercera corrida para medir dos veces), `tsc` y `eslint`. Sin Playwright |
+| 2 | Cada fallo clasificado | ✅ | Los 4 de la línea base son **error de mi prueba**: el arranque en frío contaba contra el límite del caso (DBG-001) |
+| 3 | Ninguna aserción más débil | ✅ | `git status`: 6 archivos, los 5 `.test.ts` y `create-link-support.ts`; ningún `*-cases.ts`. En los `.test.ts` solo cambian imports, hooks y el límite. En el apoyo no cambia ningún `expect`. Mismos 275 casos antes y después. El límite por caso pasa de 20 o 30 s a 5 s: más estricto |
+| 4 | Evidencia solo de un verde completo | ✅ | `evidence/dt-016.md`: 3 corridas con 275 de 275; el "antes" va como cifra de referencia |
+| 5 | Rojos por tiempo confirmados | ✅ | No hubo rojos después del cambio |
+
+STATUS: DONE

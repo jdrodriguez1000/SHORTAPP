@@ -95,12 +95,29 @@ export function postRequest(body: unknown, options: RequestOptions = {}): Reques
 
 // Crear un PGlite con sus migraciones tarda unos segundos: los casos comparten una base por archivo de prueba
 // y la tabla links se vacía antes de cada caso. Solo los casos que cierran la base usan una propia.
+// DT-016: las bases se crean en un beforeAll (hookTimeout de 60 s, D-032) y no dentro del caso, que solo tiene el
+// límite por defecto de Vitest (5 s). El primer arranque pasa de 20 s con varios archivos a la vez (DBG-001, L-059).
 let sharedDb: Promise<TestDb> | null = null;
+const spareOwnDbs: Awaited<ReturnType<typeof createTestDb>>[] = [];
+
+function getSharedDb(): Promise<TestDb> {
+  sharedDb ??= createTestDb().then((created) => created.db);
+  return sharedDb;
+}
+
+/** Para beforeAll: crea la base compartida del archivo. */
+export async function prepareSharedDb(): Promise<void> {
+  await getSharedDb();
+}
+
+/** Para beforeAll: deja listas `count` bases nuevas para los casos del archivo que usan withOwnDb. */
+export async function prepareOwnDbs(count: number): Promise<void> {
+  for (let i = 0; i < count; i++) spareOwnDbs.push(await createTestDb());
+}
 
 /** Pasa a `fn` la base de pruebas del archivo (plan §5.2) con la tabla links vacía. */
 export async function withDb(fn: (db: TestDb) => Promise<void>): Promise<void> {
-  sharedDb ??= createTestDb().then((created) => created.db);
-  const db = await sharedDb;
+  const db = await getSharedDb();
   await db.delete(links);
   expect(await readLinks(db), "la tabla links empieza vacía").toStrictEqual([]);
   await fn(db);
@@ -108,7 +125,8 @@ export async function withDb(fn: (db: TestDb) => Promise<void>): Promise<void> {
 
 /** Crea una base de pruebas nueva y vacía (plan §5.2), la pasa a `fn` con su `close` y la cierra al final. */
 export async function withOwnDb(fn: (db: TestDb, close: () => Promise<void>) => Promise<void>): Promise<void> {
-  const { db, close } = await createTestDb();
+  // Cada base preparada se entrega una sola vez; si no queda ninguna, se crea aquí.
+  const { db, close } = spareOwnDbs.pop() ?? (await createTestDb());
   let closed = false;
   const closeOnce = async () => {
     if (!closed) {
