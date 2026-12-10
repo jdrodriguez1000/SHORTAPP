@@ -24,6 +24,7 @@
 4. T-004 (propuesta VEGU) cuando convenga.
 
 ## Bloqueos / pendientes del usuario
+- **Página de avance sin publicar:** el workflow "Página de avance" falló 2 de 2 sobre `ccc0e12` (`deploy-pages`: "No artifacts named github-pages were found"; ya había fallado igual en `8286676` y luego salió bien); githubstatus.com, todo operativo. Al iniciar: `gh workflow run "Página de avance"` una vez; si falla de nuevo, es disparador (d) de `debugging-method` (proponer el debugger). La página publicada sigue mostrando el lote 2.
 - Crear la cuenta de Resend y su clave "Sending access" (antes del lote 4; no dictarla en el chat).
 - Comprobar a mano en producción: acortar un enlace real en `/admin` y abrirlo en incógnito.
 - **Autorizar el borrado** de las ramas de Neon `preview/feature/VS-001-acortar-y-abrir`, `preview/chore/DBG-001-hook-timeout`, `preview/chore/DBG-001-guardas` y `preview/chore/T-008-retrospectiva-agentes` (L-068). Hay además 4 ramas sin nombre o de prueba (`""`, `delete`, `delete-rw-endpoint`, `move-rw-endpoint-using-api`) por revisar.
