@@ -20,8 +20,12 @@ describe("P-3: requestAccessCodeHandler fails closed", () => {
   let close: () => Promise<void>;
   let closedDb: Db;
 
+  // Una base por hook: cada arranque tiene su propio límite de tiempo (L-059).
   beforeAll(async () => {
     ({ db, close } = await createTestDb());
+  });
+
+  beforeAll(async () => {
     const broken = await createTestDb();
     await broken.close();
     closedDb = broken.db;
