@@ -1,6 +1,6 @@
 # Deuda técnica
 **Última actualización:** 2026-12-11
-**Último ID usado:** DT-021
+**Último ID usado:** DT-022
 
 > **Reglas del archivo:**
 > - Una fila por hallazgo aceptado como deuda (no bloqueante). Columnas: `ID (DT-XXX)` · `Hallazgo` · `Origen (agente, VS-XXX)` · `Severidad` · `Slice donde se atiende` · `Estado` (`Abierta` / `Atendida`). Los IDs no se reutilizan.
@@ -31,3 +31,4 @@
 | DT-019 | Las acciones de GitHub de `status-page.yml` y `ci.yml` se fijan por etiqueta (`@v5`), no por el SHA completo de 40 caracteres con la etiqueta en un comentario (SEC-2, preexistente) | security, arreglo de DBG-002 (2026-12-10, aceptada por el usuario) | Baja | Lote de mantenimiento de DT-007/DT-008 | Abierta |
 | DT-020 | `getDb` (`web/src/db/client.ts`) crea el `Pool` de `pg` sin `connectionTimeoutMillis` (0 = espera sin límite): si la red o el pooler de Neon no contestan, una petición queda colgada hasta que Vercel corta la función, sin error claro. Poner un límite (p. ej. 10 s, recomendado por Neon); la prueba en rojo es el caso 2 de `_project/debug/DBG-003/evidence/pruebas/dbg-003-no-connect-timeout.test.ts.txt` | debugger, DBG-003 (2026-12-11, aceptada por el usuario; ficha regla 5) | Baja | Si aparece un cuelgue en la previsualización o en producción, o en VS-005 | Abierta |
 | DT-021 | La primera petición a un servidor de desarrollo recién arrancado puede pasar de los 5 s de una aserción de pantalla (Next compila la ruta + primera conexión a Neon): visto 1 de 4 en TC-058 estado 11 (coder, lote 6 de VS-002), nunca en la CI. Calentar el servidor antes de las E2E o dar más margen a la primera petición | debugger, DBG-003 (2026-12-11, aceptada por el usuario; ficha regla 5) | Baja | Si vuelve a pasar | Abierta |
+| DT-022 | El botón de envío con rueda (`spinner` + texto de "enviando") está escrito aparte en `ShortenForm.tsx` y en `LoginScreen.tsx`; en el lote 8 de VS-002 se une solo dentro de `LoginScreen` ("Enviar código" y "Entrar"). Unir también `ShortenForm` en un solo componente | Coder, VS-002 lote 4; decidido con ficha en el lote 8 (2026-12-11, aceptada por el usuario; regla 5 + urgencia, parte en `LoginScreen`) | Baja | Cuando una slice toque `ShortenForm` | Abierta |
