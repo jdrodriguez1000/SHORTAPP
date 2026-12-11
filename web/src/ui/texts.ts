@@ -61,7 +61,7 @@ export const texts = {
       INVALID_CODE_FORMAT: "El código debe tener 6 números, sin letras ni espacios.",
     },
     locked: "Hubo demasiados intentos con códigos equivocados. Espere 15 minutos e inténtelo de nuevo.",
-    verifyError:"No se pudo comprobar el código. Revise su conexión e inténtelo de nuevo.",
+    verifyError: "No se pudo comprobar el código. Revise su conexión e inténtelo de nuevo.",
   },
   accessCodeEmail: {
     subject: "Su código de acceso a ShortApp",
