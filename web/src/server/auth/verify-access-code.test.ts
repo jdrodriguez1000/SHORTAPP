@@ -41,6 +41,12 @@ describe("P-7: verifyAccessCode", () => {
     return verifyAccessCode(db, input, { now, hashSecret: SECRET });
   }
 
+  // Tras un rechazo: ninguna sesión y la fila del código como estaba.
+  async function expectNothingChanged(code: typeof accessCodes.$inferSelect) {
+    expect(await db.select().from(sessions)).toStrictEqual([]);
+    expect(await db.select().from(accessCodes)).toStrictEqual([code]);
+  }
+
   it("TC-082: the pending code is marked as used and opens one session of 7 days", async () => {
     const code = await saveCode();
 
@@ -71,8 +77,7 @@ describe("P-7: verifyAccessCode", () => {
     const result = await verify({ code: "012345" }, now);
 
     expect(result).toStrictEqual({ kind: "invalidCode" });
-    expect(await db.select().from(sessions)).toStrictEqual([]);
-    expect(await db.select().from(accessCodes)).toStrictEqual([code]);
+    await expectNothingChanged(code);
   });
 
   it("P-7: one millisecond before the expiry the code still works", async () => {
@@ -89,8 +94,7 @@ describe("P-7: verifyAccessCode", () => {
     const result = await verify({ code: "012346" });
 
     expect(result).toStrictEqual({ kind: "invalidCode" });
-    expect(await db.select().from(sessions)).toStrictEqual([]);
-    expect(await db.select().from(accessCodes)).toStrictEqual([code]);
+    await expectNothingChanged(code);
   });
 
   it.each([
@@ -110,8 +114,7 @@ describe("P-7: verifyAccessCode", () => {
     const result = await verify(input);
 
     expect(result).toStrictEqual({ kind: "invalidFormat" });
-    expect(await db.select().from(sessions)).toStrictEqual([]);
-    expect(await db.select().from(accessCodes)).toStrictEqual([code]);
+    await expectNothingChanged(code);
   });
 
   // PGlite atiende en serie: prueba la regla (una sola sentencia marca el código), no la carrera real.
