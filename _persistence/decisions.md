@@ -1,6 +1,6 @@
 # Decisiones del proyecto
-**Última actualización:** 2026-12-10
-**Último ID usado:** D-047
+**Última actualización:** 2026-12-11
+**Último ID usado:** D-048
 
 > **Reglas del archivo:**
 > - Dos capas: (1) *Índice de decisiones vigentes*, una línea `D-XXX — decisión`, máx. ~30 líneas, se lee al inicio; (2) *Registro completo*, se consulta por demanda, siempre antes que el resto de la memoria fría.
@@ -51,6 +51,7 @@
 - D-042 — Pilotos de velocidad pedidos desde VEGU (`temp/changes.md`, local) con 5 ajustes: marca `PV-XX` en decisión, archivo y commit; medida de partida en `_project/metrics-velocidad.md`; lo que vuelve a VEGU va por `_project/para-vegu.md`; PV-P1A y PV-P1B esperan a VS-003; el piloto del modo auto se gestiona en VEGU. → VEGU
 - D-043 a D-046 — Pilotos activos desde el 2026-12-10: PV-P2 checkpoint corto entre lotes (`AGENTS.md` §4), PV-P6 infraestructura congelada durante la slice (playbook §2), PV-P7 tutor **por hitos** (`AGENTS.md` §1), PV-CAP regla de capturas por hash cumplida tal cual (playbook §2). → VEGU
 - D-047 — Forma de trabajo: 2 o 3 lotes por sesión con checkpoint `[PV-P2]` entre lotes; cierre completo al terminar el día, al terminar una slice o cuando el Manager avise que el contexto pesa (o antes si el equipo se queda sin memoria). → VEGU
+- D-048 — 2026-12-11, VS-002 lote 8 y DBG-003: límite de conexión de 10 s en `withDb` de las E2E (hecho); `getDb` y la primera petición lenta quedan como DT-020 y DT-021; plan §5.4: la redirección de `/admin` como la emite Next y 500 `INTERNAL_ERROR` si la base falla al buscar la sesión; un solo botón con rueda en `LoginScreen` (`ShortenForm` → DT-022).
 
 ## Registro completo (memoria fría — consultar por demanda)
 
@@ -382,3 +383,10 @@
 - **Alternativas descartadas:** cerrar la sesión después de cada lote (forma anterior: más tiempo en cierres); no cerrar hasta el fin de la slice (la página de avance y `tasks.md` quedarían días atrás).
 - **Estado:** Vigente
 - **Relacionada con:** D-043 (PV-P2), D-045 (PV-P7) → VEGU
+
+### D-048 — 2026-12-11 — Arreglos de DBG-003 y ajustes del lote 8 de VS-002
+- **Decisión:** (1) DBG-003 ("no reproducido": arranque en frío de Neon descartado, ~0,7 s; sin límite de conexión en `withDb` y `getDb`, con prueba en rojo): `withDb` de las E2E lleva `connectionTimeoutMillis` de 10 s (hecho por el tester en `5ff0509`); el límite en `getDb` de la app queda como DT-020 y "calentar" el servidor antes de las E2E como DT-021. (2) Plan §5.4: `GET /admin` sin sesión responde 307 a `/login` como lo emite Next 16.4.5 desde `proxy.ts` (`Location` relativo, destino como cuerpo); `POST /api/links` con cookie cuando la base falla al buscar la sesión → 500 `{"error":"INTERNAL_ERROR"}`, `no-store`, 0 enlaces. (3) "Enviar código" y "Entrar" comparten un solo botón con rueda dentro de `LoginScreen`; unir también `ShortenForm` queda como DT-022 (PI-3).
+- **Razón:** fichas `change-triage` aprobadas por el usuario: (1) A regla 5 + urgencia, B y C regla 5; (2) pregunta 1 no es defecto (regla 1), pregunta 2 regla 4 con costo bajo; (3) regla 5 + urgencia solo en código de la slice.
+- **Alternativas descartadas:** dejar las pruebas sin límite (cortes mudos de 30 s); forzar en `proxy.ts` un `Location` absoluto (Next no lo permite); unir también `ShortenForm` (toca código de VS-001 que funciona).
+- **Estado:** Vigente
+- **Relacionada con:** DBG-003, DT-020, DT-021, DT-022, L-083, L-085, D-035

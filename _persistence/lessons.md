@@ -1,6 +1,6 @@
 # Lecciones aprendidas
-**Última actualización:** 2026-12-10
-**Último ID usado:** L-082
+**Última actualización:** 2026-12-11
+**Último ID usado:** L-090
 
 > **Reglas del archivo:**
 > - Dos capas: índice por categoría (una línea `L-XXX — lección` por vigente, máx. ~40 líneas) + registro completo (solo se agrega).
@@ -64,6 +64,12 @@
 - L-077 — Al partir un workflow en varios jobs, revisar los permisos **por job**: los del nivel del workflow los heredan todos, también el que no los necesita (SEC-1, DT-018).
 - L-082 — Después de un Edit cuyo texto nuevo termina en espacio, revisar la unión con lo que sigue: quedó `returnresponse` y `npm test` pasó igual (ninguna unitaria carga la pantalla); lo atrapó `npm run typecheck`.
 - L-079 — `gh pr merge --match-head-commit` exige el hash **completo** (40 caracteres): con uno corto falla antes de fusionar ("Could not coerce value … to GitObjectID"). Usar `$(git rev-parse <rama>)`.
+- L-083 — Una conexión a una base remota sin límite de tiempo (`pg` trae 0) vuelve un corte de red un "Test timeout" de 30 s sin causa; ponerle `connectionTimeoutMillis` menor que el de la prueba (DBG-003). → VEGU
+- L-084 — Despertar la base de Neon Free cuesta ~0,7 s (medido en DBG-003); no culpar al arranque en frío de esperas largas sin medir.
+- L-085 — Next 16 emite la redirección de `proxy.ts` con `Location` relativo y el destino como cuerpo: no fijar lo contrario en un contrato (D-049).
+- L-086 — Contra `localhost`, Chrome bloquea el `fetch` de un sitio simulado: simular el envío ajeno con un formulario y no servir documentos con `route.fulfill` (rompe el WebSocket de Next).
+- L-087 — En Chromium, un campo con valor que recibe el foco ya deja el cursor al final: la prueba de `setSelectionRange` no puede fallar (lote 6).
+- L-088 — Por 2.ª vez, `web/playwright-report/` de una E2E en rojo rompe `npm run lint`; se ataja en el mantenimiento tras VS-002 (T-018).
 
 ### Datos y supuestos
 - L-035 — Los datos de borde con largo fijo (151, 2049) se arman con el largo calculado y una guarda que lanza un error si no cuadra: contado a mano salió 153 y la prueba pasaba igual. → VEGU
@@ -105,6 +111,8 @@
 - L-070 — Antes de enviar un paquete, comprobar cada ruta que nombra con `git ls-files`: una ruta escrita de memoria (`tests/e2e/` en lugar de `tests/acceptance/e2e/`) obligó a mandar una corrección al agente ya en marcha. → VEGU
 - L-072 — El Manager no puede leer `web/.env.local` ni correr programas que lo lean (regla de permisos): los secretos del portátil los escribe el usuario con un comando `!` que no imprime nada, y los scripts que usan esas claves los escribe el Manager sin imprimir valores (tapando direcciones) y los corre el usuario. En Vercel sí puede cargarlos con `node … | vercel env add … --sensitive`, sin mostrarlos. → VEGU
 - L-078 — Para un debugger de un fallo en la nube (GitHub Actions), el paquete trae los registros **y** la salida de la API (`gh api …/artifacts`), descargados por el Manager antes de que venzan (artefactos: 1 día), porque la guarda del debugger no permite `gh`; sin eso el veredicto se queda en "probable" (DBG-002). → VEGU
+- L-089 — Un agente puede escribir `STATUS: DONE` en un borrador con huecos: la espera también busca marcadores `__X__` y mira el estado del agente (DBG-003). → VEGU
+- L-090 — Una prueba de una regla de diseño usa datos que pasarían sin la regla, y al repetir una corrida con daños se usa el mismo `--repeat-each` (lotes 6 y 7).
 
 ## Registro completo
 
@@ -875,3 +883,83 @@
 - **Cómo aplicarla:** después de un Edit, leer la línea donde se une el texto nuevo; el cierre del lote siempre incluye `typecheck`.
 - **Estado:** Vigente
 - **Relacionada con:** D-017
+
+### L-083 — 2026-12-11 — Conexión a una base remota sin límite de tiempo
+- **Categoría:** Herramienta
+- **Etapa:** Construcción (lotes 5 a 8 de VS-002, DBG-003)
+- **Qué pasó:** Tres cortes de 30 s en E2E contra la base `dev` de Neon sin causa visible. DBG-003 probó que `pg` trae `connectionTimeoutMillis` = 0 (espera sin fin) en `withDb` y en `getDb`. Con el límite de 10 s en `withDb` (lote 8), dos cortes fallaron con `timeout expired` de `pg` y su causa a la vista.
+- **Lección:** Un cliente de base remota sin límite de conexión convierte un corte de red en un "Test timeout" mudo.
+- **Por qué importa:** Sin causa visible, cada corte gasta una investigación; con el límite, el fallo dice qué pasó.
+- **Cómo aplicarla:** Toda conexión a una base remota (pruebas y app) lleva su propio límite, menor que el de la prueba. En la app: DT-020.
+- **Estado:** Vigente
+- **Relacionada con:** DBG-003, DT-020, DT-021, D-048
+
+### L-084 — 2026-12-11 — El arranque en frío de Neon Free cuesta poco
+- **Categoría:** Herramienta
+- **Etapa:** Construcción (DBG-003)
+- **Qué pasó:** Se sospechaba que la base `dev` dormida causaba los cortes. Medido: tras 6,5 min sin uso, la primera conexión tardó 1,1 s frente a 0,42 s (`pg_postmaster_start_time()` confirmó que despertó).
+- **Lección:** Despertar Neon Free suma ~0,7 s; no explica esperas de 30 s.
+- **Por qué importa:** Culpar al arranque en frío sin medir lleva a arreglos que no atacan la causa.
+- **Cómo aplicarla:** Medir antes de culpar (DBG-003 deja las pruebas de medición en su evidencia).
+- **Estado:** Vigente
+- **Relacionada con:** DBG-003
+
+### L-085 — 2026-12-11 — La redirección de `proxy.ts` en Next 16
+- **Categoría:** Herramienta
+- **Etapa:** Construcción (lote 8 de VS-002)
+- **Qué pasó:** El plan pedía para `/admin` un 307 con `Location` absoluto y cuerpo vacío. Next 16.4.5 convierte a relativa la redirección al mismo origen y escribe el destino como cuerpo; `proxy.ts` no puede cambiarlo (el tester lo vio en el código de Next).
+- **Lección:** Un contrato HTTP no debe fijar detalles que el framework decide.
+- **Por qué importa:** Una prueba que exige lo imposible queda en rojo para siempre o se ablanda a escondidas.
+- **Cómo aplicarla:** Al planear una respuesta del proxy, fijar código y destino, no la forma exacta del `Location` ni el cuerpo.
+- **Estado:** Vigente
+- **Relacionada con:** D-049
+
+### L-086 — 2026-12-11 — Simular otro sitio en Chromium contra `localhost`
+- **Categoría:** Herramienta
+- **Etapa:** Construcción (lote 8 de VS-002)
+- **Qué pasó:** TC-098 con `fetch` desde un sitio simulado no podía pasar: Chrome bloquea ese `fetch` hacia `localhost`. Servir el documento con `route.fulfill` además rompió el WebSocket de Next y la página no cargó su JavaScript.
+- **Lección:** Un envío desde otro sitio se simula con un formulario, y la página propia se sirve con `route.continue`.
+- **Por qué importa:** Una prueba que nunca puede pasar parece un defecto de la app.
+- **Cómo aplicarla:** Para envíos desde otro sitio, formulario; nunca `route.fulfill` para un documento de `localhost` en desarrollo.
+- **Estado:** Vigente
+- **Relacionada con:** L-050, L-051
+
+### L-087 — 2026-12-11 — El cursor al final no se puede probar en Chromium
+- **Categoría:** Herramienta
+- **Etapa:** Construcción (lote 6 de VS-002)
+- **Qué pasó:** El coder quitó `setSelectionRange` (cursor al final de "Correo") y las 3 pruebas de "cursor al final" siguieron pasando: Chromium ya deja el cursor al final al enfocar un campo con valor.
+- **Lección:** Una prueba no distingue lo que el navegador ya hace por su cuenta.
+- **Por qué importa:** En la mutación o la revisión, esa línea sobrevive sin ser un hueco de las pruebas.
+- **Cómo aplicarla:** Anotarlo en el reporte en vez de escribir una prueba que no puede fallar.
+- **Estado:** Vigente
+- **Relacionada con:** —
+
+### L-088 — 2026-12-11 — `playwright-report/` vuelve a romper el lint
+- **Categoría:** Herramienta
+- **Etapa:** Construcción (lote 7 y 8 de VS-002)
+- **Qué pasó:** Por 2.ª vez (L-076), `npm run lint` falló por los archivos del visor de trazas que deja una E2E en rojo; correr la E2E con `--reporter=line` no regenera la carpeta.
+- **Lección:** Las carpetas generadas por las pruebas se excluyen también en ESLint.
+- **Por qué importa:** Un rojo esperado deja el lint en rojo por archivos ajenos y cuesta corridas.
+- **Cómo aplicarla:** Repetida: atajar en el origen en el mantenimiento tras VS-002 (T-018: `playwright-report/**` en lo que ignora ESLint).
+- **Estado:** Vigente
+- **Relacionada con:** L-076, T-018
+
+### L-089 — 2026-12-11 — Un `STATUS: DONE` en un borrador
+- **Categoría:** Proceso y memoria
+- **Etapa:** Construcción (DBG-003)
+- **Qué pasó:** El debugger escribió su reporte con huecos (`__COLA__`, `__AUTO__`) y ya con `STATUS: DONE` al final, mientras corría sus últimos experimentos; la espera del Manager terminó antes de tiempo.
+- **Lección:** La última línea `STATUS:` no basta para saber que un reporte está completo.
+- **Por qué importa:** Leer un borrador como entrega lleva a decidir con datos a medias.
+- **Cómo aplicarla:** La espera también comprueba que no queden marcadores `__X__` y que el agente esté en espera (`herdr agent get`).
+- **Estado:** Vigente
+- **Relacionada con:** orchestrator-playbook §3
+
+### L-090 — 2026-12-11 — Pruebas de diseño que pasan sin la regla
+- **Categoría:** Proceso y memoria
+- **Etapa:** Construcción (lotes 6 y 7 de VS-002)
+- **Qué pasó:** Lote 6: "en celular el botón baja debajo" pasaba sin la regla porque el correo de prueba ya no cabía al lado. Lote 7: el tester repitió con `--repeat-each=4` una corrida que había fallado con `--repeat-each=11`, y así probó otros daños (por `repeatEachIndex`).
+- **Lección:** Una prueba de una regla de diseño usa un contenido que pasaría sin la regla; una repetición de daños repite los mismos índices.
+- **Por qué importa:** Si no, la prueba o la repetición no prueban lo que dicen.
+- **Cómo aplicarla:** Datos mínimos que caben (p. ej. `a@b.co`) y el mismo `--repeat-each` al repetir.
+- **Estado:** Vigente
+- **Relacionada con:** —
