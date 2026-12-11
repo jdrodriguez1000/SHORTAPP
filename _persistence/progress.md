@@ -6,7 +6,7 @@
 ## Dónde estamos
 - **Fase actual:** **VS-002 "Entrar con código por correo" terminada y en producción** (`v0.006.000`, PR #7, fusión `21ccef5`). Slices 1 y 2 de 6 terminadas. Siguiente: lote de mantenimiento T-018 y después VS-003 "Ver mis enlaces".
 - **Producción:** https://shortapp-bice.vercel.app — `/admin` pide el código por correo (Gmail autorizado), sesión de 7 días; la clave temporal ya no existe (D-050). El usuario entró en producción y sus enlaces viejos abren.
-- **Carpetas:** solo la principal (`main`, limpia). La carpeta y la rama de VS-002 se borraron.
+- **Carpetas:** principal (`main`) y `../SHORTAPP-T-018` (rama `chore/T-018-mantenimiento`, subida; sin PR todavía).
 
 ## Última sesión (2026-12-11, tarde)
 - Lote 9 (P-9 bloqueo, P-10 JOURNEY-2 publicado con rojo de control) y pruebas a mano del usuario (lote 8: 10/10; lote 9: 9/9).
@@ -19,7 +19,8 @@
 - **T-018: fichas aprobadas por el usuario.** Ahora: G1-a ESLint ignora `playwright-report/**` y `test-results/**`; G1-b capturas con `animations: "disabled"`; G1-c `key-spacing` y `comma-spacing` (reglas de ESLint 9 en retiro, sin dependencia; a deuda si marcan más de ~10 casos viejos); DT-025, DT-008, DT-007 (`settings.json` bloquea solo `.env.local`, `.env.production`, `.env.development`, no `.env.example`), DT-024; G3-a planner con pruebas de concurrencia (L-091), G3-b capturas las corre el Manager (playbook §4, L-093), G3-c `--body-file` (playbook §8, L-098), G3-d rehacer el script de variables de breakers (ya no existe; L-096), G3-e la espera busca `__X__` (L-089). Deuda: DT-018, DT-019 (disparadores nuevos), DT-033 = PV-BIT.
 
 ## Próximos pasos (desde tasks.md)
-1. **T-018:** proponer al usuario el nivel de riesgo y la revisión extra (Alto); construir en la rama `chore/T-018-mantenimiento` (worktree) en 2 lotes: (1) grupos 1 y 3, configuración y documentos, con criterios escritos antes; (2) guardas del grupo 2, con casos en `guards.test.mjs` primero. PR, CI, aceptación.
+1. **T-018 lote 2** (en `../SHORTAPP-T-018`): guardas del grupo 2 (DT-025, DT-008, DT-007, DT-024), casos en `.claude/hooks/guards.test.mjs` primero, en rojo; criterios en `_project/mant/T-018/criterios.md`. Luego security ∥ reviewer (nivel Alto recortado, aprobado), PR con `--body-file`, aceptación.
+   - **Lote 1 hecho** (2026-12-11): CA-1 a CA-9 en `_project/mant/T-018/evidencia.md`; CI 48894932355 en verde sobre `6ec4fd3`.
 2. **T-019:** VS-003 "Ver mis enlaces" con el architect (llevar DT-017, BRK-U-3/4/5, Enter sin JavaScript y los bordes de `VS-002.md` §7 marcados VS-003).
 3. T-004 (propuesta para VEGU) cuando haya un hueco.
 
@@ -31,3 +32,6 @@
 ## Por registrar (PV-P2)
 - Decisión: alcance de T-018 aprobado con fichas (lo de "En curso"); DT-018 y DT-019 siguen como deuda con disparador nuevo; PV-BIT → DT-033.
 - Decisión: veredictos de los pilotos PV al cerrar VS-002 (`para-vegu.md`, `metrics-velocidad.md` §4).
+- Decisión: nivel Alto de T-018 con revisión recortada a security + reviewer, construye el Manager; D-037 aplicada a `create-link.test.ts` y `open-link.test.ts` (ficha regla 3); commit del lote 1 con `npm test` 2 de 3 en verde porque `main` da 0 de 3 (elección del usuario: medir `main` y que decida la CI).
+- Pendiente para el debugger (propuesto, sin lanzar): corte intermitente de 15 de 33 archivos ("Hook timed out") en el portátil, en `main` y en la rama; la CI pasa.
+- Lecciones: (1) una decisión de pruebas (D-037) se aplica también a los archivos viejos, no solo a los nuevos; (2) medir `main` antes de culpar al cambio: separó el fallo heredado del nuevo; (3) `npx eslint` sin dependencias instaladas descarga otra versión (10.17) en vez de la del proyecto (9.39).
