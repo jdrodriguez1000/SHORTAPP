@@ -94,7 +94,7 @@ El orden sigue la infraestructura **justo a tiempo**:
 > - **"Terminado" de cada paso:** pasar a verde **sus propias pruebas**. "Todas las E2E del lote en verde" va solo en el **cierre del lote**, porque el tester deja el lote completo en rojo de una vez.
 > - **Ruta nueva (L-041):** en P-4, P-7 y P-8, el coder corre la E2E del tester justo después del commit `test`, **antes** de crear el archivo de la ruta, y anota en su reporte por qué falla.
 > - **Mutación:** los archivos con reglas dicen "entra en la mutación: sí" (Stryker, D-024).
-> - **Pruebas del tester (DT-016):** ninguna prueba nueva lleva su propio límite (`it(..., 20_000)`); usan el `hookTimeout` de la configuración (D-032). En P-8, al cambiar su forma de entrar, el tester quita ese límite de los 4 archivos que lo tienen hoy: `create-link.test.ts`, `duplicates.test.ts`, `open-link.test.ts` y `short-code.test.ts` (en `web/tests/acceptance/integration/`). Con eso DT-016 queda atendida. Las pruebas usan una base por archivo con las tablas vaciadas antes de cada caso (L-028, L-059).
+> - **Pruebas del tester (DT-016):** ninguna prueba nueva lleva su propio límite (`it(..., 20_000)`); usan el `hookTimeout` de la configuración (D-032). **Adelantado al lote 1 (2026-12-10, aprobado por el usuario):** el tester quitó ese límite de los 5 archivos que lo tenían (`create-link`, `duplicates`, `open-link`, `short-code` y `review-round-2`, en `web/tests/acceptance/integration/`) y sus bases se crean en un `beforeAll`; DT-016 queda atendida y P-8 ya no la lleva. Las pruebas usan una base por archivo con las tablas vaciadas antes de cada caso (L-028, L-059).
 > - **Lecciones que aplican a todos los pasos con pantalla:** L-021 (contar avisos con `document.querySelectorAll` dentro de `page.evaluate`: `next-route-announcer` también tiene `role="alert"`), L-022 y L-033 (probar que no sale una petición contando peticiones y cerrando con una centinela, sin esperas fijas), L-032 (`click({ force: true })` para el "otro clic" sobre `aria-disabled`), L-036 y L-040 (capturas sin `hover` y con foco de teclado), L-020 (`…` y `·` con `String.fromCharCode` si se escriben como escape).
 > - **Lecciones que aplican a todos los pasos con reloj:** L-034 (comparar cada fecha con su valor exacto esperado, nunca dos valores entre sí). Los relojes se fijan con el parámetro `now` de las funciones (§5.1), nunca con la hora de la máquina.
 
@@ -151,7 +151,7 @@ El orden sigue la infraestructura **justo a tiempo**:
 - **Archivos:**
   - Instalar `resend` (**lo corre el Manager**, §2.2).
   - Crear `web/src/server/email/email-sender.ts` → `createResendSender`, `createOutboxSender` y `getEmailSender` (§5.1, §5.7). **Entra en la mutación: sí.**
-  - Crear `web/src/app/api/login/code/route.ts` → `POST` que llama a `requestAccessCodeHandler(request, { db: getDb(), authorizedEmail: process.env.AUTHORIZED_EMAIL, hashSecret: process.env.AUTH_HASH_SECRET, sendEmail: getEmailSender(process.env) })`. La llamada a `getDb()` va dentro de un `try`: si lanza (falta `DATABASE_URL`), responde 500 `{"error":"INTERNAL_ERROR"}` con `Cache-Control: no-store`, para no repetir DT-005 en una ruta nueva.
+  - Crear `web/src/app/api/login/code/route.ts` → `POST` que llama a `requestAccessCodeHandler(request, { db: getDb(), authorizedEmail: process.env.AUTHORIZED_EMAIL, hashSecret: process.env.AUTH_HASH_SECRET, sendEmail: getEmailSender(process.env) })`. **Ajuste del lote 4 (aprobado por el Manager):** se pasa `getEmailSender({ EMAIL_OUTBOX_DIR: process.env.EMAIL_OUTBOX_DIR, RESEND_API_KEY: process.env.RESEND_API_KEY })`, porque `tsc` rechaza `process.env` contra la firma de §5.1 (TS2559); mismo comportamiento. La llamada a `getDb()` va dentro de un `try`: si lanza (falta `DATABASE_URL`), responde 500 `{"error":"INTERNAL_ERROR"}` con `Cache-Control: no-store`, para no repetir DT-005 en una ruta nueva.
   - Modificar `web/src/ui/LoginScreen.tsx`: envío con `fetch("/api/login/code", …)` y respuestas de §5.10 (puntos 1 a 4). Con 200 pasa al paso 2, que en este paso solo muestra el mensaje neutro.
   - Modificar `web/src/ui/Alert.tsx`: variante `info` (`role="status"`) con el icono de sobre.
   - Modificar `web/src/ui/texts.ts` (§6.1 sin los tres avisos de límite, que llegan en P-5; los textos del correo de §6.3 ya entraron en P-3) y `web/public/styles.css` (`Alert` `info`).
@@ -283,6 +283,22 @@ El orden sigue la infraestructura **justo a tiempo**:
 - **Recorrido a mano** (lo hace el usuario): con el Gmail real, en el portátil y en el celular. Lo que solo confirma el dispositivo (F-003 §5.7 y F-004 §5.7) va a `evidence/lote-9/dispositivo.md`.
 - **Terminado:** `JOURNEY-2` en verde contra la previsualización, más su rojo de control. TC-076 con 0 resultados. Evidencia del recorrido a mano entregada.
 
+### P-11 — Peticiones a la vez (ronda 1 de cierre, aprobada por el usuario el 2026-12-11)
+- **Origen:** BRK-U-6/BRK-C-2, BRK-U-7/BRK-C-3 y BRK-U-8/BRK-C-1 (`reports/clasificacion-9c.md`). Con peticiones simultáneas, cada regla **revisa** y después **anota**, y todas las de la ráfaga pasan la revisión: 25 pedidos → 25 correos (C-020), 10 códigos pendientes que sirven (C-016) y 20 códigos probados con el bueno entrando tras 19 equivocados (A-008, C-011). Reemplaza lo que decían R-9 y las "condiciones defensivas" de P-2 y P-5.
+- **Capa:** regla de acceso (datos + lógica). Sin cambios de pantalla, rutas, códigos HTTP, textos ni tablas.
+- **Contrato (§5.1, nuevo):**
+  - Crear `web/src/server/auth/access-lock.ts` → `withAccessLock<T>(db: Db, fn: (tx: Db) => Promise<T>): Promise<T>`: abre **una transacción**, toma primero `pg_advisory_xact_lock(<clave fija del proyecto, una constante entera>)` y corre `fn(tx)`. El candado es **uno solo** para pedir y para comprobar códigos, y se suelta al terminar la transacción. **Dentro de `fn` toda consulta usa `tx`, nunca `db`:** con el grupo de conexiones lleno de peticiones esperando el candado, una consulta por `db` se quedaría esperando para siempre. **Entra en la mutación: sí.**
+  - `requestAccessCodeHandler`: desde `checkCodeRequestLimits` hasta `recordCodeRequest` (incluidos `createAccessCode`, el envío y la anulación si el envío falla) corre dentro de `withAccessLock`, para el correo autorizado y para cualquier otro. Configuración, cuerpo y formato siguen antes y fuera del candado. Las respuestas de §5.4 no cambian.
+  - `verifyAccessCode`: después de la forma (que sigue fuera y no cuenta), los pasos (2) a (5) de §5.1 corren dentro de `withAccessLock`.
+  - `createAccessCode`, `checkCodeRequestLimits`, `recordCodeRequest`, `checkLockout`, `registerFailedAttempt`, `resetFailedAttempts` y `createSession` no cambian de firma: reciben el `tx` como `db`.
+- **Resultado esperado con peticiones a la vez** (contra PostgreSQL real): N pedidos válidos en el mismo minuto → **1** aceptado y enviado, los demás 429 `CODE_REQUEST_TOO_SOON`, y **1** fila en `access_code_requests`; como máximo **1** código pendiente; N códigos equivocados a la vez → `failed_attempts` = **5** y bloqueo, los demás `locked`; el código bueno enviado detrás de 5 o más equivocados → `locked` (429 `LOGIN_LOCKED`).
+- **Pruebas (grupo `pg` de Vitest, §5.8):**
+  - Tester: `web/tests/acceptance/concurrency/*.test.ts`, contra `requestAccessCodeHandler` y `verifyAccessCode` con un grupo de conexiones `pg` propio contra `DATABASE_URL` (≥ 20 conexiones abiertas antes de la ráfaga, `connectionTimeoutMillis` < límite de la prueba, L-083), vaciando las 4 tablas de acceso antes de cada caso. Las reproducciones de los breakers (`reports/breaker-code.md` y `reports/breaker-user.md`, "ronda 1") son el punto de partida. **Rojo esperado:** el de los breakers (25/10 correos, 10 códigos que sirven, 20 probados, `signedIn`).
+  - Coder: `web/src/server/auth/access-lock.pg.test.ts` (dos `withAccessLock` a la vez no se solapan; un error dentro de `fn` suelta el candado y se propaga).
+  - La CI corre `npm run test:pg` después de `npm run db:migrate`. En el portátil, `npm run test:pg` usa `DATABASE_URL` de `web/.env.local` (rama `dev`). `npm test` (grupo `unit`) no cambia.
+- **Estimación: ~40 líneas** (`access-lock.ts` ~15, envolver los dos flujos ~25). Nivel: **Alto** (acceso, datos).
+- **Terminado:** grupo `pg` en verde en el portátil y en la CI; suite completa sin cambios de cifras salvo las nuevas.
+
 ---
 
 ## 4. Lotes
@@ -358,12 +374,12 @@ El orden sigue la infraestructura **justo a tiempo**:
 **`POST /api/login/code`** (pedir un código; P-3 manejador, P-4 ruta). Acepta **solo** `Content-Type: application/json`: se compara el tipo antes del primer `;`, sin espacios y sin distinguir mayúsculas; `application/json; charset=utf-8` vale. Cuerpo `{ "email": string }`. Respuestas JSON con `Cache-Control: no-store`. **Orden:** configuración → cuerpo → formato → límites (P-5) → autorizado o no.
 | Caso | Código | Cuerpo exacto | Qué guarda o envía |
 |---|---|---|---|
-| Falta `AUTHORIZED_EMAIL`, o `AUTH_HASH_SECRET` falta o tiene < 32 caracteres | 500 | `{"error":"INTERNAL_ERROR"}` | Nada |
+| Falta `AUTHORIZED_EMAIL` o está vacía (también si solo tiene espacios o tabuladores), o `AUTH_HASH_SECRET` falta o tiene < 32 caracteres | 500 | `{"error":"INTERNAL_ERROR"}` | Nada |
 | Sin `Content-Type`, otro tipo, o cuerpo que no es JSON | 400 | `{"error":"INVALID_BODY"}` | Nada |
-| Correo con formato inválido (§5.2) | 400 | `{"error":"INVALID_EMAIL"}` | Nada; no cuenta para el límite |
+| Correo con formato inválido (§5.2), también un cuerpo JSON que no es un objeto (`null`, `[]`, `5`, `"texto"`: `email` se lee como `""`) | 400 | `{"error":"INVALID_EMAIL"}` | Nada; no cuenta para el límite |
 | Límite (P-5, §5.3) | 429 | `{"error":"DAILY_CODE_LIMIT"}` · `{"error":"HOURLY_CODE_LIMIT"}` · `{"error":"CODE_REQUEST_TOO_SOON"}` | Nada; el código pendiente sigue pendiente |
 | **Aceptado**, correo autorizado, envío correcto | **200** | `{"email":"<lo escrito sin espacios ni tabuladores de los extremos, con sus mayúsculas>"}` | 1 código pendiente nuevo (el anterior, anulado); 1 correo **a `AUTHORIZED_EMAIL` sin espacios de los extremos**; 1 pedido registrado (P-5) |
-| **Aceptado**, otro correo de formato válido | **200** | Igual: `{"email":"<lo escrito, sin espacios ni tabuladores de los extremos>"}` | 0 códigos, 0 correos; 1 pedido registrado (P-5) |
+| **Aceptado**, otro correo de formato válido | **200** | Igual: `{"email":"<lo escrito, sin espacios ni tabuladores de los extremos>"}` | 0 códigos, 0 correos; 1 pedido registrado (P-5). **No** anula el código pendiente del autorizado: sigue sirviendo |
 | Correo autorizado y el envío falla (Resend con error, 10 s sin respuesta, o sin clave) | 503 | `{"error":"EMAIL_SEND_FAILED"}` | El código nuevo queda **anulado** (`voidAccessCode`) y el anterior también: **ningún** código pendiente. No cuenta para el límite |
 | Error inesperado (base caída) | 500 | `{"error":"INTERNAL_ERROR"}` | — |
 
@@ -382,7 +398,7 @@ El orden sigue la infraestructura **justo a tiempo**:
 
 **`GET /admin`** (`src/proxy.ts`, P-8). Lee `request.cookies.get("shortapp_session")` y llama a `findValidSession(getDb(), token, { now: new Date(), hashSecret: process.env.AUTH_HASH_SECRET })`.
 - Sesión válida → sigue al panel, **200** (como en VS-001).
-- Sin sesión, sesión inventada, vencida, secreto ausente o la base falla (se **falla cerrado**, pregunta 6) → **307**, `Location: <origen>/login` (dirección absoluta), `Cache-Control: no-store`, cuerpo vacío. Sin `WWW-Authenticate`. Un encabezado `Authorization: Basic …` no cambia nada (TC-081, CA-38).
+- Sin sesión, sesión inventada, vencida, secreto ausente o la base falla (se **falla cerrado**, pregunta 6) → **307** a `/login` (`Location` relativo `/login` y el destino como cuerpo: así lo emite Next 16.4.5 desde `proxy.ts` y no se puede cambiar; ajuste aprobado por el usuario el 2026-12-11, pregunta 1 del tester en el lote 8), `Cache-Control: no-store`. Sin `WWW-Authenticate`. Un encabezado `Authorization: Basic …` no cambia nada (TC-081, CA-38).
 
 **`GET /login`** (P-1): **200**, la pantalla de entrada. No exige sesión. Con una sesión vigente muestra lo mismo (borde que espera, VS-003).
 
@@ -392,6 +408,7 @@ El orden sigue la infraestructura **justo a tiempo**:
 | Sin cookie `shortapp_session`, token inventado, sesión vencida (`now >= expires_at`), secreto ausente, o solo `Authorization: Basic` | **401** | `Cache-Control: no-store` · **sin** `WWW-Authenticate` | `{"error":"UNAUTHORIZED"}` · 0 enlaces |
 | Con sesión válida | Igual que en VS-001 (201, 400 `INVALID_BODY`, 400 `VALIDATION_FAILED`, 409, 500) | — | — |
 | **DT-005 (pregunta 3):** sin `DATABASE_URL` | 500 | `Cache-Control: no-store` | `{"error":"INTERNAL_ERROR"}` |
+| Con cookie, la base falla al buscar la sesión (aprobado por el usuario el 2026-12-11, pregunta 2 del tester en el lote 8) | 500 | `Cache-Control: no-store` · **sin** `WWW-Authenticate` | `{"error":"INTERNAL_ERROR"}` · 0 enlaces |
 
 **`GET /{shortCode}`** (redirección pública): sin cambios de VS-001 (307 + `no-store`, 404, 500). No lee la cookie, **no** devuelve `Set-Cookie` y no toca `sessions`. Con DT-005, sin `DATABASE_URL` → 500 con "No se pudo abrir el enlace".
 
@@ -433,6 +450,7 @@ El orden sigue la infraestructura **justo a tiempo**:
 **Archivo de la carpeta de correos:** nombre `<Date.now()>-<6 hexadecimales al azar>.json` (ordenar por nombre = ordenar por tiempo); contenido JSON UTF-8 `{"from":"ShortApp <onboarding@resend.dev>","to":"<AUTHORIZED_EMAIL>","subject":"<asunto §6.3>","text":"<cuerpo §6.3>"}`. La carpeta se crea sola (`mkdir` recursivo). Está dentro de `test-results/`, que git ignora.
 
 ### 5.8 Configuración de pruebas (la cambia el Manager antes del lote 4)
+- **Grupo `pg` (ronda 1 de cierre, P-11):** `vitest.config.mts` tiene dos proyectos: `unit` (lo de siempre, PGlite; `npm test` = `vitest run --project unit`) y `pg` (`src/**/*.pg.test.ts` y `tests/acceptance/concurrency/**/*.test.ts`, un archivo a la vez, `tests/pg-env.setup.ts` carga `DATABASE_URL` de `.env.local` si falta; `npm run test:pg`). El tester corre `npx vitest run --project pg`.
 - **`web/playwright.config.ts`:** si **no** hay `BASE_URL`, antes de `defineConfig`: `process.env.EMAIL_OUTBOX_DIR ??= "test-results/outbox"`. El servidor que arranca Playwright hereda el entorno. Y `reuseExistingServer: false`, para que un `npm run dev` abierto a mano, sin la carpeta de correos, no reciba las pruebas y envíe correos reales. Si el puerto 3000 está ocupado, Playwright falla con un mensaje claro.
 - **`ci.yml`:** a nivel de trabajo, `AUTHORIZED_EMAIL` y `AUTH_HASH_SECRET` de prueba (§2.3), para el servidor y para las pruebas. En P-8 se quitan `ADMIN_USER` y `ADMIN_KEY`.
 - **Estado limpio en las E2E:** antes de cada prueba que pide o escribe códigos, el tester vacía `access_codes` y `sessions` (desde P-4), `access_code_requests` (desde P-5) y `login_lockout` (desde P-9) de la base de las E2E (`DATABASE_URL`: rama `dev` en el portátil, PostgreSQL de servicio en la CI), con `pg` o con Drizzle y las tablas de §5.5. **Nunca** contra `BASE_URL` (no tiene acceso a esa base).
@@ -595,7 +613,7 @@ Los 25 casos de F-003 (TC-058 a TC-076, TC-102 a TC-105, TC-107 y TC-108) y los 
 | R-6 | **Panel sin protección durante el cambio** (riesgo de la slice) | TC-078 a TC-081 | P-8 cambia `proxy.ts` y `create-link-handler.ts` en el mismo paso; ningún commit intermedio llega a `main` |
 | R-7 | **Las E2E necesitan la base y las funciones de la app** (vaciar tablas, `createSession`) | **Prueba de humo H-2 del Manager**, antes del lote 8: un archivo E2E temporal importa `@/db/schema` y `@/server/auth/session` (Playwright usa los `paths` de `tsconfig.json`; **control:** `@/no-existe` falla con "Cannot find module"), y una cookie puesta con `addCookies` en `http://localhost:3000` llega al servidor (**control:** sin `addCookies`, `/admin` → 307) | Si el alias no resuelve, el tester importa con rutas relativas (`../../../src/…`) |
 | R-8 | **El proxy consulta la base en cada `/admin`** y la base de Neon se suspende tras 5 min (VS-001 R-7) | Primera apertura lenta | Aceptado; si la base falla, se falla cerrado: pantalla de entrada (pregunta 6) |
-| R-9 | **Dos pedidos o dos intentos a la vez** | — | La pantalla manda una sola petición. El "usado" y la suma de intentos son atómicos en SQL; el límite de envíos no lo es (casi inalcanzable con un solo dueño) |
+| R-9 | **Dos pedidos o dos intentos a la vez** | — | ~~La pantalla manda una sola petición. El "usado" y la suma de intentos son atómicos en SQL; el límite de envíos no lo es (casi inalcanzable con un solo dueño)~~ **No alcanzaba** (BRK-C-1 a BRK-C-3, alcanzable sin sesión con un programa): se resuelve en **P-11** con `withAccessLock` |
 | R-10 | **Tiempo de respuesta distinto** entre el correo autorizado (envía) y otro (no envía) (borde que espera) | — | Fuera de esta slice (slice de seguridad o mantenimiento) |
 | R-11 | **Lote 4 cerca del límite** (~165) | Autorrevisión del coder | Si pasa de 200, el coder avisa; P-4 no se parte sin aprobación |
 | R-12 | **Bordes con resultado provisional:** `dueno@gmail.` y `dueno@.com` tienen formato válido (§5.2 punto 4); con varios límites a la vez manda el día, luego la hora, luego el minuto (§5.3); durante el bloqueo, una forma inválida da el mensaje de forma, no el de bloqueo (§5.4) | Sin prueba (no hay criterio que los fije) | Se informan al usuario (preguntas 8 y 9); si el usuario fija otro resultado, se ajusta antes del lote que los toca |

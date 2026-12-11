@@ -5,8 +5,6 @@
 // F-001 CA-3, CA-11 y A-001, A-002 (6 caracteres de a-z, A-Z y 0-9).
 import { expect } from "vitest";
 import {
-  ADMIN_KEY,
-  ADMIN_USER,
   type Case,
   type CreateLinkHandler,
   FIXED_NOW,
@@ -16,9 +14,8 @@ import {
   SHORT_CODE_ALPHABET,
   SHORT_CODE_RE,
   type TestDb,
-  call,
   expectRejection,
-  postRequest,
+  postLink,
   readLinks,
   withDb,
 } from "./create-link-support";
@@ -65,14 +62,12 @@ async function expectExhausted(promise: Promise<string>) {
 }
 
 function createWith(fns: ShortCodeFns, db: TestDb, longUrl: string, generateCode?: () => string) {
-  return call(
-    fns.createLinkHandler(postRequest({ longUrl, description: "Prueba de código" }), {
-      db,
-      adminUser: ADMIN_USER,
-      adminKey: ADMIN_KEY,
-      now: () => FIXED_NOW,
-      ...(generateCode ? { generateCode } : {}),
-    }),
+  return postLink(
+    fns.createLinkHandler,
+    db,
+    { longUrl, description: "Prueba de código" },
+    {},
+    { now: () => FIXED_NOW, ...(generateCode ? { generateCode } : {}) },
   );
 }
 

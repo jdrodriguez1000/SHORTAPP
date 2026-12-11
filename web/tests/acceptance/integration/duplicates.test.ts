@@ -4,12 +4,15 @@
 // Rojo esperado antes del código (plan §3 P-8): una repetida exacta responde 500 (choca con el índice único) y las
 // variantes normalizadas se guardan como enlaces nuevos. TC-029 a TC-033 pasan antes del código (justificado en el
 // plan): vigilan que la normalización no junte de más.
-import { describe, it } from "vitest";
+import { beforeAll, describe, it } from "vitest";
 import { createLinkHandler } from "@/server/links/create-link-handler";
+import { prepareSharedDb } from "./create-link-support";
 import { duplicatesCases } from "./duplicates-cases";
 
 describe("POST /api/links — direcciones repetidas (plan VS-001 §3 P-8, §5.1.2, §5.4)", () => {
+  beforeAll(prepareSharedDb);
+
   for (const testCase of duplicatesCases) {
-    it(testCase.name, () => testCase.run({ createLinkHandler }), 20_000);
+    it(testCase.name, () => testCase.run({ createLinkHandler }));
   }
 });

@@ -58,7 +58,20 @@ describe("P-6: createLink", () => {
     expect(result).toMatchObject({ kind: "created", link: { shortCode: "Zz9Yy8" } });
   });
 
-  it.each(["https:///ejemplo.com/a", "https://ejemplo.com\\a", "https://ejemplo%2Ecom/a", "https:///EJEMPLO.COM/a"])(
+  it("DT-015: only a repeated address is a duplicate; a repeated short code is an error", async () => {
+    // Los dos a la vez: ambos revisan el código antes de que el otro lo guarde.
+    const deps = { now: () => FIXED_NOW, generateCode: () => "aB3xY9" };
+
+    const results = await Promise.allSettled([
+      createLink(db, INPUT, deps),
+      createLink(db, { longUrl: "https://ejemplo.com/otro", description: "Otro" }, deps),
+    ]);
+
+    expect(results.map((result) => result.status)).toStrictEqual(["fulfilled", "rejected"]);
+    expect(await db.select().from(links)).toHaveLength(1);
+  });
+
+  it.each(["https:///ejemplo.com/a","https://ejemplo.com\\a", "https://ejemplo%2Ecom/a", "https:///EJEMPLO.COM/a"])(
     "R1-1: %s is a duplicate of https://ejemplo.com/a and nothing else is saved",
     async (variant) => {
       const deps = { now: () => FIXED_NOW, generateCode: () => "aB3xY9" };

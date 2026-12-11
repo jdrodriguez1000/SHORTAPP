@@ -1,7 +1,7 @@
 // Formulario para acortar, estado vacío (VS-001, lote 3, paso P-4). F-001: TC-040 (CA-14, C-003),
 // estado 3 de §5.2, textos exactos (plan §6.1) y la transición "Enter en Dirección larga" de §5.6.
 // En P-4 el envío todavía no hace nada (llega en P-7): ninguna prueba de este archivo envía el formulario.
-// Usuario y clave: siempre process.env.ADMIN_USER y process.env.ADMIN_KEY (plan §5.6).
+// Entra al panel con una sesión (plan VS-002 §5.8, openPanel).
 import { test } from "@playwright/test";
 import {
   expectEmptyState,

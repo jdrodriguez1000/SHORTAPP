@@ -9,40 +9,29 @@
 // Fuera de este archivo: la pantalla del aviso (shorten.spec.ts) y la redirección (open-link.test.ts).
 import { expect } from "vitest";
 import {
-  ADMIN_KEY,
-  ADMIN_USER,
   CR,
   type Case,
   type CreateLinkHandler,
   FIXED_NOW,
   LF,
   ORIGIN,
+  type RequestOptions,
   SHORT_CODE_RE,
   TAB,
   type TestDb,
-  basicAuth,
-  call,
+  type call,
   expectRejection,
   expectUnauthorized,
   expectValidation,
-  postRequest,
+  postLink,
   readLinks,
   withDb,
 } from "./create-link-support";
 
 export type DuplicatesFns = { createLinkHandler: CreateLinkHandler };
 
-type RequestOptions = Parameters<typeof postRequest>[1];
-
 function post(fns: DuplicatesFns, db: TestDb, body: unknown, options: RequestOptions = {}) {
-  return call(
-    fns.createLinkHandler(postRequest(body, options), {
-      db,
-      adminUser: ADMIN_USER,
-      adminKey: ADMIN_KEY,
-      now: () => FIXED_NOW,
-    }),
-  );
+  return postLink(fns.createLinkHandler, db, body, options, { now: () => FIXED_NOW });
 }
 
 /** Las filas de links ordenadas por id (la consulta sin ORDER BY no garantiza el orden). */
@@ -268,21 +257,21 @@ export const duplicatesCases: Case<DuplicatesFns>[] = [
 
   // ---- Orden de las revisiones (plan §5.4: acceso → cuerpo → validación → creación) ----
   {
-    name: "Contrato §5.4 — repetida sin usuario ni clave: 401 exacto (el acceso va antes) y la tabla no cambia",
+    name: "Contrato §5.4 — repetida sin sesión: 401 exacto (el acceso va antes) y la tabla no cambia",
     run: (fns) =>
       withDb(async (db) => {
         const before = await seed(fns, db, { longUrl: A, normalizedUrl: A });
-        const result = await post(fns, db, { longUrl: A, description: "Sin clave" }, { authorization: null });
+        const result = await post(fns, db, { longUrl: A, description: "Sin sesion" }, { session: null });
         expectUnauthorized(result);
         expect(await sortedLinks(db), "la tabla no cambia").toStrictEqual(before);
       }),
   },
   {
-    name: "Contrato §5.4 — repetida con la clave equivocada: 401 exacto y la tabla no cambia",
+    name: "Contrato §5.4 — repetida con un valor de sesión inventado: 401 exacto y la tabla no cambia",
     run: (fns) =>
       withDb(async (db) => {
         const before = await seed(fns, db, { longUrl: A, normalizedUrl: A });
-        const result = await post(fns, db, { longUrl: A, description: "Clave mala" }, { authorization: basicAuth(ADMIN_USER, `${ADMIN_KEY}x`) });
+        const result = await post(fns, db, { longUrl: A, description: "Sesion inventada" }, { session: "A".repeat(43) });
         expectUnauthorized(result);
         expect(await sortedLinks(db), "la tabla no cambia").toStrictEqual(before);
       }),

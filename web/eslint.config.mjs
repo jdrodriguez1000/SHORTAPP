@@ -10,6 +10,8 @@ const eslintConfig = defineConfig([
       // La única hoja de estilos es /styles.css (D-011): la usan las pantallas de React
       // y las páginas HTML que arma el servidor, por eso se enlaza con <link> a mano.
       "@next/next/no-css-tags": "off",
+      // DT-009: ninguna función con más de 10 caminos; la misma medida del reviewer (D-024).
+      complexity: ["error", 10],
     },
   },
   // Override default ignores of eslint-config-next.

@@ -8,8 +8,6 @@
 // L-002: TC-042 lleva "&" en la dirección; aquí va escrita en el código, nunca insertada con sed.
 import { expect } from "vitest";
 import {
-  ADMIN_KEY,
-  ADMIN_USER,
   type Case,
   type CreateLinkHandler,
   FIXED_NOW,
@@ -17,7 +15,7 @@ import {
   N_TILDE,
   type TestDb,
   call,
-  postRequest,
+  postLink,
   readLinks,
   withDb,
   withOwnDb,
@@ -39,14 +37,12 @@ export type OpenLinkFns = { createLinkHandler: CreateLinkHandler; openShortLinkH
 
 /** Prepara un enlace con un código conocido (plan §3 P-9: createLinkHandler con generateCode fijo). */
 async function seed(fns: OpenLinkFns, db: TestDb, longUrl: string, code = KNOWN_CODE): Promise<void> {
-  const result = await call(
-    fns.createLinkHandler(postRequest({ longUrl, description: "Para abrir" }), {
-      db,
-      adminUser: ADMIN_USER,
-      adminKey: ADMIN_KEY,
-      now: () => FIXED_NOW,
-      generateCode: () => code,
-    }),
+  const result = await postLink(
+    fns.createLinkHandler,
+    db,
+    { longUrl, description: "Para abrir" },
+    {},
+    { now: () => FIXED_NOW, generateCode: () => code },
   );
   expect(result.status, "preparación: el enlace se crea, 201 (plan §5.4)").toBe(201);
   expect((JSON.parse(result.text) as { shortCode: string }).shortCode, "preparación: el enlace tiene el código fijado").toBe(code);
@@ -67,6 +63,7 @@ export function expectRedirect(result: HandlerResult, location: string): void {
   );
   expect(result.headers.get("cache-control"), "Cache-Control: no-store (plan §5.4, CA-18, C-018)").toBe(NO_STORE);
   expect(result.headers.get("www-authenticate"), "la redirección no pide usuario ni clave (plan §5.4, C-012)").toBeNull();
+  expect(result.headers.get("set-cookie"), "la redirección no pone cookies (VS-002 CA-39)").toBeNull();
   expect(result.text, "cuerpo vacío de la redirección (plan §5.4)").toBe("");
 }
 

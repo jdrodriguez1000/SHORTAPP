@@ -3,12 +3,12 @@
 // una referencia y contra daños a propósito (autorrevisión del tester, punto 9), sin repetirlas.
 // Contrato: plan VS-001 §5.4, párrafo "Encabezados de seguridad en todas las respuestas": toda respuesta lleva
 // X-Frame-Options: DENY · Content-Security-Policy: frame-ancestors 'none' · X-Content-Type-Options: nosniff ·
-// Referrer-Policy: strict-origin-when-cross-origin, y se comprueban como mínimo en GET / (200), GET /admin sin clave
-// (401) y con clave (200), POST /api/links (201 y 400), GET /{código existente} (307) y GET /{código inexistente} (404).
-// Se usa el request de Playwright (sin navegador, sin seguir redirecciones). Usuario y clave: del entorno (§5.6).
+// Referrer-Policy: strict-origin-when-cross-origin, y se comprueban como mínimo en GET / (200), GET /admin sin sesión
+// (307, VS-002 §5.4) y con sesión (200), POST /api/links (201 y 400), GET /{código existente} (307) y
+// GET /{código inexistente} (404). Se usa el request de Playwright (sin navegador, sin seguir redirecciones).
 import { expect, type APIRequestContext, type APIResponse } from "@playwright/test";
-import { adminCredentials, basicHeader } from "./admin-access-checks";
 import { createLinkViaApi } from "./open-link-checks";
+import { sessionCookieHeader } from "./session-support";
 import { withRun } from "./shorten-checks";
 
 /** Los 4 encabezados exactos del contrato (nombre en minúsculas, como los entrega Playwright → valor). */
@@ -21,11 +21,6 @@ export const SECURITY_HEADERS = {
 
 /** Código que nunca existe (tiene un carácter fuera de A-002), aunque la base de desarrollo se reutilice. */
 const MISSING_CODE_PATH = "/aB3x-9";
-
-function authorization(): string {
-  const { username, password } = adminCredentials();
-  return basicHeader(`${username}:${password}`);
-}
 
 /** Los 4 encabezados de la respuesta, leídos juntos y comparados una sola vez con el contrato. */
 export function expectSecurityHeaders(response: APIResponse, expectedStatus: number, what: string): void {
@@ -43,32 +38,34 @@ export type SecurityResponseCase = {
 
 export const securityResponseCases: SecurityResponseCase[] = [
   { name: "GET / (200)", status: 200, run: (request) => request.get("/", { maxRedirects: 0 }) },
-  { name: "GET /admin sin clave (401)", status: 401, run: (request) => request.get("/admin", { maxRedirects: 0 }) },
+  { name: "GET /admin sin sesión (307)", status: 307, run: (request) => request.get("/admin", { maxRedirects: 0 }) },
   {
-    name: "GET /admin con clave (200)",
+    name: "GET /admin con sesión (200)",
     status: 200,
-    run: (request) => request.get("/admin", { maxRedirects: 0, headers: { Authorization: authorization() } }),
+    run: async (request) =>
+      request.get("/admin", { maxRedirects: 0, headers: { Cookie: await sessionCookieHeader() } }),
   },
   {
     name: "POST /api/links creado (201)",
     status: 201,
-    run: (request) =>
+    run: async (request) =>
       request.post("/api/links", {
         maxRedirects: 0,
-        headers: { Authorization: authorization() },
+        headers: { Cookie: await sessionCookieHeader() },
         data: { longUrl: withRun("https://ejemplo.com/encabezados"), description: "Encabezados SEC-1" },
       }),
   },
   {
     name: "POST /api/links con campos inválidos (400)",
     status: 400,
-    run: (request) =>
+    run: async (request) =>
       request.post("/api/links", {
         maxRedirects: 0,
-        headers: { Authorization: authorization() },
+        headers: { Cookie: await sessionCookieHeader() },
         data: { longUrl: "", description: "" },
       }),
   },
+  { name: "POST /api/links sin sesión (401)", status: 401, run: (request) => request.post("/api/links", { maxRedirects: 0, data: {} }) },
   {
     name: "GET de un código existente, sin seguir la redirección (307)",
     status: 307,

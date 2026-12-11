@@ -5,9 +5,11 @@
 // Contrato (lo único que se usa): plan VS-001 §5.1 (createLinkHandler, generateShortCode,
 // generateUniqueShortCode), §5.1.1 (reglas de validación), §5.2 (createTestDb), §5.3 (tabla links) y
 // §5.4 (POST /api/links: códigos, encabezados y cuerpos exactos).
+// VS-002, lote 8 (P-8): el acceso es una sesión creada con createSession (plan VS-002 §5.1 y §5.4).
 import { expect } from "vitest";
 import { createTestDb } from "@/db/test-db";
 import { links } from "@/db/schema";
+import { createSession } from "@/server/auth/session";
 
 export type TestDb = Awaited<ReturnType<typeof createTestDb>>["db"];
 
@@ -16,8 +18,7 @@ export type CreateLinkHandler = (
   request: Request,
   deps: {
     db: TestDb;
-    adminUser: string | undefined;
-    adminKey: string | undefined;
+    hashSecret: string | undefined;
     now?: () => Date;
     generateCode?: () => string;
   },
@@ -34,18 +35,14 @@ export type GenerateUniqueShortCode = (deps: {
 /** Un caso de prueba: su nombre lleva el ID (TC-XXX) y recibe las funciones a probar. */
 export type Case<F> = { name: string; run: (fns: F) => Promise<void> };
 
-// Usuario y clave solo de prueba (no son los reales, C-013).
-export const ADMIN_USER = "test-user";
-export const ADMIN_KEY = "test-key-not-secret";
+// Secreto de la huella solo de prueba (no es el real, C-013): 32 caracteres o más (plan VS-002 §2.3).
+export const HASH_SECRET = "test-hash-secret-not-a-real-secret-0000";
 export const ORIGIN = "https://shortapp.test";
 export const FIXED_NOW = new Date("2026-12-07T15:00:00.000Z");
 
 // A-001 y A-002: 6 caracteres de a-z, A-Z y 0-9 (plan §5.1, generateShortCode).
 export const SHORT_CODE_RE = /^[A-Za-z0-9]{6}$/;
 export const SHORT_CODE_ALPHABET = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-
-// Encabezado exacto del 401 (plan §5.4).
-export const WWW_AUTHENTICATE = 'Basic realm="ShortApp", charset="UTF-8"';
 
 // Caracteres especiales por su código (la herramienta de edición convierte los escapes "\u" en el carácter real).
 export const TAB = String.fromCharCode(0x0009);
@@ -73,9 +70,13 @@ export function textOfLength(length: number, char = "d"): string {
   return text;
 }
 
-type RequestOptions = {
-  /** Encabezado Authorization; `null` = sin encabezado. Por defecto, el usuario y la clave de prueba. */
-  authorization?: string | null;
+export type RequestOptions = {
+  /** Token de la cookie de sesión; `null` = sin cookie. En postLink, por defecto una sesión nueva. */
+  session?: string | null;
+  /** Encabezado Cookie completo; si se da, `session` se ignora. */
+  cookie?: string;
+  /** Encabezado Authorization. Por defecto, ninguno. */
+  authorization?: string;
   /** Origen de la petición. Por defecto ORIGIN. */
   origin?: string;
   /** Cuerpo crudo (para probar un cuerpo que no es JSON). Si se da, `body` se ignora. */
@@ -84,8 +85,9 @@ type RequestOptions = {
 
 export function postRequest(body: unknown, options: RequestOptions = {}): Request {
   const headers: Record<string, string> = { "Content-Type": "application/json" };
-  const authorization = options.authorization === undefined ? basicAuth(ADMIN_USER, ADMIN_KEY) : options.authorization;
-  if (authorization !== null) headers.Authorization = authorization;
+  const cookie = options.cookie ?? (options.session ? `shortapp_session=${options.session}` : undefined);
+  if (cookie !== undefined) headers.Cookie = cookie;
+  if (options.authorization !== undefined) headers.Authorization = options.authorization;
   return new Request(`${options.origin ?? ORIGIN}/api/links`, {
     method: "POST",
     headers,
@@ -95,12 +97,29 @@ export function postRequest(body: unknown, options: RequestOptions = {}): Reques
 
 // Crear un PGlite con sus migraciones tarda unos segundos: los casos comparten una base por archivo de prueba
 // y la tabla links se vacía antes de cada caso. Solo los casos que cierran la base usan una propia.
+// DT-016: las bases se crean en un beforeAll (hookTimeout de 60 s, D-032) y no dentro del caso, que solo tiene el
+// límite por defecto de Vitest (5 s). El primer arranque pasa de 20 s con varios archivos a la vez (DBG-001, L-059).
 let sharedDb: Promise<TestDb> | null = null;
+const spareOwnDbs: Awaited<ReturnType<typeof createTestDb>>[] = [];
+
+function getSharedDb(): Promise<TestDb> {
+  sharedDb ??= createTestDb().then((created) => created.db);
+  return sharedDb;
+}
+
+/** Para beforeAll: crea la base compartida del archivo. */
+export async function prepareSharedDb(): Promise<void> {
+  await getSharedDb();
+}
+
+/** Para beforeAll: deja listas `count` bases nuevas para los casos del archivo que usan withOwnDb. */
+export async function prepareOwnDbs(count: number): Promise<void> {
+  for (let i = 0; i < count; i++) spareOwnDbs.push(await createTestDb());
+}
 
 /** Pasa a `fn` la base de pruebas del archivo (plan §5.2) con la tabla links vacía. */
 export async function withDb(fn: (db: TestDb) => Promise<void>): Promise<void> {
-  sharedDb ??= createTestDb().then((created) => created.db);
-  const db = await sharedDb;
+  const db = await getSharedDb();
   await db.delete(links);
   expect(await readLinks(db), "la tabla links empieza vacía").toStrictEqual([]);
   await fn(db);
@@ -108,7 +127,8 @@ export async function withDb(fn: (db: TestDb) => Promise<void>): Promise<void> {
 
 /** Crea una base de pruebas nueva y vacía (plan §5.2), la pasa a `fn` con su `close` y la cierra al final. */
 export async function withOwnDb(fn: (db: TestDb, close: () => Promise<void>) => Promise<void>): Promise<void> {
-  const { db, close } = await createTestDb();
+  // Cada base preparada se entrega una sola vez; si no queda ninguna, se crea aquí.
+  const { db, close } = spareOwnDbs.pop() ?? (await createTestDb());
   let closed = false;
   const closeOnce = async () => {
     if (!closed) {
@@ -134,6 +154,28 @@ export async function call(response: Promise<Response>): Promise<HandlerResult> 
   return { status: res.status, headers: res.headers, text: await res.text() };
 }
 
+/** Abre una sesión en la base, como la que deja entrar con el código (plan VS-002 §5.1), y devuelve su token. */
+export async function openSession(db: TestDb, now: Date, hashSecret = HASH_SECRET): Promise<string> {
+  const { token } = await createSession(db as unknown as Parameters<typeof createSession>[0], { now, hashSecret });
+  return token;
+}
+
+/**
+ * Llama a la acción de crear. Si la prueba no dice qué cookie mandar, abre antes una sesión vigente para el `now` de
+ * la petición.
+ */
+export async function postLink(
+  handler: CreateLinkHandler,
+  db: TestDb,
+  body: unknown,
+  options: RequestOptions = {},
+  deps: Partial<Parameters<CreateLinkHandler>[1]> = {},
+): Promise<HandlerResult> {
+  const needsSession = options.session === undefined && options.cookie === undefined;
+  const session = needsSession ? await openSession(db, deps.now ? deps.now() : new Date()) : options.session;
+  return call(handler(postRequest(body, { ...options, session }), { db, hashSecret: HASH_SECRET, ...deps }));
+}
+
 function parseJson(text: string): unknown {
   try {
     return JSON.parse(text);
@@ -155,10 +197,11 @@ export function expectRejection(result: HandlerResult, status: number, body: unk
   expectJsonNoStore(result);
 }
 
-/** 401 exacto (plan §5.4, CA-2). */
+/** 401 exacto (plan VS-002 §5.4, CA-30): sin pedir usuario y clave y sin poner cookies. */
 export function expectUnauthorized(result: HandlerResult): void {
   expectRejection(result, 401, { error: "UNAUTHORIZED" });
-  expect(result.headers.get("www-authenticate"), "WWW-Authenticate exacto (plan §5.4)").toBe(WWW_AUTHENTICATE);
+  expect(result.headers.get("www-authenticate"), "sin WWW-Authenticate (plan VS-002 §5.4)").toBeNull();
+  expect(result.headers.get("set-cookie"), "el rechazo no pone cookies").toBeNull();
 }
 
 /** 400 VALIDATION_FAILED con solo los campos que fallan (plan §5.4). */

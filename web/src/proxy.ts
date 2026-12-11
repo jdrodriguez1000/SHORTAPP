@@ -1,28 +1,26 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { isAuthorized } from "@/server/admin-auth";
-import { renderMessagePageHtml } from "@/ui/message-page-html";
-import { texts } from "@/ui/texts";
+import { getDb } from "@/db/client";
+import { findValidSession } from "@/server/auth/session";
+import { SESSION_COOKIE_NAME } from "@/server/auth/session-cookie";
 
 /**
- * Protege el panel: sin el usuario y la clave temporales responde 401, que hace que el
- * navegador los pida, con la página "Acceso restringido" (lo que se ve al pulsar Cancelar).
+ * Protege el panel: sigue solo quien trae la cookie de una sesión vigente; los demás van a la
+ * pantalla de entrada. Si la base falla, también (se falla cerrado).
  */
-export function proxy(request: NextRequest) {
-  const authorized = isAuthorized(
-    request.headers.get("authorization"),
-    process.env.ADMIN_USER,
-    process.env.ADMIN_KEY,
-  );
-  if (authorized) return NextResponse.next();
+export async function proxy(request: NextRequest) {
+  try {
+    const signedIn = await findValidSession(getDb(), request.cookies.get(SESSION_COOKIE_NAME)?.value, {
+      now: new Date(),
+      hashSecret: process.env.AUTH_HASH_SECRET,
+    });
+    if (signedIn) return NextResponse.next();
+  } catch {
+    // Sin poder comprobar la sesión, se trata como si no la hubiera.
+  }
 
-  return new Response(renderMessagePageHtml(texts.accessDenied), {
-    status: 401,
-    headers: {
-      "WWW-Authenticate": 'Basic realm="ShortApp", charset="UTF-8"',
-      "Content-Type": "text/html; charset=utf-8",
-      "Cache-Control": "no-store",
-    },
-  });
+  const response = NextResponse.redirect(new URL("/login", request.url), 307);
+  response.headers.set("Cache-Control", "no-store");
+  return response;
 }
 
 // Solo el panel: sin matcher correría en todas las peticiones, también en /styles.css.

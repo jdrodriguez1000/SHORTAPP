@@ -2,7 +2,7 @@
 // TC-017 (CA-7); estados 4 a 9, 11, 12 y 13 de §5.2; transiciones de §5.6; "Enter en Descripción" de §5.1.
 // Rojo esperado antes del código (plan §3 P-7): el envío no hace nada, así que no sale el POST a /api/links,
 // no aparece short-url-result, ni long-url-error, ni general-error-alert, y el botón nunca dice "Acortando…".
-// Usuario y clave: siempre process.env.ADMIN_USER y process.env.ADMIN_KEY (plan §5.6).
+// Entra al panel con una sesión (plan VS-002 §5.8, openPanel).
 // Las direcciones que se crean de verdad son únicas por corrida (plan §5.6).
 import { test } from "@playwright/test";
 import {

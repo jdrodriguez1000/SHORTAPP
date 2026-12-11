@@ -1,14 +1,11 @@
-// JOURNEY-1 — prueba de punta a punta publicada (VS-001, lote 8, paso P-10). Pasos en published-journey-checks.ts.
-// Corre en local (sin BASE_URL) y contra la previsualización: cd web, luego npx playwright test
-// tests/acceptance/e2e con BASE_URL, ADMIN_USER y ADMIN_KEY (plan §3 P-10).
-// Rojo de control (L-009): con una ADMIN_KEY equivocada en la terminal (manda sobre web/.env.local, porque
-// process.loadEnvFile no pisa una variable que ya existe), falla en el paso 2, en la entrada al panel: 401 y sin
-// shorten-form, con el mensaje "JOURNEY-1, entrada al panel …". No falla por tiempo de espera.
+// JOURNEY-2 — prueba de punta a punta publicada (VS-002, lote 9, paso P-10). Pasos en published-journey-checks.ts.
+// Sin BASE_URL corre contra el servidor local (carpeta de correos); con BASE_URL, contra la previsualización, leyendo
+// el código de Resend con RESEND_READ_API_KEY. Contra BASE_URL la corre el Manager (plan §3 P-10): envía 1 correo real.
 import { test } from "@playwright/test";
 import { runJourney } from "./published-journey-checks";
 
-test.describe("Recorrido publicado (P-10)", () => {
-  test("JOURNEY-1 — entrar con clave, acortar, copiar y abrir", async ({ browser }) => {
-    await runJourney(browser);
-  });
+test("JOURNEY-2 — pedir el código, entrar, acortar y abrir sin sesión", async ({ browser }) => {
+  // Triple del límite normal: contra la previsualización el correo puede tardar hasta 30 s en aparecer (plan §5.7).
+  test.slow();
+  await runJourney(browser);
 });

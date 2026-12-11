@@ -21,19 +21,30 @@ function WarningIcon() {
   );
 }
 
+function MailIcon() {
+  return (
+    <svg className="icon" viewBox="0 0 20 20" aria-hidden="true">
+      <rect x="2" y="4.5" width="16" height="11" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <path d="m2.8 5.5 7.2 5.6 7.2-5.6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+const ICONS = { warning: WarningIcon, danger: ErrorIcon, info: MailIcon };
+
 type AlertProps = {
-  tone: "warning" | "danger";
+  tone: keyof typeof ICONS;
   testId: string;
   children: ReactNode;
 };
 
-// Alert: aviso bajo el formulario. "danger" interrumpe al lector de pantalla (role="alert");
-// "warning" se anuncia sin interrumpir (role="status").
+// Alert: aviso en la pantalla. "danger" interrumpe al lector de pantalla (role="alert");
+// "warning" e "info" se anuncian sin interrumpir (role="status").
 export function Alert({ tone, testId, children }: AlertProps) {
-  const isDanger = tone === "danger";
+  const Icon = ICONS[tone];
   return (
-    <div className={`alert alert-${tone}`} role={isDanger ? "alert" : "status"} data-testid={testId}>
-      {isDanger ? <ErrorIcon /> : <WarningIcon />}
+    <div className={`alert alert-${tone}`} role={tone === "danger" ? "alert" : "status"} data-testid={testId}>
+      <Icon />
       <p>{children}</p>
     </div>
   );

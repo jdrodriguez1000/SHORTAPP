@@ -7,18 +7,15 @@
 // Todo lo no ASCII se arma con String.fromCharCode (la herramienta de edición convierte los escapes "\u").
 import { expect } from "vitest";
 import {
-  ADMIN_KEY,
-  ADMIN_USER,
   type Case,
   type CreateLinkHandler,
   FIXED_NOW,
   N_TILDE,
   type TestDb,
-  call,
   expectCreated,
   expectRejection,
   expectValidation,
-  postRequest,
+  postLink,
   readLinks,
   withDb,
 } from "./create-link-support";
@@ -28,14 +25,7 @@ export type Round2Fns = { createLinkHandler: CreateLinkHandler };
 const PREFIX = "https://ejemplo.com/";
 
 function post(fns: Round2Fns, db: TestDb, longUrl: string, description = "Ronda 2") {
-  return call(
-    fns.createLinkHandler(postRequest({ longUrl, description }), {
-      db,
-      adminUser: ADMIN_USER,
-      adminKey: ADMIN_KEY,
-      now: () => FIXED_NOW,
-    }),
-  );
+  return postLink(fns.createLinkHandler, db, { longUrl, description }, {}, { now: () => FIXED_NOW });
 }
 
 async function sortedLinks(db: TestDb) {
