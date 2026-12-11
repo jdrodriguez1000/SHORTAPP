@@ -814,3 +814,98 @@ Ninguno.
 | 15 | Prueba del saboteador | ✅ | TC-083: no guardar el conteo → conteo 1. TC-085: contar solo con pendiente. TC-087: contar la forma. TC-088: no reiniciar al entrar. TC-089: alargar o `<=`. TC-090: contar por navegador. TC-091: marcar el campo en rojo o avisar como error. TC-099: contar el cuerpo rechazado. TC-100: 429 sin `no-store` o con cookie. TC-101: dejar el conteo en 5 al terminar. TC-077: no poner la cookie → no llega al panel. TC-078: panel abierto sin sesión → paso 1. TC-096: proteger la redirección → paso 6 |
 
 STATUS: DONE
+
+# Ronda 1 - P-11
+**Fecha:** 2026-12-11 · **Trabajo:** A (pruebas de los hallazgos A, B y C, en rojo) · **Commit base:** 6a69f48
+
+## Resumen
+17 pruebas nuevas en el grupo `pg`: **13 en rojo** (A, B y C) y **4 en verde**, que son los controles de "una petición a la vez". Los mismos resultados en 3 de 3 corridas de los archivos entregados. Ninguna variante de A, B o C pasa antes del código.
+Archivos nuevos en `web/tests/acceptance/concurrency/`: `support.ts`, `request-code-burst.test.ts` (B y C) y `verify-code-burst.test.ts` (A). No toqué otros archivos de pruebas ni hice commits.
+
+**Cómo están armadas:** grupo propio de 20 conexiones abiertas antes de cada ráfaga, `connectionTimeoutMillis` de 20 s (límite de la prueba: 60 s), las 4 tablas vacías antes de cada caso y al final, y guarda contra un `BASE_URL` que empiece por `http`. **Cada consulta lleva una demora de 50 ms** puesta por la prueba, para que las peticiones se crucen también con una base rápida.
+
+## Cobertura
+Archivo `R` = `request-code-burst.test.ts`; `V` = `verify-code-burst.test.ts`.
+
+| Hallazgo | Prueba (archivo) | Tipo | Restricción | Resultado y razón del rojo |
+|---|---|---|---|---|
+| B · BRK-U-6/BRK-C-2 | 20 pedidos del autorizado, envío de 300 ms (R) | Concurrencia | C-020, A-012 | Rojo: 20 × 200; esperado 1 × 200 y 19 × 429 `CODE_REQUEST_TOO_SOON` |
+| B · BRK-U-6/BRK-C-2 | Igual, envío de 0 ms (R) | Concurrencia | C-020, A-012 | Rojo: 20 × 200 |
+| B · BRK-C-2 | 20 pedidos de otro correo (R) | Concurrencia | C-020 | Rojo: 20 × 200 |
+| B · BRK-U-6 | 10 del autorizado y 10 de otro a la vez (R) | Concurrencia | C-020 (un solo conteo) | Rojo: 20 aceptados, esperado 1 |
+| B · BRK-U-6 | El primer envío de la ráfaga falla (R) | Concurrencia | C-020 (el fallido no cuenta) | Rojo: 1 × 503 y 19 × 200; esperado 1 × 503, 1 × 200 y 18 × 429 |
+| B · BRK-U-6 | 9 pedidos antes (hora − 1) + 20 a la vez (R) | Concurrencia, borde | C-020, A-012 | Rojo: 20 × 200; esperado 19 × `HOURLY_CODE_LIMIT` |
+| B · BRK-U-6 | 19 pedidos antes (día − 1) + 20 a la vez (R) | Concurrencia, borde | C-020, A-013 | Rojo: 20 × 200; esperado 19 × `DAILY_CODE_LIMIT` |
+| C · BRK-U-7/BRK-C-3 | 2 pedidos a la vez con un código anterior (R) | Concurrencia | C-016 | Rojo: 2 pendientes, esperado 1 |
+| C · BRK-U-7/BRK-C-3 | 20 pedidos a la vez con un código anterior (R) | Concurrencia | C-016 | Rojo: 20 pendientes, esperado 1 |
+| A · BRK-C-1 | 20 equivocados a la vez, contra `verifyAccessCode` (V) | Concurrencia | C-011, A-008 | Rojo: `failed_attempts` 20, esperado 5 |
+| A · BRK-U-8/BRK-C-1 | El bueno detrás de 5 equivocados (V) | Concurrencia, borde | C-011, A-008 | Rojo: 200 `SIGNED_IN`, esperado 429 `LOGIN_LOCKED` |
+| A · BRK-U-8/BRK-C-1 | El bueno detrás de 19 equivocados (V) | Concurrencia | C-011, A-008 | Rojo: 200 `SIGNED_IN` |
+| A · BRK-C-1 | 4 ya contados + 20 a la vez (V) | Concurrencia, borde | C-011, A-008 | Rojo: `failed_attempts` 24, esperado 5 |
+| CONTROL | Pedir, repetir a 60 s − 1 ms y a 60 s (R) | Una a la vez | C-016, C-020 | Verde (vigila que nada cambie) |
+| CONTROL | Envío que falla y nuevo pedido (R) | Una a la vez | C-016, C-020 | Verde |
+| CONTROL | 4 inválidos, 5.º bloquea, a los 15 min exactos se entra (V) | Una a la vez | A-008 | Verde |
+| CONTROL | El bueno detrás de 4 equivocados todavía entra (V) | Borde (límite − 1) | A-008 | Verde (vigila que el candado no bloquee de más) |
+
+## Resultados de la ejecución
+Comando, dentro de `web/`: `npx vitest run --project pg` (rama `dev` de Neon).
+
+| Corrida (archivos entregados) | Hora | En rojo | En verde |
+|---|---|---|---|
+| 1 | 12:38:13 | 13 | 4 |
+| 2 | 12:39:19 | 13 | 4 |
+| 3 | 12:40:21 | 13 | 4 |
+
+- Antes hubo otras 3 corridas iguales (12:33:25, 12:34:27, 12:35:28), previas a agregar 3 aserciones de "lo guardado".
+- Pruebas del coder: no hay todavía en el grupo `pg`. Grupo `unit` y E2E: no los corrí (no cambian).
+- Regresión: la CI (la verifica el Manager). Evidencia: sin capturas; es esta tabla.
+
+### Prueba de las pruebas (candado temporal puesto desde la prueba, ya retirado)
+- Con un `pg_advisory_xact_lock` alrededor de cada llamada: **17 de 17 en verde** (12:28:52). Las 3 aserciones agregadas después: las 2 de las ráfagas pasaron con una referencia en serie y la del control pasa en las corridas en rojo.
+- Daño "un candado por correo": rojo en el caso mixto (2 aceptados, esperado 1).
+- Daño "consulta por fuera con las conexiones agotadas" (lo que P-11 prohíbe: usar `db` en vez de `tx`): rojo con 1 × 500 `INTERNAL_ERROR`.
+- Sin candado: el rojo de la tabla de arriba.
+
+## Fallos
+| # | Caso | Clasificación | Cómo reproducirlo | Evidencia |
+|---|---|---|---|---|
+| 1 | "19 equivocados y el bueno de último, todos a la vez" | **Error de mi prueba** (retirada antes de entregar) | Con el candado de referencia, el bueno respondió `signedIn` | Corrida de las 12:24:41: 17 verdes y 1 rojo |
+
+**Antes y después:** la variante afirmaba que el último de la lista queda `locked`, pero lanzarlos juntos no garantiza que llegue de último a la base (causa muy probable; no medí el orden). El borde sigue vigilado por "el bueno detrás de 19 equivocados", donde el bueno sale cuando los 19 ya recibieron su primera respuesta. Eso es más fuerte que la espera fija de 100 ms del breaker-user.
+
+## Preguntas para el usuario o el Manager
+- **No vuelva a correr las reproducciones de los breakers como criterio de "corregido".** (a) `BRK-C-3b` (5 `createAccessCode` a la vez) **seguirá en rojo con P-11**: el plan dice que `createAccessCode` no cambia y que el candado va en el manejador; por eso no la copié. (b) `BRK-C-1b` (todo a la vez, el bueno de último) puede fallar con el código correcto, como mi variante retirada. (c) `BRK-U-8` depende de una espera de 100 ms: por el mismo motivo podría fallar a veces (razonado, no lo corrí). Recomendación: el criterio es el grupo `pg`.
+- **Sin prueba desde afuera:** "el candado es uno solo para pedir y para comprobar". No encontré un resultado de §5 que cambie con dos candados distintos. Recomendación: que lo verifiquen el coder y el reviewer en el código.
+- **Aviso para el coder:** con la corrección, cada ráfaga tarda 10–15 s en el portátil (medido con la referencia) y el grupo completo unos 3 min. El límite por prueba es 60 s. En la CI debería ser más rápido, pero **no está verificado**, y tampoco está verificado allí el rojo.
+- El grupo `pg` vacía las tablas de acceso de la rama `dev`: no correrlo a la vez que las E2E.
+
+## Fallo sin explicar
+Ninguno.
+
+## Lecciones propuestas
+- En una prueba de concurrencia, "lanzado de último" no es "llegó de último": para exigir un orden, lanzar la petición cuando las anteriores ya recibieron su primera respuesta. — Una variante mía (y `BRK-C-1b`) fallaba con una implementación correcta.
+- Una prueba de carrera puede poner una demora fija a cada consulta desde la prueba, para que el rojo no dependa de lo lenta que sea la base. — El breaker-user avisó que con una base rápida la ventana se achica.
+- Una prueba de carrera se prueba con un candado de referencia puesto desde la prueba antes de entregarla. — Fue lo único que mostró el error anterior; en rojo se veía bien.
+
+## Autorrevisión
+**Trabajo A — Rondas:** 2 · **Ronda 1:** 2 ❌ → punto 3 (la variante "todos a la vez" exigía un orden que nadie promete; retirada) y punto 5 (2 ráfagas y 1 control no comprobaban todo lo guardado; agregado) · **Ronda 2:** 0 ❌
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | TC o hallazgo con su prueba | ✅ | Cada nombre lleva A, B o C, su BRK y la restricción, como pidió el Manager; C-011, C-016 y C-020 con prueba |
+| 2 | Solo pruebas del lote | ✅ | `git status`: solo `tests/acceptance/concurrency/` |
+| 3 | Aserciones apoyadas en el contrato | ✅ | P-11 "Resultado esperado", §5.1 (4 `invalidCode` y el 5.º `locked`), §5.3 (orden de límites), §5.4, §5.5 |
+| 4 | Textos y caracteres | ✅ | Códigos de error copiados de §5.4; sin texto de pantalla ni caracteres que escapar |
+| 5 | Rechazos exactos y sin guardar | ✅ | Estado y cuerpo exactos; filas de pedidos, códigos, pendientes y sesiones |
+| 6 | Bordes | ✅ | Límite − 1 de minuto, hora, día y bloqueo; 60 s − 1 ms; 15 min exactos; 2 y 20 pedidos; 5 y 19 equivocados. Sin pruebas viejas reescritas |
+| 7 | Rojo por la razón correcta | ✅ | Tabla de cobertura, leída en las corridas (los 5 casos recortados, aparte con `-t`) |
+| 8 | Ninguna pasa antes del código sin motivo | ✅ | Solo los 4 controles, pedidos por el Manager |
+| 9 | Prueba de las pruebas | ✅ | Referencia 17 de 17 y 2 daños en rojo; todo retirado (búsqueda de `TMPREF`, `refLock`, `lockPool`, `pg_advisory`: 0) |
+| 10 | Medidas | ✅ | Tiempos medidos: máximo 15 s de 60 s. No hay medidas de pantalla |
+| 11 | Variantes y verbos | ✅ | Pedir (autorizado, otro, mezclados, envío fallido) y comprobar (equivocado, bueno detrás, conteo previo) |
+| 12 | Capturas | ✅ | No aplica: P-11 no cambia pantallas |
+| 13 | Tipos y lint | ✅ | `npx tsc --noEmit` y `npx eslint tests` sin salida |
+| 14 | Prueba del coder | ✅ | La referencia, hecha solo con P-11, las pone en verde |
+| 15 | Prueba del saboteador | ✅ | A: candado solo alrededor de la revisión → 20 contados. B: candado solo para el autorizado o por correo → caso de otro correo o mixto; anotar antes de enviar sin deshacer → caso del envío fallido (0 × 200); revisar solo el límite del minuto → casos de hora y día. C: anular sin candado → 2 y 20 pendientes. Candado que usa `db` → 500 |
+
+STATUS: DONE
