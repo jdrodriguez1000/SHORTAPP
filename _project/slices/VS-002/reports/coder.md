@@ -535,3 +535,73 @@ Ninguno.
 | 15 | Prueba del usuario | ✅ | "Explicación para el usuario" |
 
 STATUS: DONE
+
+# Lote 8 — VS-002
+**Fecha:** 2026-12-11 · **Rama:** feature/VS-002-entrar-con-codigo
+
+## Pasos construidos
+| Paso | Commits (test → feat → refactor) | Casos de prueba cubiertos | Razón del rojo |
+|---|---|---|---|
+| P-8 | `5ff0509` test(acceptance) → `ac757d4` test(P-8) → `e532a2a` feat(P-8) → `0bbf43a` refactor(P-8) | TC-077 a TC-081, TC-091 (código no válido y forma), TC-092, TC-093, TC-096 a TC-098, TC-100, TC-106; estados 2, 3, 4, 5, 7 y 8 de F-004; DT-005 y DT-015 | Ver abajo |
+
+### Razón de cada rojo (mis pruebas: 16 en rojo de 244 en `src`)
+| Prueba | Aserción que falló |
+|---|---|
+| `findValidSession` (con un esqueleto que devolvía `false`) | `expected false to be true` en la sesión que vence 1 ms después |
+| `create-link-handler.test.ts` (12) | Con la cookie respondía 401 en lugar de 400 o 201; sin sesión traía `WWW-Authenticate`; con la tabla `sessions` borrada daba 401 en lugar de 500 |
+| `proxy.test.ts` (base caída) | `expected 401 to be 307` |
+| DT-005, las dos rutas | La ruta lanzaba `DATABASE_URL_MISSING` en lugar de responder 500 |
+
+- **DT-015 pasa antes del código** (el comportamiento ya existía). Para comprobar que vigila, quité un momento el filtro de forma y el `target` de `onConflictDoNothing`: 5 pruebas dieron `expected 500 to be 404` y 1 dio `['fulfilled','fulfilled']` en lugar de `['fulfilled','rejected']`. Devolví las dos líneas antes del commit.
+- **E2E del tester antes de tocar `proxy.ts` (L-041):** `session-access.spec.ts` contra `ac757d4`. `/admin` respondía 401 con la página "Acceso restringido" (TC-077 y TC-078: `Expected 307, Received 401`; `h1` "Acceso restringido" en lugar de "Entrar al panel"). En el estado 7, **Entrar** no hacía nada (no aparecía el aviso). TC-097 pasa antes del código, como dice el plan (1 de 1 corrida sola). La salida de la corrida completa se recortó: no tengo su cifra exacta de rojos.
+
+## Explicación para el usuario
+### P-8 — El panel se abre con la sesión
+Ahora el panel ya no pide usuario y clave. Antes de mostrarlo, la app mira la cookie del navegador y busca en la base una sesión con esa huella que no haya vencido (`findValidSession`, en `server/auth/session.ts`). Si no la encuentra, o si no puede preguntar a la base, le lleva a "Entrar al panel" (`proxy.ts`); crear un enlace sin sesión responde "no autorizado". El botón **Entrar** ya envía el código: si sirve, abre el panel; si no, muestra el mensaje que corresponde (`ui/LoginScreen.tsx`). Los enlaces cortos siguen abriendo para cualquiera, sin sesión. Además, si faltara la conexión a la base, las rutas ahora responden con un mensaje propio en lugar de la página de error genérica (DT-005).
+
+## Estado de las pruebas
+- Cierre del lote: revisión estática ok (`npm run lint`: 0 errores, 1 advertencia; `npm run typecheck` ok) · unitarias e integración 593/593 (`npx vitest run`) · E2E del lote y afectadas 200/200 (`npx playwright test` con los 10 archivos del paquete, 5,8 min).
+- La advertencia de lint es de `window.location.assign("/admin")` en `LoginScreen.tsx` (`@next/next/no-location-assign-relative-destination`). La dejo porque el plan §5.10 pide esa llamada y el estado 8 del tester la comprueba.
+- `lint` falló mientras existía el `web/playwright-report/` de la E2E en rojo; al regenerarlo la corrida verde del cierre, quedó limpio. No toqué `eslint.config.mjs`.
+- `admin-access.spec.ts` no se corrió (se retira). Las capturas las corre el Manager. No dejé servidores vivos.
+
+## Variables de entorno nuevas
+- Ninguna. Quité `ADMIN_USER` y `ADMIN_KEY` de `web/.env.example`.
+
+## Pendiente del Manager (cierre del lote 8)
+- `git rm` de `web/src/server/admin-auth.ts`, `admin-auth.test.ts` y de las E2E `admin-access.spec.ts`, `admin-access-checks.ts` y `admin-access.captures.spec.ts`. En `web/src`, solo su propia prueba importa `admin-auth`.
+- Quitar `ADMIN_USER` y `ADMIN_KEY` de `ci.yml`, `web/.env.local` y Vercel Preview; búsqueda de TC-095.
+
+## Desviaciones del plan
+1. `SentToEmail.tsx` y `open-short-link-handler.ts` no están en la lista de archivos de P-8, pero el paso los necesita: el primero recibe `busy` para que **Cambiar correo** no responda (§5.10, 6); el segundo ahora exporta `messagePageResponse` para que la ruta muestre la misma página 500 (DT-005).
+2. Pruebas mías que el plan no nombra: `proxy.test.ts` (falla cerrado, §5.4), los dos `route.test.ts` (DT-005) y `open-short-link-handler.test.ts` (DT-015).
+3. Tamaño: 193 líneas contra ~150 estimadas, bajo el límite de ~200.
+
+## Fallo sin explicar
+Ninguno. No vi cortes de conexión con la base en mis corridas.
+
+## Lecciones propuestas
+- Correr una E2E con `--reporter=dot` o `line` no regenera `web/playwright-report/`: para limpiar el lint después de un rojo hay que correrla sin esa opción — me costó una corrida de `lint` de más.
+
+## Autorrevisión
+**Rondas:** 2 · **Ronda 1:** 1 ❌ (punto 12: import sin usar) → `0bbf43a` · **Ronda 2:** 0 ❌ · **Líneas en la carpeta del código:** 193 agregadas y 81 quitadas (estimación del plan: ~150)
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | TDD visible | ✅ | `git log`: `5ff0509` → `ac757d4` → `e532a2a` → `0bbf43a` |
+| 2 | Rojo leído | ✅ | "Razón de cada rojo" |
+| 3 | Verde fresco | ✅ | Cierre corrido después de `0bbf43a`; Playwright levanta su propio servidor |
+| 4 | Ninguna prueba ablandada | ✅ | `git diff --stat ac757d4..e532a2a -- "*.test.ts" tests`: vacío. En `ac757d4`, `create-link-handler.test.ts` pasa a la sesión y exige que no haya `WWW-Authenticate`, como pide el plan |
+| 5 | Sin `only`, `skip` ni comentadas | ✅ | Búsqueda en `web/src`: 0 resultados |
+| 6 | Alcance | ✅ | `git diff --name-only 59128e2..HEAD`: lo del plan más lo explicado en "Desviaciones" 1 y 2 |
+| 7 | Configuración sin tocar | ✅ | Solo `web/.env.example`, que pide el plan |
+| 8 | Interfaces exactas | ✅ | `findValidSession`, dependencias de `createLinkHandler`, identificadores y textos de §5.9 y §6.2, afirmados por las pruebas del tester |
+| 9 | Caracteres especiales | ✅ | "Entrando…" con U+2026: lo compara el tester con `String.fromCharCode(0x2026)` |
+| 10 | Pantalla | ✅ | Estructura y orden como la maqueta (aviso debajo del formulario); textos y estados en `session-access.spec.ts`; sin CSS nuevo; 320, 640, 1024 y 1366 px sin desborde (estado 5). La revisión visual con capturas está pendiente |
+| 11 | Refactor acotado | ✅ | `0bbf43a`: una línea de una prueba creada en este paso |
+| 12 | Sin depuración ni código muerto | ✅ | Búsqueda de `console.`, `TODO`, `accessDenied`, `adminUser`: 0 fuera de `admin-auth*`, que borra el Manager |
+| 13 | Tamaño | ✅ | 193 líneas, bajo ~200 |
+| 14 | Prueba del saboteador (por razonamiento, salvo DT-015, que sí ejecuté) | ✅ | Sin `gt(expiresAt)`: "TC-092: at the exact expiry instant". Sin el 401: "TC-079: without a session". Sin la redirección del proxy: `proxy.test.ts`. Sin los `try` de las rutas: los dos DT-005. Sin `window.location.assign`: E2E estado 8. Sin `busy` en **Cambiar correo**: E2E estado 2 |
+| 15 | Prueba del usuario | ✅ | "Explicación para el usuario" |
+
+STATUS: DONE
