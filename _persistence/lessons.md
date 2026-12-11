@@ -1,6 +1,6 @@
 # Lecciones aprendidas
 **Última actualización:** 2026-12-11
-**Último ID usado:** L-090
+**Último ID usado:** L-102
 
 > **Reglas del archivo:**
 > - Dos capas: índice por categoría (una línea `L-XXX — lección` por vigente, máx. ~40 líneas) + registro completo (solo se agrega).
@@ -70,6 +70,12 @@
 - L-086 — Contra `localhost`, Chrome bloquea el `fetch` de un sitio simulado: simular el envío ajeno con un formulario y no servir documentos con `route.fulfill` (rompe el WebSocket de Next).
 - L-087 — En Chromium, un campo con valor que recibe el foco ya deja el cursor al final: la prueba de `setSelectionRange` no puede fallar (lote 6).
 - L-088 — Por 2.ª vez, `web/playwright-report/` de una E2E en rojo rompe `npm run lint`; se ataja en el mantenimiento tras VS-002 (T-018).
+- L-092 — Candado consultivo con el pooler de Neon: solo por transacción.
+- L-094 — Un Edit también pierde el espacio cuando el texto viejo termina en espacio.
+- L-095 — En PowerShell `""` borra la variable; para "vacía" se usa un espacio.
+- L-097 — `gitleaks -v` muestra contexto sin enmascarar.
+- L-099 — Stryker con Vitest: los mutantes de constantes de módulo salen como sobrevivientes falsos.
+- L-102 — Vitest pone `BASE_URL="/"`.
 
 ### Datos y supuestos
 - L-035 — Los datos de borde con largo fijo (151, 2049) se arman con el largo calculado y una guarda que lanza un error si no cuadra: contado a mano salió 153 y la prueba pasaba igual. → VEGU
@@ -81,6 +87,7 @@
 - L-049 — Comparar, validar y redirigir con el mismo lector de direcciones (`new URL`): la normalización hecha a mano partiendo el texto dejó pasar `///`, `\` y `%2E` como direcciones distintas del mismo destino (C-002).
 - L-051 — Con autenticación básica el navegador recuerda la clave y la manda sola: una API que acepta cualquier tipo de cuerpo queda abierta a formularios de otros sitios (CSRF); se exige `Content-Type: application/json`.
 - L-056 — Exigir una opción en una guarda no fija su valor: `gitleaks --redact` se puede repetir como `--redact=0`; toda guarda se revisa contra todas las opciones de la herramienta (las que leen, ejecutan o borran, no solo las que escriben). → VEGU
+- L-091 — Revisar → actuar → anotar se salta con peticiones a la vez.
 
 ### Proceso y memoria
 - L-003 — Pedir al designer que sus maquetas acepten `?estado=&ancho=&modo=` en la dirección, para que el Manager tome las capturas sin tocar sus archivos. → VEGU
@@ -113,6 +120,11 @@
 - L-078 — Para un debugger de un fallo en la nube (GitHub Actions), el paquete trae los registros **y** la salida de la API (`gh api …/artifacts`), descargados por el Manager antes de que venzan (artefactos: 1 día), porque la guarda del debugger no permite `gh`; sin eso el veredicto se queda en "probable" (DBG-002). → VEGU
 - L-089 — Un agente puede escribir `STATUS: DONE` en un borrador con huecos: la espera también busca marcadores `__X__` y mira el estado del agente (DBG-003). → VEGU
 - L-090 — Una prueba de una regla de diseño usa datos que pasarían sin la regla, y al repetir una corrida con daños se usa el mismo `--repeat-each` (lotes 6 y 7).
+- L-093 — El paquete no pide comandos que la guarda del agente no admite.
+- L-096 — Variables de los breakers con un script que corre el usuario.
+- L-098 — `gh pr merge` necesita el mensaje de fusión aparte.
+- L-100 — Pruebas de carrera: "lanzado de último" no es "llegó de último".
+- L-101 — Dar el tiempo estimado al lanzar cada agente.
 
 ## Registro completo
 
@@ -961,5 +973,125 @@
 - **Lección:** Una prueba de una regla de diseño usa un contenido que pasaría sin la regla; una repetición de daños repite los mismos índices.
 - **Por qué importa:** Si no, la prueba o la repetición no prueban lo que dicen.
 - **Cómo aplicarla:** Datos mínimos que caben (p. ej. `a@b.co`) y el mismo `--repeat-each` al repetir.
+- **Estado:** Vigente
+- **Relacionada con:** —
+
+### L-091 — 2026-12-11 — Revisar → actuar → anotar se salta con peticiones a la vez
+- **Categoría:** Enlaces y acceso
+- **Etapa:** Construcción (Revisión de cierre de VS-002 (ronda 1))
+- **Qué pasó:** Los dos breakers, cada uno por su lado, mostraron contra Neon que con ráfagas se saltaban el bloqueo de 5 intentos (20 probados; el bueno entró tras 19 equivocados), el límite de envíos (25 pedidos → 25 correos) y "solo vale el último código" (10 códigos válidos). El plan los había dado por mitigados (R-9: "suma atómica", "transacción", "casi inalcanzable con un solo dueño").
+- **Lección:** Una regla de "como máximo N" o "uno a la vez" sobre datos compartidos no se cumple si revisa y anota por separado; una transacción en READ COMMITTED tampoco lo garantiza. Hace falta que la base ponga en fila a las peticiones (candado `pg_advisory_xact_lock` o `SELECT … FOR UPDATE`) y probarlo contra PostgreSQL real: PGlite atiende de a una y nunca lo muestra.
+- **Por qué importa:** La ruta de entrada es pública: "un solo dueño" no limita a quien manda peticiones con un programa.
+- **Cómo aplicarla:** Toda regla de concurrencia lleva una prueba en el grupo `pg` (D-049). El planner lo considera al escribir los riesgos (propuesta de la retrospectiva, T-018).
+- **Estado:** Vigente
+- **Relacionada con:** D-049, L-092 → VEGU
+
+### L-092 — 2026-12-11 — Candado consultivo con el pooler de Neon: solo por transacción
+- **Categoría:** Herramienta
+- **Etapa:** Construcción (Revisión de cierre de VS-002 (security))
+- **Qué pasó:** El security comprobó en la documentación de Neon (Context7) que el pooler en modo transacción no sostiene candados consultivos de sesión; P-11 usa `pg_advisory_xact_lock` dentro de `db.transaction`, que sí funciona.
+- **Lección:** Con Neon (y cualquier PgBouncer en modo transacción), un candado consultivo se toma siempre por transacción, nunca por sesión.
+- **Por qué importa:** Un candado de sesión parecería funcionar en el portátil y fallaría en silencio en producción.
+- **Cómo aplicarla:** Usar `pg_advisory_xact_lock` dentro de una transacción; dentro, todas las consultas por `tx`, nunca por `db` (con el grupo de conexiones lleno se quedaría esperando).
+- **Estado:** Vigente
+- **Relacionada con:** L-091, D-049
+
+### L-093 — 2026-12-11 — El paquete no pide comandos que la guarda del agente no admite
+- **Categoría:** Proceso y memoria
+- **Etapa:** Construcción (Lote 9 de VS-002)
+- **Qué pasó:** El paquete del coder le pidió correr las capturas con `CI=true CAPTURES=1 …`; su guarda bloquea comandos con variables delante y el coder terminó en `STATUS: BLOCKED` con el lote hecho.
+- **Lección:** Antes de enviar un paquete, cada comando se compara con la lista de la guarda del agente (playbook §4); lo que no cabe lo corre el Manager y el paquete lo dice.
+- **Por qué importa:** Un agente bloqueado al final cuesta una vuelta y confunde el estado del lote.
+- **Cómo aplicarla:** Las capturas de cada lote las corre el Manager después del coder (propuesta para el playbook, T-018).
+- **Estado:** Vigente
+- **Relacionada con:** L-082
+
+### L-094 — 2026-12-11 — Un Edit también pierde el espacio cuando el texto viejo termina en espacio
+- **Categoría:** Herramienta
+- **Etapa:** Construcción (Lote 9 de VS-002 (coder))
+- **Qué pasó:** Segunda vez del tipo de L-082, ahora con el texto **viejo** terminado en espacio (`verifyError: `): quedó `verifyError:"…`. Typecheck, lint y pruebas pasaron; solo lo vio leyendo el `git diff`.
+- **Lección:** El control de las uniones después de un Edit es leer el `git diff`, no confiar en el typecheck.
+- **Por qué importa:** Repetido 2 veces: una lección escrita no basta.
+- **Cómo aplicarla:** Atajarlo en el origen en T-018: un formateador o regla de lint (p. ej. `key-spacing`, `comma-spacing`) que lo marque (el reviewer vio también `pgTable,timestamp`).
+- **Estado:** Vigente
+- **Relacionada con:** L-082
+
+### L-095 — 2026-12-11 — En PowerShell `""` borra la variable; para "vacía" se usa un espacio
+- **Categoría:** Herramienta
+- **Etapa:** Construcción (Lote 9 de VS-002 (tester))
+- **Qué pasó:** Para el rojo de control de P-10 había que correr con `RESEND_READ_API_KEY` vacía; en PowerShell `$env:X = ""` la borra y la prueba toma el valor real de `.env.local`.
+- **Lección:** Una variable "vacía a propósito" se pone con un espacio (`" "`) y la prueba la trata como vacía con `trim()`.
+- **Por qué importa:** Si no, el rojo de control pasaría a verde con la clave real y no probaría nada.
+- **Cómo aplicarla:** Así se corrió el control de JOURNEY-2 (`RESEND_READ_API_KEY=" "`).
+- **Estado:** Vigente
+- **Relacionada con:** —
+
+### L-096 — 2026-12-11 — Variables de los breakers con un script que corre el usuario
+- **Categoría:** Proceso y memoria
+- **Etapa:** Construcción (Revisión de cierre de VS-002)
+- **Qué pasó:** La regla `Read(.env.*)` impide al Manager leer o filtrar `web/.env.local`; el usuario corrió con `!` un script que copia el archivo cambiando solo `DATABASE_URL` a la rama del breaker y quitando las claves de Resend, sin imprimir valores.
+- **Lección:** Las variables de las carpetas de breakers y debugger se preparan con un script del usuario, sin claves de servicios reales.
+- **Por qué importa:** Los breakers no deben mandar correos reales ni gastar el cupo; el Manager no debe ver valores.
+- **Cómo aplicarla:** Reusar el script (`env-breakers.sh`, cambiando las ramas) y llevarlo al playbook §8 en T-018.
+- **Estado:** Vigente
+- **Relacionada con:** D-039, D-023
+
+### L-097 — 2026-12-11 — `gitleaks -v` muestra contexto sin enmascarar
+- **Categoría:** Herramienta
+- **Etapa:** Construcción (Revisión de cierre de VS-002 (security, SEC-2))
+- **Qué pasó:** `--redact` tapa el valor detectado, pero la salida detallada muestra ~20 caracteres de contexto, también de la línea anterior: dejó ver el final de un valor de `web/.env.local`.
+- **Lección:** Las guardas prohíben también las opciones que solo "muestran más" (`-v`, `--verbose`).
+- **Por qué importa:** Un trozo de un secreto queda en la conversación del agente.
+- **Cómo aplicarla:** DT-025 en T-018; mientras tanto el security no usa `-v`.
+- **Estado:** Vigente
+- **Relacionada con:** DT-025
+
+### L-098 — 2026-12-11 — `gh pr merge` necesita el mensaje de fusión aparte
+- **Categoría:** Proceso y memoria
+- **Etapa:** Construcción (Fusión de VS-002 (PR #7))
+- **Qué pasó:** `gh pr merge 7 --merge --match-head-commit …` dejó el commit de fusión solo con el título del PR; el mensaje (¿cómo se probó?, ¿qué riesgo?, ¿cómo se deshace?) quedó solo en el PR.
+- **Lección:** El mensaje de fusión se pasa al comando: `gh pr merge <n> --merge --match-head-commit <hash> --body-file <archivo>`.
+- **Por qué importa:** El historial de git es la memoria ultrafría: el mensaje debe estar en el commit, no solo en GitHub.
+- **Cómo aplicarla:** Corregir el playbook §8 en T-018.
+- **Estado:** Vigente
+- **Relacionada con:** —
+
+### L-099 — 2026-12-11 — Stryker con Vitest: los mutantes de constantes de módulo salen como sobrevivientes falsos
+- **Categoría:** Herramienta
+- **Etapa:** Construcción (Revisión de cierre de VS-002 (reviewer))
+- **Qué pasó:** 33 de 44 sobrevivientes eran cambios a constantes de nivel de módulo ("Ran all tests for this mutant") que pruebas exactas sí matarían (p. ej. `EMAIL_SHAPE` sin `^` frente a `a@b@gmail.com`). Con `--testFiles "src/**/*[!g].test.ts","tests/acceptance/integration/*.test.ts"` la mutación no tocó la base compartida.
+- **Lección:** Los sobrevivientes estáticos se leen aparte y no se cuentan como pruebas débiles; la mutación excluye el grupo `pg`.
+- **Por qué importa:** Si no, se piden pruebas que ya existen o se cree que hay un hueco donde no lo hay.
+- **Cómo aplicarla:** Para medir un estático de verdad: Stryker de a un archivo, solo con su prueba.
+- **Estado:** Vigente
+- **Relacionada con:** D-024
+
+### L-100 — 2026-12-11 — Pruebas de carrera: "lanzado de último" no es "llegó de último"
+- **Categoría:** Proceso y memoria
+- **Etapa:** Construcción (Ronda 1 de cierre de VS-002 (tester))
+- **Qué pasó:** Una variante "el bueno de último, todos a la vez" fallaba con un candado correcto (y la reproducción `BRK-C-1b` también): nadie garantiza el orden de llegada. El tester lo descubrió probando sus pruebas con un candado de referencia puesto desde la prueba.
+- **Lección:** Para exigir un orden, la petición se lanza cuando las anteriores ya respondieron; y una prueba de carrera se prueba con una referencia correcta antes de entregarla.
+- **Por qué importa:** Si no, la prueba queda en rojo con el código correcto o pasa por azar.
+- **Cómo aplicarla:** Así quedó `tests/acceptance/concurrency/` (17 pruebas, con una demora fija por consulta para no depender de lo lenta que sea la base).
+- **Estado:** Vigente
+- **Relacionada con:** L-091
+
+### L-101 — 2026-12-11 — Dar el tiempo estimado al lanzar cada agente
+- **Categoría:** Proceso y memoria
+- **Etapa:** Construcción (Ronda 1 de cierre de VS-002)
+- **Qué pasó:** El Manager llamó "corta" a la corrección pensando en las ~40 líneas; el tester tardó ~20 min (pruebas de carrera, prueba de sus pruebas y 3 corridas) y el usuario preguntó por la demora.
+- **Lección:** Al lanzar un agente se dice cuánto suele tardar su etapa (tester o coder 15–30 min, CI ~5 min, reviewer con mutación 30–45 min); el tamaño del código no es el tiempo del agente.
+- **Por qué importa:** El usuario planea su tiempo con eso y no se sorprende.
+- **Cómo aplicarla:** Cada mensaje de lanzamiento lleva el tiempo estimado.
+- **Estado:** Vigente
+- **Relacionada con:** —
+
+### L-102 — 2026-12-11 — Vitest pone `BASE_URL="/"`
+- **Categoría:** Herramienta
+- **Etapa:** Construcción (Revisión de cierre de VS-002 (breaker-code))
+- **Qué pasó:** La guarda "nunca contra `BASE_URL`" de una prueba de Vitest se disparaba siempre: Vitest define `process.env.BASE_URL = "/"` (la base de Vite).
+- **Lección:** En Vitest, la guarda exige que `BASE_URL` empiece por `http`.
+- **Por qué importa:** Si no, la guarda bloquea todo o se quita y deja de proteger.
+- **Cómo aplicarla:** Así lo hacen `tests/acceptance/concurrency/support.ts` y las reproducciones del breaker-code.
 - **Estado:** Vigente
 - **Relacionada con:** —

@@ -1,6 +1,6 @@
 # Decisiones del proyecto
 **Última actualización:** 2026-12-11
-**Último ID usado:** D-048
+**Último ID usado:** D-050
 
 > **Reglas del archivo:**
 > - Dos capas: (1) *Índice de decisiones vigentes*, una línea `D-XXX — decisión`, máx. ~30 líneas, se lee al inicio; (2) *Registro completo*, se consulta por demanda, siempre antes que el resto de la memoria fría.
@@ -12,8 +12,6 @@
 ## Índice de decisiones vigentes (memoria caliente — leer al inicio)
 - D-001 — Repositorio en GitHub (`jdrodriguez1000/SHORTAPP`, público), rama `main`; cada cierre hace commit y push.
 - D-002 — Los agentes se lanzan en paneles de Herdr.
-- D-003 — VS-001 protege el panel con una clave temporal (autenticación básica, en variable de entorno); se retira en VS-002 con el código por correo.
-- D-005 — La clave temporal de VS-001 (D-003) es autenticación básica con **usuario y clave**, los dos en variables de entorno.
 - D-006 — El dispositivo principal es **siempre el portátil** (Windows, navegador) en todas las pantallas, incluida la redirección pública; el celular funciona sin desbordes desde 320 px.
 - D-007 — Sistema de diseño = alternativa C "Grafito" (`_project/design-system.md` v1): modo claro y oscuro según el sistema, letra del sistema, trato de **usted**.
 - D-008 — Stack confirmado: Next.js 16.4.5 (React + Node.js, TypeScript, App Router) en `web/`; código de la app = `web/src/` + `web/public/styles.css`; alojado en Vercel (Root Directory `web`).
@@ -52,6 +50,8 @@
 - D-043 a D-046 — Pilotos activos desde el 2026-12-10: PV-P2 checkpoint corto entre lotes (`AGENTS.md` §4), PV-P6 infraestructura congelada durante la slice (playbook §2), PV-P7 tutor **por hitos** (`AGENTS.md` §1), PV-CAP regla de capturas por hash cumplida tal cual (playbook §2). → VEGU
 - D-047 — Forma de trabajo: 2 o 3 lotes por sesión con checkpoint `[PV-P2]` entre lotes; cierre completo al terminar el día, al terminar una slice o cuando el Manager avise que el contexto pesa (o antes si el equipo se queda sin memoria). → VEGU
 - D-048 — 2026-12-11, VS-002 lote 8 y DBG-003: límite de conexión de 10 s en `withDb` de las E2E (hecho); `getDb` y la primera petición lenta quedan como DT-020 y DT-021; plan §5.4: la redirección de `/admin` como la emite Next y 500 `INTERNAL_ERROR` si la base falla al buscar la sesión; un solo botón con rueda en `LoginScreen` (`ShortenForm` → DT-022).
+- D-049 — 2026-12-11, ronda 1 de cierre de VS-002: un solo candado `pg_advisory_xact_lock` (`withAccessLock`) para pedir y comprobar códigos (P-11); grupo `pg` de Vitest contra PostgreSQL real en la CI y el portátil (`npm run test:pg`); Enter sin JavaScript → VS-003; hallazgos de reviewer y security → DT-024 a DT-032.
+- D-050 — 2026-12-11: VS-002 en producción (`v0.006.000`): el panel solo se abre con el código por correo; `ADMIN_USER`/`ADMIN_KEY` retirados de Vercel y del código; Production tiene `AUTHORIZED_EMAIL`, `RESEND_API_KEY` y su propio `AUTH_HASH_SECRET`. Reemplaza a D-003 y D-005.
 
 ## Registro completo (memoria fría — consultar por demanda)
 
@@ -73,7 +73,7 @@
 - **Decisión:** se divide la walking skeleton: VS-001 (acortar y abrir) protege el panel con autenticación básica y una clave en variable de entorno; VS-002 trae el acceso por código de correo y retira la clave. C-011 queda flexibilizada solo durante VS-001; la redirección sigue pública (C-012).
 - **Razón:** la VS-001 con acceso por correo + toda la instalación pasaba de 10 pasos; el panel no puede quedar abierto en internet.
 - **Alternativas descartadas:** VS-001 con todo (demasiado grande); panel sin protección (rompe C-012); protección de despliegue de Vercel (bloquearía también la redirección pública).
-- **Estado:** Vigente
+- **Estado:** Reemplazada por D-050 (2026-12-11)
 - **Relacionada con:** C-011, C-012, C-013, roadmap VS-001 y VS-002
 
 ### D-004 — 2026-12-04 — Stack preferido (por confirmar)
@@ -87,7 +87,7 @@
 - **Decisión:** la protección temporal del panel en VS-001 (D-003) usa autenticación básica con usuario y clave; ambos valores viven solo en las variables de entorno.
 - **Razón:** la autenticación básica pide los dos datos; tenerlos fuera del código cumple C-013 en un repositorio público.
 - **Alternativas descartadas:** usuario fijo escrito en el código (queda visible en el repositorio).
-- **Estado:** Vigente
+- **Estado:** Reemplazada por D-050 (2026-12-11)
 - **Relacionada con:** D-003, C-012, C-013, F-001
 
 ### D-006 — 2026-12-06 — Portátil como dispositivo principal
@@ -390,3 +390,17 @@
 - **Alternativas descartadas:** dejar las pruebas sin límite (cortes mudos de 30 s); forzar en `proxy.ts` un `Location` absoluto (Next no lo permite); unir también `ShortenForm` (toca código de VS-001 que funciona).
 - **Estado:** Vigente
 - **Relacionada con:** DBG-003, DT-020, DT-021, DT-022, L-083, L-085, D-035
+
+### D-049 — 2026-12-11 — Ronda 1 de cierre de VS-002: peticiones a la vez
+- **Decisión:** (1) Los hallazgos A, B y C de los breakers (con ráfagas se saltaban el bloqueo A-008, el límite C-020 y "solo el último código" C-016) se corrigen ahora con P-11: `withAccessLock(db, fn)` abre una transacción, toma un solo `pg_advisory_xact_lock` con clave constante y corre `fn(tx)`; pedir (desde el límite hasta anotar, con el envío dentro) y comprobar (bloqueo, código y conteo) pasan por él; dentro, toda consulta por `tx`. (2) Vitest con dos proyectos: `unit` (PGlite, `npm test`) y `pg` (`src/**/*.pg.test.ts` y `tests/acceptance/concurrency/`, contra `DATABASE_URL`, `npm run test:pg`), con su paso en la CI tras `db:migrate`. (3) Enter antes de cargar el JavaScript → borde de VS-003 (con BRK-U-4); dos cookies → descartado; falla de la base entre pasos → DT-023. (4) Hallazgos del security (SEC-1, SEC-2) y del reviewer (7) → DT-024 a DT-032, por decisión del usuario; VS-002 cierra sin ronda 2.
+- **Razón:** fichas `change-triage`: A, B y C rompen restricciones duras (regla 2); lo demás, regla 5. PGlite atiende en serie y no puede mostrar estos fallos.
+- **Alternativas descartadas:** un candado por regla o por correo (el tester mostró que deja pasar el caso mixto); anotar antes de enviar y deshacer si falla (más código, mismo resultado); probar la concurrencia solo con PGlite.
+- **Estado:** Vigente
+- **Relacionada con:** L-091, L-092, R-9 del plan de VS-002, DT-023 a DT-032 → VEGU
+
+### D-050 — 2026-12-11 — VS-002 en producción y retiro de la clave temporal
+- **Decisión:** VS-002 se fusiona (PR #7, `21ccef5`) con la aceptación del usuario sobre `d1e19b6`; versión `0.006.000`. El panel de producción solo se abre con el código por correo; `ADMIN_USER` y `ADMIN_KEY` salen de Vercel (Preview y Production), de `web/.env.local` y del código. Production tiene `AUTHORIZED_EMAIL`, `RESEND_API_KEY` (también en Preview) y un `AUTH_HASH_SECRET` distinto del de Preview.
+- **Razón:** cierra lo previsto en D-003 (la clave temporal vivía solo hasta VS-002) y en el plan §2.4.
+- **Alternativas descartadas:** mantener la clave temporal como respaldo (rompe C-011).
+- **Estado:** Vigente
+- **Relacionada con:** D-003, D-005, D-035, C-011, TC-095
