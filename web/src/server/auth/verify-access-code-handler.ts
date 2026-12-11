@@ -26,6 +26,7 @@ export async function verifyAccessCodeHandler(request: Request, deps: Deps): Pro
     const result = await verifyAccessCode(deps.db, parsed.body, { now, hashSecret: secret });
     if (result.kind === "invalidFormat") return jsonResponse({ error: "INVALID_CODE_FORMAT" }, 400);
     if (result.kind === "invalidCode") return jsonResponse({ error: "INVALID_CODE" }, 400);
+    if (result.kind === "locked") return jsonResponse({ error: "LOGIN_LOCKED" }, 429);
 
     // En http://localhost no va Secure, para poder probar en el portátil; publicada siempre es https.
     const secure = new URL(request.url).protocol === "https:";

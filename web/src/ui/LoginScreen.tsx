@@ -59,7 +59,7 @@ function RequestMessage({ status }: { status: Status }) {
 }
 
 type CodeError = keyof typeof texts.login.codeErrors;
-type VerifyRejection = CodeError | "failed";
+type VerifyRejection = CodeError | "locked" | "failed";
 
 function isCodeError(value: string): value is CodeError {
   return Object.hasOwn(texts.login.codeErrors, value);
@@ -75,6 +75,7 @@ async function postCodeVerification(code: string): Promise<"signedIn" | VerifyRe
     });
     const body = await response.json();
     if (response.status === 200) return "signedIn";
+    if (response.status === 429 && body.error === "LOGIN_LOCKED") return "locked";
     return response.status === 400 && isCodeError(body.error) ? body.error : "failed";
   } catch {
     return "failed";
@@ -220,6 +221,12 @@ function VerifyCodeForm({ sentTo, onChangeEmail }: { sentTo: string; onChangeEma
           buttonRef={buttonRef}
         />
       </form>
+      {/* El bloqueo es un aviso, no un error del campo: el código escrito puede ser el bueno (F-004 §5.2). */}
+      {status === "locked" && (
+        <Alert tone="warning" testId="login-locked-alert">
+          {texts.login.locked}
+        </Alert>
+      )}
       {status === "failed" && (
         <Alert tone="danger" testId="verify-error-alert">
           {texts.login.verifyError}

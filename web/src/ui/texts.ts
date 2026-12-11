@@ -60,7 +60,8 @@ export const texts = {
         "El código no es válido o ya venció. Revise el último correo que recibió. Para pedir otro, use Cambiar correo.",
       INVALID_CODE_FORMAT: "El código debe tener 6 números, sin letras ni espacios.",
     },
-    verifyError: "No se pudo comprobar el código. Revise su conexión e inténtelo de nuevo.",
+    locked: "Hubo demasiados intentos con códigos equivocados. Espere 15 minutos e inténtelo de nuevo.",
+    verifyError:"No se pudo comprobar el código. Revise su conexión e inténtelo de nuevo.",
   },
   accessCodeEmail: {
     subject: "Su código de acceso a ShortApp",
