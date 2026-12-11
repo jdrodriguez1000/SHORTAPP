@@ -23,3 +23,4 @@
 - **Medida de `main` sin T-018** (carpeta limpia `--detach`, `npm ci`, 3 corridas seguidas): ❌ 1 archivo (`create-link`) · ❌ **15 de 33** · ❌ 2 archivos (`create-link`, `open-link`). **0 de 3 en verde.**
 - **Lectura:** el fallo existe en `main` (no lo trae T-018). D-037 en esos dos archivos sí ayuda (0 de 3 → 2 de 3), pero queda otro fallo intermitente que corta 15 archivos a la vez, en `main` y en la rama: causa sin probar.
 - **Decisión del usuario (2026-12-11):** medir `main` (hecho) y hacer el commit del lote 1 con 2 de 3 en verde; decide la CI. El corte de 15 archivos queda como pendiente para el debugger.
+- **CI de la rama** (run 48894932355, sobre `6ec4fd3`): ✅ lint, tipos, `npm test` 600/600, `test:pg` 19/19, E2E 210 en verde.
