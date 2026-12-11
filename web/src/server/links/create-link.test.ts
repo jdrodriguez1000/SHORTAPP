@@ -71,7 +71,7 @@ describe("P-6: createLink", () => {
     expect(await db.select().from(links)).toHaveLength(1);
   });
 
-  it.each(["https:///ejemplo.com/a","https://ejemplo.com\\a", "https://ejemplo%2Ecom/a", "https:///EJEMPLO.COM/a"])(
+  it.each(["https:///ejemplo.com/a", "https://ejemplo.com\\a", "https://ejemplo%2Ecom/a", "https:///EJEMPLO.COM/a"])(
     "R1-1: %s is a duplicate of https://ejemplo.com/a and nothing else is saved",
     async (variant) => {
       const deps = { now: () => FIXED_NOW, generateCode: () => "aB3xY9" };

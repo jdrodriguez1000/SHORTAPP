@@ -1,4 +1,4 @@
-import { boolean, index, integer, pgTable,timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core";
+import { boolean, index, integer, pgTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core";
 
 export const links = pgTable(
   "links",
