@@ -39,3 +39,39 @@ Reportes: `reports/breaker-user.md` y `reports/breaker-code.md` (sección "VS-00
 | "Atrás" después de entrar en la versión publicada | — | — | — | — | **Sospecha**: la comprueba el usuario en la previsualización | — | No se puede probar en desarrollo | — |
 
 Decisión del usuario: "sí a todo" (2026-12-11). Plan: P-11 agregado (§3), R-9 y §5.8 actualizados.
+
+## Métricas de la slice
+| Rondas | Nivel por entrega | Breakers (corregidos · bordes · descartados) | Reviewer bloqueantes | Security Crítica/Alta | Designer bloqueantes | Mutación | Debugger |
+|---|---|---|---|---|---|---|---|
+| 1 (P-11) | Alto | 3 (A, B, C; 6 reportes duplicados entre los dos breakers) · 1 (Enter sin JavaScript → VS-003) · 1 (dos cookies) + 1 deuda (DT-023) | 0 (7 hallazgos → DT-026 a DT-032) | 0 (SEC-1 Baja, SEC-2 Media preexistente → DT-024, DT-025; SEC-3 limpieza) | 0 en todos los lotes | 86,67 % (286/330; 33 estáticos que Stryker no activa, 1 cubierto por el grupo `pg`, el resto equivalentes) | DBG-002 (probable, página de avance), DBG-003 (no reproducido, base `dev`) |
+
+- **Duración:** primer commit de VS-002 2026-12-09 10:16 → fusión (PR #7, `21ccef5`) y etiqueta `v0.006.000` 2026-12-11. **Horas de trabajo** (`hours.py`): 15,1 h en 7 bloques (VS-001: 14,5 h en 5).
+- **Tiempo de la suite E2E:** CI 48844093646, 210 pruebas en 2,3 min (VS-001: 89 en 42 s).
+- **Líneas estimadas contra reales** (código de la app, sin pruebas, según el reporte del coder de cada lote):
+
+| Lote | Estimación | Reales | Desvío |
+|---|---|---|---|
+| 1 (P-1) | ~120 | 121 | +1 % |
+| 2 (P-2) | ~100 | 93 | −7 % |
+| 3 (P-3) | ~130 | 115 | −12 % |
+| 4 (P-4) | ~165 | 166 | +1 % |
+| 5 (P-5) | ~95 | 105 | +11 % |
+| 6 (P-6) | ~140 | 100 | −29 % |
+| 7 (P-7) | ~145 | 112 | −23 % |
+| 8 (P-8) | ~150 | 193 | +29 % |
+| 9 (P-9) | ~85 | 68 | −20 % |
+| Ronda 1 (P-11) | ~40 | 57 (neto +26) | +43 % |
+
+- **Autorrevisión (❌ de la ronda 1):** tester por lote 1–2 ❌ (puntos 7, 9, 13, 14 los más frecuentes), coder 0–1 ❌ por lote (L-082 dos veces), designer C 0, breaker-user 2, breaker-code 2, reviewer 2, security 2. Manager en 7a: 0 puntos sin confirmar en los lotes 3 a 9 y en la ronda 1 (corridas propias del rojo).
+
+## Retrospectiva de agentes
+1. **¿Qué se escapó y quién debió atraparlo?**
+   - Peticiones a la vez (A, B, C) · breakers (9b) · **planner** · R-9 y la "condición defensiva" de P-2 y P-5 dieron por mitigado ("transacción", "suma atómica", "casi inalcanzable con un solo dueño") sin prueba contra PostgreSQL real y sin ver que la ruta no pide sesión.
+   - Capturas pedidas al coder con `CI=true CAPTURES=1` (fuera de su guarda) · lote 9 · **Manager** (paquete) · la regla "cada comando del paquete está en su guarda" (playbook §4) no se cumplió.
+   - Commit de fusión sin el mensaje completo · cierre · **Manager** · `gh pr merge` sin `--body-file`.
+2. **¿Qué punto no sirvió?** Sin historia suficiente (segunda slice con autorrevisión).
+3. **¿El cambio anterior funcionó?** D-029 (retrospectiva de VS-001): el architect pidió formas equivalentes (salieron en F-003 CA-21 y en los bordes), el designer el estado "texto largo sin espacios" (estado 5 de F-004 a 320 px, sin desborde) y el planner el tipo de contenido y los encabezados por ruta (§5.4; TC-075 y TC-100). Ninguno de esos errores volvió: **funcionaron**, y van a VEGU con esta evidencia (T-004).
+
+**Cambios propuestos a las definiciones** (cada uno con ficha, para T-018; riesgo Alto, cadena de entrega):
+- **planner**, ampliar el punto de riesgos: toda regla de "como máximo N" o "uno a la vez" sobre datos compartidos (límites, bloqueos, únicos) lleva una prueba de concurrencia contra PostgreSQL real (grupo `pg`); "casi inalcanzable" no vale si la ruta es pública.
+- **Manager (playbook §4)**: los comandos con variables delante (`CI=true …`) no caben en la guarda del coder: las capturas las corre el Manager. Y en §8, `gh pr merge … --body-file <archivo>`.
