@@ -410,3 +410,62 @@ Ninguno. El `beforeEach` lento de TC-072 que vio el tester no apareció en la co
 | 15 | Prueba del usuario | ✅ | "Explicación para el usuario" |
 
 STATUS: DONE
+
+# Lote 6 — VS-002
+**Fecha:** 2026-12-11 · **Rama:** feature/VS-002-entrar-con-codigo
+
+## Pasos construidos
+| Paso | Commits (test → feat → refactor) | Casos de prueba cubiertos | Razón del rojo |
+|---|---|---|---|
+| P-6 | `93b71b5` (test(acceptance), del tester) → `4ed28c5` → `6495f0d` | TC-058 (completo), TC-061; F-003 estados 9, 10 y 11; F-004 estado 1 | Antes de editar, 22 de 22 en rojo. Las que alcancé a leer (la salida salió recortada) fallan en `existe el correo escrito (plan §5.9)`: `sent-to-email-value`, esperaba 1, recibió 0 |
+
+Sin prueba E2E ni unitaria propia: las del tester cubren el paso.
+
+## Explicación para el usuario
+### P-6 — Pantalla para escribir el código
+Después de pedir el código, la pantalla muestra el mensaje neutro y una tarjeta con el correo al que se pidió, el campo "Código de acceso" (con el cursor ya puesto) y el botón **Entrar**. El correo que se muestra es el que devuelve el servidor, sin los espacios sobrantes. Si usted se equivocó de correo, **Cambiar correo** lo devuelve al paso 1 con lo que había escrito, sin pedir nada al servidor, y el código escrito se descarta. **Entrar** todavía no hace nada: eso llega en P-8. Archivos principales: `web/src/ui/SentToEmail.tsx` (el correo y su botón), `web/src/ui/LoginScreen.tsx` (los dos pasos), `texts.ts` y `styles.css`.
+
+## Estado de las pruebas
+- Cierre del lote (sobre `6495f0d`): `npm run lint` ok · `npm run typecheck` ok · `npx vitest run` 459/459 · `npx playwright test tests/acceptance/e2e/request-code.spec.ts tests/acceptance/e2e/login.spec.ts tests/acceptance/e2e/shorten-form.spec.ts` 111/111.
+- No corridas: capturas (las corre el Manager) y suite E2E completa (la corre la CI).
+- **Líneas de la app:** `git diff --shortstat 93b71b5..HEAD -- src public/styles.css`: 4 archivos, 100 agregadas, 15 quitadas.
+
+## Variables de entorno nuevas
+- Ninguna.
+
+## Desviaciones del plan
+- Ninguna.
+- **Aviso:** la línea `setSelectionRange` (cursor al final, plan §3 P-6) no la protege ninguna prueba en Chromium: la quité por un momento y los 3 casos de "cursor al final" siguieron pasando, porque este navegador ya deja el cursor ahí. La dejé porque el plan la pide, y quedó restaurada antes del cierre. No probé otros navegadores.
+
+## Fallo sin explicar
+- **Qué:** `TC-058 — estado 11: Cambiar correo no anula el código pendiente ni envía otro` falló 1 vez en `mensaje neutro (plan §6.1)`: `code-requested-alert` no apareció en 5 s y la pantalla seguía en "Enviando…".
+- **Comando:** `npx playwright test tests/acceptance/e2e/request-code.spec.ts -g "estado 11"`, durante la prueba del saboteador (código con el cambio temporal del cursor, que no toca el envío).
+- **Cuántas:** falló 1 de 4 corridas en verde de esa prueba (el grupo P-6, las dos del estado 11 y el cierre).
+- **Causa que sospecho (sin comprobar):** era la primera petición real de un servidor recién arrancado (las 4 anteriores son simuladas), y compilar la ruta más despertar la base `dev` pasó de los 5 s. El intento de investigación fue repetir el mismo comando con el código restaurado: 5/5.
+- **Evidencia:** solo esta transcripción. No copié `error-context.md` ni el `trace.zip` al repositorio porque pueden llevar el correo autorizado real, y la corrida del cierre ya los limpió.
+
+## Lecciones propuestas
+- En Chromium, un campo con valor que recibe el foco al aparecer ya deja el cursor al final: una prueba de "cursor al final" en ese caso no distingue si la app lo puso — conviene saberlo al hacer la mutación o la revisión.
+
+## Autorrevisión
+**Rondas:** 2 · **Ronda 1:** 1 ❌ (punto 15: `typed` y `sentTo` repetidos como parámetros que tapaban las variables de fuera) → `6495f0d` · **Ronda 2:** 0 ❌ · **Líneas en la carpeta del código:** 100 agregadas (estimación del plan: ~140)
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | TDD visible | ✅ | `git log`: `93b71b5` test(acceptance) → `4ed28c5` feat(P-6) → `6495f0d` refactor(P-6) |
+| 2 | Rojo leído | ✅ | 22 fallidas en `.last-run.json`; aserción en "Razón del rojo" |
+| 3 | Verde fresco | ✅ | Cierre corrido después del último commit; Playwright levanta su propio servidor (`reuseExistingServer: false`) |
+| 4 | Ninguna prueba ablandada | ✅ | `git diff --stat 93b71b5..HEAD -- tests`: vacío |
+| 5 | Sin `only`, `skip` ni comentadas | ✅ | Búsqueda en `web/src`: 0 resultados |
+| 6 | Alcance | ✅ | 4 archivos, los de P-6 en §3: `SentToEmail.tsx`, `LoginScreen.tsx`, `texts.ts`, `styles.css` |
+| 7 | Configuración sin tocar | ✅ | Diff de `.github`, `eslint.config.mjs`, `playwright.config.ts` y `package.json`: vacío |
+| 8 | Interfaces exactas | ✅ | Identificadores y atributos de §5.9 y textos de §6.2, afirmados por las E2E |
+| 9 | Caracteres especiales | ✅ | Los 4 textos nuevos no llevan "…" ni "·"; sin escapes ni expresiones regulares nuevas |
+| 10 | Pantalla (filas 1 a 7) | ✅ | Orden, textos y estados (E2E); CSS nuevo con tokens (aparte de `0` y `none`); 44 px, etiquetas y foco; 1366, 640, 639 y 320 px, claro y oscuro. El ancho 1024 y la vista final quedan para las capturas |
+| 11 | Refactor acotado | ✅ | `6495f0d` solo toca `LoginScreen.tsx`, en código de P-6 |
+| 12 | Sin depuración ni código muerto | ✅ | Búsqueda de `console.`, `debugger`, `TODO`: 0; lint limpio |
+| 13 | Tamaño | ✅ | 100 líneas, bajo la estimación y el límite de ~200 |
+| 14 | Prueba del saboteador (por razonamiento, salvo el cursor) | ✅ | Sin `<SentToEmail>`, "el correo que se muestra es el de la respuesta 200"; sin `preventDefault`, "Entrar no recarga"; sin `onChangeEmail`, "estado 11, Cambiar correo"; excepción comprobada: `setSelectionRange` (ver "Desviaciones del plan") |
+| 15 | Prueba del usuario | ✅ | "Explicación para el usuario"; nombres claros tras `6495f0d` |
+
+STATUS: DONE
