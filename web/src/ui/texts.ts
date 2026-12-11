@@ -53,6 +53,14 @@ export const texts = {
     codeLabel: "Código de acceso",
     codeHelp: "Los 6 números que le llegaron al correo",
     signIn: "Entrar",
+    signingIn: "Entrando…",
+    // Errores del campo del código, con la clave del código de error de la respuesta.
+    codeErrors: {
+      INVALID_CODE:
+        "El código no es válido o ya venció. Revise el último correo que recibió. Para pedir otro, use Cambiar correo.",
+      INVALID_CODE_FORMAT: "El código debe tener 6 números, sin letras ni espacios.",
+    },
+    verifyError: "No se pudo comprobar el código. Revise su conexión e inténtelo de nuevo.",
   },
   accessCodeEmail: {
     subject: "Su código de acceso a ShortApp",
@@ -65,11 +73,6 @@ export const texts = {
     copy: "Copiar",
     copied: "Dirección corta copiada.",
     descriptionLabel: "Descripción",
-  },
-  accessDenied: {
-    title: "Acceso restringido · ShortApp",
-    heading: "Acceso restringido",
-    text: "Para entrar al panel se necesitan el usuario y la clave. Recargue la página para volver a intentarlo.",
   },
   linkNotFound: {
     title: "Enlace no encontrado · ShortApp",

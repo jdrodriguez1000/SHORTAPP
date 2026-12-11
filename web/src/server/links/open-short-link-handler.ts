@@ -8,7 +8,7 @@ import { texts } from "@/ui/texts";
 const SHORT_CODE_SHAPE = /^[A-Za-z0-9]{6}$/;
 
 /** Página de un solo mensaje que ningún navegador ni intermediario guarda. */
-function messagePageResponse(page: MessagePage, status: number): Response {
+export function messagePageResponse(page: MessagePage, status: number): Response {
   return new Response(renderMessagePageHtml(page), {
     status,
     headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },

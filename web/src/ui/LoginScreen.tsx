@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type Ref } from "react";
 import { Alert } from "@/ui/Alert";
 import { SentToEmail } from "@/ui/SentToEmail";
 import { TextField } from "@/ui/TextField";
@@ -58,6 +58,57 @@ function RequestMessage({ status }: { status: Status }) {
   );
 }
 
+type CodeError = keyof typeof texts.login.codeErrors;
+type VerifyRejection = CodeError | "failed";
+
+function isCodeError(value: string): value is CodeError {
+  return Object.hasOwn(texts.login.codeErrors, value);
+}
+
+// Envía el código (POST /api/login/verify, plan §5.4) y resume la respuesta en un caso.
+async function postCodeVerification(code: string): Promise<"signedIn" | VerifyRejection> {
+  try {
+    const response = await fetch("/api/login/verify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code }),
+    });
+    const body = await response.json();
+    if (response.status === 200) return "signedIn";
+    return response.status === 400 && isCodeError(body.error) ? body.error : "failed";
+  } catch {
+    return "failed";
+  }
+}
+
+type SubmitButtonProps = {
+  sending: boolean;
+  label: string;
+  sendingLabel: string;
+  testId: string;
+  buttonRef: Ref<HTMLButtonElement>;
+};
+
+// El botón de los dos pasos. Mientras envía muestra la rueda y no usa "disabled",
+// para que el foco se quede en el botón (plan §5.9).
+function SubmitButton({ sending, label, sendingLabel, testId, buttonRef }: SubmitButtonProps) {
+  return (
+    <div className="actions">
+      <button
+        ref={buttonRef}
+        className="btn btn-primary btn-block-mobile"
+        type="submit"
+        data-testid={testId}
+        aria-busy={sending || undefined}
+        aria-disabled={sending || undefined}
+      >
+        {sending && <span className="spinner" aria-hidden="true" />}
+        {sending ? sendingLabel : label}
+      </button>
+    </div>
+  );
+}
+
 // typed: lo que escribió el usuario (vuelve a "Correo" con "Cambiar correo").
 // sentTo: el correo de la respuesta 200; solo existe en el paso 2.
 type LoginEmail = { typed: string; sentTo?: string };
@@ -111,20 +162,13 @@ function RequestCodeForm({ initialEmail, onRequested }: RequestCodeFormProps) {
           defaultValue={initialEmail}
           inputRef={emailRef}
         />
-        <div className="actions">
-          {/* Mientras envía no usa "disabled", para que el foco se quede en el botón (plan §5.9). */}
-          <button
-            ref={buttonRef}
-            className="btn btn-primary btn-block-mobile"
-            type="submit"
-            data-testid="request-code-button"
-            aria-busy={sending || undefined}
-            aria-disabled={sending || undefined}
-          >
-            {sending && <span className="spinner" aria-hidden="true" />}
-            {sending ? texts.login.sending : texts.login.submit}
-          </button>
-        </div>
+        <SubmitButton
+          sending={sending}
+          label={texts.login.submit}
+          sendingLabel={texts.login.sending}
+          testId="request-code-button"
+          buttonRef={buttonRef}
+        />
       </form>
       <RequestMessage status={status} />
     </>
@@ -133,27 +177,55 @@ function RequestCodeForm({ initialEmail, onRequested }: RequestCodeFormProps) {
 
 // Paso 2: el correo escrito y el formulario del código.
 function VerifyCodeForm({ sentTo, onChangeEmail }: { sentTo: string; onChangeEmail: () => void }) {
+  const codeRef = useRef<HTMLInputElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const [status, setStatus] = useState<"idle" | "sending" | VerifyRejection>("idle");
+  const sending = status === "sending";
+
+  // Comportamiento del envío: plan §5.10, punto 6.
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (sending) return;
+    setStatus("sending");
+
+    const outcome = await postCodeVerification(codeRef.current?.value ?? "");
+    // Página nueva, no navegación de React: el botón sigue en "Entrando…" hasta que cambia.
+    if (outcome === "signedIn") return window.location.assign("/admin");
+    setStatus(outcome);
+    (isCodeError(outcome) ? codeRef : buttonRef).current?.focus();
+  }
+
   return (
-    // "Entrar" todavía no envía el código: eso llega en P-8.
-    <form className="card" data-testid="verify-code-form" noValidate onSubmit={(event) => event.preventDefault()}>
-      <SentToEmail email={sentTo} onChangeEmail={onChangeEmail} />
-      <TextField
-        id="accessCode"
-        testIdPrefix="access-code"
-        label={texts.login.codeLabel}
-        help={texts.login.codeHelp}
-        inputMode="numeric"
-        autoComplete="one-time-code"
-        spellCheck={false}
-        enterKeyHint="go"
-        autoFocus
-      />
-      <div className="actions">
-        <button className="btn btn-primary btn-block-mobile" type="submit" data-testid="sign-in-button">
-          {texts.login.signIn}
-        </button>
-      </div>
-    </form>
+    <>
+      <form className="card" data-testid="verify-code-form" noValidate onSubmit={handleSubmit}>
+        <SentToEmail email={sentTo} busy={sending} onChangeEmail={onChangeEmail} />
+        <TextField
+          id="accessCode"
+          testIdPrefix="access-code"
+          label={texts.login.codeLabel}
+          help={texts.login.codeHelp}
+          error={isCodeError(status) ? texts.login.codeErrors[status] : undefined}
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          spellCheck={false}
+          enterKeyHint="go"
+          autoFocus
+          inputRef={codeRef}
+        />
+        <SubmitButton
+          sending={sending}
+          label={texts.login.signIn}
+          sendingLabel={texts.login.signingIn}
+          testId="sign-in-button"
+          buttonRef={buttonRef}
+        />
+      </form>
+      {status === "failed" && (
+        <Alert tone="danger" testId="verify-error-alert">
+          {texts.login.verifyError}
+        </Alert>
+      )}
+    </>
   );
 }
 
