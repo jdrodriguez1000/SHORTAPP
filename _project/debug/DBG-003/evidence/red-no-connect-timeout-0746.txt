@@ -1,0 +1,11 @@
+Comando (desde web/): npx vitest run tests/debug/dbg-003-no-connect-timeout.test.ts --reporter=verbose
+Start at 07:46:41 · Duration 25.72s · 2 failed | 1 passed (3)
+
+withDb: sigue esperando (10005 ms)
+ × DBG-003 — withDb de las E2E se rinde antes de 10 s si la red no contesta 10065ms
+   → expected 'sigue esperando (10005 ms)' to match /^falló/
+getDb: sigue esperando (10005 ms)
+ × DBG-003 — getDb de la app se rinde antes de 10 s si la red no contesta 10454ms
+   → expected 'sigue esperando (10005 ms)' to match /^falló/
+control: falló: timeout expired (5013 ms)
+ ✓ DBG-003 — control: el mismo cliente pg con connectionTimeoutMillis=5000 sí se rinde a tiempo 5015ms

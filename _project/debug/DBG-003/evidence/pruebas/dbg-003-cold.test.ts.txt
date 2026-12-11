@@ -1,0 +1,31 @@
+// DBG-003 — arranque en frío: tras >5 min sin uso (Neon Free suspende la base), ¿cuánto tarda la primera conexión?
+import { mkdirSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { Client } from "pg";
+import { it } from "vitest";
+
+const EVIDENCE = path.resolve(process.cwd(), "../_project/debug/DBG-003/evidence");
+const IDLE_MS = Number(process.env.DBG_IDLE_MS ?? 390_000);
+
+async function round(): Promise<Record<string, number>> {
+  const t0 = performance.now();
+  const client = new Client({ connectionString: process.env.DATABASE_URL });
+  await client.connect();
+  const t1 = performance.now();
+  const r = await client.query("SELECT extract(epoch from now() - pg_postmaster_start_time())::float AS uptime_s");
+  const t2 = performance.now();
+  await client.end();
+  return { connectMs: Math.round(t1 - t0), firstQueryMs: Math.round(t2 - t1), serverUptimeS: Math.round(r.rows[0].uptime_s) };
+}
+
+it("DBG-003 — primera conexión tras inactividad frente a las siguientes", async () => {
+  process.loadEnvFile(".env.local");
+  const out: Record<string, unknown> = { idleMs: IDLE_MS, before: await round(), idleStart: new Date().toISOString() };
+  await new Promise((r) => setTimeout(r, IDLE_MS));
+  out.afterIdleAt = new Date().toISOString();
+  const after: unknown[] = [];
+  for (let i = 0; i < 4; i++) after.push(await round());
+  out.after = after;
+  mkdirSync(EVIDENCE, { recursive: true });
+  writeFileSync(path.join(EVIDENCE, `cold-${Date.now()}.json`), JSON.stringify(out, null, 2));
+}, 560_000);

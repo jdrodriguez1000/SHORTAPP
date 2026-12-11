@@ -1,0 +1,141 @@
+{
+  "at": "2026-12-11T12:42:17.848Z",
+  "host": "ep-***-pooler.c-11.us-east-1.aws.neon.tech",
+  "pooler": true,
+  "node": "v24.19.0",
+  "dns": [
+    {
+      "ms": 59,
+      "v4": 3,
+      "v6": 0
+    },
+    {
+      "ms": 2,
+      "v4": 3,
+      "v6": 0
+    },
+    {
+      "ms": 1,
+      "v4": 3,
+      "v6": 0
+    }
+  ],
+  "tcp": [
+    {
+      "ms": 76
+    },
+    {
+      "ms": 70
+    },
+    {
+      "ms": 71
+    }
+  ],
+  "pgRounds": [
+    {
+      "connectMs": 450,
+      "firstQueryMs": 74,
+      "next3QueriesMs": 195,
+      "totalMs": 787,
+      "serverUptimeS": 173
+    },
+    {
+      "connectMs": 435,
+      "firstQueryMs": 68,
+      "next3QueriesMs": 206,
+      "totalMs": 776,
+      "serverUptimeS": 174
+    },
+    {
+      "connectMs": 405,
+      "firstQueryMs": 65,
+      "next3QueriesMs": 194,
+      "totalMs": 728,
+      "serverUptimeS": 174
+    },
+    {
+      "connectMs": 425,
+      "firstQueryMs": 67,
+      "next3QueriesMs": 201,
+      "totalMs": 760,
+      "serverUptimeS": 175
+    },
+    {
+      "connectMs": 429,
+      "firstQueryMs": 67,
+      "next3QueriesMs": 199,
+      "totalMs": 762,
+      "serverUptimeS": 176
+    },
+    {
+      "connectMs": 431,
+      "firstQueryMs": 67,
+      "next3QueriesMs": 202,
+      "totalMs": 772,
+      "serverUptimeS": 177
+    },
+    {
+      "connectMs": 409,
+      "firstQueryMs": 65,
+      "next3QueriesMs": 198,
+      "totalMs": 740,
+      "serverUptimeS": 177
+    },
+    {
+      "connectMs": 432,
+      "firstQueryMs": 67,
+      "next3QueriesMs": 206,
+      "totalMs": 778,
+      "serverUptimeS": 178
+    },
+    {
+      "connectMs": 414,
+      "firstQueryMs": 64,
+      "next3QueriesMs": 192,
+      "totalMs": 735,
+      "serverUptimeS": 179
+    },
+    {
+      "connectMs": 404,
+      "firstQueryMs": 66,
+      "next3QueriesMs": 191,
+      "totalMs": 726,
+      "serverUptimeS": 180
+    },
+    {
+      "connectMs": 448,
+      "firstQueryMs": 68,
+      "next3QueriesMs": 205,
+      "totalMs": 791,
+      "serverUptimeS": 180
+    },
+    {
+      "connectMs": 430,
+      "firstQueryMs": 68,
+      "next3QueriesMs": 204,
+      "totalMs": 768,
+      "serverUptimeS": 181
+    },
+    {
+      "connectMs": 407,
+      "firstQueryMs": 66,
+      "next3QueriesMs": 195,
+      "totalMs": 732,
+      "serverUptimeS": 182
+    },
+    {
+      "connectMs": 394,
+      "firstQueryMs": 64,
+      "next3QueriesMs": 189,
+      "totalMs": 710,
+      "serverUptimeS": 183
+    },
+    {
+      "connectMs": 410,
+      "firstQueryMs": 64,
+      "next3QueriesMs": 193,
+      "totalMs": 735,
+      "serverUptimeS": 183
+    }
+  ]
+}

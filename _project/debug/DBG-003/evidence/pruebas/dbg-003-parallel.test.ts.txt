@@ -1,0 +1,53 @@
+// DBG-003 — como en una E2E: el servidor (Pool de getDb, 8 consultas por pedido de código) y la prueba (withDb)
+// usan la base a la vez. ¿Aparecen esperas largas con conexiones en paralelo? Límite de 15 s por conexión.
+import { mkdirSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { Client, Pool } from "pg";
+import { it } from "vitest";
+
+const EVIDENCE = path.resolve(process.cwd(), "../_project/debug/DBG-003/evidence");
+const BUDGET_MS = Number(process.env.DBG_BUDGET_MS ?? 150_000);
+
+async function withDbLike(): Promise<number> {
+  const t0 = performance.now();
+  const client = new Client({ connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 15_000 });
+  try {
+    await client.connect();
+    for (let q = 0; q < 4; q++) await client.query("SELECT 1");
+  } finally {
+    await client.end().catch(() => {});
+  }
+  return Math.round(performance.now() - t0);
+}
+
+it("DBG-003 — conexiones de la prueba y del servidor a la vez", async () => {
+  process.loadEnvFile(".env.local");
+  const pool = new Pool({ connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 15_000 });
+  const serverLike = async () => {
+    const t0 = performance.now();
+    await Promise.all([0, 1, 2].map(async () => { for (let q = 0; q < 8; q++) await pool.query("SELECT 1"); }));
+    return Math.round(performance.now() - t0);
+  };
+  const rows: { i: number; testMs: number | string; serverMs: number | string }[] = [];
+  const start = performance.now();
+  for (let i = 0; performance.now() - start < BUDGET_MS; i++) {
+    const [a, b] = await Promise.allSettled([withDbLike(), serverLike()]);
+    rows.push({
+      i,
+      testMs: a.status === "fulfilled" ? a.value : String(a.reason),
+      serverMs: b.status === "fulfilled" ? b.value : String(b.reason),
+    });
+  }
+  await pool.end();
+  const nums = rows.map((r) => (typeof r.testMs === "number" ? r.testMs : 99_999)).sort((x, y) => x - y);
+  const out = {
+    at: new Date().toISOString(),
+    n: rows.length,
+    testP50: nums[Math.floor(nums.length / 2)],
+    testMax: nums[nums.length - 1],
+    serverMax: Math.max(...rows.map((r) => (typeof r.serverMs === "number" ? r.serverMs : 99_999))),
+    over2s: rows.filter((r) => typeof r.testMs !== "number" || typeof r.serverMs !== "number" || r.testMs > 2000 || r.serverMs > 2000),
+  };
+  mkdirSync(EVIDENCE, { recursive: true });
+  writeFileSync(path.join(EVIDENCE, `parallel-${Date.now()}.json`), JSON.stringify(out, null, 2));
+}, 240_000);

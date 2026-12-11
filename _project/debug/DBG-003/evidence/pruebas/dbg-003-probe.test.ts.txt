@@ -1,0 +1,81 @@
+// DBG-003 — mide dónde se va el tiempo al conectar con la base Neon remota (DNS, TCP, TLS+auth, consulta)
+// y si la base acababa de arrancar (pg_postmaster_start_time). No imprime la conexión.
+import { lookup } from "node:dns/promises";
+import { mkdirSync, writeFileSync } from "node:fs";
+import net from "node:net";
+import path from "node:path";
+import { Client } from "pg";
+import { it } from "vitest";
+
+const EVIDENCE = path.resolve(process.cwd(), "../_project/debug/DBG-003/evidence");
+
+function hostInfo(): { host: string; masked: string; pooler: boolean } {
+  process.loadEnvFile(".env.local");
+  const url = new URL(process.env.DATABASE_URL ?? "");
+  const host = url.hostname;
+  const masked = host.replace(/^ep-[a-z0-9-]+?(-pooler)?\./, (_m, p) => `ep-***${p ?? ""}.`);
+  return { host, masked, pooler: host.includes("-pooler") };
+}
+
+function tcp(host: string, port: number, family?: number): Promise<number> {
+  const t0 = performance.now();
+  return new Promise((resolve, reject) => {
+    const s = net.connect({ host, port, family, timeout: 40_000 });
+    s.once("connect", () => { s.destroy(); resolve(performance.now() - t0); });
+    s.once("timeout", () => { s.destroy(); reject(new Error("TCP timeout 40s")); });
+    s.once("error", reject);
+  });
+}
+
+async function onePgRound(): Promise<Record<string, number>> {
+  const t0 = performance.now();
+  const client = new Client({ connectionString: process.env.DATABASE_URL });
+  await client.connect();
+  const t1 = performance.now();
+  const r = await client.query(
+    "SELECT extract(epoch from now() - pg_postmaster_start_time())::float AS uptime_s",
+  );
+  const t2 = performance.now();
+  await client.query("SELECT 1");
+  await client.query("SELECT 1");
+  await client.query("SELECT 1");
+  const t3 = performance.now();
+  await client.end();
+  return {
+    connectMs: Math.round(t1 - t0),
+    firstQueryMs: Math.round(t2 - t1),
+    next3QueriesMs: Math.round(t3 - t2),
+    totalMs: Math.round(performance.now() - t0),
+    serverUptimeS: Math.round(r.rows[0].uptime_s),
+  };
+}
+
+it("DBG-003 — desglose de tiempos de conexión a la base remota", async () => {
+  const { host, masked, pooler } = hostInfo();
+  const out: Record<string, unknown> = { at: new Date().toISOString(), host: masked, pooler, node: process.version };
+
+  const dns: unknown[] = [];
+  for (let i = 0; i < 3; i++) {
+    const t0 = performance.now();
+    const addrs = await lookup(host, { all: true });
+    dns.push({ ms: Math.round(performance.now() - t0), v4: addrs.filter((a) => a.family === 4).length, v6: addrs.filter((a) => a.family === 6).length });
+  }
+  out.dns = dns;
+
+  const tcpRes: unknown[] = [];
+  for (let i = 0; i < 3; i++) {
+    try { tcpRes.push({ ms: Math.round(await tcp(host, 5432)) }); } catch (e) { tcpRes.push({ error: String(e) }); }
+  }
+  out.tcp = tcpRes;
+
+  const rounds: unknown[] = [];
+  for (let i = 0; i < 15; i++) {
+    try { rounds.push(await onePgRound()); } catch (e) { rounds.push({ error: String(e) }); }
+  }
+  out.pgRounds = rounds;
+
+  mkdirSync(EVIDENCE, { recursive: true });
+  const file = path.join(EVIDENCE, `probe-${Date.now()}.json`);
+  writeFileSync(file, JSON.stringify(out, null, 2));
+  console.log(JSON.stringify(out, null, 2));
+}, 300_000);

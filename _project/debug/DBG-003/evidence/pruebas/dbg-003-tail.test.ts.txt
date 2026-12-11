@@ -1,0 +1,63 @@
+// DBG-003 — cola de tiempos: muchas conexiones nuevas seguidas (como withDb en cada beforeEach), con la base
+// despierta. ¿Alguna se queda colgada varios segundos? Cada conexión lleva un límite de 15 s para no colgar la corrida.
+import { lookup } from "node:dns/promises";
+import { mkdirSync, writeFileSync } from "node:fs";
+import net from "node:net";
+import path from "node:path";
+import { Client } from "pg";
+import { it } from "vitest";
+
+const EVIDENCE = path.resolve(process.cwd(), "../_project/debug/DBG-003/evidence");
+const BUDGET_MS = Number(process.env.DBG_BUDGET_MS ?? 240_000);
+
+function tcp(address: string, port: number): Promise<number> {
+  const t0 = performance.now();
+  return new Promise((resolve) => {
+    const s = net.connect({ host: address, port, timeout: 15_000 });
+    s.once("connect", () => { s.destroy(); resolve(Math.round(performance.now() - t0)); });
+    s.once("timeout", () => { s.destroy(); resolve(-1); });
+    s.once("error", () => resolve(-2));
+  });
+}
+
+it("DBG-003 — cola de tiempos de conexiones nuevas seguidas", async () => {
+  process.loadEnvFile(".env.local");
+  const host = new URL(process.env.DATABASE_URL ?? "").hostname;
+  const addrs = (await lookup(host, { all: true })).map((a) => a.address);
+
+  // TCP directo a cada IP del pooler, 10 veces cada una (IPs anonimizadas como ip0, ip1…).
+  const perIp: Record<string, number[]> = {};
+  for (const [i, a] of addrs.entries()) {
+    perIp[`ip${i}`] = [];
+    for (let k = 0; k < 10; k++) perIp[`ip${i}`].push(await tcp(a, 5432));
+  }
+
+  const rounds: { i: number; connectMs: number; queriesMs: number; error?: string }[] = [];
+  const start = performance.now();
+  for (let i = 0; performance.now() - start < BUDGET_MS; i++) {
+    const t0 = performance.now();
+    const client = new Client({ connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 15_000 });
+    try {
+      await client.connect();
+      const t1 = performance.now();
+      for (let q = 0; q < 4; q++) await client.query("SELECT 1");
+      rounds.push({ i, connectMs: Math.round(t1 - t0), queriesMs: Math.round(performance.now() - t1) });
+    } catch (e) {
+      rounds.push({ i, connectMs: Math.round(performance.now() - t0), queriesMs: -1, error: String(e) });
+    } finally {
+      await client.end().catch(() => {});
+    }
+  }
+  const totals = rounds.map((r) => r.connectMs + Math.max(r.queriesMs, 0)).sort((a, b) => a - b);
+  const pct = (p: number) => totals[Math.min(totals.length - 1, Math.floor((p / 100) * totals.length))];
+  const out = {
+    at: new Date().toISOString(),
+    tcpPerIp: perIp,
+    n: rounds.length,
+    p50: pct(50), p95: pct(95), p99: pct(99), max: totals[totals.length - 1],
+    over2s: rounds.filter((r) => r.connectMs + r.queriesMs > 2000 || r.error),
+    errors: rounds.filter((r) => r.error).length,
+  };
+  mkdirSync(EVIDENCE, { recursive: true });
+  writeFileSync(path.join(EVIDENCE, `tail-${Date.now()}.json`), JSON.stringify(out, null, 2));
+}, 330_000);

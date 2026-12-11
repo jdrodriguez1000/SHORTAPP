@@ -1,0 +1,48 @@
+// DBG-003 — prueba en rojo: si la red no contesta durante la conexión, withDb (apoyo de las E2E) y getDb (la app)
+// esperan sin límite propio; el corte lo da otro (Playwright a los 30 s, el expect de la pantalla a los 5 s).
+// 10.255.255.1 es una dirección privada que no responde: simula un paquete perdido o un pooler que no contesta.
+// Debe fallar HOY y pasar cuando la conexión tenga su propio límite (p. ej. connectionTimeoutMillis) menor a 10 s.
+import { afterEach, expect, it, vi } from "vitest";
+
+const BLACKHOLE = "postgresql://u:p@10.255.255.1:5432/db?sslmode=require";
+const LIMIT_MS = 10_000;
+
+/** Lo que tarde en resolverse `work`, o "sigue esperando" si pasan LIMIT_MS. */
+async function settleWithin(work: () => Promise<unknown>): Promise<string> {
+  const t0 = performance.now();
+  const outcome = await Promise.race([
+    work().then(() => "conectó", (e: Error) => `falló: ${e.message}`),
+    new Promise<string>((r) => setTimeout(() => r("sigue esperando"), LIMIT_MS)),
+  ]);
+  return `${outcome} (${Math.round(performance.now() - t0)} ms)`;
+}
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
+it("DBG-003 — withDb de las E2E se rinde antes de 10 s si la red no contesta", async () => {
+  vi.stubEnv("DATABASE_URL", BLACKHOLE);
+  vi.stubEnv("BASE_URL", "");
+  const { withDb } = await import("../acceptance/e2e/access-support");
+  const result = await settleWithin(() => withDb((db) => db.query("SELECT 1")));
+  console.log("withDb:", result);
+  expect(result).toMatch(/^falló/);
+}, 20_000);
+
+it("DBG-003 — getDb de la app se rinde antes de 10 s si la red no contesta", async () => {
+  vi.stubEnv("DATABASE_URL", BLACKHOLE);
+  const { getDb } = await import("@/db/client");
+  const { sql } = await import("drizzle-orm");
+  const result = await settleWithin(() => getDb().execute(sql`SELECT 1`));
+  console.log("getDb:", result);
+  expect(result).toMatch(/^falló/);
+}, 20_000);
+
+it("DBG-003 — control: el mismo cliente pg con connectionTimeoutMillis=5000 sí se rinde a tiempo", async () => {
+  const { Client } = await import("pg");
+  const client = new Client({ connectionString: BLACKHOLE, connectionTimeoutMillis: 5_000 });
+  const result = await settleWithin(() => client.connect());
+  console.log("control:", result);
+  expect(result).toMatch(/^falló/);
+}, 20_000);

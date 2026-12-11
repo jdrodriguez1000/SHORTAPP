@@ -1,0 +1,32 @@
+{
+  "idleMs": 390000,
+  "before": {
+    "connectMs": 472,
+    "firstQueryMs": 70,
+    "serverUptimeS": 212
+  },
+  "idleStart": "2026-12-11T12:42:57.952Z",
+  "afterIdleAt": "2026-12-11T12:49:27.961Z",
+  "after": [
+    {
+      "connectMs": 1099,
+      "firstQueryMs": 101,
+      "serverUptimeS": 0
+    },
+    {
+      "connectMs": 421,
+      "firstQueryMs": 68,
+      "serverUptimeS": 1
+    },
+    {
+      "connectMs": 410,
+      "firstQueryMs": 64,
+      "serverUptimeS": 1
+    },
+    {
+      "connectMs": 424,
+      "firstQueryMs": 68,
+      "serverUptimeS": 2
+    }
+  ]
+}
