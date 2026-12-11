@@ -1,6 +1,6 @@
 # Lecciones aprendidas
 **Última actualización:** 2026-12-11
-**Último ID usado:** L-102
+**Último ID usado:** L-105
 
 > **Reglas del archivo:**
 > - Dos capas: índice por categoría (una línea `L-XXX — lección` por vigente, máx. ~40 líneas) + registro completo (solo se agrega).
@@ -76,6 +76,7 @@
 - L-097 — `gitleaks -v` muestra contexto sin enmascarar.
 - L-099 — Stryker con Vitest: los mutantes de constantes de módulo salen como sobrevivientes falsos.
 - L-102 — Vitest pone `BASE_URL="/"`.
+- L-105 — `npx <herramienta>` sin dependencias instaladas descarga otra versión (ESLint 10.17 en vez de la 9.39 del proyecto): medir siempre en una carpeta con `npm ci`.
 
 ### Datos y supuestos
 - L-035 — Los datos de borde con largo fijo (151, 2049) se arman con el largo calculado y una guarda que lanza un error si no cuadra: contado a mano salió 153 y la prueba pasaba igual. → VEGU
@@ -125,6 +126,8 @@
 - L-098 — `gh pr merge` necesita el mensaje de fusión aparte.
 - L-100 — Pruebas de carrera: "lanzado de último" no es "llegó de último".
 - L-101 — Dar el tiempo estimado al lanzar cada agente.
+- L-103 — Una decisión sobre cómo se escriben las pruebas (D-037) se aplica también a los archivos viejos: los de VS-001 quedaron con varias bases por `beforeAll` y dejaron la suite en rojo.
+- L-104 — Ante un rojo que no parece del cambio, medir `main` en una carpeta limpia antes de culpar o arreglar: separó el fallo heredado (0 de 3 en `main`) del cambio. → VEGU
 
 ## Registro completo
 
@@ -1093,5 +1096,35 @@
 - **Lección:** En Vitest, la guarda exige que `BASE_URL` empiece por `http`.
 - **Por qué importa:** Si no, la guarda bloquea todo o se quita y deja de proteger.
 - **Cómo aplicarla:** Así lo hacen `tests/acceptance/concurrency/support.ts` y las reproducciones del breaker-code.
+- **Estado:** Vigente
+- **Relacionada con:** —
+
+### L-103 — 2026-12-11 — Una regla de pruebas nueva también se aplica a los archivos viejos
+- **Categoría:** Proceso y memoria
+- **Etapa:** Construcción (T-018, lote 1)
+- **Qué pasó:** `npm test` falló 2 de 2 veces con "Hook timed out" en `create-link.test.ts` y `open-link.test.ts` (VS-001): eran los únicos con varias bases de PGlite en un mismo `beforeAll`, lo que D-037 prohibió en VS-002 solo para los archivos de esa slice.
+- **Lección:** Cuando una decisión cambia cómo se escriben las pruebas, se buscan y se ajustan también los archivos que ya existían (con una búsqueda, no de memoria).
+- **Por qué importa:** El archivo viejo sigue fallando y parece un problema nuevo del cambio en curso.
+- **Cómo aplicarla:** Al registrar una decisión de pruebas, el mismo lote corre `grep` del patrón prohibido en todo `web/tests` y `web/src`.
+- **Estado:** Vigente
+- **Relacionada con:** D-036, D-037, D-053
+
+### L-104 — 2026-12-11 — Medir `main` antes de culpar al cambio
+- **Categoría:** Proceso y memoria
+- **Etapa:** Construcción (T-018, lote 1)
+- **Qué pasó:** Tras el arreglo de D-037 la rama quedó 2 de 3 en verde, con un corte de 15 archivos a la vez. Medir `main` en una carpeta limpia (`git worktree add --detach`, `npm ci`, 3 corridas) dio 0 de 3: el fallo era heredado.
+- **Lección:** Un rojo que no se explica por el cambio se compara contra `main` con el mismo número de corridas antes de decidir.
+- **Por qué importa:** Evita arreglar en la rama lo que no causó, o frenarla por un fallo que ya estaba.
+- **Cómo aplicarla:** Carpeta `--detach` de `main`, 3 corridas, y se borra al terminar (`git worktree remove --force`).
+- **Estado:** Vigente
+- **Relacionada con:** L-103, D-053, T-020 → VEGU
+
+### L-105 — 2026-12-11 — `npx` sin dependencias instaladas usa otra versión
+- **Categoría:** Herramienta
+- **Etapa:** Construcción (T-018, fichas)
+- **Qué pasó:** Para ver la versión de ESLint se corrió `npx eslint --version` en la carpeta principal, que no tiene `node_modules`: npx descargó ESLint 10.17 y Playwright 1.66, no las versiones del proyecto (9.39.5 y 1.64.1).
+- **Lección:** La versión del proyecto se lee en `package-lock.json` o se corre en una carpeta con `npm ci`.
+- **Por qué importa:** Una decisión tomada con la versión equivocada (p. ej. reglas que ya no existen) sale mal.
+- **Cómo aplicarla:** En la carpeta principal, `grep` en `web/package-lock.json`; los comandos de herramientas, en la carpeta de la rama.
 - **Estado:** Vigente
 - **Relacionada con:** —

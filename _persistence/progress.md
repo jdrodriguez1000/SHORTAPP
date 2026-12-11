@@ -4,34 +4,30 @@
 > **Reglas del archivo:** gerencial, no acumulativo: se **reemplaza** en cada cierre (historial en git). Máx. **50 líneas**. Estructura fija: Última actualización · Dónde estamos · Última sesión · En curso · Próximos pasos (desde `tasks.md`) · Bloqueos / pendientes del usuario · Por registrar (PV-P2, D-043: lo propuesto que espera al cierre completo).
 
 ## Dónde estamos
-- **Fase actual:** **VS-002 "Entrar con código por correo" terminada y en producción** (`v0.006.000`, PR #7, fusión `21ccef5`). Slices 1 y 2 de 6 terminadas. Siguiente: lote de mantenimiento T-018 y después VS-003 "Ver mis enlaces".
-- **Producción:** https://shortapp-bice.vercel.app — `/admin` pide el código por correo (Gmail autorizado), sesión de 7 días; la clave temporal ya no existe (D-050). El usuario entró en producción y sus enlaces viejos abren.
-- **Carpetas:** principal (`main`) y `../SHORTAPP-T-018` (rama `chore/T-018-mantenimiento`, subida; sin PR todavía).
+- **Fase actual:** entre slices. VS-001 y VS-002 terminadas y en producción (`v0.006.000`). En curso **T-018, lote de mantenimiento** (1 de 2 lotes hecho); después VS-003 "Ver mis enlaces".
+- **Producción:** https://shortapp-bice.vercel.app — `/admin` pide el código por correo, sesión de 7 días. Sin cambios hoy.
+- **Carpetas:** principal (`main`) y `../SHORTAPP-T-018` (rama `chore/T-018-mantenimiento`, subida, con `npm ci` y `web/.env.local`; sin PR todavía).
 
-## Última sesión (2026-12-11, tarde)
-- Lote 9 (P-9 bloqueo, P-10 JOURNEY-2 publicado con rojo de control) y pruebas a mano del usuario (lote 8: 10/10; lote 9: 9/9).
-- Revisión de cierre, nivel Alto: los breakers hallaron 3 fallos con peticiones a la vez (A, B, C) → ronda 1, P-11 `withAccessLock` + grupo `pg` de Vitest en la CI (D-049). Reviewer 0 bloqueantes (mutación 86,67 %), security 0 Crítica/Alta; hallazgos menores → DT-023 a DT-032.
-- Aceptación del usuario sobre `d1e19b6`; variables de Vercel listas (Production y Preview); fusión, etiqueta `v0.006.000`, prueba en producción ok.
-- Métricas y retrospectiva de agentes en `_project/slices/VS-002/reports/clasificacion-9c.md` (15,1 h; 1 ronda).
+## Última sesión (2026-12-11, noche)
+- **Pilotos de velocidad:** veredictos aprobados (D-051): adoptar PV-P2, PV-P6, PV-P7 (como opción); ajustar PV-CAP. Texto genérico para VEGU en `_project/para-vegu.md`; cifras en `metrics-velocidad.md` §4.
+- **T-018:** fichas `change-triage` de los 3 grupos aprobadas, nivel Alto con revisión recortada a security + reviewer (D-052). DT-018 y DT-019 con disparador nuevo; PV-BIT → DT-033.
+- **T-018 lote 1 hecho** (rama, CI 48894932355 en verde sobre `6ec4fd3`): ESLint ignora los reportes de Playwright y marca uniones sin espacio (2 casos viejos corregidos); capturas sin animaciones (8 de 8 hashes iguales); planner con pruebas de concurrencia; playbook §2/§3/§4/§8; script `.claude/scripts/env-breakers.sh`; D-037 en `create-link` y `open-link` (D-053). Evidencia: `_project/mant/T-018/evidencia.md`.
+- **Suite unitaria intermitente en el portátil:** `main` limpio 0 de 3 en verde, la rama 2 de 3; corte de 15 archivos a la vez sin causa probada → T-020 (debugger propuesto, sin lanzar).
 
-## En curso (2026-12-11, noche)
-- **Veredictos de los pilotos** al cerrar VS-002 aprobados y registrados (`1a98443`): adoptar PV-P2, PV-P6, PV-P7 (como opción); ajustar PV-CAP. El usuario no dejó de entender nada con el modo por hitos.
-- **T-018: fichas aprobadas por el usuario.** Ahora: G1-a ESLint ignora `playwright-report/**` y `test-results/**`; G1-b capturas con `animations: "disabled"`; G1-c `key-spacing` y `comma-spacing` (reglas de ESLint 9 en retiro, sin dependencia; a deuda si marcan más de ~10 casos viejos); DT-025, DT-008, DT-007 (`settings.json` bloquea solo `.env.local`, `.env.production`, `.env.development`, no `.env.example`), DT-024; G3-a planner con pruebas de concurrencia (L-091), G3-b capturas las corre el Manager (playbook §4, L-093), G3-c `--body-file` (playbook §8, L-098), G3-d rehacer el script de variables de breakers (ya no existe; L-096), G3-e la espera busca `__X__` (L-089). Deuda: DT-018, DT-019 (disparadores nuevos), DT-033 = PV-BIT.
+## En curso
+- T-018: falta el lote 2 y la revisión. Nada más abierto: sin paneles de agentes.
 
 ## Próximos pasos (desde tasks.md)
-1. **T-018 lote 2** (en `../SHORTAPP-T-018`): guardas del grupo 2 (DT-025, DT-008, DT-007, DT-024), casos en `.claude/hooks/guards.test.mjs` primero, en rojo; criterios en `_project/mant/T-018/criterios.md`. Luego security ∥ reviewer (nivel Alto recortado, aprobado), PR con `--body-file`, aceptación.
-   - **Lote 1 hecho** (2026-12-11): CA-1 a CA-9 en `_project/mant/T-018/evidencia.md`; CI 48894932355 en verde sobre `6ec4fd3`.
-2. **T-019:** VS-003 "Ver mis enlaces" con el architect (llevar DT-017, BRK-U-3/4/5, Enter sin JavaScript y los bordes de `VS-002.md` §7 marcados VS-003).
-3. T-004 (propuesta para VEGU) cuando haya un hueco.
+1. **T-018 lote 2** en `../SHORTAPP-T-018`: escribir en `_project/mant/T-018/criterios.md` los criterios del lote 2; casos nuevos en `.claude/hooks/guards.test.mjs` en rojo primero; luego DT-025 (`!-v`, `!--verbose` en gitleaks + `security-checklist` §2), DT-008 (`!--no-index` en security, reviewer, breaker-code, coder, debugger), DT-007 (opciones de gitleaks, Stryker, Playwright y Vitest; `.env.local` oculto para breaker-user y tester; `settings.json` con `Read` de `.env.local`, `.env.production`, `.env.development`) y DT-024 (`pg-env.setup.ts` lee solo `DATABASE_URL` con `parseEnv`).
+2. **Revisión de T-018:** security ∥ reviewer en la carpeta de T-018; PR `chore/T-018-mantenimiento` → `main` con `--body-file`; aceptación del usuario; fusión con `--body-file`; marcar DT y lecciones (nota de T-018 en `tasks.md`).
+3. **T-019:** VS-003 "Ver mis enlaces" con el architect; al empezar, ficha de PV-P1A (hasta 3 agentes a la vez).
+4. T-020 (debugger, si el usuario lo aprueba) y T-004 (VEGU) cuando haya un hueco.
 
 ## Bloqueos / pendientes del usuario
-- Opcional: borrar en Resend la clave "Full access" (`RESEND_READ_API_KEY`, ya no se usa: su carpeta se borró) y cambiar el `AUTH_HASH_SECRET` del portátil (SEC-2).
-- Comprobar que Neon borró la rama `preview/feature/VS-002-entrar-con-codigo` (la integración la borra sola; seguía al cerrar).
-- Pendiente de VS-002 sin decidir: "Atrás" después de entrar en la versión publicada (sospecha del breaker-user; el usuario no lo reportó como fallo).
+- Opcional: borrar en Resend la clave "Full access" (`RESEND_READ_API_KEY`, ya no se usa) y cambiar el `AUTH_HASH_SECRET` del portátil (SEC-2).
+- Comprobar que Neon borró la rama `preview/feature/VS-002-entrar-con-codigo`.
+- Sin decidir: "Atrás" después de entrar en la versión publicada (sospecha del breaker-user de VS-002).
+- Decidir qué hacer con los 8 "Posibles ajustes" de `temp/my_notes.md` (fuera de git); propuesta del Manager: pasarlos a `para-vegu.md` como propuestas sin probar.
 
 ## Por registrar (PV-P2)
-- Decisión: alcance de T-018 aprobado con fichas (lo de "En curso"); DT-018 y DT-019 siguen como deuda con disparador nuevo; PV-BIT → DT-033.
-- Decisión: veredictos de los pilotos PV al cerrar VS-002 (`para-vegu.md`, `metrics-velocidad.md` §4).
-- Decisión: nivel Alto de T-018 con revisión recortada a security + reviewer, construye el Manager; D-037 aplicada a `create-link.test.ts` y `open-link.test.ts` (ficha regla 3); commit del lote 1 con `npm test` 2 de 3 en verde porque `main` da 0 de 3 (elección del usuario: medir `main` y que decida la CI).
-- Pendiente para el debugger (propuesto, sin lanzar): corte intermitente de 15 de 33 archivos ("Hook timed out") en el portátil, en `main` y en la rama; la CI pasa.
-- Lecciones: (1) una decisión de pruebas (D-037) se aplica también a los archivos viejos, no solo a los nuevos; (2) medir `main` antes de culpar al cambio: separó el fallo heredado del nuevo; (3) `npx eslint` sin dependencias instaladas descarga otra versión (10.17) en vez de la del proyecto (9.39).
+- Nada: el cierre del 2026-12-11 (noche) registró D-051 a D-053, L-103 a L-105, T-020 y DT-033.

@@ -1,6 +1,6 @@
 # Decisiones del proyecto
 **Última actualización:** 2026-12-11
-**Último ID usado:** D-050
+**Último ID usado:** D-053
 
 > **Reglas del archivo:**
 > - Dos capas: (1) *Índice de decisiones vigentes*, una línea `D-XXX — decisión`, máx. ~30 líneas, se lee al inicio; (2) *Registro completo*, se consulta por demanda, siempre antes que el resto de la memoria fría.
@@ -52,6 +52,9 @@
 - D-048 — 2026-12-11, VS-002 lote 8 y DBG-003: límite de conexión de 10 s en `withDb` de las E2E (hecho); `getDb` y la primera petición lenta quedan como DT-020 y DT-021; plan §5.4: la redirección de `/admin` como la emite Next y 500 `INTERNAL_ERROR` si la base falla al buscar la sesión; un solo botón con rueda en `LoginScreen` (`ShortenForm` → DT-022).
 - D-049 — 2026-12-11, ronda 1 de cierre de VS-002: un solo candado `pg_advisory_xact_lock` (`withAccessLock`) para pedir y comprobar códigos (P-11); grupo `pg` de Vitest contra PostgreSQL real en la CI y el portátil (`npm run test:pg`); Enter sin JavaScript → VS-003; hallazgos de reviewer y security → DT-024 a DT-032.
 - D-050 — 2026-12-11: VS-002 en producción (`v0.006.000`): el panel solo se abre con el código por correo; `ADMIN_USER`/`ADMIN_KEY` retirados de Vercel y del código; Production tiene `AUTHORIZED_EMAIL`, `RESEND_API_KEY` y su propio `AUTH_HASH_SECRET`. Reemplaza a D-003 y D-005.
+- D-051 — 2026-12-11: veredictos de los pilotos al cerrar VS-002: adoptar PV-P2, PV-P6 y PV-P7 (como opción del usuario); ajustar PV-CAP (capturas sin animaciones). Texto para VEGU en `para-vegu.md`. → VEGU
+- D-052 — 2026-12-11: alcance de T-018 con fichas: grupo 1 (ESLint, capturas, uniones), grupo 2 (DT-025, DT-008, DT-007, DT-024), grupo 3 (planner con concurrencia, playbook §3, §4 y §8, script de breakers); DT-018 y DT-019 siguen como deuda con disparador nuevo; PV-BIT → DT-033. Nivel Alto con revisión recortada a security + reviewer; construye el Manager.
+- D-053 — 2026-12-11: D-037 se aplica también a `create-link.test.ts` y `open-link.test.ts`; el lote 1 de T-018 se commitea con `npm test` 2 de 3 en verde porque `main` da 0 de 3 (decide la CI); el corte intermitente de 15 archivos queda para el debugger (T-020).
 
 ## Registro completo (memoria fría — consultar por demanda)
 
@@ -404,3 +407,24 @@
 - **Alternativas descartadas:** mantener la clave temporal como respaldo (rompe C-011).
 - **Estado:** Vigente
 - **Relacionada con:** D-003, D-005, D-035, C-011, TC-095
+
+### D-051 — 2026-12-11 — Veredictos de los pilotos de velocidad al cerrar VS-002
+- **Decisión:** adoptar PV-P2 (checkpoint corto entre lotes), PV-P6 (infraestructura congelada durante la slice) y PV-P7 (tutor por hitos, como opción que elige cada usuario); ajustar PV-CAP: las capturas se toman con las animaciones desactivadas (se aplica en T-018). Para el molde, PV-P2 se mide en minutos por cierre, no en proporción de commits.
+- **Razón:** datos de `metrics-velocidad.md`: cierres completos 7 → 2 por día sin perder nada; 4 lotes por día con más trabajo cabiendo en el día; VS-002 en 3 días frente a 4 de VS-001; 0 defectos en la aceptación; la animación cambió el hash en 3 de 3 lotes. El usuario no dejó de entender nada con el modo por hitos.
+- **Alternativas descartadas:** esperar más slices para decidir (VEGU pidió el veredicto al cerrar VS-002).
+- **Estado:** Vigente
+- **Relacionada con:** D-042 a D-047, `_project/para-vegu.md`, `_project/metrics-velocidad.md` §4 → VEGU
+
+### D-052 — 2026-12-11 — Alcance, nivel y forma de construir T-018
+- **Decisión:** con una ficha `change-triage` por punto, el usuario aprobó: G1-a (ESLint ignora `playwright-report/**` y `test-results/**`), G1-b (`animations: "disabled"` en las capturas), G1-c (`key-spacing` y `comma-spacing` de ESLint 9, sin dependencia); DT-025, DT-008, DT-007 (en `settings.json` se bloquean solo `.env.local`, `.env.production` y `.env.development`, no `.env.example`) y DT-024; G3-a a G3-e (planner con pruebas de concurrencia contra la base real; capturas por el Manager; espera que rechaza huecos `__X__`; `--body-file`; script `env-breakers.sh`). DT-018 y DT-019 siguen como deuda con disparador nuevo; PV-BIT pasa a DT-033. Nivel **Alto**; revisión extra recortada a security + reviewer (sin breakers ni designer: no cambia la app); construye el Manager en `chore/T-018-mantenimiento`, en 2 lotes.
+- **Razón:** lo que esperó durante VS-002 por PV-P6; las guardas las pide la próxima revisión de seguridad; el coder no tiene `.claude/` en su zona.
+- **Alternativas descartadas:** `@stylistic` o Prettier para las uniones (dependencia nueva para impacto bajo); PV-BIT ahora (~1 lote, impacto Medio sin defecto conocido); los 4 revisores del nivel Alto.
+- **Estado:** Vigente
+- **Relacionada con:** D-037, D-040, D-044, D-046, T-018, DT-007, DT-008, DT-018, DT-019, DT-024, DT-025, DT-033
+
+### D-053 — 2026-12-11 — D-037 en los archivos de VS-001 y commit con la suite intermitente
+- **Decisión:** `create-link.test.ts` y `open-link.test.ts` pasan a una base de PGlite por `beforeAll` (ficha regla 3). El lote 1 de T-018 se commitea con `npm test` 2 de 3 en verde porque `main`, medido en una carpeta limpia, dio 0 de 3; decide la CI (48894932355, en verde). El corte intermitente de 15 de 33 archivos a la vez queda como T-020 para el debugger.
+- **Razón:** el fallo es heredado (L-104) y D-037 lo reduce; el usuario prefirió medir `main` y seguir en vez de lanzar el debugger ahora.
+- **Alternativas descartadas:** lanzar el debugger antes del commit (~1 h más).
+- **Estado:** Vigente
+- **Relacionada con:** D-032, D-036, D-037, L-103, L-104, T-020
