@@ -65,6 +65,16 @@
 | Evidencia · Veredicto · Texto genérico · Líneas | Pendientes |
 | Destino en VEGU | `roadmap.md` (marcar slices paralelas y orden de fusión) y `orchestrator-playbook` §8 |
 
+### PV-BIT — Bitácora del agente que sobrevive a la auto-compactación (propuesta, 2026-12-11)
+| Campo | Qué va |
+|---|---|
+| Origen | 2026-12-11, lote 8 de VS-002: el tester llegó a "4% until auto-compact" y Claude Code compactó (352,5K → 130,5K) con un encargo en cola. Tras la compactación, el agente sigue desde un resumen y puede perder reglas, lecciones o pasos del paquete; varias compactaciones seguidas lo empeoran. Pregunta del usuario: ¿una habilidad que registre lo necesario para continuar? |
+| Propuesta | (1) **Habilidad:** el agente mantiene en disco una bitácora corta de la tarea (tarea y título del reporte, hecho, pendiente, reglas y lecciones del paquete, siguiente paso) y la actualiza tras cada paso. (2) **Hook** en el evento de Claude Code posterior a la compactación que inyecta la bitácora del agente en su contexto nuevo, sin depender de que el agente lo recuerde. Patrón ya existente en el equipo para el Manager: `~/.claude/hooks/dev-memory-session-start.sh` (SessionStart `startup|clear|compact`, inyecta `## Ahora` de `progress.md`; en ShortApp no actúa porque `progress.md` no tiene esa sección) |
+| Antes de construir | Verificar en la documentación vigente de Claude Code el evento exacto, qué puede inyectar el hook y cómo distingue qué agente corre; dónde vive la bitácora (zona de escritura de cada agente) y que no entre a git |
+| Cuándo | Lote de mantenimiento `MANT-XXX` entre VS-002 y VS-003 (PV-P6: infraestructura congelada durante la slice), con ficha `change-triage` y aprobación del usuario. Riesgo Alto (hooks y definiciones de agentes) |
+| Evidencia · Veredicto · Texto genérico · Líneas | Pendientes |
+| Destino en VEGU | Skill nueva del molde + hook en `.claude/hooks/`; mención en `orchestrator-playbook` §3 (lanzar un agente) |
+
 ## Se gestiona en VEGU, no en ShortApp
 
 ### Modo auto y reglas `deny`
