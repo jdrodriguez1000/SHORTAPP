@@ -469,3 +469,69 @@ Después de pedir el código, la pantalla muestra el mensaje neutro y una tarjet
 | 15 | Prueba del usuario | ✅ | "Explicación para el usuario"; nombres claros tras `6495f0d` |
 
 STATUS: DONE
+
+# Lote 7 — VS-002
+**Fecha:** 2026-12-11 · **Rama:** feature/VS-002-entrar-con-codigo
+
+## Pasos construidos
+| Paso | Commits (test → feat → refactor) | Casos de prueba cubiertos | Razón del rojo |
+|---|---|---|---|
+| P-7 | `978a628` → `2194da9` → `c7b9a96` (tester: `3348756`) | TC-082 a TC-087, TC-094, TC-099, TC-100 (respuestas de la ruta), TC-068, TC-107 | Ver abajo |
+
+**Razón de cada rojo:**
+- **Mis pruebas, primera corrida:** `Cannot find module './verify-access-code'` y `'./session-cookie'`.
+- **Mis pruebas, con esqueletos vacíos (28 de 28 en rojo):** `expected { kind: 'locked' } to strictly equal { kind: 'invalidCode' }` (e `invalidFormat`), `expected 'locked' to be 'signedIn'`, `expected [ 'locked', 'locked' ] to strictly equal [ 'invalidCode', 'signedIn' ]` y `expected '' to be 'shortapp_session…'`. Los esqueletos no van en el commit `test`.
+- **E2E del tester, después del commit `test` y antes de crear `route.ts` (L-041), 4 de 4:** `POST /api/login/verify responde 200` (o `400`), `Received: 404`. La ruta no existía; la preparación (pedir el código y leerlo de la carpeta de correos) sí pasaba.
+- **Integración del tester:** `Cannot find package '@/server/auth/verify-access-code-handler'`, 0 pruebas cargadas. La comprobé **después** del `feat`, parado en `3348756` con `git switch --detach`, y volví a la rama.
+
+## Explicación para el usuario
+### P-7 — Validar el código e iniciar sesión
+Cuando llega un código, el servidor primero mira que sean 6 números (perdona espacios y tabuladores al principio y al final). Luego busca el código pendiente y lo marca como usado en una sola instrucción a la base, así que aunque llegue dos veces al mismo tiempo, solo una abre sesión. Si sirve, crea una sesión de 7 días y le entrega al navegador una **cookie**: un dato que el navegador guarda y devuelve solo en cada visita, y que el JavaScript de la página no puede leer. Si el código está mal, usado, anulado o vencido, responde que no es válido y no guarda nada. **La pantalla todavía no cambia:** el botón **Entrar** se conecta en P-8, y el bloqueo por 5 intentos llega en P-9. Archivos principales, en `web/src/server/auth/`: `verify-access-code.ts` (la regla), `session-cookie.ts` (arma y lee la cookie) y `verify-access-code-handler.ts` (las respuestas); más `web/src/app/api/login/verify/route.ts` (la dirección nueva).
+
+## Estado de las pruebas
+- Cierre del lote (sobre `c7b9a96`): `npm run lint` ok · `npm run typecheck` ok, sin errores · `npx vitest run` 558/558 (27 archivos) · `npx playwright test tests/acceptance/e2e/verify-code.spec.ts tests/acceptance/e2e/request-code.spec.ts` 85/85 (4 de `verify-code` y 81 de `request-code`).
+- De esas, la integración del tester (`npx vitest run tests/acceptance/integration/verify-code.test.ts`): 71/71.
+- No corrida: la suite E2E completa (la corre la CI). No hay capturas en este lote.
+- **Líneas de la app:** `git diff --shortstat 3348756..HEAD -- src public/styles.css ":(exclude)*.test.ts"`: 6 archivos, 112 agregadas, 2 quitadas.
+
+## Variables de entorno nuevas
+- Ninguna.
+
+## Desviaciones del plan
+Para aprobación del Manager:
+1. **Dos archivos fuera del mapa de P-7, solo con la palabra `export`:** `email.ts` (`OUTER_BLANKS`) y `request-access-code-handler.ts` (`MIN_SECRET_LENGTH`). Así la limpieza de espacios y el largo mínimo del secreto no quedan copiados en dos sitios. Su comportamiento no cambia.
+2. **El resultado de `verifyAccessCode` todavía no incluye `{ kind: "locked" }`** (§5.1): nada lo produce hasta P-9, que lo agrega junto con el 429.
+
+## Fallo sin explicar
+Ninguno.
+
+## Notas para el Manager
+- **`npm run lint` falla si queda el reporte de una E2E en rojo:** ESLint revisa `web/playwright-report/` (archivos minificados del visor de trazas) y da cientos de avisos. Pasó una vez, después de mi rojo de la E2E; tras la corrida en verde, `lint` quedó limpio. No toqué `eslint.config.mjs`; se arreglaría agregando `playwright-report/**` a lo que ignora.
+- La condición de "código pendiente" (sin usar, sin anular y sin vencer) está escrita en `access-code.ts` y ahora también en `verify-access-code.ts`, como la deletrea §5.1. No la uní para no cambiar código de P-2.
+- La prueba del mismo código dos veces a la vez (`Promise.all`) corre sobre PGlite, que atiende en serie: prueba la regla, no la carrera real.
+
+## Lecciones propuestas
+- Las carpetas generadas por las pruebas se excluyen también en ESLint, no solo en git — si no, un rojo de E2E deja `lint` en rojo por archivos ajenos al código.
+
+## Autorrevisión
+**Rondas:** 2 · **Ronda 1:** 1 ❌ (punto 6, depende del Manager); además, el `refactor` `c7b9a96` quitó una repetición en mi prueba · **Ronda 2:** 1 ❌ (punto 6) · **Líneas en la carpeta del código:** 112 agregadas (estimación del plan: ~145)
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | TDD visible | ✅ | `git log`: `3348756` test(acceptance) → `978a628` test(P-7) → `2194da9` feat(P-7) → `c7b9a96` refactor(P-7) |
+| 2 | Rojo leído | ✅ | "Razón de cada rojo"; la integración del tester se comprobó después, en el commit anterior al código |
+| 3 | Verde fresco | ✅ | Cierre corrido después de `c7b9a96`; Playwright levanta su propio servidor |
+| 4 | Ninguna prueba ablandada | ✅ | `git diff --stat 978a628..2194da9 -- "*.test.ts" tests`: vacío. El `refactor` mueve las mismas dos aserciones a una función |
+| 5 | Sin `only`, `skip` ni comentadas | ✅ | Búsqueda en `web/src`: 0 resultados |
+| 6 | Alcance | ❌ | 2 archivos fuera del mapa de P-7 (desviación 1) |
+| 7 | Configuración sin tocar | ✅ | `git diff --stat 3348756..HEAD`: solo archivos de `web/src` |
+| 8 | Interfaces exactas | ✅ | Nombres, parámetros, cuerpos y cookie de §5.1 y §5.4, afirmados por las pruebas del tester; salvo `locked`, que es de P-9 (desviación 2) |
+| 9 | Caracteres especiales | ✅ | `\t` quedó como escape (búsqueda de tabuladores reales: 0); expresiones sin la bandera `i`; tras editar `email.ts` se había perdido un espacio y se corrigió antes del commit (L-082) |
+| 10 | Pantalla | ✅ | No aplica: P-7 no tiene pantalla |
+| 11 | Refactor acotado | ✅ | `c7b9a96` solo toca `verify-access-code.test.ts`, creado en este paso |
+| 12 | Sin depuración ni código muerto | ✅ | Búsqueda de `console.`, `debugger`, `TODO`: 0; lint limpio. `readSessionToken` la pide el plan en P-7 y la usa la app desde P-8 |
+| 13 | Tamaño | ✅ | 112 líneas, bajo la estimación y el límite de ~200 |
+| 14 | Prueba del saboteador (por razonamiento, no ejecutada) | ✅ | Sin `isNull(usedAt)`: "a used code is invalid" y "the same code sent twice at once". Sin `createSession`: "TC-082: … opens one session". Sin `Set-Cookie`: E2E "TC-100 — sesión abierta" |
+| 15 | Prueba del usuario | ✅ | "Explicación para el usuario" |
+
+STATUS: DONE
