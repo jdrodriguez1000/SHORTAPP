@@ -254,7 +254,7 @@ function emailOfLength(length: number): string {
 }
 
 /** Todas las filas de todas las tablas de la app, convertidas a texto (menos el registro de migraciones). */
-async function dumpDatabase(db: TestDb): Promise<{ tables: string[]; text: string }> {
+export async function dumpDatabase(db: TestDb): Promise<{ tables: string[]; text: string }> {
   type Rows<T> = { rows: T[] };
   const found = (await db.execute(sql`
     select table_schema as schema, table_name as name from information_schema.tables

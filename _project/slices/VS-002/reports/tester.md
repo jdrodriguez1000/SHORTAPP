@@ -536,3 +536,90 @@ Ninguno.
 | 15 | Prueba del saboteador | ✅ | TC-058: mostrar lo escrito en vez de la respuesta → `exactEmail`; Cambiar correo sin `type="button"` → el atributo; Entrar sin `preventDefault` → petición de documento; `maxlength="6"` → atributos y valor; poner el correo de la respuesta al volver → valor del campo. TC-061: un texto extra para quien no es el autorizado → textos distintos |
 
 STATUS: DONE
+
+# Lote 7
+**Trabajo A (paso P-7, validar el código e iniciar sesión)** · **Fecha:** 2026-12-11 · HEAD `4283c69` · sin commits
+
+## Resumen
+71 pruebas de integración contra `verifyAccessCodeHandler` y 4 E2E de TC-100 contra `/api/login/verify`. Todas en rojo por lo que anuncia el plan: el módulo no existe y la ruta responde 404. Sin pantalla ni capturas. No dejé ningún servidor vivo.
+
+## Archivos (en `web/tests/acceptance/`)
+| Archivo | Cambio |
+|---|---|
+| `integration/verify-code.test.ts` y `verify-code-cases.ts` | Nuevos |
+| `e2e/verify-code.spec.ts` | Nuevo |
+| `integration/request-code-cases.ts` | Solo se exporta `dumpDatabase` (sus 83 pruebas siguen en verde) |
+
+**Archivo `-later`:** ninguno. No escribí nada de P-8 ni de P-9.
+
+## Cobertura
+Razón del rojo en integración: hoy el archivo no carga (`Cannot find package '@/server/auth/verify-access-code-handler'`). Con una función vacía, cada caso falla en "código HTTP y cuerpo exactos" (204): 17 esperan 200, 49 esperan 400 y 5 esperan 500.
+
+| Caso | Pruebas | Tipo | Restricción |
+|---|---|---|---|
+| TC-082 | 3: entra; el mismo código otra vez; cookie sin `Secure` por http | Integración | C-011, C-016 |
+| TC-083 | 3: dos equivocados; después el pendiente sigue sirviendo | Integración | C-011 |
+| TC-084 | 5: 9 min 59 s, 10 min − 1 ms, 10 min y 10 min 1 s, y dos sin `now` | Integración | C-011, A-006 |
+| TC-085 | 3: sin pendiente; respuesta idéntica a la de TC-083; el pendiente del dueño sobrevive | Integración | C-011 |
+| TC-086 | 5: tres formas de espacios y tabuladores, `000000`, `12345` | Integración | A-005 |
+| TC-087 | 26: las 6 del caso, 9 formas más, 10 `code` que no es texto, y entrar después de las 6 | Integración | A-005 |
+| TC-094 | 2: el token no está en ninguna fila; cada entrada da otro token | Integración | C-019 |
+| TC-099 | 16: tipos y cuerpos rechazados, orden, entrar después, 3 tipos válidos | Integración | C-011 |
+| TC-068 | 1 | Integración | C-016 |
+| TC-107 | 1, completo | Integración | C-016, C-020, A-012 |
+| VERIFY-CONFIG y VERIFY-ERROR (§5.4, sin TC) | 6: secreto ausente, vacío, 31 y 32; orden; base caída | Integración | C-019 |
+| TC-100 | 4: 200, `INVALID_CODE`, `INVALID_CODE_FORMAT`, `INVALID_BODY` | E2E (`request`) | — |
+
+**Rechazos:** primero código HTTP, cuerpo exacto, `no-store` y ningún `Set-Cookie`; después, `sessions` y `access_codes` (con `used_at` y `voided_at`) quedan iguales. En VERIFY-ERROR la base está cerrada y no hay filas que leer.
+
+**Lo que queda para otros pasos:**
+- P-9: el conteo de intentos de TC-083, TC-085, TC-087 y TC-099, y la respuesta de bloqueo de TC-100. Ningún caso escribe 5 equivocados, y la integración vacía `login_lockout` cuando exista.
+- P-8: los encabezados de la pantalla del código y del panel (TC-100).
+- El mismo código dos veces a la vez: es prueba del coder (plan P-7).
+
+## Para el coder
+- `used_at`, `created_at` y `expires_at` salen del mismo `now`: las pruebas comparan la hora exacta.
+- La cookie se compara letra por letra (§5.1); `Secure` depende del protocolo de `request.url`.
+- El commit en rojo queda con un solo error de `tsc` (`TS2307`) hasta que exista el módulo.
+
+## Resultados de la ejecución
+- Pruebas del coder: no aplica en este trabajo.
+- Pruebas del tester: integración, el archivo no carga (71 casos); E2E, 4 de 4 en rojo (`Expected 200|400, Received 404`).
+- `npx eslint tests`: sin salida. `npx tsc --noEmit`: solo el `TS2307` esperado.
+- Regresión: la CI. Evidencia: ninguna guardada (el trabajo A no la pide).
+
+## Fallos
+Ninguno que clasificar.
+
+## Preguntas para el usuario o el Manager
+No frenan al coder.
+1. **Cuerpo JSON que no es un objeto** (`null`, `[]`, `123456`, `"123456"`) en `/api/login/verify`: las pruebas exigen 400 `INVALID_CODE_FORMAT`. Lo deduzco de §5.1 paso 1 (`code` que no es texto → `""`) y del orden de §5.4; §5.4 solo lo dice expresamente para la ruta de pedir. **Recomendación:** anotarlo también en la fila de forma inválida.
+
+## Fallo sin explicar
+En la corrida de los daños del E2E, **2 de 44** pruebas pasaron los 30 s (`Test timeout of 30000ms exceeded`): "sesión abierta" y "forma inválida", cuando lo normal son 3 a 5 s. Comando: `npx playwright test tests/acceptance/e2e/verify-code.spec.ts --repeat-each=11 --reporter=dot --quiet`, con la referencia temporal puesta. "Sesión abierta" repetida con `--grep "abierta" --repeat-each=4` terminó en 3,3 s. En el spec definitivo no se vio. Sin evidencia guardada (las corridas siguientes reemplazaron `test-results/`). **Se parece al corte del lote 5** (también con la base `dev` remota); supongo que es la conexión, pero no lo comprobé.
+
+## Lecciones propuestas
+- Para ver muchos daños de un E2E sin perder la salida cortada: `--repeat-each=N`, el daño sale de `repeatEachIndex` y un `afterEach` temporal anota cada resultado en `test-results/` — una sola corrida y una tabla legible.
+
+## Autorrevisión
+**Trabajo A — Rondas:** 2 · **Ronda 1:** 2 ❌ → punto 3 (el caso de los dos tokens repetía el código y habría fallado contra una app correcta: usa otro) y punto 9 (el daño de `Secure` quedó tapado por un corte de tiempo: lo repetí hasta verlo en rojo) · **Ronda 2:** 0 ❌
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | TC con su prueba | ✅ | Los 11 TC del paquete están en los nombres. C-011, C-016, C-019 y C-020 con prueba; C-012 y C-018 son de P-8 |
+| 2 | Solo pruebas del lote | ✅ | `git status`: los 4 archivos de arriba. Nada de P-8 ni P-9 |
+| 3 | Aserciones apoyadas en el contrato | ✅ | §5.1, §5.4, §5.5, §5.6, F-004 CA-31 a CA-34, CA-37 y CA-41, F-003 CA-23 y CA-43. Lo deducido: pregunta 1 |
+| 4 | Textos y caracteres | ✅ | Tabulador, saltos, espacio duro y dígitos de otras escrituras con `String.fromCharCode`. Búsqueda de invisibles, esos dígitos y escapes `\u` en `verify-code*`: 0 |
+| 5 | Rechazos exactos y sin guardar | ✅ | Ver "Rechazos" |
+| 6 | Bordes | ✅ | 10 min − 1 ms y 10 min; 5, 6 y 7 dígitos; secreto de 31 y 32; `000000` y `012345`; 60 s y 2 min 1 s. Ninguna prueba vieja cambió |
+| 7 | Rojo por la razón correcta | ✅ | Razones agrupadas con la función vacía (71) y leídas en el E2E (404, después de pasar la preparación del código) |
+| 8 | Ninguna pasa antes del código | ✅ | 71 de 71 con la función vacía y 4 de 4 en E2E |
+| 9 | Prueba de las pruebas | ✅ | Integración: referencia 71 de 71 en verde y 39 daños, todos en rojo. E2E: referencia 4 de 4 en verde y 11 daños, todos en rojo por su aserción. Referencias retiradas (búsqueda de `TEMPORAL`, `INFORME`, `DAMAGES`, `appendFileSync`, `repeatEachIndex`: 0); sin archivos nuevos temporales |
+| 10 | Medidas | ✅ | No aplica: no hay pantalla |
+| 11 | Variantes y verbos | ✅ | Cada forma inválida, tipo de contenido y variante de configuración tiene su corrida; "no abrir sesión", "no usar el código" y "no poner cookie" se comprueban por separado |
+| 12 | Capturas | ✅ | No aplica: el paso no toca pantallas |
+| 13 | Tipos y lint | ✅ | `eslint tests` limpio; `tsc` solo con el `TS2307` del módulo que falta |
+| 14 | Prueba del coder | ✅ | Todo sale de §5; la pregunta 1 es la única deducción. Nada afirma algo que P-8 o P-9 cambien |
+| 15 | Prueba del saboteador | ✅ | TC-082: no marcar usado → entra dos veces. TC-083: quemar el pendiente al fallar → filas distintas. TC-084: `<=` en el vencimiento → entra a los 10 min. TC-085: otra respuesta si no hay pendiente → cuerpo distinto. TC-086: no recortar tabuladores → 400. TC-087: `trim()` o `String(code)` → entra con salto de línea o con número. TC-094: guardar el token también en otra tabla → búsqueda. TC-099: `includes("application/json")` → `text/plain; application/json`. TC-100: quitar encabezados solo en los errores → falta `x-frame-options`. TC-068: ignorar `voided_at` → A entra. TC-107: ignorar `voided_at` → A entra tras la falla |
+
+STATUS: DONE
