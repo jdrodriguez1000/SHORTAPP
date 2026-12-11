@@ -1,7 +1,7 @@
 const MAX_EMAIL_LENGTH = 254;
 
 // Solo espacios y tabuladores de los extremos (trim() quitaría además saltos de línea y espacios duros).
-const OUTER_BLANKS = /^[ \t]+|(?<![ \t])[ \t]+$/g;
+export const OUTER_BLANKS = /^[ \t]+|(?<![ \t])[ \t]+$/g;
 
 // Algo antes de una sola @, y después un dominio con al menos un punto.
 const EMAIL_SHAPE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]*\.[A-Za-z0-9.-]*$/;

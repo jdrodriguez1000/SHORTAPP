@@ -6,7 +6,7 @@ import { buildAccessCodeEmail } from "./access-code-email";
 import { checkCodeRequestLimits, recordCodeRequest } from "./code-request-limits";
 import { isAuthorizedEmail, parseEmail } from "./email";
 
-const MIN_SECRET_LENGTH = 32;
+export const MIN_SECRET_LENGTH = 32;
 
 type Deps = {
   db: Db;
