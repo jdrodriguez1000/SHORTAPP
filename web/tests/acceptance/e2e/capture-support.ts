@@ -87,7 +87,10 @@ export async function expectCompiledApp(page: Page): Promise<void> {
   await expect(page.locator("nextjs-portal"), "captura de la app compilada, no de next dev").toHaveCount(0);
 }
 
-/** Guarda la página completa como <outputDir>/<name>.png. */
+/**
+ * Guarda la página completa como <outputDir>/<name>.png. Sin animaciones (T-018, PV-CAP): una rueda que gira cambiaría
+ * el hash sin cambio visible, y la comparación por hash (D-046) mandaría al designer capturas iguales.
+ */
 export async function saveCapture(page: Page, outputDir: string, name: string): Promise<void> {
-  await page.screenshot({ path: path.join(outputDir, `${name}.png`), fullPage: true });
+  await page.screenshot({ path: path.join(outputDir, `${name}.png`), fullPage: true, animations: "disabled" });
 }
