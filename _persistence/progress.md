@@ -14,11 +14,12 @@
 - Aceptación del usuario sobre `d1e19b6`; variables de Vercel listas (Production y Preview); fusión, etiqueta `v0.006.000`, prueba en producción ok.
 - Métricas y retrospectiva de agentes en `_project/slices/VS-002/reports/clasificacion-9c.md` (15,1 h; 1 ronda).
 
-## En curso
-- Nada abierto: sin paneles de agentes, sin ramas de slice.
+## En curso (2026-12-11, noche)
+- **Veredictos de los pilotos** al cerrar VS-002 aprobados y registrados (`1a98443`): adoptar PV-P2, PV-P6, PV-P7 (como opción); ajustar PV-CAP. El usuario no dejó de entender nada con el modo por hitos.
+- **T-018: fichas aprobadas por el usuario.** Ahora: G1-a ESLint ignora `playwright-report/**` y `test-results/**`; G1-b capturas con `animations: "disabled"`; G1-c `key-spacing` y `comma-spacing` (reglas de ESLint 9 en retiro, sin dependencia; a deuda si marcan más de ~10 casos viejos); DT-025, DT-008, DT-007 (`settings.json` bloquea solo `.env.local`, `.env.production`, `.env.development`, no `.env.example`), DT-024; G3-a planner con pruebas de concurrencia (L-091), G3-b capturas las corre el Manager (playbook §4, L-093), G3-c `--body-file` (playbook §8, L-098), G3-d rehacer el script de variables de breakers (ya no existe; L-096), G3-e la espera busca `__X__` (L-089). Deuda: DT-018, DT-019 (disparadores nuevos), DT-033 = PV-BIT.
 
 ## Próximos pasos (desde tasks.md)
-1. **T-018 (mantenimiento MANT, antes de VS-003):** ficha `change-triage` por punto y aprobación del usuario (riesgo Alto): PV-BIT, guardas (DT-007, DT-008, DT-019, DT-024, DT-025), ESLint y `playwright-report`, capturas sin animación, cambios de la retrospectiva (planner con concurrencia, playbook §4 y §8, script de variables de breakers) y regla de lint de uniones (L-094).
+1. **T-018:** proponer al usuario el nivel de riesgo y la revisión extra (Alto); construir en la rama `chore/T-018-mantenimiento` (worktree) en 2 lotes: (1) grupos 1 y 3, configuración y documentos, con criterios escritos antes; (2) guardas del grupo 2, con casos en `guards.test.mjs` primero. PR, CI, aceptación.
 2. **T-019:** VS-003 "Ver mis enlaces" con el architect (llevar DT-017, BRK-U-3/4/5, Enter sin JavaScript y los bordes de `VS-002.md` §7 marcados VS-003).
 3. T-004 (propuesta para VEGU) cuando haya un hueco.
 
@@ -28,4 +29,5 @@
 - Pendiente de VS-002 sin decidir: "Atrás" después de entrar en la versión publicada (sospecha del breaker-user; el usuario no lo reportó como fallo).
 
 ## Por registrar (PV-P2)
-- Nada: el cierre del 2026-12-11 (tarde) registró D-049, D-050, L-091 a L-102, T-019 y DT-023 a DT-032.
+- Decisión: alcance de T-018 aprobado con fichas (lo de "En curso"); DT-018 y DT-019 siguen como deuda con disparador nuevo; PV-BIT → DT-033.
+- Decisión: veredictos de los pilotos PV al cerrar VS-002 (`para-vegu.md`, `metrics-velocidad.md` §4).
