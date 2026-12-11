@@ -49,6 +49,10 @@ export const texts = {
       DAILY_CODE_LIMIT: "Se alcanzó el máximo de 20 códigos por día. Podrá pedir otro desde las 19:00, hora de Colombia.",
     },
     requestError: "No se pudo enviar el código. Revise su conexión e inténtelo de nuevo en unos minutos.",
+    changeEmail: "Cambiar correo",
+    codeLabel: "Código de acceso",
+    codeHelp: "Los 6 números que le llegaron al correo",
+    signIn: "Entrar",
   },
   accessCodeEmail: {
     subject: "Su código de acceso a ShortApp",

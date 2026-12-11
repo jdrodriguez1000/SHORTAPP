@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Alert } from "@/ui/Alert";
+import { SentToEmail } from "@/ui/SentToEmail";
 import { TextField } from "@/ui/TextField";
 import { texts } from "@/ui/texts";
 
@@ -13,8 +14,10 @@ const LIMIT_TEST_IDS = {
 };
 
 type LimitCode = keyof typeof LIMIT_TEST_IDS;
-type RequestOutcome = "requested" | "invalidEmail" | "failed" | LimitCode;
-type Status = "idle" | "sending" | RequestOutcome;
+type Rejection = "invalidEmail" | "failed" | LimitCode;
+// Con 200, el resultado es el correo que devuelve la respuesta.
+type RequestOutcome = { sentTo: string } | Rejection;
+type Status = "idle" | "sending" | Rejection;
 
 function isLimit(value: string): value is LimitCode {
   return Object.hasOwn(LIMIT_TEST_IDS, value);
@@ -30,7 +33,7 @@ async function postCodeRequest(email: string): Promise<RequestOutcome> {
     });
     // El cuerpo se lee siempre, también con 200: si no, el navegador no da la respuesta por terminada.
     const body = await response.json();
-    if (response.status === 200) return "requested";
+    if (response.status === 200) return { sentTo: body.email };
     if (response.status === 429 && isLimit(body.error)) return body.error;
     return response.status === 400 && body.error === "INVALID_EMAIL" ? "invalidEmail" : "failed";
   } catch {
@@ -55,12 +58,23 @@ function RequestMessage({ status }: { status: Status }) {
   );
 }
 
+type RequestCodeFormProps = {
+  initialEmail: string;
+  onRequested: (typed: string, sentTo: string) => void;
+};
+
 // Paso 1: el formulario del correo y sus mensajes.
-function RequestCodeForm({ onRequested }: { onRequested: () => void }) {
+function RequestCodeForm({ initialEmail, onRequested }: RequestCodeFormProps) {
   const emailRef = useRef<HTMLInputElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [status, setStatus] = useState<Status>("idle");
   const sending = status === "sending";
+
+  // Al volver con "Cambiar correo", el cursor queda al final del correo (plan §5.10, punto 5).
+  useEffect(() => {
+    const input = emailRef.current;
+    input?.setSelectionRange(input.value.length, input.value.length);
+  }, []);
 
   // Comportamiento del envío: plan §5.10, puntos 1 a 4.
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -68,10 +82,11 @@ function RequestCodeForm({ onRequested }: { onRequested: () => void }) {
     if (sending) return;
     setStatus("sending");
 
-    const outcome = await postCodeRequest(emailRef.current?.value ?? "");
+    const typed = emailRef.current?.value ?? "";
+    const outcome = await postCodeRequest(typed);
+    if (typeof outcome !== "string") return onRequested(typed, outcome.sentTo);
     setStatus(outcome);
-    if (outcome === "requested") onRequested();
-    else (outcome === "invalidEmail" ? emailRef : buttonRef).current?.focus();
+    (outcome === "invalidEmail" ? emailRef : buttonRef).current?.focus();
   }
 
   return (
@@ -89,6 +104,7 @@ function RequestCodeForm({ onRequested }: { onRequested: () => void }) {
           spellCheck={false}
           enterKeyHint="send"
           autoFocus
+          defaultValue={initialEmail}
           inputRef={emailRef}
         />
         <div className="actions">
@@ -111,25 +127,57 @@ function RequestCodeForm({ onRequested }: { onRequested: () => void }) {
   );
 }
 
+// Paso 2: el correo escrito y el formulario del código.
+function VerifyCodeForm({ sentTo, onChangeEmail }: { sentTo: string; onChangeEmail: () => void }) {
+  return (
+    // "Entrar" todavía no envía el código: eso llega en P-8.
+    <form className="card" data-testid="verify-code-form" noValidate onSubmit={(event) => event.preventDefault()}>
+      <SentToEmail email={sentTo} onChangeEmail={onChangeEmail} />
+      <TextField
+        id="accessCode"
+        testIdPrefix="access-code"
+        label={texts.login.codeLabel}
+        help={texts.login.codeHelp}
+        inputMode="numeric"
+        autoComplete="one-time-code"
+        spellCheck={false}
+        enterKeyHint="go"
+        autoFocus
+      />
+      <div className="actions">
+        <button className="btn btn-primary btn-block-mobile" type="submit" data-testid="sign-in-button">
+          {texts.login.signIn}
+        </button>
+      </div>
+    </form>
+  );
+}
+
 export function LoginScreen() {
-  const [codeRequested, setCodeRequested] = useState(false);
+  // typed: lo que escribió el usuario (vuelve a "Correo" con "Cambiar correo").
+  // sentTo: el correo de la respuesta 200; solo existe en el paso 2.
+  const [email, setEmail] = useState<{ typed: string; sentTo?: string }>({ typed: "" });
+  const { typed, sentTo } = email;
 
   return (
     <>
       <div className="intro">
         <h1 className="title">{texts.login.heading}</h1>
-        {!codeRequested && (
+        {sentTo === undefined && (
           <p className="lead" data-testid="login-lead">
             {texts.login.lead}
           </p>
         )}
       </div>
-      {codeRequested ? (
-        <Alert tone="info" testId="code-requested-alert">
-          {texts.login.codeRequested}
-        </Alert>
+      {sentTo === undefined ? (
+        <RequestCodeForm initialEmail={typed} onRequested={(typed, sentTo) => setEmail({ typed, sentTo })} />
       ) : (
-        <RequestCodeForm onRequested={() => setCodeRequested(true)} />
+        <>
+          <Alert tone="info" testId="code-requested-alert">
+            {texts.login.codeRequested}
+          </Alert>
+          <VerifyCodeForm sentTo={sentTo} onChangeEmail={() => setEmail({ typed })} />
+        </>
       )}
     </>
   );
