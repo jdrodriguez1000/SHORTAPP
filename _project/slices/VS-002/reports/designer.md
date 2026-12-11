@@ -386,3 +386,103 @@ Las 50 capturas iguales por hash no las revisé otra vez (PV-CAP, D-046).
 | 4 | Lo que la captura no muestra, listado para el dispositivo real | ✅ | Lista "Lo que estas capturas no pueden mostrar" |
 
 STATUS: DONE
+
+# Lote 8 - revision visual
+**Fecha:** 2026-12-11 · **Trabajo:** Revisión visual (lote 8, paso P-8: panel con sesión; commit `35b3d4d`)
+
+## Resumen
+Revisé una por una las 96 capturas de `evidence/capturas/lote-8/`:
+- **48 nuevas de F-004:** estados 2 (entrando), 3 (código no válido), 4 (forma del código), 5 (texto largo), 7 (error general) y 8 (panel). Cada estado tiene 8 capturas: 1366, 1024, 640 y 320 px, en claro y en oscuro.
+- **7 de F-003, estado 2 (enviando).** Las comparé con sus pares del lote 6.
+- **41 del panel de VS-001.** Las comparé con las originales de `VS-001/evidence/capturas/lote-7/`: estados 4, 11, 12 y 13 (32), estado 10 (8) y estado 6 a 1366 en oscuro (1).
+
+Las comparé con F-004 §5, F-003 §5, F-001 §5, las maquetas de F-004 (estados 2 a 8) y F-001, y `design-system.md`. **Resultado: 0 bloqueantes, 1 pega menor (el nombre de 8 archivos de evidencia, no la app) y 1 mejora futura.**
+
+- **F-003 estado 2, cuál es el cambio:** son las dos cosas a la vez. En el código, "Enviar código" y "Entrar" ahora usan el mismo botón (`SubmitButton`, `LoginScreen.tsx`, líneas 94 a 110). Ese botón genera las mismas clases, la misma rueda y el mismo `aria-busy` que antes. Por eso, en pantalla, lo único que cambia frente al lote 6 es el ángulo de la rueda. Puse lado a lado 1024 C y 320 C con sus pares del lote 6: el botón, el texto "Enviando…", el anillo, el campo y la tarjeta están en el mismo lugar y tienen el mismo color.
+- **Panel de VS-001, ¿el cambio era esperable?** Sí, en las 41:
+  - **Estados 4, 11, 12 y 13 (32):** el único cambio visible es el **anillo de foco violeta** (lila en oscuro) en el botón que tiene el foco: **Acortar** o "Acortando…" en los estados 4 y 11, y **Copiar** en los 12 y 13. Es justo lo que pedía DT-004 y lo que dice F-001 §5.2 en la columna "Foco". En los estados 12 y 13 también cambia la dirección corta (`…/oh0kF5` frente a `…/8U3GWl`), porque se genera al azar en cada corrida.
+  - **Estado 10 (8):** solo cambia el número de corrida en la dirección larga de ejemplo (`run=1796997598507-27936-1` frente a `run=1796753789727-26636-1`). La prueba lo genera en cada corrida. El aviso, el foco en "Dirección larga" y el resto de la pantalla quedan igual.
+  - **Estado 6, 1366 en oscuro (1):** a simple vista es igual a la original. La diferencia de hash no se ve. Puede venir del suavizado del texto o del cursor del campo, y no es un defecto.
+  - **Que ahora se entre con la cookie de sesión no cambia nada visible.** La barra superior sigue diciendo "ShortApp · Panel" y no aparece ningún elemento nuevo.
+
+## Archivos creados o modificados
+- `_project/slices/VS-002/reports/designer.md`: esta sección, agregada al final.
+
+## Cómo revisar
+- Abra `f004-estado-3-codigo-no-valido-320-claro.png`. Debe ver el mensaje neutro y, debajo, el correo y "Cambiar correo". El campo del código tiene borde rojo y anillo violeta. Debajo van la ayuda y el mensaje rojo con el círculo "!" en 4 líneas. **Entrar** ocupa todo el ancho.
+- Abra `f004-estado-7-error-general-1366-claro.png`. El campo conserva `012345` sin borde rojo, el anillo está en **Entrar** y debajo de la tarjeta aparece el aviso rosado "No se pudo comprobar el código…".
+- Ponga lado a lado `vs001-f001-estado-12-exito-1366-claro.png` y `VS-001/evidence/capturas/lote-7/estado-12-exito-1366-claro.png`. La única diferencia es el anillo violeta alrededor de **Copiar** (y la dirección corta, que cambia en cada corrida).
+
+## Hallazgos (solo en revisión visual)
+| # | Pantalla | Hallazgo | Severidad |
+|---|---|---|---|
+| 1 | Evidencia (no es la app) | Los 8 archivos del estado 10 se llaman `vs001-f001-f001-estado-10-…`, con `f001` repetido. El prefijo `vs001-f001-` se sumó a un original que ya empezaba por `f001-`. No afecta la app ni la revisión. Si el Manager quiere unificar, el nombre sería `vs001-f001-estado-10-aviso-repetida-<ancho>-<modo>.png` | Pega menor (evidencia) |
+| 2 | `/login`, F-004 estado 2 | Mientras dice "Entrando…", "Cambiar correo" no responde (`aria-disabled`, `SentToEmail.tsx`, línea 23), pero se ve igual que siempre. El diseño aprobado no pide un aspecto distinto: la maqueta tampoco lo cambia (`mockup.html`, línea 211). Como la espera dura menos de un segundo, se puede dejar así. Si más adelante se quiere, se podría bajar su opacidad con un token nuevo | Mejora futura |
+
+**Comprobaciones tomadas de las capturas y comparadas con el diseño:**
+| Qué | Diseño aprobado | Captura |
+|---|---|---|
+| Orden de la pantalla del código (F-004 §5.1) | h1 → `Alert` `info` → tarjeta (correo y "Cambiar correo" → "Código de acceso" → ayuda → error → **Entrar**) → aviso | Mismo orden en las 40 capturas de los estados 2 a 7. El mensaje neutro, el correo y "Cambiar correo" se ven en todos los estados, también con error (§5.1) |
+| Estado 2 (§5.2) | Rueda y "Entrando…", foco en el botón, sin error ni aviso, y el campo conserva lo escrito | En las 8 capturas: rueda y "Entrando…", anillo en el botón y `012345` en el campo, sin mensajes |
+| Estados 3 y 4 (§5.2) | Borde `danger` de 2 px, icono "!", texto exacto, lo escrito se conserva y el foco va en el campo | En las 16 capturas: borde rojo dentro del anillo violeta, círculo "!" y texto semibold en rojo bajo la ayuda. Se conservan `012345` (3) y `12345` (4) |
+| Estado 5 (§5.2, D-029) | Campo sin ensancharse, con el texto desplazado dentro. Correo partido en varias líneas, sin desplazamiento horizontal | A 1366, 1024 y 640: el correo en 7 líneas y "Cambiar correo" debajo. A 320: 9 líneas ("unas 8"). Los 200 dígitos se desplazan dentro del campo (se ve el final, `…456789`). La tarjeta no se sale en ningún ancho |
+| Alto con el correo de 254 a 1366 × 768 (§5.5) | **Puede** pasar del borde | La página mide 798 px: pasa unos 30 px del borde. Es el caso "puede" previsto, y el campo con foco (y 563 a 607) queda a la vista |
+| Estado 7 (§5.2) | `Alert` `danger` bajo la tarjeta, el campo conserva lo escrito sin borde rojo y el foco va en **Entrar** | En las 8 capturas: aviso rosado con franja roja (en oscuro, granate con texto rojo claro) e icono "!". El anillo está en **Entrar** y el campo tiene borde normal |
+| "Un mensaje a la vez" (§5.2) | El error del campo y el aviso no se muestran juntos | Los estados 3, 4 y 5 no tienen aviso, y el 7 no tiene error de campo |
+| Estado 8 (§5.1, CA-31) | Panel de F-001 en su estado 3, foco en "Dirección larga" y sin mensaje de bienvenida | En las 8 capturas: "ShortApp · Panel", h1 "Acortar un enlace", campos vacíos, anillo en "Dirección larga" y ningún mensaje |
+| **Entrar** y **Acortar** según el ancho | Ancho natural a la izquierda en ≥ 640 px y a todo el ancho en 320 px | Así en todos los estados. A 320, **Entrar** va de x 33 a 287 |
+| Líneas de los mensajes a 320 px (F-004 §5.5) | Mensaje neutro en "unas 5–6"; errores y avisos en "3–5" | Mensaje neutro en 5 líneas, CA-32 en 4 y error general en 3. CA-33 ocupa 2, porque es más corto que lo que supuso la cuenta. No es un defecto: sigue con el icono arriba a la izquierda y no desborda |
+| Foco de VS-001 con el teclado (F-001 §5.2, DT-004) | Anillo en el botón que tiene el foco en los estados 4, 11, 12 y 13 | Anillo `focus-ring` visible en las 32 capturas: violeta en claro y lila en oscuro, separado 2 px del botón |
+| Tokens en `styles.css` | Ningún color ni medida fuera de los tokens | Los 18 valores con `#` o `px` están solo en las definiciones de `:root` (líneas 5 a 32) y en el corte `@media (max-width: 639px)` |
+| Contraste | No hay pares nuevos. `focus-ring` frente a `bg` y `surface` ya está verificado (7,1 y 6,8 en claro; 7,3 y 6,5 en oscuro) | Los colores de las capturas coinciden con los tokens |
+
+**Textos exactos** (F-004 §5.3 contra las capturas y `web/src/ui/texts.ts`, líneas 56 a 63):
+- "Entrando…" (con un solo carácter "…") ✅
+- CA-32: "El código no es válido o ya venció. Revise el último correo que recibió. Para pedir otro, use Cambiar correo." ✅
+- CA-33: "El código debe tener 6 números, sin letras ni espacios." ✅
+- Error general: "No se pudo comprobar el código. Revise su conexión e inténtelo de nuevo." ✅
+- "Código de acceso" ✅ · "Los 6 números que le llegaron al correo" ✅ · "Entrar" ✅ · "Enviando…" (F-003, línea 41) ✅
+- Panel de VS-001: "No se pudo crear el enlace. Revise su conexión e inténtelo de nuevo.", "Esta dirección larga ya está guardada. No se creó un enlace nuevo." (la primera frase en negrita), "Enlace creado", "Dirección corta copiada." y "Acortando…" ✅. Son iguales a las originales.
+
+**Matriz de revisión (tabla del skill design-system §9 × estado × ancho × modo).** C = claro · O = oscuro · ✅ = coincide. Los estados de F-004 y los estados 4, 10, 11, 12 y 13 de VS-001 tienen 8 capturas cada uno (1366, 1024, 640 y 320, en C y O). F-003 estado 2 tiene 7 (1366 O, 1024 C/O, 640 C/O y 320 C/O). El estado 6 de VS-001 tiene 1 (1366 O).
+
+| Fila \ Estado | F-004 2 | F-004 3 | F-004 4 | F-004 5 | F-004 7 | F-004 8 | F-003 2 (7) | VS-001 4 | VS-001 10 | VS-001 11 | VS-001 12 | VS-001 13 | VS-001 6 (1) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 Estructura y orden | ✅ ×8 | ✅ ×8 | ✅ ×8 | ✅ ×8 | ✅ ×8 | ✅ ×8 | ✅ ×7 | ✅ ×8 | ✅ ×8 | ✅ ×8 | ✅ ×8 | ✅ ×8 | ✅ |
+| 2 Textos exactos | ✅ ×8 | ✅ ×8 | ✅ ×8 | ✅ ×8 | ✅ ×8 | ✅ ×8 | ✅ ×7 | ✅ ×8 | ✅ ×8 | ✅ ×8 | ✅ ×8 | ✅ ×8 | ✅ |
+| 3 Estado como en §5.2 (foco incluido) | ✅ ×8: en el botón | ✅ ×8: en el campo | ✅ ×8: en el campo | ✅ ×8: en el campo | ✅ ×8: en **Entrar** | ✅ ×8: en "Dirección larga" | ✅ ×7: en el botón | ✅ ×8: anillo en el botón | ✅ ×8: en "Dirección larga" | ✅ ×8: anillo en **Acortar** | ✅ ×8: anillo en **Copiar** | ✅ ×8: anillo en **Copiar** | ✅ |
+| 4 Formato de los valores (correo tal como se escribió, dirección corta) | ✅ ×8 | ✅ ×8 | ✅ ×8 | ✅ ×8: partido en cualquier carácter | ✅ ×8 | ✅ ×8 | ✅ ×7 | ✅ ×8 | ✅ ×8 | ✅ ×8 | ✅ ×8: a 320, en 2 líneas | ✅ ×8 | ✅ |
+| 5 Solo tokens (C y O) | ✅ ×8 | ✅ ×8 | ✅ ×8 | ✅ ×8 | ✅ ×8 | ✅ ×8 | ✅ ×7 | ✅ ×8 | ✅ ×8 | ✅ ×8 | ✅ ×8 | ✅ ×8 | ✅ |
+| 6 Accesibilidad visible (44 px, etiquetas, icono además del color, foco visible) | ✅ ×8 | ✅ ×8: "!" y texto | ✅ ×8 | ✅ ×8 | ✅ ×8: "!" y texto | ✅ ×8 | ✅ ×7 | ✅ ×8 | ✅ ×8: triángulo y texto | ✅ ×8 | ✅ ×8: ✓ y texto | ✅ ×8 | ✅ |
+| 7 Anchos sin desborde | ✅ ×8 | ✅ ×8 | ✅ ×8 | ✅ ×8: sin barra, incluso a 320 | ✅ ×8 | ✅ ×8 | ✅ ×7 | ✅ ×8 | ✅ ×8 | ✅ ×8 | ✅ ×8 | ✅ ×8 | ✅ |
+| 8 Detalles finos | ✅ ×8 (ver mejora 2) | ✅ ×8 | ✅ ×8 | ✅ ×8 | ✅ ×8 | ✅ ×8 | ✅ ×7 | ✅ ×8 | ✅ ×8 | ✅ ×8 | ✅ ×8 | ✅ ×8 | ✅ |
+
+- **No es hallazgo:** en el estado 3, las capturas usan `012345` y la maqueta usa `483920`. Son datos de ejemplo distintos y no cambian el diseño.
+- **No es hallazgo (ya conocido desde el lote 1):** en oscuro, el texto del botón principal parece algo más delgado. Es la forma en que Windows dibuja esa letra; el peso es el mismo.
+
+**Lo que estas capturas no pueden mostrar** (queda para la prueba E2E, la revisión del código o el dispositivo real):
+- Que el doble clic o el Enter durante "Entrando…" no mande una segunda petición (F-004 §5.6). Prueba E2E. En el código, `LoginScreen.tsx`, línea 188, corta el segundo envío.
+- Que "Cambiar correo" no responda mientras dice "Entrando…" (F-004 §5.2). Está en `SentToEmail.tsx`, línea 24; lo confirma una prueba o el portátil.
+- `role="alert"` del error general y `aria-invalid` solo en los estados 3 y 4: están en el código; el anuncio del lector de pantalla se confirma en el dispositivo real.
+- Que el foco esté de verdad donde se ve el anillo (`document.activeElement`). En el panel de VS-001, que se llegó con el teclado (DT-004) es lo que dice el tester. La captura muestra el anillo, que sale con `:focus-visible`.
+- El recorrido real con el código del Gmail y que el panel quede con el foco en "Dirección larga" (F-004 §5.7, P-8 y P-10).
+- El teclado numérico, la sugerencia del código (`one-time-code`) y la tecla "Ir" en el celular.
+- El estado 6 de F-004 (bloqueo): es de P-9 y no está en este lote.
+
+## Preguntas para el usuario
+- Ninguna.
+
+## Decisiones o lecciones propuestas
+- **Cerrar DT-004** (`_project/tech-debt.md`). Las 32 capturas de los estados 4, 11, 12 y 13 de VS-001 ya muestran el anillo de foco en el botón, que era lo que pedía la deuda. Lo registra el Manager si está de acuerdo.
+
+## Autorrevisión
+**Trabajo:** C · **Rondas:** 1 (ronda única)
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | Cada fila de la tabla §9, en cada estado y cada ancho del lote (matriz completa) | ✅ | Matriz de 8 filas × 13 grupos de estados, que cubre las 96 capturas. Vi las 96 PNG una por una. Para comparar, abrí además 2 del lote 6 y 7 originales de VS-001 lote 7 |
+| 2 | Cada hallazgo cita la captura y lo aprobado | ✅ | Hallazgo 1: los nombres de archivo del estado 10. Hallazgo 2: F-004 §5.2, `mockup.html` línea 211 y `SentToEmail.tsx` línea 23 |
+| 3 | Ningún bloqueante basado en algo que no estaba en el diseño aprobado | ✅ | 0 bloqueantes. El hallazgo 2 no estaba en el diseño, así que va como mejora futura |
+| 4 | Lo que la captura no muestra, listado para el dispositivo real | ✅ | Lista "Lo que estas capturas no pueden mostrar" |
+
+STATUS: DONE
