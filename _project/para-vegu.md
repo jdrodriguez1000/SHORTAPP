@@ -10,7 +10,7 @@
 | Campo | Qué va |
 |---|---|
 | Origen | El cierre completo de 8 pasos se corría como checkpoint: 7 cierres el 2026-12-10 |
-| Evidencia | Partida en `metrics-velocidad.md` §1. **2026-12-10 (lote 5 de VS-002):** 2 checkpoints `[PV-P2]` (`dc470b5`, `9803bd3`) y 1 cierre completo (`c7a379d`) para 1 lote, frente a 7 cierres completos el mismo día antes del piloto. Comprobado antes del cierre: con solo el checkpoint, nada quedaba sin subir y `progress.md` bastaba para retomar. La lista "Por registrar" llevó 3 lecciones y 1 observación al cierre (L-080 a L-082) sin perder ninguna. **2026-12-11 (lote 6):** 1 checkpoint `[PV-P2]` para 1 lote, sin cierre completo intermedio. Pendiente: proporción de commits de memoria al cerrar VS-002 |
+| Evidencia | Partida en `metrics-velocidad.md` §1. **2026-12-10 (lote 5 de VS-002):** 2 checkpoints `[PV-P2]` (`dc470b5`, `9803bd3`) y 1 cierre completo (`c7a379d`) para 1 lote, frente a 7 cierres completos el mismo día antes del piloto. Comprobado antes del cierre: con solo el checkpoint, nada quedaba sin subir y `progress.md` bastaba para retomar. La lista "Por registrar" llevó 3 lecciones y 1 observación al cierre (L-080 a L-082) sin perder ninguna. **2026-12-11 (lotes 6 y 7):** 1 checkpoint `[PV-P2]` por lote, sin cierre completo intermedio. Pendiente: proporción de commits de memoria al cerrar VS-002 |
 | Veredicto | Pendiente (se decide al cerrar VS-002) |
 | Destino en VEGU | `AGENTS.md` §4 (protocolo de cierre) y estructura de `progress.md` (sección "Por registrar") |
 | Texto genérico | Pendiente |
@@ -21,7 +21,7 @@
 | Campo | Qué va |
 |---|---|
 | Origen | DBG-001, DBG-002 y T-008 se llevaron ~1 día dentro de las slices |
-| Evidencia | **2026-12-10 (lote 5 de VS-002):** 0 casos; nadie propuso tocar CI, guardas, hooks ni agentes. Sigue pendiente un caso de "espera" de antes del piloto: ignorar `web/playwright-report/` en ESLint (L-076), por clasificar con ficha. **2026-12-11 (lote 6):** 0 casos nuevos. Pendiente: cada caso (bloqueaba o esperó, con su `DT-XXX`) y si esperar costó algo después |
+| Evidencia | **2026-12-10 (lote 5 de VS-002):** 0 casos; nadie propuso tocar CI, guardas, hooks ni agentes. Sigue pendiente un caso de "espera" de antes del piloto: ignorar `web/playwright-report/` en ESLint (L-076), por clasificar con ficha. **2026-12-11 (lotes 6 y 7):** 0 casos que bloquearan; el coder del lote 7 volvió a ver `web/playwright-report/` en ESLint (L-076, 2.ª vez), esperó sin tocar la configuración. Pendiente: cada caso (bloqueaba o esperó, con su `DT-XXX`) y si esperar costó algo después |
 | Veredicto | Pendiente |
 | Destino en VEGU | `orchestrator-playbook` §2 y skill `change-triage` (veredicto "bloquea" frente a "entre slices") |
 | Texto genérico | Pendiente |
