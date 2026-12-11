@@ -382,7 +382,7 @@ El orden sigue la infraestructura **justo a tiempo**:
 
 **`GET /admin`** (`src/proxy.ts`, P-8). Lee `request.cookies.get("shortapp_session")` y llama a `findValidSession(getDb(), token, { now: new Date(), hashSecret: process.env.AUTH_HASH_SECRET })`.
 - Sesión válida → sigue al panel, **200** (como en VS-001).
-- Sin sesión, sesión inventada, vencida, secreto ausente o la base falla (se **falla cerrado**, pregunta 6) → **307**, `Location: <origen>/login` (dirección absoluta), `Cache-Control: no-store`, cuerpo vacío. Sin `WWW-Authenticate`. Un encabezado `Authorization: Basic …` no cambia nada (TC-081, CA-38).
+- Sin sesión, sesión inventada, vencida, secreto ausente o la base falla (se **falla cerrado**, pregunta 6) → **307** a `/login` (`Location` relativo `/login` y el destino como cuerpo: así lo emite Next 16.4.5 desde `proxy.ts` y no se puede cambiar; ajuste aprobado por el usuario el 2026-12-11, pregunta 1 del tester en el lote 8), `Cache-Control: no-store`. Sin `WWW-Authenticate`. Un encabezado `Authorization: Basic …` no cambia nada (TC-081, CA-38).
 
 **`GET /login`** (P-1): **200**, la pantalla de entrada. No exige sesión. Con una sesión vigente muestra lo mismo (borde que espera, VS-003).
 
@@ -392,6 +392,7 @@ El orden sigue la infraestructura **justo a tiempo**:
 | Sin cookie `shortapp_session`, token inventado, sesión vencida (`now >= expires_at`), secreto ausente, o solo `Authorization: Basic` | **401** | `Cache-Control: no-store` · **sin** `WWW-Authenticate` | `{"error":"UNAUTHORIZED"}` · 0 enlaces |
 | Con sesión válida | Igual que en VS-001 (201, 400 `INVALID_BODY`, 400 `VALIDATION_FAILED`, 409, 500) | — | — |
 | **DT-005 (pregunta 3):** sin `DATABASE_URL` | 500 | `Cache-Control: no-store` | `{"error":"INTERNAL_ERROR"}` |
+| Con cookie, la base falla al buscar la sesión (aprobado por el usuario el 2026-12-11, pregunta 2 del tester en el lote 8) | 500 | `Cache-Control: no-store` · **sin** `WWW-Authenticate` | `{"error":"INTERNAL_ERROR"}` · 0 enlaces |
 
 **`GET /{shortCode}`** (redirección pública): sin cambios de VS-001 (307 + `no-store`, 404, 500). No lee la cookie, **no** devuelve `Set-Cookie` y no toca `sessions`. Con DT-005, sin `DATABASE_URL` → 500 con "No se pudo abrir el enlace".
 
