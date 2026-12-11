@@ -20,7 +20,7 @@ hooks:
     - matcher: "Bash|PowerShell"
       hooks:
         - type: command
-          command: node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-bash-allowlist.mjs" "npx vitest run" "npx tsc --noEmit" "npx eslint tests" "cd web" "!--fix" "!-o" "!--output-file" "!-c" "!--config" "!--update" "!-u" "npx ctx7@latest" "npx -y ctx7@latest" "git status" "git diff" "git log" "git show" "git branch --show-current"
+          command: node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-bash-allowlist.mjs" "npx vitest run" "npx tsc --noEmit" "npx eslint tests" "cd web" "!--fix" "!-o" "!--output-file" "!-c" "!--config" "!--update" "!-u" "!--no-index" "!--outputFile" "!--reporter" "!--globalSetup" "!--setupFiles" "npx ctx7@latest" "npx -y ctx7@latest" "git status" "git diff" "git log" "git show" "git branch --show-current"
 ---
 
 # Breaker-code — busca dónde se rompe el código (caja blanca)

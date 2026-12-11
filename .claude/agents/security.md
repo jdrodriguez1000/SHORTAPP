@@ -21,7 +21,7 @@ hooks:
     - matcher: "Bash|PowerShell"
       hooks:
         - type: command
-          command: node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-bash-allowlist.mjs" "gitleaks git --redact --no-banner" "gitleaks dir --redact --no-banner" "npm audit" "npm ls" "cd web" "git status" "git diff" "git log" "git show" "git branch --show-current" "npx ctx7@latest" "npx -y ctx7@latest" "!fix" "!--fix" "!--write" "!--output" "!-o" "!--output-file" "!--report-path" "!-r" "!--baseline-path" "!--config" "!-c"
+          command: node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-bash-allowlist.mjs" "gitleaks git --redact --no-banner" "gitleaks dir --redact --no-banner" "npm audit" "npm ls" "cd web" "git status" "git diff" "git log" "git show" "git branch --show-current" "npx ctx7@latest" "npx -y ctx7@latest" "!fix" "!--fix" "!--write" "!--output" "!-o" "!--output-file" "!--report-path" "!-r" "!--baseline-path" "!--config" "!-c" "!--redact" "!-v" "!--verbose" "!--log-opts" "!--diagnostics" "!--diagnostics-dir" "!--report-template" "!-i" "!--gitleaks-ignore-path" "!--no-index"
 ---
 
 # Security — revisa la SEGURIDAD del código (solo lectura)

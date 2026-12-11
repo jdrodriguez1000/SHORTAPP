@@ -24,3 +24,19 @@
 - **Lectura:** el fallo existe en `main` (no lo trae T-018). D-037 en esos dos archivos sí ayuda (0 de 3 → 2 de 3), pero queda otro fallo intermitente que corta 15 archivos a la vez, en `main` y en la rama: causa sin probar.
 - **Decisión del usuario (2026-12-11):** medir `main` (hecho) y hacer el commit del lote 1 con 2 de 3 en verde; decide la CI. El corte de 15 archivos queda como pendiente para el debugger.
 - **CI de la rama** (run 48894932355, sobre `6ec4fd3`): ✅ lint, tipos, `npm test` 600/600, `test:pg` 19/19, E2E 210 en verde.
+
+## Lote 2 — grupo 2, guardas (2026-12-11)
+
+Decisiones del usuario al empezar: la guarda de comandos revisa solo lo que el agente agrega después del permiso; el tester conserva `--reporter`. Respaldo: `node --test .claude/hooks/guards.test.mjs` con los argumentos **reales** de cada agente.
+
+| ID | Rojo (antes del cambio) | Verde (después) |
+|---|---|---|
+| CA-10 | `tool --a x` con `!--a` → bloqueado (exit 2): la guarda miraba también las palabras del permiso | Pasa; `tool --a x --a=0` y `tool --a --b --c` bloqueados; cuenta el permiso más largo |
+| CA-11 | `gitleaks dir --redact --no-banner --redact=0 .` → **pasaba** | Bloqueados `--redact` repetido o con `=0`, `-v`, `--verbose`, `--log-opts`, `--diagnostics`, `--diagnostics-dir`, `--report-template`, `-i`, `--gitleaks-ignore-path`; pasan los 2 comandos de gitleaks del §2, `npm audit --omit=dev`, `npm ls resend`. `security-checklist` §2: "sin `-v`", ubicar por carpeta + `git status --short --ignored` |
+| CA-12 | `git diff --no-index web/.env.local x` → **pasaba** en el security | Bloqueado en security, reviewer, breaker-code, coder y debugger; `git diff main...HEAD --name-only` pasa en los cinco |
+| CA-13 | Stryker con `-b npm` → **pasaba** | Bloqueados en el reviewer: `-b`, `--buildCommand`, `--inPlace`, `--plugins`, `--appendPlugins`, `--tempDirName`, `--incremental`, `--incrementalFile`, `--reporters` agregado; ESLint `-f`/`--format`; knip `--reporter`/`--preprocessor`; jscpd `--reporters`/`-r`. Pasan jscpd `--min-lines 10`, knip, `eslint --rule` y el Stryker completo con `--timeoutMS`/`--dryRunTimeoutMinutes` |
+| CA-14 | breaker-user con `--output=src` → **pasaba** | Bloqueados los 4 del breaker-user, los 4 del breaker-code y los 6 del tester; el tester sigue con `--reporter=dot` y `--reporter=verbose` |
+| CA-15 | `breaker-user.md` no tenía hook `--direct-only` (la prueba no lo encontraba) | breaker-user y tester: `web/.env.local`, `.env.production`, `.env.development` bloqueados; `web/.env.example` y la búsqueda en `web` pasan. YAML de los 7 agentes válido (`yaml.safe_load`) |
+| CA-16 | `settings.json` sin `Read(/**/.env.local)` | Agregadas `.env.local`, `.env.production`, `.env.development` bajo `/**/`; las 4 reglas viejas siguen; no hay `/**/.env.*` |
+| CA-17 | Primer intento (prueba del grupo `pg` que exige `RESEND_*` vacías): **pasó antes del arreglo**, porque la copia de `.env.local` de esta carpeta no trae esas claves; descartada (no probaba nada). Prueba nueva `src/db/pg-env.test.ts` con un archivo inventado contra la función con el comportamiento viejo (`loadEnvFile`): **1 de 3 en rojo** ("toma del archivo solo DATABASE_URL") | `tests/pg-env.ts` con `parseEnv`: 3 de 3; `npm run test:pg` con el `.env.local` real: **19/19** (188 s) |
+| CA-18 | — | `guards.test.mjs` 18/18 · `npm run lint` exit 0 (mismo aviso preexistente de `LoginScreen.tsx:194`) · `npm run typecheck` exit 0 · `npm test` **34 de 34 archivos, 603/603** (186 s, 1 corrida, sin el corte de T-020) · `npm run test:pg` 19/19 · CI: pendiente |

@@ -22,7 +22,7 @@ hooks:
     - matcher: "Bash|PowerShell"
       hooks:
         - type: command
-          command: node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-bash-allowlist.mjs" "npm ci" "npm test" "npm run" "npx vitest" "npx playwright test" "npx drizzle-kit generate" "npx tsc" "npx eslint" "cd web" "npx ctx7@latest" "npx -y ctx7@latest" "date" "git status" "git diff" "git log" "git add" "git commit" "git switch" "git branch --show-current"
+          command: node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-bash-allowlist.mjs" "npm ci" "npm test" "npm run" "npx vitest" "npx playwright test" "npx drizzle-kit generate" "npx tsc" "npx eslint" "cd web" "npx ctx7@latest" "npx -y ctx7@latest" "date" "git status" "git diff" "git log" "git add" "git commit" "git switch" "git branch --show-current" "!--no-index"
 ---
 
 # Coder — construye EXACTAMENTE lo planeado, con TDD

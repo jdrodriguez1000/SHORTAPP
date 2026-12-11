@@ -4,7 +4,10 @@
       "Read(/.env)",
       "Read(/.env.*)",
       "Read(/**/.env)",
-      "Edit(/raw/**)"
+      "Edit(/raw/**)",
+      "Read(/**/.env.local)",
+      "Read(/**/.env.production)",
+      "Read(/**/.env.development)"
     ]
   }
 }

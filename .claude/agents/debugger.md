@@ -22,7 +22,7 @@ hooks:
     - matcher: "Bash|PowerShell"
       hooks:
         - type: command
-          command: node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-bash-allowlist.mjs" "npx vitest run" "npx tsc --noEmit" "node -v" "cd web" "npx ctx7@latest" "npx -y ctx7@latest" "nslookup" "git status" "git diff" "git log" "git show" "git branch --show-current" "!--update-snapshots" "!--update" "!-u" "!-c" "!--config" "!-o" "!--outputFile"
+          command: node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-bash-allowlist.mjs" "npx vitest run" "npx tsc --noEmit" "node -v" "cd web" "npx ctx7@latest" "npx -y ctx7@latest" "nslookup" "git status" "git diff" "git log" "git show" "git branch --show-current" "!--update-snapshots" "!--update" "!-u" "!-c" "!--config" "!-o" "!--outputFile" "!--no-index"
 ---
 
 # Debugger — averigua por qué falla algo (a pedido)

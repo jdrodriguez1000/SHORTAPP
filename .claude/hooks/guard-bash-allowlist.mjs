@@ -9,8 +9,10 @@
 // piping, redirection or substitution character is rejected.
 //
 // Arguments starting with "!" are FORBIDDEN tokens (options or subcommands that
-// modify files), e.g. "!--fix" "!-o" "!fix". A command is blocked if any of its
-// words (a quoted text is one word; quotes removed) matches one:
+// modify files), e.g. "!--fix" "!-o" "!fix". A command is blocked if any word the
+// agent ADDS after the allowed prefix (a quoted text is one word; quotes removed)
+// matches one. The prefix itself is never checked, so an option it already carries
+// can be forbidden from being repeated (e.g. "--redact" in gitleaks, T-018):
 //   - "--long"  → the word is "--long" or starts with "--long="
 //   - "-x"      → the word starts with "-x" (covers "-x", "-xvalue", "-x=value")
 //   - "word"    → the word is exactly "word" (subcommands such as "npm audit fix")
@@ -60,9 +62,12 @@ if (FORBIDDEN.test(command)) {
   );
 }
 
-const isAllowed = allowedPrefixes.some((prefix) => command === prefix || command.startsWith(prefix + " "));
+// The longest matching prefix: its words are authorized as written.
+const prefix = allowedPrefixes
+  .filter((p) => command === p || command.startsWith(p + " "))
+  .sort((a, b) => b.length - a.length)[0];
 
-if (!isAllowed) {
+if (!prefix) {
   block(
     `guard-bash-allowlist: comando no permitido para este agente: "${command}". ` +
       `Solo puede ejecutar comandos que empiecen por: ${allowedText}. ` +
@@ -71,7 +76,8 @@ if (!isAllowed) {
 }
 
 // A quoted text counts as ONE word, so a query like "how to fix X" is not read as the option "fix".
-const words = (command.match(/"[^"]*"|'[^']*'|\S+/g) ?? []).map((w) => w.replace(/^["']+|["']+$/g, ""));
+const added = command.slice(prefix.length);
+const words = (added.match(/"[^"]*"|'[^']*'|\S+/g) ?? []).map((w) => w.replace(/^["']+|["']+$/g, ""));
 for (const word of words) {
   const token = forbiddenTokens.find((t) => matchesForbidden(word, t));
   if (token) {
