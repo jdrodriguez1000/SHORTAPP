@@ -58,9 +58,6 @@ jobs:
       - run: npm run test:e2e
         env:
           CI: true
-          # Plan VS-001 P-3: usuario y clave de prueba del panel (no son secretos; los reales viven en Vercel).
-          ADMIN_USER: ci-user
-          ADMIN_KEY: ci-key-not-secret
 
       - name: Subir el informe de Playwright si algo falla
         if: failure()
