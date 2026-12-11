@@ -453,3 +453,86 @@ Una vez, con la referencia temporal puesta, `TC-072 — estado 5 … (320 px, li
 | 15 | Prueba del saboteador | ✅ | TC-065: contar los inválidos → el válido da 429. TC-069: `>=` en 60 s → a los 60 no acepta. TC-070: contar por correo → falta el 429. TC-071: hora de reloj → acepta a las 16:05. TC-072: tratar el 429 como error general → falta `code-wait-alert`. TC-075: enviar antes de revisar el límite → 2 correos. TC-102: tope de 21 → acepta el 21.º. TC-103: día de Bogotá o 24 h móviles → rechaza a las 00:00 UTC. TC-108: registrar el fallido → rechaza el siguiente |
 
 STATUS: DONE
+
+# Lote 6
+**Trabajo A (paso P-6, pantalla para escribir el código)** · **Fecha:** 2026-12-11 · HEAD `0538617` · sin commits
+
+## Resumen
+22 pruebas nuevas en `request-code.spec.ts`, **las 22 en rojo** porque no existe `sent-to-email-value`. Las 75 anteriores de `request-code.spec.ts` y `login.spec.ts` siguen en verde. Capturas del lote preparadas, sin ejecutar. No quedó ningún servidor vivo (lo levanta y lo cierra Playwright).
+
+## Archivos (en `web/tests/acceptance/e2e/`)
+| Archivo | Cambio |
+|---|---|
+| `request-code-step2-checks.ts` | Nuevo: escenarios y textos del paso 2 |
+| `request-code.spec.ts` | 22 pruebas, grupo "Pantalla para escribir el código (P-6)" |
+| `request-code-checks.ts` | Solo se exportan `flushRequests` y `expectOneMailAndPendingCode` |
+| `request-code.captures.spec.ts` | Estados 9 (completo), 10 y 11 de F-003 y 1 de F-004; salida a `evidence/capturas/lote-6/` |
+
+**Archivo `-later`:** ninguno. Nada de P-7 en adelante.
+
+## Cobertura
+Razón del rojo, igual en las 22: `getByTestId('sent-to-email-value')` esperaba 1 elemento y hay 0.
+
+| Caso | Pruebas | Tipo | Restricción | Qué exige |
+|---|---|---|---|---|
+| TC-058 completo | 3 | E2E | C-011, C-012, C-019 | Servidor real, correo en mayúsculas con espacios y tabuladores (clic y Enter): se ve sin lo de los extremos, Cambiar correo, foco en el código, 1 correo y su huella. El correo mostrado es el de la respuesta |
+| TC-058 · F-004 estado 1 | 5 | E2E | — | Estructura y textos; atributos de §5.9; sin filtro ni validación; Entrar (clic y Enter) no recarga ni pone nada en la dirección |
+| TC-058 · dibujo | 6 | E2E | — | 1366 y 320 en claro y oscuro; 640 y 639 en claro: medidas, colores, Cambiar correo al lado o debajo, anillo de foco |
+| TC-061 | 1 | E2E | C-011 | Mismo texto de `main`, mismos elementos y mismo foco; 0 correos y 0 códigos con el otro |
+| TC-058 · estado 10 | 2 | E2E | — | 254 caracteres a 1366 y 320: cada línea dentro de la tarjeta, sin cortes ni desplazamiento horizontal, campo a la vista |
+| TC-058 · estado 11 | 5 | E2E | C-016 | Clic, Enter y espacio: el valor escrito (no el de la respuesta), cursor al final, **ninguna** petición, código vacío al volver; un error anterior no reaparece; el código pendiente sigue pendiente |
+
+**Rechazos:** este paso no agrega ninguno.
+
+## Resultados de la ejecución
+- `request-code.spec.ts`, grupo P-6: 0 en verde, 22 en rojo.
+- `request-code.spec.ts` (resto) y `login.spec.ts`: 75 en verde.
+- `request-code.captures.spec.ts`: carga, 89 capturas listadas. **No las he ejecutado.**
+- `npx tsc --noEmit` y `npx eslint tests`: sin salida.
+- Regresión: la CI. Evidencia: ninguna guardada (el trabajo A no la pide).
+
+## Para el coder (sale del diseño aprobado, el plan no lo dice así)
+- `verify-code-form` es la **tarjeta**, y `sent-to-email` va **dentro** de ella (F-004 §5.1 y maqueta). La frase de P-6 se puede leer como si `SentToEmail` fuera aparte, antes del formulario: así las pruebas fallan.
+- Cambiar correo: 16 px, 600, subrayado, sin fondo, borde ni relleno lateral, alto mínimo 44 px. Por debajo de 640 px va siempre debajo del correo; desde 640 px, un correo corto y el botón van en la misma línea.
+- La etiqueta "Correo" del bloque es un elemento propio (14 px, 600, `text-muted`).
+
+## No probado
+- Deshacer tras Cambiar correo: el plan dice que no se ofrece y no lleva prueba.
+- La petición de Entrar: llega en P-8.
+- La forma del icono de sobre y el parecido general: designer, con las capturas.
+- Las capturas `f003-estado-9-codigo-pedido` y `f004-estado-1-vacio` son la misma pantalla: deben salir iguales.
+
+## Fallos
+Ninguno que clasificar.
+
+## Preguntas para el usuario o el Manager
+1. **`SentToEmail` dentro de la tarjeta del formulario.** Seguí el diseño aprobado. **Recomendación:** dejarlo y copiar la primera nota "Para el coder" en su paquete.
+
+## Fallo sin explicar
+Ninguno.
+
+## Lecciones propuestas
+- Una prueba de "en celular el botón baja debajo" usa un contenido tan corto que cabría al lado — con `dueno@gmail.com` a 320 px el botón bajaba solo y la prueba pasaba sin la regla.
+
+## Autorrevisión
+**Trabajo A — Rondas:** 2 · **Ronda 1:** 1 ❌ → punto 9 (la regla de celular de Cambiar correo no se detectaba; ahora usa `a@b.co`) · **Ronda 2:** 0 ❌
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | TC con su prueba | ✅ | TC-058 y TC-061 en los nombres. Los estados y los atributos van bajo TC-058. C-011 y C-016 con prueba |
+| 2 | Solo pruebas del lote | ✅ | `git status`: los 4 archivos de arriba |
+| 3 | Aserciones apoyadas en el contrato | ✅ | §5.9, §5.10 (2, 5, 7), §6.2, F-003 §5.2 y §5.5, F-004 §5.1, maqueta y design-system |
+| 4 | Textos y caracteres | ✅ | Copiados de §6.2. Búsqueda de invisibles y de escapes `\u` en `request-code*`: 0 |
+| 5 | Rechazos exactos y sin guardar | ✅ | No hay rechazos nuevos; TC-061 comprueba 0 correos y 0 códigos |
+| 6 | Bordes | ✅ | 254 caracteres, 639 y 640 px, espacios y tabuladores, mayúsculas, 200 dígitos, respuesta distinta de lo escrito. Ninguna prueba vieja cambió |
+| 7 | Rojo por la razón correcta | ✅ | Las 22 se detienen en la misma aserción, después de pasar el mensaje neutro |
+| 8 | Ninguna pasa antes del código | ✅ | 22 rojas de 22 (`test-results/.last-run.json`) |
+| 9 | Prueba de las pruebas | ✅ | Pantalla de referencia servida desde la prueba: 22 de 22 en verde. 47 daños, todos en rojo por su aserción (2 no se detectaban al principio: la regla de celular, corregida en la prueba, y un daño que no actuaba, reemplazado). Retirada: búsqueda de `TEMPORAL`, `installReference`, `REFOK`, `DANO`: 0 |
+| 10 | Medidas | ✅ | Anchos calculados con la ventana medida en la misma prueba (tolerancia 0,5 px). Estado 10 mide línea por línea (L-054). Margen local en celular: correo + botón unos 190 px de 254 |
+| 11 | Variantes y verbos | ✅ | Clic y Enter al pedir y en Entrar; clic, Enter y espacio en Cambiar correo; escribir, borrar, pegar y salir del campo |
+| 12 | Capturas | ✅ | Estados 2 a 12 de F-003 y 1 de F-004 con foco explícito; el 1 de F-003 está en `login.captures.spec.ts`. Sin ejecutar |
+| 13 | Tipos y lint | ✅ | `tsc --noEmit` y `eslint tests` sin salida |
+| 14 | Prueba del coder | ✅ | Todo sale del plan y del diseño aprobado (avisado arriba). Nada cuenta peticiones a la ruta de entrar ni afirma algo que P-8 cambie |
+| 15 | Prueba del saboteador | ✅ | TC-058: mostrar lo escrito en vez de la respuesta → `exactEmail`; Cambiar correo sin `type="button"` → el atributo; Entrar sin `preventDefault` → petición de documento; `maxlength="6"` → atributos y valor; poner el correo de la respuesta al volver → valor del campo. TC-061: un texto extra para quien no es el autorizado → textos distintos |
+
+STATUS: DONE

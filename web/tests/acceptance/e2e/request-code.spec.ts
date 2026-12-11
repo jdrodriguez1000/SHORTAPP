@@ -1,5 +1,6 @@
-// Pedir el código: de la pantalla al correo (VS-002, lotes 4 y 5, pasos P-4 y P-5; F-003).
-// Contrato y detalle de cada escenario: request-code-checks.ts y, para el límite de envíos, request-code-limit-checks.ts.
+// Pedir el código: de la pantalla al correo (VS-002, lotes 4 a 6, pasos P-4 a P-6; F-003 y F-004 estado 1).
+// Contrato y detalle de cada escenario: request-code-checks.ts; límite de envíos, request-code-limit-checks.ts;
+// pantalla para escribir el código, request-code-step2-checks.ts.
 // Estado limpio y carpeta de correos: access-support.ts.
 // Antes de cada prueba se vacían las tablas de acceso (plan §5.8). Nunca corre contra BASE_URL ni llama a Resend.
 // TC-076 lo corre el Manager (plan §3 P-4).
@@ -7,6 +8,7 @@ import { test } from "@playwright/test";
 import { resetAccessTables } from "./access-support";
 import * as checks from "./request-code-checks";
 import * as limits from "./request-code-limit-checks";
+import * as step2 from "./request-code-step2-checks";
 
 test.skip(!!process.env.BASE_URL, "Necesita la base y la carpeta de correos de pruebas (plan §5.8).");
 test.beforeEach(async () => {
@@ -150,6 +152,82 @@ test.describe("Límite de envíos en pantalla (P-5)", () => {
   // §5.10 punto 4: un 429 que no es de los tres límites es "cualquier otra respuesta". Pasa antes del código.
   test("TC-105 — 429 con un código desconocido: el error general", async ({ page }) => {
     await checks.scenarioGeneralError(page, { status: 429, body: { error: "TOO_MANY_REQUESTS" } }, "click");
+  });
+});
+
+test.describe("Pantalla para escribir el código (P-6)", () => {
+  for (const how of ["click", "enter"] as const) {
+    test(`TC-058 — completo (${how}), autorizado con mayúsculas y espacios: correo sin extremos, Cambiar correo, foco en Código de acceso y 1 correo`, async ({
+      page,
+    }) => {
+      await step2.scenarioFullRequest(page, how);
+    });
+  }
+
+  test("TC-058 — el correo que se muestra es el de la respuesta 200", async ({ page }) => {
+    await step2.scenarioShowsResponseEmail(page);
+  });
+
+  test("TC-058 — pantalla del código vacía (F-004 estado 1): estructura, textos y controles", async ({ page }) => {
+    await step2.scenarioStepTwoStructure(page);
+  });
+
+  test("TC-058 — atributos de Código de acceso", async ({ page }) => {
+    await step2.scenarioCodeAttributes(page);
+  });
+
+  test("TC-058 — Código de acceso no filtra, no recorta y no valida al escribir, borrar ni salir", async ({ page }) => {
+    await step2.scenarioCodeIsNotFiltered(page);
+  });
+
+  for (const how of ["click", "enter"] as const) {
+    test(`TC-058 — Entrar (${how}) no recarga, no cambia la dirección ni vuelve al paso 1`, async ({ page }) => {
+      await step2.scenarioSignInStaysOnScreen(page, how);
+    });
+  }
+
+  for (const [width, scheme] of [
+    [1366, "light"],
+    [1366, "dark"],
+    [640, "light"],
+    [639, "light"],
+    [320, "light"],
+    [320, "dark"],
+  ] as const) {
+    test(`TC-058 — dibujo de la pantalla del código (${width} px, ${scheme})`, async ({ page }) => {
+      await step2.scenarioStepTwoStyle(page, width, scheme);
+    });
+  }
+
+  test("TC-061 — con otro correo se ve lo mismo que con el autorizado y no se escribe ningún correo", async ({ page }) => {
+    await step2.scenarioOtherEmailLooksTheSame(page);
+  });
+
+  for (const [width, height] of [
+    [1366, 768],
+    [320, 568],
+  ] as const) {
+    test(`TC-058 — estado 10, correo de 254 caracteres a ${width} px: dentro de su tarjeta y sin desplazamiento horizontal`, async ({
+      page,
+    }) => {
+      await step2.scenarioLongEmailStepTwo(page, width, height);
+    });
+  }
+
+  for (const how of ["click", "Enter", "Space"] as const) {
+    test(`TC-058 — estado 11, Cambiar correo con ${how}: correo escrito, cursor al final, sin peticiones y código vacío`, async ({
+      page,
+    }) => {
+      await step2.scenarioChangeEmail(page, how);
+    });
+  }
+
+  test("TC-058 — estado 11: un error anterior no reaparece al volver", async ({ page }) => {
+    await step2.scenarioChangeEmailAfterError(page);
+  });
+
+  test("TC-058 — estado 11: Cambiar correo no anula el código pendiente ni envía otro", async ({ page }) => {
+    await step2.scenarioChangeEmailKeepsPendingCode(page);
   });
 });
 

@@ -1,8 +1,9 @@
-// Capturas de "pedir el código" para la revisión visual del designer (VS-002, lote 5, paso P-5).
-// Nuevos en este lote: estados 5, 6 y 7 de F-003 §5.2 (avisos del límite de envíos). Se repiten los del lote 4
-// (2, 3, 4, 8, 9 en parte y 12, con el mismo nombre) para compararlos por hash. El estado 12 es el correo: lo dibuja
-// Gmail, así que se guarda su texto. El estado 1 está en login.captures.spec.ts; 10 y 11 llegan en P-6.
-// Anchos 1366, 1024, 640 y 320; claro y oscuro (D-019). Salida: _project/slices/VS-002/evidence/capturas/lote-5/.
+// Capturas de "pedir el código" para la revisión visual del designer (VS-002, lote 6, paso P-6).
+// Nuevos en este lote: estados 9 (completo), 10 y 11 de F-003 §5.2 y estado 1 de F-004 §5.2 (es la misma pantalla que
+// el 9 de F-003: sus dos capturas deben salir iguales). Se repiten los de los lotes 4 y 5 (2 a 8 y 12, con el mismo
+// nombre) para compararlos por hash. El estado 12 es el correo: lo dibuja Gmail, así que se guarda su texto. El estado
+// 1 de F-003 está en login.captures.spec.ts.
+// Anchos 1366, 1024, 640 y 320; claro y oscuro (D-019). Salida: _project/slices/VS-002/evidence/capturas/lote-6/.
 // Los estados de pantalla usan la respuesta simulada y correos inventados: no piden códigos ni muestran el real.
 // No son pruebas de aceptación. Salen de la app COMPILADA: solo corren con CAPTURES=1 y CI=true.
 import { mkdir, writeFile } from "node:fs/promises";
@@ -21,7 +22,6 @@ import {
 } from "./capture-support";
 import { emailInput, LONG_TEXT_255, openLogin, requestCodeButton } from "./login-checks";
 import {
-  expectCodeRequested,
   INVALID_EMAIL_MOCK,
   INVALID_EMAIL_TEXT,
   mockRoute,
@@ -31,8 +31,9 @@ import {
   SENDING_BUTTON,
 } from "./request-code-checks";
 import { LIMITS } from "./request-code-limit-checks";
+import { expectStepTwo, LONG_EMAIL_254 } from "./request-code-step2-checks";
 
-const OUTPUT_DIR = captureDir("VS-002", "lote-5");
+const OUTPUT_DIR = captureDir("VS-002", "lote-6");
 const LIMIT_FILES: Record<number, string> = {
   5: "f003-estado-5-espere-un-minuto",
   6: "f003-estado-6-maximo-por-hora",
@@ -93,15 +94,38 @@ const STATES = [
     },
     focus: (page: Page) => requestCodeButton(page),
   },
-  {
-    file: "f003-estado-9-en-parte-mensaje-neutro",
+  ...["f003-estado-9-codigo-pedido", "f004-estado-1-vacio"].map((file) => ({
+    file,
     mock: OK_MOCK,
     hold: false,
     async reach(page: Page) {
       await sendFromField(page, "dueno@gmail.com");
-      await expectCodeRequested(page);
+      await expectStepTwo(page, "dueno@gmail.com"); // exige el foco que pone la app, antes de fijarlo para la foto
     },
-    focus: () => null, // el foco del paso 2 llega con el campo del código (P-6)
+    focus: (page: Page) => page.getByTestId("access-code-input"),
+  })),
+  {
+    file: "f003-estado-10-correo-de-254",
+    mock: { status: 200, body: { email: LONG_EMAIL_254 } },
+    hold: false,
+    async reach(page: Page) {
+      await sendFromField(page, LONG_EMAIL_254);
+      await expectStepTwo(page, LONG_EMAIL_254);
+    },
+    focus: (page: Page) => page.getByTestId("access-code-input"),
+  },
+  {
+    file: "f003-estado-11-cambiar-correo",
+    mock: OK_MOCK,
+    hold: false,
+    async reach(page: Page) {
+      await sendFromField(page, "dueno@gmail.com");
+      await expectStepTwo(page, "dueno@gmail.com");
+      await page.getByTestId("change-email-button").click();
+      await expect(emailInput(page)).toBeFocused();
+      await expect(emailInput(page)).toHaveValue("dueno@gmail.com");
+    },
+    focus: (page: Page) => emailInput(page),
   },
   ...LIMITS.map((alert) => ({
     file: LIMIT_FILES[alert.state],
@@ -115,7 +139,7 @@ const STATES = [
   })),
 ];
 
-test.describe("Capturas de pedir el código (lote 5)", () => {
+test.describe("Capturas de pedir el código (lote 6)", () => {
   skipUnlessCapturesRequested();
 
   for (const state of STATES) {

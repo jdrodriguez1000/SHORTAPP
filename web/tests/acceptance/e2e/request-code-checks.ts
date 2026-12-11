@@ -67,7 +67,7 @@ export function trackCodeRequests(page: Page): Request[] {
 }
 
 /** Cierra la ventana de "no sale otra petición" con una petición centinela, sin esperas fijas (L-022). */
-async function flushRequests(page: Page): Promise<void> {
+export async function flushRequests(page: Page): Promise<void> {
   await page.evaluate(() => fetch("/styles.css?request-sentinel=1", { cache: "no-store" }).then(() => null));
 }
 
@@ -198,7 +198,7 @@ async function expectNothingStored(outboxBefore: string[], why: string): Promise
 }
 
 /** Un solo correo nuevo al autorizado, con el formato de §5.7 y §6.3, y su código guardado como huella. */
-async function expectOneMailAndPendingCode(outboxBefore: string[]): Promise<void> {
+export async function expectOneMailAndPendingCode(outboxBefore: string[]): Promise<void> {
   const files = await newOutboxFiles(outboxBefore);
   expect(files, "exactamente 1 correo nuevo en la carpeta de correos").toHaveLength(1);
   expect(files[0], "nombre <Date.now()>-<6 hexadecimales>.json (plan §5.7)").toMatch(/^\d{13}-[0-9a-f]{6}\.json$/);
