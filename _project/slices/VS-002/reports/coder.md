@@ -605,3 +605,77 @@ Ninguno. No vi cortes de conexión con la base en mis corridas.
 | 15 | Prueba del usuario | ✅ | "Explicación para el usuario" |
 
 STATUS: DONE
+
+# Lote 9 — VS-002
+**Fecha:** 2026-12-11 · **Rama:** feature/VS-002-entrar-con-codigo
+
+## Pasos construidos
+| Paso | Commits (test → feat → refactor) | Casos de prueba cubiertos | Razón del rojo |
+|---|---|---|---|
+| P-9 | `c7cfbee` test(acceptance) → `1539651` test(P-9) → `e4629c4` feat(P-9) → `d6bece3` refactor(P-9) | TC-083, TC-085, TC-087, TC-088, TC-089, TC-090, TC-091 (bloqueo), TC-099, TC-100 (429), TC-101; estado 6 de F-004 | Ver abajo |
+
+P-10 no se tocó. `published-journey.spec.ts` se corrió solo en local, sin `BASE_URL`.
+
+### Rojos vistos antes del código
+- **Tester, integración** (`login-lockout.test.ts`): 27 de 27 en rojo. Se veía `sin tabla login_lockout` y `400 INVALID_CODE` donde se espera `429 LOGIN_LOCKED`.
+- **Tester, E2E** (`session-access.spec.ts`, 39 pruebas): los 7 esperados (el 5.º equivocado respondía 400 y la pantalla no tenía aviso) y 1 más que no es del lote (ver "Fallo sin explicar").
+- **Mía, primer tiempo** (funciones vacías, sin tabla): 6 de 6 con `syntax error` en `delete from`. No vale como rojo.
+- **Mía, segundo tiempo** (con tabla y migración, funciones vacías): 6 de 6 por el valor: `expected [] to strictly equal [ { id: 1, failedAttempts: 4 … } ]`, `expected 'counted' to be 'locked'`, `expected false to be true`.
+
+## Explicación para el usuario
+### P-9 — Bloqueo tras 5 códigos equivocados
+La app lleva la cuenta de los códigos equivocados en una tabla de una sola fila (`login_lockout`), así que cuentan en total, sin importar quién o desde dónde los escriba. Al quinto, anota "bloqueado hasta" 15 minutos después, y mientras tanto ningún código entra, ni el bueno. Cuando pasa ese tiempo, o cuando usted entra bien, la cuenta vuelve a cero. En la pantalla aparece un aviso amarillo y el campo no se marca en rojo, porque lo escrito puede ser correcto. Archivos: `server/auth/login-lockout.ts` (la regla), `verify-access-code.ts` (el orden: forma, bloqueo, código) y `ui/LoginScreen.tsx` (el aviso).
+
+## Estado de las pruebas
+- Cierre del lote, todo después de `d6bece3`: revisión estática ok (`npm run lint`: 0 errores, 1 advertencia, la misma del lote 8; `npm run typecheck` ok) · unitarias e integración 600/600 (`npm test`) · E2E del lote y afectadas 141/141 (`npx playwright test` con los 5 archivos del paquete y `--reporter=line`, 5,8 min).
+- Migración `0003_create_login_lockout` aplicada a la rama `dev` (`npm run db:migrate`).
+- `npm run build` ok. **Capturas del estado 6: no corridas** (ver "Pendiente del Manager").
+
+## Líneas
+- `git diff --shortstat c7cfbee -- src public/styles.css`: 8 archivos, 150 agregadas y 6 quitadas, **con** mis dos archivos de prueba.
+- Código de la app (sin `*.test.ts`): 6 archivos, **68 agregadas y 5 quitadas** (estimación del plan: ~85). Sin cambios en `styles.css`: el aviso amarillo ya existía.
+
+## Variables de entorno nuevas
+- Ninguna.
+
+## Pendiente del Manager
+1. **Capturas del estado 6.** Mi guarda bloquea el comando por empezar con `CI=true CAPTURES=1`; no la rodeé. Desde `web/`, con `npm run build` ya hecho sobre `d6bece3`: `CI=true CAPTURES=1 npx playwright test tests/acceptance/e2e/login-lockout.captures.spec.ts`, y commit de las 8 imágenes de `_project/slices/VS-002/evidence/capturas/lote-9/`.
+2. Push de la rama y CI. No quedó `web/playwright-report/`; `web/test-results/` puede borrarse.
+
+## Desviaciones del plan
+1. `verify-access-code.test.ts` (mía, de P-7) vacía también `login_lockout` antes de cada prueba: sin eso, los rechazos se sumaban de una prueba a otra. El cambio va en el commit `test(P-9)` y no toca ninguna aserción.
+2. Agregué en mi prueba un caso de `resetFailedAttempts`, además de los 4 bordes del plan.
+3. La migración la generé con `npm run db:generate -- --name=create_login_lockout`.
+
+## Para revisión (no es una desviación; no lo cambié)
+- Con el orden de §5.1 (mirar el bloqueo, probar el código, contar), muchos envíos **a la vez** pueden pasar la mirada del bloqueo antes de que se cuente el 5.º, y así probar más de 5 códigos en una ráfaga. La cuenta no pierde ninguno (TC-089) y después queda bloqueado. Lo deduzco leyendo el código; no lo reproduje contra PostgreSQL real. Conviene que lo miren breaker-code y security: cerrarlo cambia el contrato (contar el intento antes de probar el código).
+
+## Fallo sin explicar
+- `session-access.spec.ts` › "F-004 estado 7 — 400 INVALID_BODY con enter": `Test timeout of 30000ms exceeded` en `page.waitForLoadState("networkidle")` al abrir `/login` (`login-checks.ts:29`), antes de escribir nada. Corrida sobre `c7cfbee`, sin mis cambios. **Falló 1 de 3:** sola pasó (16,5 s) y pasó en la corrida del cierre. No es un timeout de `pg`. No copié la evidencia: la corrida siguiente reemplazó `test-results/`.
+
+## Lecciones propuestas
+- L-082 volvió a pasar, en otra forma: un Edit cuyo texto **viejo** termina en espacio (`verifyError: `) dejó `verifyError:"…`. `typecheck`, `lint` y las pruebas pasan igual; solo lo vi leyendo `git diff`. Conviene que la lección diga que el control es el diff, no el typecheck.
+- Un comando con variables delante (`CI=true …`) no cabe en la guarda del coder: las capturas deben ir en el paquete como tarea del Manager.
+
+## Autorrevisión
+**Rondas:** 2 · **Ronda 1:** 1 ❌ (punto 11 y L-082: espacio perdido en `texts.ts`) → `d6bece3` · **Ronda 2:** 0 ❌ · **Líneas en la carpeta del código:** 68 (estimación del plan: ~85)
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | TDD visible | ✅ | `git log c7cfbee..HEAD`: `1539651` test → `e4629c4` feat → `d6bece3` refactor |
+| 2 | Rojo leído | ✅ | "Rojos vistos antes del código" |
+| 3 | Verde fresco | ✅ | Cierre corrido después de `d6bece3`; Playwright levanta su propio servidor |
+| 4 | Ninguna prueba ablandada | ✅ | `git diff --stat 1539651 e4629c4`: 5 archivos, ninguno de prueba |
+| 5 | Sin `only`, `skip` ni comentadas | ✅ | Búsqueda en `web/src`: 0 resultados |
+| 6 | Alcance | ✅ | `git diff --name-only c7cfbee..HEAD`: los archivos de P-9, la migración y "Desviaciones" 1 |
+| 7 | Configuración sin tocar | ✅ | Ningún archivo de configuración en el diff |
+| 8 | Interfaces exactas | ✅ | `checkLockout`, `registerFailedAttempt`, `resetFailedAttempts`, tabla y columnas de §5.5, `LOGIN_LOCKED`, `login-locked-alert`: los comprueban las pruebas del tester |
+| 9 | Caracteres especiales | ✅ | El texto de §6.2 no tiene caracteres especiales fuera de las tildes; lo compara la E2E |
+| 10 | Pantalla | ✅ | Filas 1 a 7: aviso debajo del formulario, texto exacto, estado 6, sin valores nuevos de dominio, `Alert warning` con tokens, `role="status"` con icono, 1366 y 320 px en claro y oscuro (E2E). La revisión visual con capturas está pendiente |
+| 11 | Refactor acotado | ✅ | `d6bece3`: una línea de este paso |
+| 12 | Sin depuración ni código muerto | ✅ | Búsqueda de `console.`, `TODO`, `debugger`: 0 resultados |
+| 13 | Tamaño | ✅ | 68 líneas, bajo ~200 |
+| 14 | Prueba del saboteador (por razonamiento) | ✅ | Sin `checkLockout` en la verificación: "TC-089 — 5.º en B…". Sin `registerFailedAttempt`: "TC-083 — un equivocado…". Sin `resetFailedAttempts`: "TC-088 — 4 equivocados y el pendiente entra". Sin el 429 del manejador: "TC-100 — bloqueo". Sin el aviso en pantalla: "TC-091 — estado 6" |
+| 15 | Prueba del usuario | ✅ | "Explicación para el usuario" |
+
+STATUS: BLOCKED — P-9 está construido y en verde; falta que el Manager corra las 8 capturas del estado 6 y haga su commit (mi guarda bloquea `CI=true CAPTURES=1`)
