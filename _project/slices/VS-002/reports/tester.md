@@ -723,3 +723,94 @@ Ninguno de la app: son rojos esperados.
 | 15 | Prueba del saboteador | ✅ | TC-077: no abrir sesión → no llega al panel. TC-078: dejar pasar cualquier cookie → el token inventado. TC-079: aceptar si hay alguna sesión en la base. TC-080: comparar sin mayúsculas o aceptar la huella. TC-081: dejar vivo Basic. TC-091: un solo mensaje para todo. TC-092: `<=` o alargar con el uso. TC-093: no mirar el vencimiento en el proxy. TC-096: proteger `/{shortCode}`. TC-097: que la redirección toque `sessions`. TC-098: `SameSite=None` → la cookie viaja. TC-100: quitar encabezados en la redirección. TC-106: una sola sesión a la vez |
 
 STATUS: DONE
+
+# Lote 9
+**Trabajo A — VS-002 (P-9 y P-10)** · **Fecha:** 2026-12-11
+
+## Resumen
+P-9 queda en rojo: 27 pruebas de integración y 7 E2E, todas porque no hay bloqueo. P-10: `JOURNEY-2` reemplaza a `JOURNEY-1` y **pasa en local** (todo lo que recorre ya existe; su rojo es el de control, del Manager). No corrí nada contra la previsualización ni contra Resend.
+
+## Archivos (en `web/tests/acceptance/`)
+| Archivo | Cambio |
+|---|---|
+| `integration/login-lockout.test.ts` | Nuevo, 27 pruebas |
+| `e2e/session-access.spec.ts` | 7 pruebas nuevas (una es el caso "bloqueo" del ciclo de "Cambiar correo"); `afterAll` que vacía las tablas para no dejar la base `dev` bloqueada |
+| `e2e/session-access-checks.ts` | Texto, respuesta simulada, estado y dibujo del bloqueo |
+| `e2e/request-code-limit-checks.ts` | Solo `export` en `WARNING_COLORS` |
+| `e2e/login-lockout.captures.spec.ts` | Nuevo, estado 6 |
+| `e2e/published-journey.spec.ts` y `published-journey-checks.ts` | `JOURNEY-2` |
+
+`resetAccessTables` ya vacía `login_lockout` cuando la tabla existe (§5.8); no lo hice obligatorio para que el rojo no sea "no existe la tabla" en todas las E2E.
+
+## Cobertura
+| Caso | Prueba (archivo) | Tipo | Restricción | Rojo |
+|---|---|---|---|---|
+| TC-083 | `login-lockout.test.ts` (2) | Integración | A-008, C-011 | No existe la tabla |
+| TC-085 | `login-lockout.test.ts` (7: otro correo, sin pedido, usado, anulado, vencido) | Integración | C-011, C-016 | 5 sin tabla; 2 con 400 donde va 429 |
+| TC-087 | `login-lockout.test.ts` (2) | Integración | A-005, A-008 | 1 sin tabla; 1 400 por 429 |
+| TC-088 | `login-lockout.test.ts` (2) | Integración | A-008 | 1 sin tabla; 1 400 por 429 |
+| TC-089 | `login-lockout.test.ts` (7: línea de tiempo, borde de 1 ms, no se alarga, días entre intentos, pedir durante el bloqueo, pedir no reinicia, 4 a la vez) | Integración | A-008, C-020 | 400 por 429 |
+| TC-090 | `login-lockout.test.ts` (1) | Integración | A-008, C-011 | 400 por 429 |
+| TC-091 | `session-access.spec.ts` (5 de bloqueo y "Cambiar correo tras bloqueo") | E2E | A-008 | 2 con el servidor real: 400 por 429. 4 simuladas: sale el aviso general en vez del de bloqueo |
+| TC-099 | `login-lockout.test.ts` (3) | Integración | C-011 | 1 sin tabla; 2 400 por 429 |
+| TC-100 | `session-access.spec.ts` (429) | E2E | — | 400 por 429 |
+| TC-101 | `login-lockout.test.ts` (3) | Integración | A-008 | 400 por 429 |
+| TC-077, TC-078, TC-096 | `JOURNEY-2` | E2E | C-012, C-018 | Pasa en local (justificado) |
+
+## Resultados de la ejecución
+- `login-lockout.test.ts`: **27 en rojo** de 27 (10 por la tabla que no existe, 17 por 400 donde va 429).
+- `session-access.spec.ts` + `published-journey.spec.ts` + capturas: **7 en rojo, 33 en verde** (32 que ya existían y `JOURNEY-2`), 8 omitidas (capturas).
+- Rama publicada de `JOURNEY-2`, simulada en local con `fetch` falso (temporal, ya retirada): sin clave falla en "3. leer el código" con `RESEND_READ_API_KEY_MISSING`; con clave falsa completa el recorrido; el lector elige el correo más nuevo del autorizado, ignora los de antes, de otro destino y de otro asunto, reintenta un 429 y para con un 401.
+- `tsc --noEmit` y `eslint tests`: limpios.
+- Regresión: la CI (la verifica el Manager).
+
+## Capturas
+`login-lockout.captures.spec.ts`: estado 6 en 1366, 1024, 640 y 320, claro y oscuro (8), a `evidence/capturas/lote-9/`. **No las corrí** (piden `CAPTURES=1` y `CI=true`, y la pantalla aún no existe): las corre el coder en su cierre.
+
+## Para el Manager y el coder
+- **Coder:** aplicar la migración `create_login_lockout` a la rama `dev` antes de correr las E2E.
+- **Lint:** dejé una E2E en rojo, así que `web/playwright-report/` puede romper `npm run lint` (L-088). No puedo borrarla.
+- **Control en rojo de P-10:** en PowerShell, `$env:RESEND_READ_API_KEY = ""` **borra** la variable y la prueba tomaría la clave real de `.env.local`. Poner un espacio (`" "`): la prueba lo trata como vacía. No verifiqué la precedencia de `.env.local` con una variable ya puesta; el criterio es que falle con `RESEND_READ_API_KEY_MISSING`.
+- **Entre corridas publicadas:** más de 1 minuto (cada una envía un correo, también la de control) y más de 15 minutos después de la prueba a mano del bloqueo; si no, falla en el paso 4 con 429.
+- Si `.env.local` define `VERCEL_AUTOMATION_BYPASS_SECRET`, la redirección puede traer cookies de Vercel y fallar el paso 6 (no verificado).
+
+## No probado
+- Una forma inválida **durante** el bloqueo (resultado provisional, R-12).
+- `JOURNEY-2` contra la previsualización y la lectura real de Resend.
+- `JOURNEY-2` ya no copia al portapapeles (el plan no lo pide); TC-004 sigue en `shorten.spec.ts`.
+
+## Fallos
+Ninguno de la app (trabajo A).
+
+## Preguntas para el usuario o el Manager
+Ninguna.
+
+## Fallo sin explicar
+Ninguno.
+
+## Lecciones propuestas
+- Para dejar una variable "vacía" desde PowerShell no sirve `""` (la borra): si hay un `.env.local` detrás, el control en rojo pasaría a usar el valor real.
+- En una referencia que envuelve `fetch`, reiniciar el estado antes de cada llamada: un fallo de red hereda la respuesta anterior y da un rojo falso.
+
+## Autorrevisión
+**Trabajo A — Rondas:** 2 · **Ronda 1:** 1 ❌ → punto 13 (`readCodeFromResend` con complejidad 12; la partí en dos y volví a probar el lector) · **Ronda 2:** 0 ❌
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | TC con su prueba | ✅ | Los 10 TC de P-9 en los nombres; TC-077, TC-078 y TC-096 en `JOURNEY-2` (nombrados en sus pasos; el título es el del plan). C-011, C-016 y C-020 con prueba |
+| 2 | Solo pruebas del lote | ✅ | `git status`: 5 cambiados y 2 nuevos, listados arriba |
+| 3 | Aserciones apoyadas en el contrato | ✅ | Plan §5.1, §5.4, §5.5, §5.7, §6.2; F-004 §5.2 y CA-36 |
+| 4 | Textos y caracteres | ✅ | Texto de bloqueo copiado de §6.2; dígitos de ancho completo con `String.fromCharCode`; búsqueda de invisibles: 0 |
+| 5 | Rechazos exactos y sin guardar | ✅ | 429 con cuerpo, `no-store` y sin cookie; sesiones y códigos iguales antes y después |
+| 6 | Bordes | ✅ | 4.º, 5.º y 6.º intento; B + 15 min − 1 ms y exacto; intentos a días de distancia; 4 a la vez. `JOURNEY-1` reescrita: sesión → pasos 1 y 4; redirección igual con y sin sesión → paso 6; copiar → TC-004 |
+| 7 | Rojo por la razón correcta | ✅ | Tabla de cobertura, leída en las corridas |
+| 8 | Ninguna pasa antes del código sin motivo | ✅ | Solo `JOURNEY-2` (rojo de control, plan §3 P-10) |
+| 9 | Prueba de las pruebas | ✅ | Integración: referencia 27 de 27 y **12 daños** en rojo (5.º→6.º, suma no atómica, `<=` en el borde, no reinicia al terminar ni al entrar, alarga, cuenta la forma o el cuerpo, no cuenta sin pendiente, bloqueo después del código, por navegador, pedir reinicia). Pantalla: referencia 8 de 8 y **8 daños** en rojo (rol, `aria-invalid`, foco, texto, color, posición, borde, icono); el de foco lo atrapa solo la prueba "sigue al escribir". TC-100 no pasa por la referencia (usa `request`). `JOURNEY-2`: solo las variantes de clave. Todo retirado (búsqueda: 0) |
+| 10 | Medidas | ✅ | Dibujo a 1366 claro y 320 oscuro: ancho con tolerancia 0,5 px, sin desplazamiento horizontal, en verde con la referencia |
+| 11 | Variantes y verbos | ✅ | Clic, Enter y teclado; escribir, borrar, reenviar y "Cambiar correo"; usado, anulado, vencido, sin pendiente |
+| 12 | Capturas | ✅ | El lote solo agrega el estado 6; foco fijo en Entrar. Sin correr |
+| 13 | Tipos y lint | ✅ | `tsc --noEmit` y `eslint tests` sin salida |
+| 14 | Prueba del coder | ✅ | Todo sale del plan. Ningún paso posterior cambia estas aserciones |
+| 15 | Prueba del saboteador | ✅ | TC-083: no guardar el conteo → conteo 1. TC-085: contar solo con pendiente. TC-087: contar la forma. TC-088: no reiniciar al entrar. TC-089: alargar o `<=`. TC-090: contar por navegador. TC-091: marcar el campo en rojo o avisar como error. TC-099: contar el cuerpo rechazado. TC-100: 429 sin `no-store` o con cookie. TC-101: dejar el conteo en 5 al terminar. TC-077: no poner la cookie → no llega al panel. TC-078: panel abierto sin sesión → paso 1. TC-096: proteger la redirección → paso 6 |
+
+STATUS: DONE

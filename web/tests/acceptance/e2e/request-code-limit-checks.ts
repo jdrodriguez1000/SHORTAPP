@@ -89,7 +89,7 @@ export async function scenarioLimitAlert(page: Page, alert: LimitAlert, how: "cl
   await expectRequestCount(page, seen, 1, "una sola petición, sin reintentos");
 }
 
-const WARNING_COLORS = {
+export const WARNING_COLORS = {
   light: { background: "rgb(255, 251, 235)", text: "rgb(146, 64, 14)", border: "rgb(245, 158, 11)" },
   dark: { background: "rgb(66, 32, 6)", text: "rgb(252, 211, 77)", border: "rgb(180, 83, 9)" },
 };

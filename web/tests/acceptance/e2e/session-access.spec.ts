@@ -1,5 +1,7 @@
 // El panel con sesión (VS-002, lote 8, paso P-8): TC-077, TC-078, TC-081 (panel), TC-091, TC-093, TC-096, TC-097,
 // TC-098, TC-100 (/admin y /login) y los estados 2, 5, 7 y 8 de F-004.
+// Lote 9, paso P-9: el bloqueo (TC-091, TC-100 en el 429 y el estado 6). Rojo esperado: el 5.º equivocado responde
+// 400 INVALID_CODE y la pantalla no tiene aviso de bloqueo.
 // Contrato: plan VS-002 §3 P-8, §5.4, §5.6 a §5.10, §6.2; F-004 §5.1, §5.2, §5.6 y §6.
 // Rojo esperado antes del código: /admin responde 401 y pide usuario y clave, una cookie de sesión no sirve y
 // "Entrar" no hace nada. TC-097 pasa antes del código (justificada en el plan): la redirección nunca toca sesiones.
@@ -23,9 +25,12 @@ import {
   changeEmail,
   codeInput,
   expectCodeScreen,
+  expectLockedStyle,
   expectSigningIn,
   fieldErrorState,
   generalErrorState,
+  LOCKED_MOCK,
+  lockedState,
   mockVerify,
   sendCode,
   signInButton,
@@ -47,6 +52,10 @@ import { expectEmptyState, expectPanel } from "./shorten-form-checks";
 
 test.skip(!!process.env.BASE_URL, "Necesita la base y la carpeta de correos de pruebas (plan §5.8).");
 test.beforeEach(async () => {
+  await resetAccessTables();
+});
+// La base de las E2E del portátil es la de desarrollo: no se deja bloqueada 15 minutos.
+test.afterAll(async () => {
   await resetAccessTables();
 });
 
@@ -373,6 +382,146 @@ for (const how of ["click", "enter"] as const) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
+// P-9: bloqueo tras 5 equivocados (TC-091, TC-100 y estado 6)
+// ---------------------------------------------------------------------------------------------------------------
+
+const otherCode = (code: string) => String((Number(code) + 1) % 1_000_000).padStart(6, "0");
+
+/** Envía lo escrito y devuelve el código HTTP y el cuerpo de la respuesta real. */
+async function sendAndRead(page: Page, typed: string, how: How): Promise<{ status: number; body: unknown }> {
+  await codeInput(page).fill(typed);
+  const answered = page.waitForResponse((r) => new URL(r.url()).pathname === "/api/login/verify");
+  await sendCode(page, how);
+  const response = await answered;
+  return { status: response.status(), body: (await response.json()) as unknown };
+}
+
+for (const how of ["click", "enter"] as const) {
+  test(`TC-091 — 5 equivocados con ${how}: aviso de bloqueo exacto, foco en Entrar, campo sin aria-invalid; el bueno no entra`, async ({
+    page,
+  }) => {
+    await openLogin(page);
+    const before = await listOutbox();
+    await emailInput(page).fill(authorizedEmail());
+    await submit(page, "click");
+    await expectStepTwo(page, authorizedEmail());
+    const code = await readNewCode(before);
+    const wrong = otherCode(code);
+
+    for (const n of [1, 2, 3, 4]) {
+      expect(await sendAndRead(page, wrong, how), `equivocado n.º ${n}`).toEqual({
+        status: 400,
+        body: { error: "INVALID_CODE" },
+      });
+      await expectCodeScreen(page, fieldErrorState(wrong, INVALID_CODE_TEXT), `equivocado n.º ${n}: estado 3`);
+    }
+
+    expect(await sendAndRead(page, wrong, how), "el 5.º equivocado: 429 (plan §5.4)").toEqual({
+      status: 429,
+      body: { error: "LOGIN_LOCKED" },
+    });
+    await expectCodeScreen(page, lockedState(wrong), "estado 6: reemplaza al error del campo (CA-36)");
+
+    expect(await sendAndRead(page, code, how), "bloqueado, el código bueno tampoco entra").toEqual({
+      status: 429,
+      body: { error: "LOGIN_LOCKED" },
+    });
+    await expectCodeScreen(page, lockedState(code), "estado 6 con el código bueno: se conserva y no se marca en rojo");
+    expect(new URL(page.url()).pathname, "sigue en /login").toBe("/login");
+    expect((await readSessions()).length, "no abre sesión").toBe(0);
+    expect((await readAccessCodes()).map((row) => row.used_at), "el código sigue sin usar").toEqual([null]);
+  });
+}
+
+test("TC-100 — bloqueo: 429 LOGIN_LOCKED con los 4 encabezados, sin cookie, sin sesión y sin usar el código", async ({
+  request,
+}) => {
+  const before = await listOutbox();
+  const asked = await request.post("/api/login/code", { data: { email: authorizedEmail() } });
+  expect(asked.status(), "preparación: el pedido del código se acepta").toBe(200);
+  await asked.body();
+  const code = await readNewCode(before);
+  for (const n of [1, 2, 3, 4]) {
+    const response = await request.post("/api/login/verify", { data: { code: otherCode(code) } });
+    expect(response.status(), `equivocado n.º ${n}`).toBe(400);
+    await response.body();
+  }
+  for (const [what, typed] of [
+    ["el 5.º equivocado", otherCode(code)],
+    ["el código bueno durante el bloqueo", code],
+  ]) {
+    const response = await request.post("/api/login/verify", { data: { code: typed } });
+    const headers = response.headers();
+    expect(response.status(), `${what}: 429 (plan §5.4)`).toBe(429);
+    expect(
+      Object.fromEntries(Object.keys(SECURITY_HEADERS).map((name) => [name, headers[name]])),
+      `${what}: los 4 encabezados de D-026`,
+    ).toEqual(SECURITY_HEADERS);
+    expect(
+      { cache: headers["cache-control"], cookie: "set-cookie" in headers, body: await response.text() },
+      `${what}: no-store, sin cookie y cuerpo exacto`,
+    ).toEqual({ cache: "no-store", cookie: false, body: '{"error":"LOGIN_LOCKED"}' });
+  }
+  expect((await readSessions()).length, "0 sesiones").toBe(0);
+  expect((await readAccessCodes()).map((row) => row.used_at), "el código sigue sin usar").toEqual([null]);
+});
+
+for (const [width, scheme] of [
+  [1366, "light"],
+  [320, "dark"],
+] as const) {
+  test(`TC-091 — estado 6 a ${width} px (${scheme}): aviso de advertencia bajo el formulario y el campo sin borde rojo`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.emulateMedia({ colorScheme: scheme });
+    await reachStepTwo(page, "dueno@gmail.com");
+    await mockVerify(page, LOCKED_MOCK);
+    await codeInput(page).fill("012345");
+    await sendCode(page, "enter");
+    await expectCodeScreen(page, lockedState("012345"), "estado 6");
+    await expectLockedStyle(page, width, scheme);
+  });
+}
+
+test("TC-091 — el aviso de bloqueo sigue al escribir y borrar, desaparece al volver a enviar y nunca va con otro mensaje", async ({
+  page,
+}) => {
+  await reachStepTwo(page, "dueno@gmail.com");
+  await mockVerify(page, LOCKED_MOCK);
+  const seen = trackVerify(page);
+  await codeInput(page).fill("012345");
+  await sendCode(page, "click");
+  await expectCodeScreen(page, lockedState("012345"), "preparación: bloqueo a la vista");
+
+  const typing = (value: string) => ({ ...lockedState(value), focus: "access-code-input" });
+  await codeInput(page).press("End");
+  await codeInput(page).pressSequentially("6");
+  await expectCodeScreen(page, typing("0123456"), "escribir no quita el aviso (plan §5.10, 7)");
+  await codeInput(page).press("ControlOrMeta+a");
+  await codeInput(page).press("Backspace");
+  await expectCodeScreen(page, typing(""), "borrar no quita el aviso");
+  await flushRequests(page);
+  expect(seen.length, "escribir y borrar no envían").toBe(1);
+
+  await codeInput(page).fill("012345");
+  const { release } = await mockVerify(page, INVALID_CODE_MOCK, true);
+  await sendCode(page, "click");
+  await expectSigningIn(page, "012345"); // sin aviso mientras envía
+  release();
+  await expectCodeScreen(page, fieldErrorState("012345", INVALID_CODE_TEXT), "el error del campo reemplaza al bloqueo");
+  await mockVerify(page, LOCKED_MOCK);
+  await sendCode(page, "click");
+  await expectCodeScreen(page, lockedState("012345"), "el bloqueo reemplaza al error del campo");
+  await mockVerify(page, "abort");
+  await sendCode(page, "click");
+  await expectCodeScreen(page, generalErrorState("012345"), "el error general reemplaza al bloqueo");
+  await mockVerify(page, LOCKED_MOCK);
+  await sendCode(page, "click");
+  await expectCodeScreen(page, lockedState("012345"), "el bloqueo reemplaza al error general");
+});
+
+// ---------------------------------------------------------------------------------------------------------------
 // Estado 2: entrando
 // ---------------------------------------------------------------------------------------------------------------
 
@@ -502,6 +651,7 @@ test("F-004 §5.2 — un mensaje a la vez: cada respuesta reemplaza lo anterior"
 for (const [name, mock, state] of [
   ["código no válido", INVALID_CODE_MOCK, fieldErrorState("012345", INVALID_CODE_TEXT)],
   ["error general", "abort", generalErrorState("012345")],
+  ["bloqueo", LOCKED_MOCK, lockedState("012345")],
 ] as const) {
   test(`F-004 §5.1 — Cambiar correo tras ${name}: paso 1 sin mensajes y, al volver, el campo del código vacío`, async ({
     page,
@@ -517,7 +667,9 @@ for (const [name, mock, state] of [
     const leftovers = () =>
       page.evaluate(
         () =>
-          document.querySelectorAll('[data-testid="access-code-error"], [data-testid="verify-error-alert"]').length,
+          document.querySelectorAll(
+            '[data-testid="access-code-error"], [data-testid="verify-error-alert"], [data-testid="login-locked-alert"]',
+          ).length,
       );
     expect(await leftovers(), "sin mensajes del paso 2").toBe(0);
 
