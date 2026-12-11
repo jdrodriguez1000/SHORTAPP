@@ -1,0 +1,14 @@
+BRK-U-6: 25 pedidos a la vez -> 25 aceptados, 25 correos
+BRK-U-7: 2 correos; al escribir cada código: 200, 200
+BRK-U-8: equivocados -> 4 con 400 y 16 con 429; el bueno, enviado después -> 200
+BRK-U-6: 25 pedidos a la vez -> 25 aceptados, 25 correos
+BRK-U-8: equivocados -> 4 con 400 y 16 con 429; el bueno, enviado después -> 200
+BRK-U-6: 25 pedidos a la vez -> 18 aceptados, 18 correos
+BRK-U-7: 2 correos; al escribir cada código: 200, 200
+BRK-U-8: equivocados -> 4 con 400 y 16 con 429; el bueno, enviado después -> 200
+BRK-U-7: 2 correos; al escribir cada código: 200, 200
+BRK-U-7: 2 correos; al escribir cada código: 200, 200
+BRK-U-7: 2 correos; al escribir cada código: 200, 200
+BRK-U-6: 25 pedidos a la vez -> 25 aceptados, 25 correos
+BRK-U-7: 2 correos; al escribir cada código: 200, 200
+BRK-U-8: equivocados -> 8 con 400 y 12 con 429; el bueno, enviado después -> 200

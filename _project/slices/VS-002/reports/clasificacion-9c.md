@@ -24,3 +24,18 @@
 | Entrega | Fecha | Diff | Nivel | Lo decide | Revisiones |
 |---|---|---|---|---|---|
 | Revisión inicial de cierre (ronda 1) | 2026-12-11 | `main...12de7b6` (436 archivos) | **Alto** (aprobado por el usuario) | migraciones y `src/db/schema.ts` (datos); `src/server/auth/**`, `proxy.ts` (acceso); `api/login/*`, `api/links`, `[shortCode]` (límite de confianza); `package.json` con `resend` y `.github/workflows` (dependencias y cadena) | breaker-user ∥ breaker-code → reviewer ∥ security; designer C ya hecho por lote |
+
+## Etapa 9c — ronda 1 de cierre (2026-12-11)
+Reportes: `reports/breaker-user.md` y `reports/breaker-code.md` (sección "VS-002 ronda 1"), sobre `12de7b6`, bases Neon `break-uso` y `break-codigo` (borradas). El Manager reprodujo los 7 casos de breaker-code contra `break-codigo` (7 en rojo, mismos números). Autorrevisión: breaker-user ronda 1 2 ❌ (repetición sin causa y C-013 en 2 capturas, corregidos), ronda 2 0; breaker-code ronda 1 2 ❌ (prosa sin correr y PGlite sin decir), ronda 2 0. Evidencia revisada por el Manager: 4 capturas y `resultados.txt` sin el correo real.
+
+| Hallazgo | Impacto | Probabilidad | Costo | Urgencia | Decisión | Regla | Por qué | Capa que debió atraparlo |
+|---|---|---|---|---|---|---|---|---|
+| **A** — BRK-U-8 = BRK-C-1: una ráfaga de códigos se prueba entera; el bueno entra tras 19 equivocados | Alto | Baja | Medio | No | **Corregir ahora** (P-11) | 2 (C-011 vía A-008) | El bloqueo revisa antes y cuenta después, fuera de un candado | **planner**: R-9 dio por atómica la suma, sin ver que revisar y contar van separados |
+| **B** — BRK-U-6 = BRK-C-2: N pedidos a la vez → N correos | Medio | Baja | Medio | No | **Corregir ahora** (P-11) | 2 (C-020) | El límite revisa, envía y después anota | **planner**: R-9 lo dejó como "casi inalcanzable con un solo dueño", pero la ruta no pide sesión |
+| **C** — BRK-U-7 = BRK-C-3: pedidos a la vez dejan varios códigos que sirven | Medio | Baja | Medio (sale con A y B) | No | **Corregir ahora** (P-11) | 2 (C-016) | En READ COMMITTED la anulación no ve el código que otra transacción inserta | **planner**: P-2 dio por mitigado con una transacción, sin prueba contra PostgreSQL real |
+| Enter antes de cargar el JavaScript (`/login?email=…`) | Medio | Baja | — | No | **Borde que espera → VS-003** (con BRK-U-4) | 5 | Misma familia que BRK-U-4 de VS-001 | designer (estado sin definir) |
+| Dos cookies `shortapp_session` a la vez | — | — | — | — | **Descartar** | 1 | La app nunca crea dos; exige tener una sesión buena; no abre nada | — |
+| Falla de la base entre enviar y anotar, o entre marcar y abrir sesión | Bajo | Baja | Medio | No | **Deuda DT-023** (disparador: si aparece un error general al pedir o al entrar) | 5 | Leído en el código, no provocado | — |
+| "Atrás" después de entrar en la versión publicada | — | — | — | — | **Sospecha**: la comprueba el usuario en la previsualización | — | No se puede probar en desarrollo | — |
+
+Decisión del usuario: "sí a todo" (2026-12-11). Plan: P-11 agregado (§3), R-9 y §5.8 actualizados.
