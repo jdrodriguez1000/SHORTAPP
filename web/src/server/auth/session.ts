@@ -19,3 +19,11 @@ export async function createSession(
   await db.insert(sessions).values({ tokenHash: hashSecret(token, deps.hashSecret), createdAt: deps.now, expiresAt });
   return { token, expiresAt };
 }
+
+export async function findValidSession(
+  db: Db,
+  token: string | undefined,
+  deps: { now: Date; hashSecret: string | undefined },
+): Promise<boolean> {
+  return false;
+}
