@@ -295,3 +295,94 @@ Revisé una por una las 30 capturas que recibí de `evidence/capturas/lote-5/`. 
 | 4 | Lo que la captura no muestra, listado para el dispositivo real | ✅ | Lista "Lo que estas capturas no pueden mostrar" |
 
 STATUS: DONE
+
+# Lote 6 - revision visual
+**Fecha:** 2026-12-11 · **Trabajo:** Revisión visual (lote 6, paso P-6: pantalla para escribir el código; commit `ff017fb`)
+
+## Resumen
+Revisé una por una las 39 capturas que recibí de `evidence/capturas/lote-6/`:
+- **32 nuevas:** F-003 estados 9 (código pedido), 10 (correo de 254 caracteres) y 11 (de vuelta con "Cambiar correo"), y F-004 estado 1 (vacío). Cada estado tiene 8 capturas: 1366, 1024, 640 y 320 px, en claro y en oscuro.
+- **7 cambiadas:** F-003 estado 2 (enviando).
+
+Las comparé con F-003 §5.1, §5.2, §5.3 y §5.5, con F-004 §5.1, §5.2, §5.3 y §5.5, con la maqueta `_project/design/F-003/mockup.html` (función `stepCode` y estados 9 a 11) y con `design-system.md` (`Alert` `info`, `Button` `link` y `SentToEmail`). **Resultado: 0 bloqueantes, 0 pegas menores y 0 mejoras.**
+- **Estado 2:** el cambio es esperable y no es un defecto. Puse lado a lado 1366 C, 1366 O y 320 C con sus pares del lote 5. Solo cambia el ángulo de la rueda, que gira y se captura en otro momento. El botón, el texto, el anillo, el campo y la tarjeta están en el mismo lugar y tienen el mismo color.
+- **F-003 estado 9 y F-004 estado 1:** se ven iguales en las 8 parejas, como avisó el tester. Las comparé a ojo, no por hash.
+
+Las 50 capturas iguales por hash no las revisé otra vez (PV-CAP, D-046).
+
+## Archivos creados o modificados
+- `_project/slices/VS-002/reports/designer.md`: esta sección, agregada al final.
+
+## Cómo revisar
+- Abra `f003-estado-9-codigo-pedido-1366-claro.png`. Debajo del título debe ver el mensaje neutro, con fondo blanco, franja gris a la izquierda, el sobre y 3 líneas de texto. Más abajo, la tarjeta muestra "Correo", luego `dueno@gmail.com` y "Cambiar correo" subrayado en la misma línea. Después vienen el campo "Código de acceso" con el anillo violeta, la ayuda y **Entrar** con su ancho natural.
+- Abra `f003-estado-10-correo-de-254-320-claro.png`. El correo largo se parte en 9 líneas sin salirse de la tarjeta, "Cambiar correo" queda debajo y no hay desplazamiento horizontal.
+- Abra `f003-estado-11-cambiar-correo-1366-claro.png`. Es el paso 1 con `dueno@gmail.com` ya escrito, el foco en "Correo" y sin aviso.
+
+## Hallazgos (solo en revisión visual)
+| # | Pantalla | Hallazgo | Severidad |
+|---|---|---|---|
+| — | `/login`: F-003 estados 2, 9, 10 y 11, y F-004 estado 1 | Sin hallazgos. Las 39 capturas cumplen todas las filas que se pueden comprobar (ver la matriz abajo) | — |
+
+**Comprobaciones tomadas de las capturas y comparadas con el diseño:**
+| Qué | Diseño aprobado | Captura |
+|---|---|---|
+| Orden del paso 2 (F-003 §5.1, F-004 §5.1) | h1 → `Alert` `info` → tarjeta con `SentToEmail` → "Código de acceso" → ayuda → **Entrar**. Sin texto de apoyo | Mismo orden en las 32 capturas de los estados 9, 10 y F-004 1. El texto de apoyo "Escriba su correo…" no aparece en el paso 2, como pide §5.3 ("solo paso 1") |
+| `Alert` `info` (design-system) | Fondo `bg`, texto `text`, borde `border`, franja `border-input` e icono de sobre sin color de estado | En claro: fondo blanco, texto casi negro, borde gris claro, franja gris media y sobre en el color del texto. En oscuro: fondo negro de la página, texto claro y franja gris. No hay verde de éxito (§5.1, D-033). En `styles.css`, la línea 98 es idéntica a la de la maqueta (línea 92) |
+| `SentToEmail` a ≥ 640 px | Etiqueta `text-sm` semibold `text-muted`. Debajo, el correo semibold y "Cambiar correo" en la misma línea, separados por `space-4` | Estado 9 a 1366, 1024 y 640: `dueno@gmail.com` y "Cambiar correo" van en la misma línea, a unos 16 px de distancia. La etiqueta "Correo" va en gris. Las líneas 101 a 104 de `styles.css` son idénticas a las 94 a 97 de la maqueta |
+| `SentToEmail` a 320 px (§5.5) | "Cambiar correo" **siempre debajo**, a la izquierda | Estado 9 y F-004 1 a 320: el botón queda debajo del correo, alineado a la izquierda. La línea 129 de `styles.css` lo pone en columna por debajo de 640 |
+| Correo de 254 caracteres (estado 10, D-029) | Se parte en cualquier carácter y nunca ensancha la página. A 382 px útiles, "Cambiar correo" **puede** bajar de línea (los dos casos son válidos). A 320 px son "unas 8 líneas" | A 1366, 1024 y 640: 7 líneas dentro de la tarjeta, con "Cambiar correo" debajo y a la izquierda. A 320: 9 líneas, con la tarjeta de x 16 a 304. No hay barra ni corte en ningún ancho. Es el caso "puede" previsto, y 9 líneas está dentro de "unas 8" |
+| Alto con el correo de 254 a 1366 × 768 (§5.5) | **Puede** pasar del borde | La tarjeta termina en y 720: cabe sin desplazamiento |
+| Mensaje neutro (F-004 §5.5) | 3 líneas a 382 px útiles y unas 5 o 6 a 320 px | 3 líneas a 1366, 1024 y 640, y 5 líneas a 320 |
+| Foco en el paso 2 (F-003 §5.2 estado 9, F-004 estado 1) | En "Código de acceso" | Anillo violeta (`focus-ring`) en el campo del código en las 32 capturas. En oscuro, el anillo es lila |
+| **Entrar** según el ancho | Ancho natural a la izquierda en ≥ 640 px y a todo el ancho en 320 px | Ancho natural a 1366, 1024 y 640. A 320 va de x 33 a 287 |
+| Estado 11 (§5.2) | Paso 1 con el correo ya escrito, sin error ni aviso, y el foco en "Correo" | Las 8 capturas muestran el texto de apoyo, `dueno@gmail.com` en el campo con el anillo violeta, borde normal, **Enviar código** sin foco y nada debajo de la tarjeta. Tiene la misma estructura que el paso 1 del estado 2 de este lote, pero sin la rueda y con el foco en el campo |
+| Estado 2, frente al lote 5 | Sin cambios esperados | Solo cambia el ángulo de la rueda (animación). Todo lo demás está igual, también en 1024 C/O, 640 O y 320 O, que comparé con su descripción aprobada en el lote 5 |
+| Contraste | No hay pares nuevos: `text`/`bg`, `text-muted`/`surface`, `text`/`surface` y `primary`/`primary-foreground` ya están verificados en `design-system.md` | Los colores coinciden con los tokens. La franja `border-input` es decorativa, no es un control |
+
+**Textos exactos** (F-003 §5.3 y F-004 §5.3, contra las capturas y `web/src/ui/texts.ts`, líneas 36 a 55):
+- Mensaje neutro (CA-19, CA-20): "Si el correo está autorizado, le llegará un código de 6 números. Si no lo ve en la bandeja de entrada, revise Spam y Promociones." ✅ Coincide letra por letra, con tildes.
+- Etiqueta "Correo" ✅ · "Cambiar correo" ✅ · "Código de acceso" ✅ · "Los 6 números que le llegaron al correo" (sin punto final, igual que en §5.3) ✅ · "Entrar" ✅ · "Entrar al panel" ✅.
+- Correo escrito: `dueno@gmail.com` y el de 254 caracteres terminan en `…muyl@gmail.com`, como en la maqueta (`EMAIL_LONG_254`) ✅.
+
+**Matriz de revisión (tabla del skill design-system §9 × estado × ancho × modo).** C = claro · O = oscuro · ✅ = coincide. Los estados 9, 10, 11 y F-004 1 tienen sus 8 capturas: 1366 C/O, 1024 C/O, 640 C/O y 320 C/O. El estado 2 tiene las 7 que cambiaron: 1366 C/O, 1024 C/O, 640 O y 320 C/O.
+
+| Fila \ Estado | F-003 2 Enviando (7) | F-003 9 Código pedido | F-003 10 Correo de 254 | F-003 11 Cambiar correo | F-004 1 Vacío |
+|---|---|---|---|---|---|
+| 1 Estructura y orden | ✅ ×7, igual que en el lote 5 | ✅ ×8 | ✅ ×8 | ✅ ×8: h1 → apoyo → tarjeta | ✅ ×8, igual que el estado 9 |
+| 2 Textos exactos | ✅ ×7 "Enviando…" | ✅ ×8 | ✅ ×8 | ✅ ×8 | ✅ ×8 |
+| 3 Estado como en §5.2 (foco incluido) | ✅ ×7: foco en el botón | ✅ ×8: foco en el código | ✅ ×8 | ✅ ×8: foco en "Correo", sin aviso | ✅ ×8: campo vacío y sin error |
+| 4 Formato de valores del dominio (correo tal como se escribió) | ✅ ×7 | ✅ ×8 | ✅ ×8: se parte en cualquier carácter | ✅ ×8 | ✅ ×8 |
+| 5 Solo tokens (claro y oscuro, espacios y radios) | ✅ ×7 | ✅ ×8: `alert-info`, `sent-to-*` y `btn-link` | ✅ ×8 | ✅ ×8 | ✅ ×8 |
+| 6 Accesibilidad visible (44 px, etiquetas, icono además del color, foco visible) | ✅ ×7 | ✅ ×8: "Cambiar correo" con zona de 44 px de alto (la fila mide eso), subrayado y no solo color | ✅ ×8 | ✅ ×8 | ✅ ×8 |
+| 7 Anchos sin desborde; reglas de celular por debajo de 640 | ✅ ×7 | ✅ ×8 | ✅ ×8: sin desplazamiento horizontal, incluso a 320 | ✅ ×8 | ✅ ×8 |
+| 8 Detalles finos | ✅ ×7 | ✅ ×8 | ✅ ×8 | ✅ ×8 | ✅ ×8 |
+
+- **No es hallazgo (ya conocido desde el lote 1):** en oscuro, el texto del botón principal parece algo más delgado. Es la forma en que Windows dibuja esa letra; el peso es el mismo.
+- **No es hallazgo:** a ≥ 640 px el espacio entre "Correo" y el correo se ve mayor que a 320 px. Se debe a que la fila mide 44 px (el alto mínimo de "Cambiar correo") y centra el correo. Así lo hace la maqueta (`.sent-to-row`, `align-items: center`).
+
+**Lo que estas capturas no pueden mostrar** (queda para la prueba E2E, la revisión del código o el dispositivo real):
+- Que en el estado 11 el cursor quede **al final** del correo: en la captura no se ve el cursor. `LoginScreen.tsx`, línea 77, dice que lo hace; lo confirman la E2E o el portátil.
+- Que "Cambiar correo" no mande ninguna petición y que vacíe el campo del código (F-003 §5.6, F-004 §5.1): prueba E2E.
+- Que pasar al paso 2 no cree una entrada en el historial y que recargar muestre el paso 1 vacío (F-003 §5.1).
+- `role="status"` del mensaje neutro (`Alert.tsx`, línea 46) y `aria-hidden` del sobre (línea 26): están en el código. El anuncio del lector de pantalla se confirma en el dispositivo real.
+- Los atributos del campo del código (`inputmode="numeric"`, `autocomplete="one-time-code"`, `enterkeyhint="go"`): el teclado numérico y la sugerencia del código solo se ven en el celular real (F-004 §5.7).
+- El anillo de foco al recorrer con Tab "Cambiar correo" → campo → **Entrar**, en el portátil.
+- Los colores exactos de cada píxel: los comparé a ojo con los tokens.
+
+## Preguntas para el usuario
+- Ninguna.
+
+## Decisiones o lecciones propuestas
+- Ninguna.
+
+## Autorrevisión
+**Trabajo:** C · **Rondas:** 1 (ronda única)
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | Cada fila de la tabla §9, en cada estado y cada ancho del lote (matriz completa) | ✅ | Matriz de 8 filas × 5 estados: 32 capturas nuevas y 7 del estado 2. Vi las 39 PNG una por una, y además 3 del lote 5 para comparar |
+| 2 | Cada hallazgo cita la captura y lo aprobado | ✅ | No hay hallazgos. Cada comprobación cita su captura y la regla de §5, del token o de la maqueta |
+| 3 | Ningún bloqueante basado en algo que no estaba en el diseño aprobado | ✅ | 0 bloqueantes |
+| 4 | Lo que la captura no muestra, listado para el dispositivo real | ✅ | Lista "Lo que estas capturas no pueden mostrar" |
+
+STATUS: DONE
