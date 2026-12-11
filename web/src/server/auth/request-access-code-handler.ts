@@ -3,6 +3,7 @@ import type { EmailSender } from "@/server/email/email-sender";
 import { jsonResponse, readJsonBody } from "@/server/http/json";
 import { createAccessCode, voidAccessCode } from "./access-code";
 import { buildAccessCodeEmail } from "./access-code-email";
+import { withAccessLock } from "./access-lock";
 import { checkCodeRequestLimits, recordCodeRequest } from "./code-request-limits";
 import { isAuthorizedEmail, parseEmail } from "./email";
 
@@ -25,13 +26,13 @@ function readConfig(deps: Deps): { authorizedEmail: string; secret: string } | n
 }
 
 /** Crea un código y lo envía; si el envío falla, lo anula y devuelve false. */
-async function sendNewCode(to: string, secret: string, now: Date, deps: Deps): Promise<boolean> {
-  const { id, code } = await createAccessCode(deps.db, { now, hashSecret: secret, generateCode: deps.generateCode });
+async function sendNewCode(tx: Db, to: string, secret: string, now: Date, deps: Deps): Promise<boolean> {
+  const { id, code } = await createAccessCode(tx, { now, hashSecret: secret, generateCode: deps.generateCode });
   try {
     await deps.sendEmail(buildAccessCodeEmail(to, code));
     return true;
   } catch {
-    await voidAccessCode(deps.db, id, now);
+    await voidAccessCode(tx, id, now);
     return false;
   }
 }
@@ -44,15 +45,18 @@ async function acceptCodeRequest(
 ): Promise<Response> {
   // El límite se revisa antes de mirar cuál es el correo: así cuenta igual para todos (C-020).
   const now = deps.now?.() ?? new Date();
-  const limit = await checkCodeRequestLimits(deps.db, now);
-  if (limit) return jsonResponse({ error: limit }, 429);
+  // Revisar, enviar y anotar van dentro del candado: de pedidos a la vez, cada uno ve lo que anotó el anterior.
+  return withAccessLock(deps.db, async (tx) => {
+    const limit = await checkCodeRequestLimits(tx, now);
+    if (limit) return jsonResponse({ error: limit }, 429);
 
-  const isOwner = isAuthorizedEmail(email, config.authorizedEmail);
-  if (isOwner && !(await sendNewCode(config.authorizedEmail, config.secret, now, deps))) {
-    return jsonResponse({ error: "EMAIL_SEND_FAILED" }, 503);
-  }
-  await recordCodeRequest(deps.db, now);
-  return jsonResponse({ email }, 200);
+    const isOwner = isAuthorizedEmail(email, config.authorizedEmail);
+    if (isOwner && !(await sendNewCode(tx, config.authorizedEmail, config.secret, now, deps))) {
+      return jsonResponse({ error: "EMAIL_SEND_FAILED" }, 503);
+    }
+    await recordCodeRequest(tx, now);
+    return jsonResponse({ email }, 200);
+  });
 }
 
 /**
