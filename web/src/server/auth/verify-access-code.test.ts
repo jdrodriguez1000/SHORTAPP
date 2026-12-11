@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { Db } from "@/db/client";
-import { accessCodes, sessions } from "@/db/schema";
+import { accessCodes, loginLockout, sessions } from "@/db/schema";
 import { createTestDb } from "@/db/test-db";
 import { hashSecret } from "./secret-hash";
 import { verifyAccessCode } from "./verify-access-code";
@@ -22,6 +22,8 @@ describe("P-7: verifyAccessCode", () => {
   beforeEach(async () => {
     await db.delete(sessions);
     await db.delete(accessCodes);
+    // Los códigos equivocados se suman en la base: sin esto, una prueba dejaría bloqueada la siguiente.
+    await db.delete(loginLockout);
   });
 
   afterAll(async () => {

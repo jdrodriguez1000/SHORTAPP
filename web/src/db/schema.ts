@@ -48,3 +48,10 @@ export const accessCodeRequests = pgTable(
   },
   (table) => [index("access_code_requests_requested_at_idx").on(table.requestedAt)],
 );
+
+// Una sola fila (id = 1): los códigos equivocados cuentan en total, sin importar quién los escriba (A-008).
+export const loginLockout = pgTable("login_lockout", {
+  id: integer("id").primaryKey(),
+  failedAttempts: integer("failed_attempts").notNull().default(0),
+  lockedUntil: timestamp("locked_until", { withTimezone: true }),
+});
