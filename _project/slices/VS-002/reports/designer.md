@@ -486,3 +486,77 @@ Las comparé con F-004 §5, F-003 §5, F-001 §5, las maquetas de F-004 (estados
 | 4 | Lo que la captura no muestra, listado para el dispositivo real | ✅ | Lista "Lo que estas capturas no pueden mostrar" |
 
 STATUS: DONE
+
+# Lote 9 - revision visual
+**Fecha:** 2026-12-11 · **Trabajo:** Revisión visual (lote 9, paso P-9: bloqueo tras 5 códigos equivocados; commit `c897c2e`)
+
+## Resumen
+Revisé una por una las 8 capturas nuevas de `evidence/capturas/lote-9/`: F-004, estado 6 (bloqueo), a 1366, 1024, 640 y 320 px, en claro y en oscuro. No se omitió ninguna por hash. Las comparé con F-004 §5.1, §5.2 (estado 6), §5.3 (texto de CA-36) y §5.5, con el estado 6 de la maqueta (`_project/design/F-004/mockup.html`, línea 245) y con `design-system.md` (tokens `warning-*` y `Alert`). **Resultado: 0 bloqueantes, 0 mejoras futuras y 0 pegas menores.**
+
+## Archivos creados o modificados
+- `_project/slices/VS-002/reports/designer.md`: esta sección, agregada al final.
+
+## Cómo revisar
+- Abra `f004-estado-6-bloqueo-1366-claro.png`. El campo conserva `012345` con su borde gris normal, no rojo. El anillo violeta está en **Entrar**. Debajo de la tarjeta aparece el aviso ámbar con el triángulo "!" y el texto "Hubo demasiados intentos con códigos equivocados. Espere 15 minutos e inténtelo de nuevo."
+- Abra `f004-estado-6-bloqueo-320-oscuro.png`. **Entrar** ocupa todo el ancho, con el anillo lila. El aviso tiene fondo café oscuro, texto amarillo y 4 líneas, y no hay barra horizontal.
+
+## Hallazgos (solo en revisión visual)
+| # | Pantalla | Hallazgo | Severidad |
+|---|---|---|---|
+| — | `/login`, F-004 estado 6 | Ninguno | — |
+
+**Comprobaciones tomadas de las capturas y comparadas con el diseño:**
+| Qué | Diseño aprobado | Captura |
+|---|---|---|
+| Orden (F-004 §5.1) | h1 → `Alert` `info` → tarjeta (correo y "Cambiar correo" → "Código de acceso" → ayuda → **Entrar**) → aviso bajo el formulario | Mismo orden en las 8. El mensaje neutro, el correo y "Cambiar correo" siguen visibles (§5.1) |
+| Estado 6 (§5.2) | `Alert` `warning` bajo el formulario. El campo conserva lo escrito y **no** se marca en rojo. Foco en **Entrar** | En las 8: aviso ámbar con franja izquierda de 4 px y triángulo "!", `012345` en el campo con borde normal y anillo `focus-ring` en **Entrar** |
+| Igual a la maqueta (estado 6) | `stepCode({ code: '012345', alert: 'locked', focus: 'submit' })` | Mismo dato, el mismo aviso y el foco en el mismo lugar |
+| "Un mensaje a la vez" (§5.2) | No aparece error de campo junto al aviso | En las 8 no hay mensaje rojo bajo el campo |
+| No se muestran intentos restantes ni tiempo que falta (§5.2, fuera de alcance) | Solo el texto fijo de CA-36 | Así en las 8: ni contador ni reloj |
+| Tokens del aviso | Claro: texto `#92400E` sobre `#FFFBEB`, borde `#F59E0B`. Oscuro: `#FCD34D` sobre `#422006`, borde `#B45309` | Los colores de las capturas corresponden a esos tokens. Es el mismo `Alert` `warning` del aviso de enlace repetido (VS-001) y de los límites de F-003. `styles.css` no cambió en el lote |
+| Contraste | `warning-text` sobre `warning-surface`: 6,8:1 en claro y 10,1:1 en oscuro, ya verificado. No hay pares nuevos | Sin cambios |
+| Anchos (§5.5) | ≥ 640 px: columna de 480 px y **Entrar** con su ancho natural a la izquierda. 320 px: **Entrar** a todo el ancho y el aviso de bloqueo en 3–5 líneas con el icono arriba a la izquierda | A 1366, 1024 y 640: el aviso en 3 líneas y **Entrar** a la izquierda. A 320: el aviso en 4 líneas con el icono arriba a la izquierda y **Entrar** a todo el ancho. Sin desplazamiento horizontal en ninguno |
+| Alto 1366 × 768 (§5.5) | Con aviso suma "unos 680 px": cabe | El aviso termina cerca de y 707: cabe sin desplazarse |
+
+**Texto exacto** (F-004 §5.3 contra las capturas, `web/src/ui/texts.ts`, línea 63, y la maqueta, línea 154):
+- CA-36: "Hubo demasiados intentos con códigos equivocados. Espere 15 minutos e inténtelo de nuevo." ✅ Coincide letra por letra, con las tildes de "códigos" e "inténtelo".
+- "Código de acceso" ✅ · "Los 6 números que le llegaron al correo" ✅ · "Entrar" ✅ · "Cambiar correo" ✅ · el mensaje neutro de F-003 ✅
+
+**Matriz de revisión (tabla del skill design-system §9 × ancho × modo).** C = claro · O = oscuro · ✅ = coincide.
+
+| Fila \ Captura | 1366 C | 1366 O | 1024 C | 1024 O | 640 C | 640 O | 320 C | 320 O |
+|---|---|---|---|---|---|---|---|---|
+| 1 Estructura y orden | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 2 Textos exactos | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 3 Estado como en §5.2 (aviso, campo sin rojo, foco en **Entrar**) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 4 Formato de los valores (correo tal como se escribió) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 5 Solo tokens | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 6 Accesibilidad visible (triángulo además del color, foco visible, 44 px, etiqueta) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 7 Anchos sin desborde | ✅ 3 líneas | ✅ 3 líneas | ✅ 3 líneas | ✅ 3 líneas | ✅ 3 líneas | ✅ 3 líneas | ✅ 4 líneas | ✅ 4 líneas |
+| 8 Detalles finos | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+
+- **No es hallazgo (ya conocido desde el lote 1):** en oscuro, el texto del botón principal parece algo más delgado. Es la forma en que Windows dibuja esa letra; el peso es el mismo.
+
+**Lo que estas capturas no pueden mostrar** (queda para la prueba E2E, la revisión del código o el dispositivo real):
+- `role="status"` del aviso: está en el código (`Alert.tsx`, línea 42, y `LoginScreen.tsx`, líneas 225 a 227, con `tone="warning"`). Que el lector de pantalla lo anuncie sin interrumpir se confirma en el dispositivo real.
+- Que el foco esté de verdad en **Entrar** (`document.activeElement`) y que el campo no tenga `aria-invalid`: lo comprueba la prueba E2E (TC-091, F-004 §5.6). La captura solo muestra el anillo.
+- Que durante los 15 minutos **cualquier** código, incluido el bueno, dé este mismo aviso, y que a los 15 minutos exactos se pueda entrar: son pruebas de integración (TC-089, TC-090, TC-101). La pantalla no cambia.
+- El anillo de foco al moverse con Tab y el aspecto en el celular real (F-004 §5.7).
+
+## Preguntas para el usuario
+- Ninguna.
+
+## Decisiones o lecciones propuestas
+- Ninguna.
+
+## Autorrevisión
+**Trabajo:** C · **Rondas:** 1 (ronda única)
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | Cada fila de la tabla §9, en cada ancho y modo del lote (matriz completa) | ✅ | Matriz de 8 filas × 8 capturas. Vi las 8 PNG una por una y comparé con la maqueta (línea 245) y `texts.ts` (línea 63) |
+| 2 | Cada hallazgo cita la captura y lo aprobado | ✅ | No hay hallazgos. Cada comprobación cita su sección (§5.1, §5.2, §5.3, §5.5) y lo que se ve en la captura |
+| 3 | Ningún bloqueante basado en algo que no estaba en el diseño aprobado | ✅ | 0 bloqueantes |
+| 4 | Lo que la captura no muestra, listado para el dispositivo real | ✅ | Lista "Lo que estas capturas no pueden mostrar" |
+
+STATUS: DONE
