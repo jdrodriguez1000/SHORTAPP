@@ -182,6 +182,7 @@ test("security guard (CA-11, CA-12): gitleaks keeps --redact and cannot show con
   for (const ok of [
     "gitleaks git --redact --no-banner .",
     "gitleaks dir --redact --no-banner .",
+    "gitleaks git --redact --no-banner --log-opts=main..HEAD .",
     "npm audit --omit=dev",
     "npm ls resend",
     "git diff main...HEAD --name-only",
@@ -194,6 +195,7 @@ test("security guard (CA-11, CA-12): gitleaks keeps --redact and cannot show con
     "gitleaks dir --redact --no-banner -v .",
     "gitleaks dir --redact --no-banner --verbose .",
     "gitleaks git --redact --no-banner --log-opts=--output=x .",
+    "gitleaks git --redact --no-banner --log-opts=main..HEAD --log-opts=--output=x .",
     "gitleaks dir --redact --no-banner --diagnostics=cpu .",
     "gitleaks dir --redact --no-banner --diagnostics-dir x .",
     "gitleaks dir --redact --no-banner --report-template x .",

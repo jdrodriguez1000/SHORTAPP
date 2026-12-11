@@ -19,6 +19,7 @@ description: How the security agent checks each OWASP row — read-only commands
 | Revisión | Comando | Notas |
 |---|---|---|
 | Secretos en el historial | `gitleaks git --redact --no-banner .` (desde la raíz) | Revisa **todos** los commits, no solo el último. |
+| Secretos solo en los commits de la rama | `gitleaks git --redact --no-banner --log-opts=main..HEAD .` | Opcional, para ubicar un hallazgo del historial. Es el único `--log-opts` permitido (T-018). |
 | Secretos en los archivos | `gitleaks dir --redact --no-banner .` (desde la raíz) | Incluye archivos aún sin commit. En ShortApp encuentra valores en archivos **ignorados por git** (`web/.env.local`, `web/.next/`): son esperados y no se suben. **Sin `-v`** (T-018, DT-025: la salida detallada muestra unos 20 caracteres vecinos sin enmascarar), la salida solo da el conteo: para ubicar los hallazgos, corre el mismo comando por carpeta (`gitleaks dir --redact --no-banner web/src`, `… _project`, etc.) y cruza con `git status --short --ignored`. Una carpeta versionada con hallazgos sí es hallazgo. |
 | Dependencias | `npm audit` y `npm audit --omit=dev` (en `web/`) | Lo que llega a producción pesa más. |
 | Origen de una dependencia | `npm ls <paquete>` (en `web/`) | Quién trae un paquete vulnerable. |
