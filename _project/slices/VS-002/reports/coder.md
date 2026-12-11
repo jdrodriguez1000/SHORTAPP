@@ -679,3 +679,58 @@ La app lleva la cuenta de los códigos equivocados en una tabla de una sola fila
 | 15 | Prueba del usuario | ✅ | "Explicación para el usuario" |
 
 STATUS: BLOCKED — P-9 está construido y en verde; falta que el Manager corra las 8 capturas del estado 6 y haga su commit (mi guarda bloquea `CI=true CAPTURES=1`)
+
+# Ronda 1 - P-11
+**Fecha:** 2026-12-11 · **Rama:** feature/VS-002-entrar-con-codigo
+
+## Pasos construidos
+| Paso | Commits (test → feat → refactor) | Casos de prueba cubiertos | Razón del rojo |
+|---|---|---|---|
+| P-11 · `withAccessLock` | `bd2ffac` test(P-11) → `da2a53a` feat(P-11) → sin refactor | Coder: "dos tareas con candado lanzadas a la vez no se solapan" y "un error dentro de la tarea se propaga y suelta el candado" (`access-lock.pg.test.ts`) | Primero: `Cannot find module './access-lock'`. Con el esqueleto sin candado (solo llama a `fn`): `expected [ 'start', 'start', 'end', 'end' ] to deeply equal [ 'start', 'end', 'start', 'end' ]`. La prueba del error **pasaba** con el esqueleto (sin candado no hay nada que soltar): la reforcé antes del commit para que el siguiente `withAccessLock` use **otra conexión**, así un candado que se quedara puesto la colgaría |
+| P-11 · envolver los dos flujos | (rojo = el `test(acceptance)` del tester, `a74a017`) → `de756b6` feat(P-11) → sin refactor | Hallazgos A, B y C: `tests/acceptance/concurrency/` | Corrida antes de editar: 13 en rojo y 4 en verde. Ejemplos: `200 …: 20` en vez de `1` y 19 `CODE_REQUEST_TOO_SOON`; `códigos pendientes: expected 20 to be 1`; `failed: 20` y `24` en vez de `5`; `el código bueno: expected '200 {"status":"SIGNED_IN"}' to be '429 {"error":"LOGIN_LOCKED"}'` |
+
+## Explicación para el usuario
+### P-11 — Peticiones a la vez
+Antes, si llegaban muchas peticiones al mismo tiempo, cada una revisaba las reglas (límite de correos, bloqueo, un solo código pendiente) y todas veían "todo en orden" porque ninguna había anotado aún su resultado. Ahora hay un **candado** en la base de datos (`withAccessLock`, en `access-lock.ts`): quien pide un código o intenta entrar toma el candado, hace todo su trabajo y lo suelta; las demás esperan su turno y ven lo que anotó la anterior. El candado es uno solo para pedir y para comprobar, y se suelta solo al terminar, también si algo falla. Lo usan `request-access-code-handler.ts` (desde revisar el límite hasta anotar el pedido) y `verify-access-code.ts` (bloqueo, código y conteo). Las respuestas, los textos y las tablas no cambian.
+
+## Estado de las pruebas
+- Cierre del lote: revisión estática: `npm run lint` 0 errores y 1 aviso que ya existía (`LoginScreen.tsx` 194:40, `window.location.assign`), `npm run typecheck` ok · unitarias `npm test` 600/600 · grupo pg `npm run test:pg` 19/19 (2 de `access-lock.pg.test.ts` y 17 del tester, 13 antes en rojo) · E2E afectadas (`request-code`, `verify-code`, `session-access`, `login`): 140, primera corrida 137 pasan y 3 fallan por `timeout expired` de `pg` al conectar (`client.js:170`): `request-code.spec.ts:122` (TC-102), `request-code.spec.ts:257` (TC-075 formato inválido) y `session-access.spec.ts:656` (F-004 §5.1). Repetidas solas (una vez): 10/10 pasan.
+- Intermitente (L-083): el timeout salió dentro de las pruebas del tester al conectar a la base, no en la app. La primera corrida de las E2E (con `--reporter=line`) salió truncada y no pude leer su resultado, por eso la repetí entera con `--reporter=dot`; las cifras de arriba son de esa segunda. Evidencia: salida de la consola de las dos corridas, sin archivo aparte.
+- L-088: `npm run lint` no falló por `web/playwright-report`; no hizo falta la cifra de `npx eslint src tests`.
+- No corrí capturas ni nada con `BASE_URL`. Dejé `web/playwright-report` y `web/test-results` para que los borre el Manager.
+- No corrí aparte el reproductor BRK-C-3b (avisado como no criterio).
+
+## Variables de entorno nuevas
+- Ninguna.
+
+## Desviaciones del plan
+- Ninguna. Dos notas: (1) `access-lock.ts` tiene un esqueleto en el commit `test` (solo `fn(db)`, sin candado), como pide el ciclo TDD para ver la aserción en rojo. (2) La clave del candado es la constante `20_261_211` (el plan pide "una constante entera"; el valor lo elegí yo).
+
+## Fallo sin explicar
+Ninguno (el `timeout expired` de pg es el intermitente L-083 de arriba).
+
+## Lecciones propuestas
+- Una prueba de "suelta el candado" que sigue en la misma conexión no prueba nada: la misma sesión puede volver a tomar su propio candado. Hay que comprobarlo desde otra conexión — porque PostgreSQL deja que una sesión repita un candado que ya tiene.
+
+## Autorrevisión
+**Rondas:** 1 · **Ronda 1:** 0 ❌ · **Líneas en la carpeta del código:** 57 agregadas y 31 borradas (`git diff --shortstat a74a017 -- src` sin `*.test.ts`: 3 archivos; la estimación del plan: ~40). De las 57, unas 31 son las mismas líneas de `verify-access-code.ts` con otra sangría y 17 son `access-lock.ts` con sus comentarios; el neto es +26.
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | TDD visible | ✅ | `git log --oneline a74a017..HEAD`: `bd2ffac` test → `da2a53a` feat → `de756b6` feat. El segundo `feat` usa como rojo el `test(acceptance)` `a74a017` (13 en rojo vistos antes de editar) |
+| 2 | Rojo leído | ✅ | Columna "Razón del rojo": aserciones exactas |
+| 3 | Verde fresco | ✅ | Cada corrida de Vitest es de un proceso nuevo; Playwright arranca su servidor (`reuseExistingServer: false`) contra el código actual. `npm test` y `test:pg` corridos después del último cambio de código (el cambio de orden del import fue antes) |
+| 4 | Ninguna prueba ablandada | ✅ | `git diff --stat bd2ffac da2a53a` y `da2a53a de756b6`: solo archivos de la app; ninguna prueba cambiada en los `feat` |
+| 5 | Sin `.only` ni `.skip` | ✅ | Búsqueda en `src/server/auth`: 0 resultados |
+| 6 | Alcance | ✅ | `git diff --stat a74a017..HEAD`: `access-lock.ts`, su `.pg.test.ts`, `request-access-code-handler.ts` y `verify-access-code.ts`, todos en el plan §3 P-11 |
+| 7 | Configuración | ✅ | Ningún archivo de configuración en el diff (`vitest.config.mts`, `package.json`, `ci.yml` sin tocar) |
+| 8 | Interfaces exactas | ✅ | `withAccessLock<T>(db: Db, fn: (tx: Db) => Promise<T>): Promise<T>` en `web/src/server/auth/access-lock.ts`; `pg_advisory_xact_lock` con una sola constante; las firmas de los demás no cambian (el privado `sendNewCode` recibe `tx` primero) |
+| 9 | Caracteres especiales | ✅ | Sin escapes ni expresiones regulares nuevas |
+| 10 | Pantalla | ✅ | No aplica (sin cambios de pantalla) |
+| 11 | Refactor | ✅ | No hubo commit de refactor |
+| 12 | Sin depuración ni código muerto | ✅ | Búsqueda de `console.`, `TODO`, `FIXME`: 0 resultados; `git diff` leído (L-082): sin espacios al final ni uniones rotas |
+| 13 | Tamaño | ✅ | 57 agregadas (neto +26) frente a ~40 estimadas, y bajo ~200 |
+| 14 | Prueba del saboteador | ✅ | Sin la línea `pg_advisory_xact_lock`: "P-11: two locked tasks launched at once never overlap" (visto con el esqueleto). Sin `withAccessLock` en `verifyAccessCode`: los rojos de `verify-code-burst.test.ts` (`failed: 20`, el bueno entra). Sin él en `requestAccessCodeHandler`: los rojos de `request-code-burst.test.ts` (20 aceptados, 20 pendientes). Visto en la corrida roja antes de editar (13 rojos en total entre los dos archivos) |
+| 15 | Prueba del usuario | ✅ | "Explicación para el usuario" |
+
+STATUS: DONE
