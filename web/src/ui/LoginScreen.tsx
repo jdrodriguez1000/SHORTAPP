@@ -58,9 +58,13 @@ function RequestMessage({ status }: { status: Status }) {
   );
 }
 
+// typed: lo que escribió el usuario (vuelve a "Correo" con "Cambiar correo").
+// sentTo: el correo de la respuesta 200; solo existe en el paso 2.
+type LoginEmail = { typed: string; sentTo?: string };
+
 type RequestCodeFormProps = {
   initialEmail: string;
-  onRequested: (typed: string, sentTo: string) => void;
+  onRequested: (email: LoginEmail) => void;
 };
 
 // Paso 1: el formulario del correo y sus mensajes.
@@ -84,7 +88,7 @@ function RequestCodeForm({ initialEmail, onRequested }: RequestCodeFormProps) {
 
     const typed = emailRef.current?.value ?? "";
     const outcome = await postCodeRequest(typed);
-    if (typeof outcome !== "string") return onRequested(typed, outcome.sentTo);
+    if (typeof outcome !== "string") return onRequested({ typed, sentTo: outcome.sentTo });
     setStatus(outcome);
     (outcome === "invalidEmail" ? emailRef : buttonRef).current?.focus();
   }
@@ -154,9 +158,7 @@ function VerifyCodeForm({ sentTo, onChangeEmail }: { sentTo: string; onChangeEma
 }
 
 export function LoginScreen() {
-  // typed: lo que escribió el usuario (vuelve a "Correo" con "Cambiar correo").
-  // sentTo: el correo de la respuesta 200; solo existe en el paso 2.
-  const [email, setEmail] = useState<{ typed: string; sentTo?: string }>({ typed: "" });
+  const [email, setEmail] = useState<LoginEmail>({ typed: "" });
   const { typed, sentTo } = email;
 
   return (
@@ -170,7 +172,7 @@ export function LoginScreen() {
         )}
       </div>
       {sentTo === undefined ? (
-        <RequestCodeForm initialEmail={typed} onRequested={(typed, sentTo) => setEmail({ typed, sentTo })} />
+        <RequestCodeForm initialEmail={typed} onRequested={setEmail} />
       ) : (
         <>
           <Alert tone="info" testId="code-requested-alert">
