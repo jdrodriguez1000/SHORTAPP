@@ -23,6 +23,7 @@
 | Fecha | Slice · lote | Pilotos activos | Lotes en verde ese día | Cierres completos / checkpoints | Capturas al designer (recibidas / omitidas por hash) | Defectos en aceptación o producción | Nota |
 |---|---|---|---|---|---|---|---|
 | 2026-12-10 | VS-002 · lote 5 (P-5) | PV-P7, PV-P2, PV-P6, PV-CAP | 1 (tester A 16:08 → designer C 17:22, ~1 h 15 min; CI 48660097433 de `9fa72c9`) | 0 / 1 | 30 / 35 (24 nuevas + 6 del estado 2 con otro cuadro de la animación) | 0 (prueba en la previsualización 3 de 3 ok) | 0 bloqueantes; 105 líneas contra ~95; el usuario no revisó pasos intermedios (por hitos) |
+| 2026-12-11 | VS-002 · lote 6 (P-6) | PV-P7, PV-P2, PV-P6, PV-CAP | 1 (commit en rojo 06:44 → designer C 07:07; el tester arrancó antes, hora sin registrar; CI 48778301245 de `ff017fb`) | 0 / 1 | 39 / 50 (32 nuevas + 7 del estado 2 con otro cuadro de la animación) | Pendiente (prueba en la previsualización) | 0 bloqueantes; 100 líneas contra ~140; 1 fallo sin explicar del coder (1 de 4, primera petición real con servidor recién arrancado), no se repitió en la CI; un aviso de memoria baja detuvo una espera |
 
 ## 3. Cómo se mide
 
