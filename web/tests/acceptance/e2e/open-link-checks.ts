@@ -4,22 +4,21 @@
 // Contrato: plan VS-001 §3 P-9, §5.4 (GET /{shortCode}), §5.5 (páginas de mensaje), §5.6 (datos únicos por corrida),
 // §6.2 (textos exactos) y §9 R-5 (distinguir "llegó a la app" de "salió de la caché" con CDP: redirectResponse.
 // fromDiskCache); F-002 §5.2, §5.5, §5.6 y §6 (CA-16 a CA-18); evidencia preparacion-humo-r4-r5.md.
-// El navegador de cada prueba es nuevo y nunca dio usuario ni clave: el contexto de Playwright no tiene
-// httpCredentials ni Authorization (la configuración solo agrega el desvío de Vercel, si existe).
+// El navegador de cada prueba es nuevo y no tiene sesión (la configuración solo agrega el desvío de Vercel, si
+// existe). VS-002 CA-39: la dirección corta responde igual con y sin sesión y nunca pone cookies.
 // El destino (https://ejemplo.com/...) es externo: la prueba responde por él sin salir a internet con CDP Fetch,
 // que no apaga la caché del navegador (page.route sí la apaga, y TC-056 necesita la caché encendida).
 import { expect, type APIRequestContext, type Page, type Request } from "@playwright/test";
-import { adminCredentials, basicHeader, expectNoHorizontalOverflow } from "./admin-access-checks";
+import { SESSION_COOKIE, sessionCookieHeader } from "./session-support";
 import { withRun } from "./shorten-checks";
 import { BRAND, HTML_CONTENT_TYPE, NOT_FOUND_PAGE, NO_STORE } from "../shared/texts-f002";
 
 export type CreatedLink = { shortCode: string; shortUrl: string; longUrl: string; description: string };
 
-/** Crea un enlace con la API real y el usuario y la clave del entorno (plan §5.4 y §5.6). */
+/** Crea un enlace con la API real y una sesión (plan §5.4 y VS-002 §5.8). */
 export async function createLinkViaApi(request: APIRequestContext, longUrl: string, description: string): Promise<CreatedLink> {
-  const { username, password } = adminCredentials();
   const response = await request.post("/api/links", {
-    headers: { Authorization: basicHeader(`${username}:${password}`) },
+    headers: { Cookie: await sessionCookieHeader() },
     data: { longUrl, description },
   });
   expect(response.status(), "preparación: el enlace se crea con la API, 201 (plan §5.4)").toBe(201);
@@ -78,14 +77,44 @@ export async function traceNavigation(page: Page) {
   return { hops, challenges };
 }
 
-/** El navegador nunca manda usuario ni clave a la dirección corta: nunca los dio (CA-16; plan §3 P-9). */
-async function expectNoCredentialsSent(requests: Request[], target: string): Promise<void> {
+/**
+ * VS-002 CA-39: el navegador sin sesión no manda credenciales a la dirección corta (L-044) y la respuesta no pone
+ * ninguna cookie. Se compara "hay o no hay", nunca el valor (L-042).
+ */
+export async function expectNoSessionInvolved(requests: Request[], target: string): Promise<void> {
   const toTarget = requests.filter((r) => r.url() === target);
   expect(toTarget.length, "el navegador pidió la dirección corta").toBeGreaterThan(0);
   for (const r of toTarget) {
-    // Se compara "hay o no hay encabezado", nunca su valor: si fallara, el mensaje no muestra usuario ni clave.
-    expect("authorization" in (await r.allHeaders()), "el navegador no manda usuario ni clave a la dirección corta").toBe(false);
+    const sent = await r.allHeaders();
+    const response = await r.response();
+    expect(response, "la petición tiene respuesta").not.toBeNull();
+    expect(
+      {
+        authorization: "authorization" in sent,
+        sessionCookie: (sent.cookie ?? "").includes(`${SESSION_COOKIE}=`),
+        setCookie: "set-cookie" in (await response!.allHeaders()),
+      },
+      "sin sesión ni credenciales en la petición y sin Set-Cookie en la respuesta (CA-39)",
+    ).toEqual({ authorization: false, sessionCookie: false, setCookie: false });
   }
+}
+
+/** VS-002 CA-39: la misma respuesta con sesión y sin ella, y sin Set-Cookie en ninguna de las dos. */
+export async function expectSameWithAndWithoutSession(request: APIRequestContext, url: string): Promise<void> {
+  const read = async (headers: Record<string, string>) => {
+    const response = await request.get(url, { headers, maxRedirects: 0 });
+    const found = response.headers();
+    return {
+      status: response.status(),
+      location: found.location ?? null,
+      cacheControl: found["cache-control"] ?? null,
+      setCookie: "set-cookie" in found,
+    };
+  };
+  const without = await read({});
+  const withSession = await read({ Cookie: await sessionCookieHeader() });
+  expect(withSession, "misma respuesta con sesión y sin ella (CA-39, C-018)").toEqual(without);
+  expect(without.setCookie, "la dirección corta no pone cookies (CA-39)").toBe(false);
 }
 
 /**
@@ -107,7 +136,8 @@ export async function scenarioTc041(page: Page, request: APIRequestContext, hook
   await expect
     .poll(() => page.url(), { message: "el navegador llega a la longUrl guardada, con su ruta y parámetros (CA-16)" })
     .toBe(longUrl);
-  await expectNoCredentialsSent(requests, target);
+  await expectNoSessionInvolved(requests, target);
+  await expectSameWithAndWithoutSession(request, target);
   expect(trace.challenges, "nunca se pide la clave: ninguna respuesta 401 ni WWW-Authenticate (C-012)").toEqual([]);
 }
 
@@ -141,7 +171,7 @@ export async function scenarioTc056(page: Page, request: APIRequestContext, hook
     NO_STORE,
   ]);
   expect([firstUrl, secondUrl], "las dos aperturas terminan en la longUrl (CA-18)").toEqual([longUrl, longUrl]);
-  await expectNoCredentialsSent(requests, target);
+  await expectNoSessionInvolved(requests, target);
   expect(trace.challenges, "nunca se pide la clave (C-012)").toEqual([]);
 }
 
@@ -195,6 +225,37 @@ export async function scenarioNotFoundInBrowser(page: Page, width: number): Prom
     })),
     "sin enlaces y sin repetir el código pedido (plan §5.5; F-002 §5.1)",
   ).toEqual({ links: 0, repeatsCode: false });
-  await expectNoCredentialsSent(requests, expectedUrl);
+  await expectNoSessionInvolved(requests, expectedUrl);
   await expectNoHorizontalOverflow(page, ['[data-testid="app-brand"]', "h1", '[data-testid="message-text"]']);
+}
+
+/** Sin desplazamiento horizontal y con cada elemento dado entero dentro de la ventana (design-system, principio 1). */
+async function expectNoHorizontalOverflow(page: Page, selectors: string[]): Promise<void> {
+  const sizes = await page.evaluate((list) => {
+    const root = document.documentElement;
+    return {
+      scrollWidth: root.scrollWidth,
+      clientWidth: root.clientWidth,
+      boxes: list.map((sel) => {
+        const el = document.querySelector(sel);
+        const box = el?.getBoundingClientRect();
+        return {
+          sel,
+          left: box?.left ?? null,
+          right: box?.right ?? null,
+          scrollWidth: el instanceof HTMLElement ? el.scrollWidth : null,
+          clientWidth: el instanceof HTMLElement ? el.clientWidth : null,
+        };
+      }),
+    };
+  }, selectors);
+  expect(sizes.scrollWidth, `sin desplazamiento horizontal: ${JSON.stringify(sizes)}`).toBeLessThanOrEqual(
+    sizes.clientWidth,
+  );
+  for (const box of sizes.boxes) {
+    expect(box.left, `${box.sel} existe`).not.toBeNull();
+    expect(box.left as number, `${box.sel} empieza dentro de la ventana`).toBeGreaterThanOrEqual(0);
+    expect(box.right as number, `${box.sel} termina dentro de la ventana`).toBeLessThanOrEqual(sizes.clientWidth);
+    expect(box.scrollWidth as number, `${box.sel} no se corta`).toBeLessThanOrEqual(box.clientWidth as number);
+  }
 }

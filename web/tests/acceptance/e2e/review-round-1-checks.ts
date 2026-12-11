@@ -5,10 +5,11 @@
 // Contrato: plan VS-001 §4 (fila "Ronda 1"), §5.4 (POST /api/links: 400 INVALID_BODY si el Content-Type no es
 // application/json; 201 al crear), §5.5 (identificadores del panel); reports/clasificacion-9c.md;
 // reproducciones BRK-U-1 y BRK-U-2 de reports/breaker-user.md.
-// Usuario y clave: siempre process.env.ADMIN_USER y process.env.ADMIN_KEY (plan §5.6).
+// VS-002, lote 8 (P-8): el panel entra con sesión. BRK-U-2 usa la cookie que pone la app (SameSite=Lax, §5.6): el
+// envío ajeno ya no la lleva (401), y el rechazo del texto plano (400) se vigila con una petición con sesión.
 // Las direcciones que se crean de verdad son únicas por corrida (plan §5.6).
 import { expect, type APIRequestContext, type Browser, type BrowserContext, type Page } from "@playwright/test";
-import { adminCredentials, basicHeader } from "./admin-access-checks";
+import { countLinksWith, sessionCookieHeader, signInThroughApp } from "./session-support";
 import { descriptionInput, longUrlInput } from "./shorten-form-checks";
 import { openReadyPanel } from "./shorten-checks";
 
@@ -112,13 +113,14 @@ export async function scenarioLongDescriptionNoOverflow(
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// BRK-U-2 — envío desde otro sitio (formulario text/plain) con el navegador autenticado
+// BRK-U-2 — envío desde otro sitio (formulario text/plain) con el navegador con sesión
 // ---------------------------------------------------------------------------------------------------------------
 
 /**
  * Un formulario `enctype="text/plain"` de otro sitio arma un JSON y lo envía a /api/links mientras el navegador del
- * dueño recuerda usuario y clave. Debe rechazarse (400 INVALID_BODY, plan §5.4: el Content-Type no es application/json)
- * y no guardarse nada: después el dueño acorta esa misma dirección desde el panel y recibe 201 (la dirección sigue libre).
+ * dueño tiene sesión. Debe rechazarse (401 UNAUTHORIZED: la cookie no viaja desde otro sitio, VS-002 CA-40) y no
+ * guardarse nada. Además, el mismo cuerpo en texto plano CON sesión se rechaza (400 INVALID_BODY, plan §5.4). Después
+ * el dueño acorta esa misma dirección y recibe 201 (la dirección sigue libre).
  */
 export async function scenarioCrossSiteFormRejected(
   browser: Browser,
@@ -127,10 +129,10 @@ export async function scenarioCrossSiteFormRejected(
   prepareContext?: (ctx: BrowserContext) => Promise<void>,
 ): Promise<void> {
   const origin = new URL(baseURL).origin;
-  const { username, password } = adminCredentials();
-  // El dueño ya entró a su panel: el navegador recuerda el usuario y la clave para este origen (y solo para él).
-  const ctx = await browser.newContext({ baseURL: origin, httpCredentials: { username, password, origin } });
+  const ctx = await browser.newContext({ baseURL: origin });
   try {
+    // El dueño ya entró a su panel: el navegador tiene la cookie de sesión que puso la app.
+    await signInThroughApp(ctx);
     if (prepareContext) await prepareContext(ctx);
     const page = await ctx.newPage();
     await page.goto("/admin");
@@ -162,19 +164,29 @@ export async function scenarioCrossSiteFormRejected(
       // Si el navegador no deja leer el cuerpo de la navegación, solo se comprueba el código.
     }
 
-    // ¿Quedó guardada? Si la dirección sigue libre, el dueño puede acortarla él mismo desde el panel (201).
+    expect(crossSiteStatus, `BRK-U-2: desde otro sitio no viaja la sesión: 401 (CA-40); cuerpo: ${crossSiteBody}`).toBe(401);
+    expect(crossSiteBody, "cuerpo exacto del rechazo (plan §5.4)").toBe('{"error":"UNAUTHORIZED"}');
+    expect(await countLinksWith(target), "el envío ajeno no guardó nada").toBe(0);
+
+    // El borde que vigilaba BRK-U-2: texto plano con sesión válida tampoco crea nada.
+    const cookie = await sessionCookieHeader();
+    const plain = await request.post("/api/links", {
+      headers: { Cookie: cookie, "content-type": "text/plain" },
+      data: Buffer.from(JSON.stringify({ longUrl: target, description: "texto plano" })),
+    });
+    expect(
+      { status: plain.status(), body: await plain.text() },
+      "un Content-Type que no es application/json da 400 (plan §5.4)",
+    ).toEqual({ status: 400, body: '{"error":"INVALID_BODY"}' });
+    expect(await countLinksWith(target), "el texto plano no guardó nada").toBe(0);
+
+    // ¿Quedó guardada? Si la dirección sigue libre, el dueño puede acortarla él mismo (201).
     const owner = await request.post("/api/links", {
-      headers: { Authorization: basicHeader(`${username}:${password}`) },
+      headers: { Cookie: cookie },
       data: { longUrl: target, description: "control del dueño" },
     });
     const ownerStatus = owner.status();
     const ownerBody = await owner.text();
-
-    expect.soft(crossSiteStatus, "BRK-U-2: un envío desde otro sitio no debe crear el enlace (no 201)").not.toBe(201);
-    expect
-      .soft(crossSiteStatus, `un Content-Type que no es application/json da 400 (plan §5.4); cuerpo: ${crossSiteBody}`)
-      .toBe(400);
-    expect.soft(crossSiteBody, "cuerpo exacto del rechazo (plan §5.4)").toBe('{"error":"INVALID_BODY"}');
     expect(
       ownerStatus,
       `BRK-U-2: no se guardó nada: la dirección sigue libre para el dueño (201); respuesta: ${ownerBody}`,

@@ -22,10 +22,14 @@ export function authorizedEmail(): string {
   return value;
 }
 
+/** Menor que el límite de cada prueba (30 s), para que un corte de red falle con un error de conexión. */
+export const CONNECT_TIMEOUT_MS = 10_000;
+
 export async function withDb<T>(work: (client: Client) => Promise<T>): Promise<T> {
   if (process.env.BASE_URL) throw new Error("Nunca se toca la base contra BASE_URL (plan §5.8).");
   if (!process.env.DATABASE_URL) throw new Error("Falta DATABASE_URL, la base de las E2E (plan §5.8).");
-  const client = new Client({ connectionString: process.env.DATABASE_URL });
+  // DBG-003: sin límite de conexión (0), un corte de red se volvía un "Test timeout of 30000ms exceeded" sin causa.
+  const client = new Client({ connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: CONNECT_TIMEOUT_MS });
   await client.connect();
   try {
     return await work(client);

@@ -591,12 +591,8 @@ export const GENERAL_ERROR_CASES: Record<string, { name: string; outcome: RouteO
   internal: { name: "500 INTERNAL_ERROR", outcome: { kind: "fulfill", status: 500, body: { error: "INTERNAL_ERROR" } } },
   unauthorized: {
     name: "401 UNAUTHORIZED",
-    outcome: {
-      kind: "fulfill",
-      status: 401,
-      body: { error: "UNAUTHORIZED" },
-      headers: { "www-authenticate": 'Basic realm="ShortApp", charset="UTF-8"' },
-    },
+    // Plan VS-002 §5.4: el 401 ya no lleva WWW-Authenticate.
+    outcome: { kind: "fulfill", status: 401, body: { error: "UNAUTHORIZED" } },
   },
   invalidBody: { name: "400 INVALID_BODY", outcome: { kind: "fulfill", status: 400, body: { error: "INVALID_BODY" } } },
 };

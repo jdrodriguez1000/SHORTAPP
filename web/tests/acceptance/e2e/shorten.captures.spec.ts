@@ -3,8 +3,10 @@
 // Anchos 1366, 1024, 640 y 320 (D-019); claro y oscuro (prefers-color-scheme emulado).
 // Salida: _project/slices/VS-001/evidence/capturas/lote-7/ (desde el lote 7; las del lote 6 quedan en lote-6/).
 // No son pruebas de aceptación.
-// L-036 (lote 7): antes de cada captura, el mouse se aleja de los controles y se comprueba (los estados 4, 5 a 9,
-// 11, 12 y 13 se alcanzan con un clic en Acortar o en Copiar).
+// L-036 (lote 7): antes de cada captura, el mouse se aleja de los controles y se comprueba (los estados 5 a 9 se
+// alcanzan con un clic en Acortar).
+// DT-004 (VS-002, lote 8; L-040): los estados con foco en un botón (4, 11, 12 y 13) se alcanzan con el teclado, para
+// que el anillo de foco se dibuje.
 // Igual que en los lotes 2 y 3: las capturas salen de la app COMPILADA (no de next dev, que pinta el botón "N").
 // Solo corren con CAPTURES=1 y CI=true (la configuración usa "npm run start" cuando existe CI).
 // Datos de la maqueta aprobada (_project/design/F-001/mockup.html); las direcciones que se crean son únicas por corrida.
@@ -19,14 +21,15 @@ import {
   MSG_LONG_URL_TOO_LONG,
   SENDING_BUTTON,
   answerNextPost,
-  createViaForm,
   expectCopied,
+  expectPostSent,
   expectSuccessState,
   fillForm,
   holdLinkPosts,
   openReadyPanel,
   prepareClipboard,
   submitForm,
+  trackLinkPosts,
   withRun,
 } from "./shorten-checks";
 import { descriptionInput, expectEmptyState, longUrlInput } from "./shorten-form-checks";
@@ -58,6 +61,31 @@ async function rejected(page: Page, values: { longUrl: string; description: stri
   await expect(page.getByTestId(errorTestId), "mensaje del estado").toHaveText(message);
 }
 
+/** Con el teclado: de "Descripción", Tab hasta Acortar y Enter (L-040). */
+async function sendWithKeyboard(page: Page): Promise<void> {
+  await descriptionInput(page).press("Tab");
+  await expect(page.getByTestId("shorten-button"), "Tab llega a Acortar").toBeFocused();
+  await page.keyboard.press("Enter");
+}
+
+/** El elemento con foco dibuja el anillo de :focus-visible (L-040). */
+async function expectFocusRing(target: Locator): Promise<void> {
+  expect(await target.evaluate((el) => el.matches(":focus-visible")), "el foco se ve (anillo de teclado)").toBe(true);
+}
+
+/** Crea de verdad un enlace enviando con el teclado y espera el estado 12. */
+async function createWithKeyboard(page: Page): Promise<{ shortUrl: string }> {
+  const longUrl = withRun(LONG);
+  const tracker = trackLinkPosts(page);
+  await fillForm(page, { longUrl, description: DESC });
+  await sendWithKeyboard(page);
+  const response = await (await expectPostSent(tracker)).response();
+  expect(response?.status(), "el enlace se crea: 201").toBe(201);
+  const body = (await response!.json()) as Parameters<typeof expectSuccessState>[1];
+  await expectSuccessState(page, body);
+  return body;
+}
+
 const states: CaptureState[] = [
   {
     file: "estado-3-vacio",
@@ -71,7 +99,7 @@ const states: CaptureState[] = [
     reach: async (page) => {
       await holdLinkPosts(page); // no se libera: la captura muestra el envío en curso
       await fillForm(page, { longUrl: withRun(LONG), description: DESC });
-      await submitForm(page, "click");
+      await sendWithKeyboard(page);
       await expect(page.getByTestId("shorten-button"), "estado 4").toHaveText(SENDING_BUTTON);
       return page.getByTestId("shorten-button");
     },
@@ -117,7 +145,7 @@ const states: CaptureState[] = [
     reach: async (page) => {
       await answerNextPost(page, { kind: "abort" });
       await fillForm(page, { longUrl: withRun(LONG), description: DESC });
-      await submitForm(page, "click");
+      await sendWithKeyboard(page);
       await expect(page.getByTestId("general-error-alert"), "estado 11").toHaveText(MSG_GENERAL_ERROR);
       return page.getByTestId("shorten-button");
     },
@@ -125,8 +153,7 @@ const states: CaptureState[] = [
   {
     file: "estado-12-exito",
     reach: async (page) => {
-      const { body } = await createViaForm(page, { longUrl: withRun(LONG), description: DESC });
-      await expectSuccessState(page, body);
+      await createWithKeyboard(page);
       return page.getByTestId("copy-button");
     },
   },
@@ -134,14 +161,16 @@ const states: CaptureState[] = [
     file: "estado-13-copiada",
     reach: async (page) => {
       await prepareClipboard(page);
-      const { body } = await createViaForm(page, { longUrl: withRun(LONG), description: DESC });
-      await expectSuccessState(page, body);
-      await page.getByTestId("copy-button").click();
+      const body = await createWithKeyboard(page);
+      await expect(page.getByTestId("copy-button"), "el foco quedó en Copiar").toBeFocused();
+      await page.keyboard.press("Enter");
       await expectCopied(page, body.shortUrl);
       return page.getByTestId("copy-button");
     },
   },
 ];
+
+const KEYBOARD_STATES = ["estado-4-enviando", "estado-11-error-general", "estado-12-exito", "estado-13-copiada"];
 
 test.describe("Capturas de acortar y copiar (lote 6)", () => {
   skipUnlessCapturesRequested();
@@ -155,6 +184,7 @@ test.describe("Capturas de acortar y copiar (lote 6)", () => {
           await openReadyPanel(page);
           const focusTarget = await state.reach(page);
           await settleFocusAndMouse(page, focusTarget, `foco del ${state.file} (F-001 §5.2)`);
+          if (KEYBOARD_STATES.includes(state.file)) await expectFocusRing(focusTarget);
           await expectCompiledApp(page);
           await saveCapture(page, OUTPUT_DIR, `${state.file}-${size.name}-${scheme.name}`);
         });

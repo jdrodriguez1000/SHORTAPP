@@ -623,3 +623,103 @@ En la corrida de los daños del E2E, **2 de 44** pruebas pasaron los 30 s (`Test
 | 15 | Prueba del saboteador | ✅ | TC-082: no marcar usado → entra dos veces. TC-083: quemar el pendiente al fallar → filas distintas. TC-084: `<=` en el vencimiento → entra a los 10 min. TC-085: otra respuesta si no hay pendiente → cuerpo distinto. TC-086: no recortar tabuladores → 400. TC-087: `trim()` o `String(code)` → entra con salto de línea o con número. TC-094: guardar el token también en otra tabla → búsqueda. TC-099: `includes("application/json")` → `text/plain; application/json`. TC-100: quitar encabezados solo en los errores → falta `x-frame-options`. TC-068: ignorar `voided_at` → A entra. TC-107: ignorar `voided_at` → A entra tras la falla |
 
 STATUS: DONE
+
+# Lote 8
+**Trabajo A — VS-002, paso P-8 (panel con sesión y retiro de la clave temporal) · 2026-12-11 · base `ff1dec9` · sin commits**
+
+## Resumen
+Escritas las pruebas nuevas de P-8, pasadas a la sesión las que entraban con usuario y clave, y las capturas de F-004. Antes del código: integración 160 en rojo; E2E del lote 94 en rojo y 6 en verde justificadas. Un punto del plan §5.4 no se puede cumplir con Next (pregunta 1).
+
+## Archivos que cambié (en `web/tests/acceptance/`)
+- **Nuevos:** `integration/session-access.test.ts` · `e2e/session-access.spec.ts` · `e2e/session-access-checks.ts` · `e2e/session-access.captures.spec.ts` · `e2e/session-support.ts`
+- **Integración cambiada:** `create-link-support.ts`, `create-link-cases.ts`, `create-link.test.ts`, `duplicates-cases.ts`, `open-link-cases.ts`, `review-round-2-cases.ts`, `short-code-cases.ts`
+- **E2E cambiado:** `access-support.ts`, `admin-access-form.spec.ts`, `open-link-checks.ts`, `published-journey-checks.ts`, `published-journey.spec.ts`, `review-round-1-checks.ts`, `review-round-2-checks.ts`, `shorten-checks.ts`, `shorten-form-checks.ts`, `shorten-form.spec.ts`, `shorten.spec.ts`, `shorten.captures.spec.ts`
+- **DBG-003 (arreglo A, encargo del Manager):** `e2e/access-support.ts` línea 26 (`CONNECT_TIMEOUT_MS = 10_000`) y línea 32 (`connectionTimeoutMillis` en el `Client` de `withDb`). El mismo límite en el `Pool` de `e2e/session-support.ts` línea 34. Motivo: sin límite, un corte de red era un "Test timeout of 30000ms exceeded" sin causa. Ninguna aserción cambió.
+
+## Para el Manager: borrar con `git rm` al cerrar el lote
+- `web/tests/acceptance/e2e/admin-access.spec.ts`
+- `web/tests/acceptance/e2e/admin-access-checks.ts`
+- `web/tests/acceptance/e2e/admin-access.captures.spec.ts`
+- Del coder, según el plan: `web/src/server/admin-auth.ts` y `web/src/server/admin-auth.test.ts`
+
+Ningún archivo mío vigente los importa. Mientras existan, `e2e/admin-access*` fallará con el código nuevo y TC-095 no dará 0. En `web/tests/`, los nombres de las variables viejas solo quedan en esos archivos.
+
+## Cobertura
+| Caso | Prueba (archivo) | Tipo | Restricción | Resultado antes del código y razón |
+|---|---|---|---|---|
+| TC-077 | `session-access.spec.ts` | E2E | C-011, C-012 | Rojo: `h1` "Acceso restringido" en vez de "Entrar al panel" |
+| TC-078 | `session-access.spec.ts` | E2E | C-012 | Rojo: 401 en vez de 307; mismo `h1` viejo |
+| TC-079 | `session-access.test.ts` | Integración | C-012 | Rojo: trae `WWW-Authenticate`; los controles, 401 en vez de 201 |
+| TC-080 | `session-access.test.ts` | Integración | C-012 | Rojo: igual |
+| TC-081 | `session-access.test.ts` y `.spec.ts` | Integración y E2E | C-012 | Rojo: igual; en `/admin`, 401 en vez de 307 |
+| TC-091 | `session-access.spec.ts` | E2E | A-008 | Rojo: "Entrar" no hace nada. Solo código no válido y forma inválida: el bloqueo es de P-9 |
+| TC-092 | `session-access.test.ts` | Integración | C-012, A-007 | Rojo: 401 en vez de 201 y `WWW-Authenticate` |
+| TC-093 | `session-access.spec.ts` | E2E | C-012, A-007 | Rojo: 401 en vez de 307; el control, 401 en vez de 200 |
+| TC-096 | `session-access.spec.ts` | E2E | C-012 | Rojo: crear con la sesión da 401 |
+| TC-097 | `session-access.spec.ts` | E2E | C-012, C-018 | **Verde (justificada en el plan):** la redirección ya ignora las sesiones |
+| TC-098 | `session-access.spec.ts` | E2E | C-012 | Rojo: la sesión no abre el panel (precondición) |
+| TC-100 | `session-access.spec.ts` | E2E | — | Rojo: `/admin` sin sesión responde 401 |
+| TC-106 | `session-access.test.ts` | Integración | C-012, A-007 | Rojo: 401 en vez de 201 |
+| TC-095 | La corre el Manager | — | C-013 | — |
+| TC-005, TC-006 | `admin-access-form.spec.ts` (TC-006 con sesión) | E2E | C-012 | Rojo: 401. El resto de TC-005 y TC-006 lo releva TC-078 y TC-081 |
+| Estados 2, 5, 7 y 8 de F-004 | `session-access.spec.ts` | E2E | — | Rojo: no aparece el estado, el aviso ni la navegación |
+
+**Pruebas viejas que cambian de resultado y qué vigila ahora su borde:**
+- TC-007, TC-008 y los dos casos de `isAuthorized` (`create-link-cases.ts`): retirados. "Falla cerrado sin configuración" → TC-079 con secreto ausente, vacío y de 31; "el acceso va antes que el cuerpo" → TC-079 (orden).
+- Los 3 casos con la base cerrada ahora borran solo la tabla `links` (la sesión se sigue leyendo): 500 con sesión, 401 sin ella y 400 con campos inválidos.
+- BRK-U-2: el formulario de otro sitio ahora da 401; su borde (`text/plain` no se acepta) lo vigila un envío `text/plain` con sesión → 400 `INVALID_BODY` y 0 enlaces.
+- "Recargar el panel lo sigue mostrando" (E2E de acceso viejo) → TC-093 (control).
+- `published-journey` entra con sesión puesta por la prueba y se salta con `BASE_URL` hasta JOURNEY-2 (P-10).
+
+## Resultados de la ejecución
+- Pruebas del coder: no las corrí.
+- Mías, integración: **160 en rojo**. Siguen en verde, en los archivos que cambié, 11 que no crean nada: 9 del generador de códigos y 2 que abren un código sin guardar antes.
+- Mías, E2E del lote: `session-access` 31 en rojo y 1 en verde (TC-097); los 7 archivos cambiados, 63 en rojo y 5 en verde (3 de encabezados: `/`, 401 sin sesión y 404; 2 de enlace no encontrado). Todas protegen algo que ya existía.
+- Regresión de lo anterior que usa `access-support` (`request-code`, `verify-code`, `login`): 100 de 101; ver "Fallo sin explicar".
+- **No corridas:** las 48 capturas nuevas (solo listadas) y las de `shorten.captures.spec.ts` con los estados 4, 11, 12 y 13 por teclado (DT-004). Sin el código no llegan a sus estados.
+- Regresión: la CI (la verifica el Manager).
+- Evidencia: ninguna en `evidence/` (trabajo A).
+
+## Capturas
+`session-access.captures.spec.ts`: estados 2, 3, 4, 5, 7 y 8 de F-004 en 1366, 1024, 640 y 320, claro y oscuro (48), a `_project/slices/VS-002/evidence/capturas/lote-8/`. Con `CAPTURES=1` y `CI=true`. El 8 usa la base de pruebas. Las capturas del panel que cambian por la cookie siguen saliendo donde salían.
+
+## Fallos
+Ninguno de la app: son rojos esperados.
+
+## Preguntas para el usuario o el Manager
+1. **Plan §5.4, `GET /admin`:** pide `Location` absoluto y cuerpo vacío. Next 16.4.5 convierte a relativa la redirección del proxy al mismo origen y escribe el destino como cuerpo (`next/dist/server/lib/router-utils/resolve-routes.js` 487-502 y `router-server.js` 453-461), así que `proxy.ts` no puede cumplirlo. **Hice:** la prueba resuelve el `Location` contra la petición y acepta cuerpo vacío o `/login`. **Recomiendo** ajustar el texto del plan.
+2. `POST /api/links` **con** cookie cuando la base falla al buscar la sesión: el plan no fija la respuesta. No lo probé. **Recomiendo** 500 `INTERNAL_ERROR`.
+3. TC-098 va solo con formulario: Chrome bloquea un `fetch` desde un sitio simulado hacia `localhost`, y esa variante nunca habría pasado.
+4. El bloqueo de TC-091 y el estado 6 de F-004 son de P-9: no escribí nada de ellos, así que no hay archivo `-later`.
+
+## Fallo sin explicar
+`request-code.spec.ts` › "TC-058 — Entrar (click) no recarga…": `timeout expired` de `pg` al conectar (`pg/lib/client.js:170`). Falló **1 de 101** en `npx playwright test tests/acceptance/e2e/request-code.spec.ts tests/acceptance/e2e/verify-code.spec.ts tests/acceptance/e2e/login.spec.ts`; repetida sola, pasó. Es el corte que investiga DBG-003: con el límite nuevo falló con su causa y no con un corte de 30 s. La carpeta de la traza la reemplazó la repetición. Los otros cortes de tiempo que vi fueron errores de mis pruebas o de mi referencia, ya corregidos (navegación pendiente en el estado 8 y `fetch` bloqueado en TC-098).
+
+## Lecciones propuestas
+- No servir con `route.fulfill` un documento de `localhost` en desarrollo: Chrome bloquea el WebSocket de Next y la página no carga su JavaScript; usar `route.continue`.
+- Un envío "desde otro sitio" se simula con un formulario, no con `fetch`: Chrome lo bloquea hacia `localhost`.
+- Con una navegación pendiente no se puede leer la página: que ella anote su estado en `pagehide`.
+- Una redirección desde `proxy.ts` sale con `Location` relativo y el destino como cuerpo: no fijar lo contrario en un contrato.
+
+## Autorrevisión
+**Trabajo A — Rondas:** 2 · **Ronda 1:** 4 ❌ → punto 14 (TC-098 con `fetch` no podía pasar; el cuerpo vacío del 307 no se puede cumplir), punto 6 (faltaba relevar "recargar el panel"), punto 13 (una función con complejidad 17) y punto 7 (el estado 8 fallaba contra la referencia por leer la página durante una navegación) · **Ronda 2:** 0 ❌
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | TC con su prueba | ✅ | Los 13 TC del paquete en los nombres (tabla de cobertura). C-011, C-012 y C-018 con prueba; C-013 la verifica el Manager (TC-095) |
+| 2 | Solo pruebas del lote | ✅ | `git status`: 19 cambiados y 5 nuevos, listados arriba. Nada de P-9 |
+| 3 | Aserciones apoyadas en el contrato | ✅ | Plan §5.1, §5.4, §5.8 a §5.10 y §6.2; F-004 §5 y §6. Lo que me aparté: pregunta 1 |
+| 4 | Textos y caracteres | ✅ | Textos de §6.2; "…" de "Entrando" con `String.fromCharCode`. Búsqueda de invisibles: 0 |
+| 5 | Rechazos exactos y sin guardar | ✅ | 401 con cuerpo exacto, sin `WWW-Authenticate` ni cookie, y conteo de enlaces o sesiones después |
+| 6 | Bordes | ✅ | T + 7 días − 1 ms, exacto y + 1 ms; secreto de 31 y 32; token con un carácter de más, de menos o cambiado; 200 dígitos. Viejas reescritas: lista de arriba |
+| 7 | Rojo por la razón correcta | ✅ | Tabla de cobertura, leída en las corridas por archivo y por grupo |
+| 8 | Ninguna pasa antes del código sin motivo | ✅ | Integración 11 y E2E 6 en verde, justificadas arriba |
+| 9 | Prueba de las pruebas | ✅ | Integración (`session-access`): referencia 31 de 31 y 17 daños en rojo. Pantalla: referencia 24 de 24 y 13 daños en rojo, cada uno por su aserción. Las de solo servidor no pasan por la referencia (TC-098 comprobada hasta la respuesta del servidor). Después cambié el lector de la pantalla: verificado en verde con el DOM armado a mano. Todo lo temporal retirado (búsqueda: 0) |
+| 10 | Medidas | ✅ | Estado 5 en 4 anchos: `scrollWidth` ≤ ventana y campo igual al ancho útil (tolerancia 0,5 px), en verde con la referencia |
+| 11 | Variantes y verbos | ✅ | Clic, Enter y teclado; 500, 400 `INVALID_BODY`, 503 y sin conexión; segundo clic, Enter y "Cambiar correo" durante el envío |
+| 12 | Capturas | ✅ | Estados 2, 3, 4, 5, 7 y 8; el 1 sale de `request-code.captures.spec.ts`; el 6 es de P-9. Cada una fija su foco. Sin correr |
+| 13 | Tipos y lint | ✅ | `eslint tests` limpio; `tsc` con 7 errores, todos esperados: la firma vieja de `createLinkHandler` (6) y falta `findValidSession` (1) |
+| 14 | Prueba del coder | ✅ | Todo sale del plan, salvo lo dicho en la pregunta 1. Nada afirma algo que P-9 o P-10 cambien, excepto `published-journey`, que P-10 reemplaza |
+| 15 | Prueba del saboteador | ✅ | TC-077: no abrir sesión → no llega al panel. TC-078: dejar pasar cualquier cookie → el token inventado. TC-079: aceptar si hay alguna sesión en la base. TC-080: comparar sin mayúsculas o aceptar la huella. TC-081: dejar vivo Basic. TC-091: un solo mensaje para todo. TC-092: `<=` o alargar con el uso. TC-093: no mirar el vencimiento en el proxy. TC-096: proteger `/{shortCode}`. TC-097: que la redirección toque `sessions`. TC-098: `SameSite=None` → la cookie viaja. TC-100: quitar encabezados en la redirección. TC-106: una sola sesión a la vez |
+
+STATUS: DONE

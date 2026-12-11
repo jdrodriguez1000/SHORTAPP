@@ -7,7 +7,13 @@
 // Caracteres especiales por su código (la herramienta de edición convierte los escapes "\u" en el carácter real):
 // MIDDLE_DOT = U+00B7 (punto medio, plan §6), O_ACUTE = U+00F3.
 import { expect, type Locator, type Page, type Request, type Response } from "@playwright/test";
-import { adminCredentials, basicHeader, expectPanel, open } from "./admin-access-checks";
+import { signIn } from "./session-support";
+
+// Textos exactos del encabezado del panel (plan VS-001 §6.1).
+export const PANEL_SECTION = "Panel";
+export const PANEL_HEADING = "Acortar un enlace";
+export const PANEL_LEAD =
+  "Escriba la dirección larga y una descripción. ShortApp le entrega una dirección corta para copiar y compartir.";
 
 const MIDDLE_DOT = String.fromCharCode(0x00b7);
 const O_ACUTE = String.fromCharCode(0x00f3);
@@ -20,13 +26,33 @@ export const DESCRIPTION_LABEL = `Descripci${O_ACUTE}n`;
 export const DESCRIPTION_HELP = "Obligatoria, hasta 150 caracteres";
 export const SHORTEN_BUTTON = "Acortar";
 
-/** Entra al panel con el usuario y la clave del entorno (plan §5.6) y comprueba que es el panel (P-3). */
+/** Panel con sesión vigente (plan VS-002 §5.4 "GET /admin"; VS-001 §5.5 y §6.1): 200, cabecera, h1 y texto de apoyo. */
+export async function expectPanel(page: Page, response: Response): Promise<void> {
+  expect(response.status(), "con una sesión vigente: 200 (plan VS-002 §5.4)").toBe(200);
+  expect(new URL(response.url()).pathname, "se queda en el panel, sin pasar por la entrada").toBe("/admin");
+  await expect(page.locator("html"), "idioma de la página (plan §3 P-1)").toHaveAttribute("lang", "es-CO");
+  const brand = page.getByTestId("app-brand");
+  await expect(brand, "marca de AppHeader (plan §5.5)").toHaveText("ShortApp");
+  await expect(brand, "la marca se ve").toBeVisible();
+  const section = page.getByTestId("app-section");
+  await expect(section, "sección Panel (plan §5.5 y §6.1)").toHaveText(PANEL_SECTION);
+  await expect(section, "la sección se ve").toBeVisible();
+  const h1 = page.getByRole("heading", { level: 1 });
+  await expect(h1, "un solo h1").toHaveCount(1);
+  await expect(h1, "h1 = Acortar un enlace (plan §5.5 y §6.1)").toHaveText(PANEL_HEADING);
+  await expect(h1, "el h1 se ve").toBeVisible();
+  const lead = page.getByTestId("page-lead");
+  await expect(lead, "texto de apoyo (plan §5.5 y §6.1)").toHaveText(PANEL_LEAD);
+  await expect(lead, "el texto de apoyo se ve").toBeVisible();
+}
+
+/** Entra al panel con una sesión (plan VS-002 §5.8) y comprueba que es el panel. */
 export async function openPanel(page: Page): Promise<Response> {
-  const { username, password } = adminCredentials();
-  await page.setExtraHTTPHeaders({ Authorization: basicHeader(`${username}:${password}`) });
-  const response = await open(page, "/admin");
-  await expectPanel(page, response);
-  return response;
+  await signIn(page.context());
+  const response = await page.goto("/admin");
+  expect(response, "abrir /admin da una respuesta").not.toBeNull();
+  await expectPanel(page, response!);
+  return response!;
 }
 
 export function longUrlInput(page: Page): Locator {

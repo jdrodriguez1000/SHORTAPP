@@ -4,10 +4,9 @@
 // Contrato: plan VS-001 §5.1, §5.1.1, §5.3 y §5.4; F-001 §6 (CA-2, CA-3, CA-5 a CA-8, CA-12, CA-14) y §7 (TC).
 // Fuera de este archivo (pasos posteriores): direcciones repetidas y normalización (P-8, TC-024 a TC-034,
 // TC-049, TC-050), pantalla (P-7) y redirección (P-9).
+import { sql } from "drizzle-orm";
 import { expect } from "vitest";
 import {
-  ADMIN_KEY,
-  ADMIN_USER,
   CR,
   type Case,
   type CreateLinkHandler,
@@ -15,16 +14,15 @@ import {
   LF,
   N_TILDE,
   O_ACUTE,
+  type RequestOptions,
   TAB,
   type TestDb,
-  basicAuth,
-  call,
   expectCreated,
   expectNoLinks,
   expectRejection,
   expectUnauthorized,
   expectValidation,
-  postRequest,
+  postLink,
   readLinks,
   textOfLength,
   urlOfLength,
@@ -35,7 +33,6 @@ import {
 export type CreateLinkFns = { createLinkHandler: CreateLinkHandler };
 
 type ExtraDeps = Partial<Parameters<CreateLinkHandler>[1]>;
-type RequestOptions = Parameters<typeof postRequest>[1];
 
 const VALID_URL = "https://ejemplo.com/valida";
 const VALID_DESCRIPTION = "Enlace de prueba";
@@ -47,15 +44,7 @@ function post(
   options: RequestOptions = {},
   extraDeps: ExtraDeps = {},
 ) {
-  return call(
-    fns.createLinkHandler(postRequest(body, options), {
-      db,
-      adminUser: ADMIN_USER,
-      adminKey: ADMIN_KEY,
-      now: () => FIXED_NOW,
-      ...extraDeps,
-    }),
-  );
+  return postLink(fns.createLinkHandler, db, body, options, { now: () => FIXED_NOW, ...extraDeps });
 }
 
 /** Caso que debe crear el enlace con los valores guardados indicados. */
@@ -91,22 +80,9 @@ function rejected(
   };
 }
 
-/** Caso que debe rechazarse con 401 exacto, sin guardar nada. */
-function unauthorized(
-  name: string,
-  options: RequestOptions,
-  extraDeps: ExtraDeps = {},
-  body: unknown = { longUrl: VALID_URL, description: VALID_DESCRIPTION },
-): Case<CreateLinkFns> {
-  return {
-    name,
-    run: (fns) =>
-      withDb(async (db) => {
-        const result = await post(fns, db, body, options, extraDeps);
-        expectUnauthorized(result);
-        await expectNoLinks(db);
-      }),
-  };
+/** Hace fallar la creación sin tocar las sesiones: quita la tabla links de una base propia. */
+async function breakLinks(db: TestDb): Promise<void> {
+  await db.execute(sql`DROP TABLE links`);
 }
 
 const REUNION = `Reuni${O_ACUTE}n de dise${N_TILDE}o, a${N_TILDE}o 2027`;
@@ -229,13 +205,7 @@ export const createLinkCases: Case<CreateLinkFns>[] = [
     run: (fns) =>
       withDb(async (db) => {
         const from = new Date();
-        const result = await call(
-          fns.createLinkHandler(postRequest({ longUrl: VALID_URL, description: VALID_DESCRIPTION }), {
-            db,
-            adminUser: ADMIN_USER,
-            adminKey: ADMIN_KEY,
-          }),
-        );
+        const result = await postLink(fns.createLinkHandler, db, { longUrl: VALID_URL, description: VALID_DESCRIPTION });
         const to = new Date();
         await expectCreated(result, db, {
           longUrl: VALID_URL,
@@ -348,77 +318,7 @@ export const createLinkCases: Case<CreateLinkFns>[] = [
       }),
   },
 
-  // ---------- Acceso (CA-2, C-012, D-003) ----------
-  unauthorized("TC-007 — sin usuario ni clave: 401 exacto y 0 enlaces", { authorization: null }),
-  unauthorized(
-    "TC-007 (orden acceso → cuerpo) — sin usuario ni clave y cuerpo que no es JSON: 401, no 400",
-    { authorization: null, rawBody: "{longUrl:" },
-  ),
-  unauthorized(
-    "TC-007 (orden acceso → validación) — sin usuario ni clave y campos inválidos: 401, no 400",
-    { authorization: null },
-    {},
-    { longUrl: "", description: "" },
-  ),
-  unauthorized("TC-007 (variante) — encabezado Basic con usuario y clave vacíos: 401", {
-    authorization: basicAuth("", ""),
-  }),
-  unauthorized("TC-008 — usuario configurado y clave distinta: 401 exacto y 0 enlaces", {
-    authorization: basicAuth(ADMIN_USER, "otra-clave"),
-  }),
-  unauthorized("TC-008 (variante) — usuario distinto y clave configurada: 401", {
-    authorization: basicAuth("otro-usuario", ADMIN_KEY),
-  }),
-  unauthorized("TC-008 (variante) — clave igual salvo mayúsculas: 401 (distingue mayúsculas)", {
-    authorization: basicAuth(ADMIN_USER, ADMIN_KEY.toUpperCase()),
-  }),
-  unauthorized("TC-008 (variante) — clave con un carácter de más: 401", {
-    authorization: basicAuth(ADMIN_USER, `${ADMIN_KEY}x`),
-  }),
-  unauthorized("TC-008 (variante) — clave con un carácter de menos: 401", {
-    authorization: basicAuth(ADMIN_USER, ADMIN_KEY.slice(0, -1)),
-  }),
-  unauthorized("TC-008 (variante) — esquema Bearer con el usuario y la clave correctos en base64: 401", {
-    authorization: basicAuth(ADMIN_USER, ADMIN_KEY).replace(/^Basic /, "Bearer "),
-  }),
-  unauthorized(
-    "TC-008 (variante C-012) — usuario y clave sin configurar en el entorno: 401 aunque llegue 'undefined:undefined'",
-    { authorization: basicAuth("undefined", "undefined") },
-    { adminUser: undefined, adminKey: undefined },
-  ),
-  unauthorized(
-    "TC-008 (variante C-012) — usuario y clave configurados vacíos: 401 aunque llegue ':' vacío",
-    { authorization: basicAuth("", "") },
-    { adminUser: "", adminKey: "" },
-  ),
-  {
-    name: "§5.1 isAuthorized — el esquema 'bAsIc' (sin distinguir mayúsculas) con usuario y clave correctos crea el enlace",
-    run: (fns) =>
-      withDb(async (db) => {
-        const result = await post(
-          fns,
-          db,
-          { longUrl: VALID_URL, description: VALID_DESCRIPTION },
-          { authorization: basicAuth(ADMIN_USER, ADMIN_KEY).replace(/^Basic /, "bAsIc ") },
-        );
-        await expectCreated(result, db, { longUrl: VALID_URL, description: VALID_DESCRIPTION, createdAt: FIXED_NOW });
-      }),
-  },
-  {
-    name: "§5.1 isAuthorized — una clave con ':' se lee partiendo en el primer ':' y crea el enlace",
-    run: (fns) =>
-      withDb(async (db) => {
-        const key = "clave:con:dos-puntos";
-        const result = await post(
-          fns,
-          db,
-          { longUrl: VALID_URL, description: VALID_DESCRIPTION },
-          { authorization: basicAuth(ADMIN_USER, key) },
-          { adminKey: key },
-        );
-        await expectCreated(result, db, { longUrl: VALID_URL, description: VALID_DESCRIPTION, createdAt: FIXED_NOW });
-      }),
-  },
+  // El acceso (antes TC-007 y TC-008) lo cubren TC-079 a TC-081 en session-access.test.ts (VS-002, lote 8).
 
   // ---------- Dirección larga con formato inválido (CA-5, C-001) ----------
   rejected("TC-009 — dirección sin esquema ejemplo.com: INVALID_FORMAT y 0 enlaces", {
@@ -564,30 +464,28 @@ export const createLinkCases: Case<CreateLinkFns>[] = [
 
   // ---------- Error inesperado (plan §5.4: 500; createLinkHandler nunca lanza) ----------
   {
-    name: "§5.4 — la base falla (cerrada) con una petición válida: 500 INTERNAL_ERROR, sin lanzar",
+    name: "§5.4 — la creación falla (sin tabla links) con sesión y petición válida: 500 INTERNAL_ERROR, sin lanzar",
     run: (fns) =>
-      withOwnDb(async (db, close) => {
-        await close();
+      withOwnDb(async (db) => {
+        await breakLinks(db);
         const result = await post(fns, db, { longUrl: VALID_URL, description: VALID_DESCRIPTION });
         expectRejection(result, 500, { error: "INTERNAL_ERROR" });
       }),
   },
   {
-    name: "§5.4 (orden) — la base cerrada y sin usuario ni clave: 401 (el acceso se revisa antes de crear)",
+    name: "§5.4 (orden) — la creación fallaría y no hay sesión: 401 (el acceso se revisa antes de crear)",
     run: (fns) =>
-      withOwnDb(async (db, close) => {
-        await close();
-        const result = await post(fns, db, { longUrl: VALID_URL, description: VALID_DESCRIPTION }, {
-          authorization: null,
-        });
+      withOwnDb(async (db) => {
+        await breakLinks(db);
+        const result = await post(fns, db, { longUrl: VALID_URL, description: VALID_DESCRIPTION }, { session: null });
         expectUnauthorized(result);
       }),
   },
   {
-    name: "§5.4 (orden) — la base cerrada y campos inválidos: 400 VALIDATION_FAILED (se valida antes de crear)",
+    name: "§5.4 (orden) — la creación fallaría y los campos son inválidos: 400 VALIDATION_FAILED (se valida antes de crear)",
     run: (fns) =>
-      withOwnDb(async (db, close) => {
-        await close();
+      withOwnDb(async (db) => {
+        await breakLinks(db);
         const result = await post(fns, db, { longUrl: "ejemplo.com", description: VALID_DESCRIPTION });
         expectValidation(result, { longUrl: "INVALID_FORMAT" });
       }),

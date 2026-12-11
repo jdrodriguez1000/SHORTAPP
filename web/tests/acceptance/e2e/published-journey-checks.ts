@@ -3,25 +3,24 @@
 // Contrato: plan VS-001 §3 P-10 (JOURNEY-1 y su rojo de control), §5.4 (GET /admin, POST /api/links, GET /{shortCode}),
 // §5.5 (identificadores del panel), §5.6 (credenciales de process.env y datos únicos por corrida), §6.1 (textos) y
 // §9 R-4 (portapapeles), R-5 (caché), R-13 (origen de la shortUrl); F-001 CA-1, CA-3, CA-4; F-002 CA-16.
-// Corre igual en local (sin BASE_URL: la configuración levanta el servidor) y contra la previsualización (BASE_URL).
-// Usuario y clave: solo process.env.ADMIN_USER y ADMIN_KEY (adminCredentials); nunca se escriben ni se muestran.
+// VS-002, lote 8 (P-8): el panel se abre con sesión (plan VS-002 §5.8), así que por ahora corre solo en local y en la
+// CI; el recorrido publicado, pidiendo el código, es JOURNEY-2 (P-10).
 // Cada contexto se crea con browser.newContext(): hereda las opciones de `use` (baseURL, idioma, desvío de Vercel si
-// existe), y solo el del panel recibe httpCredentials. El destino https://ejemplo.com/... se responde con CDP Fetch
+// existe), y solo el del panel recibe la cookie de sesión. El destino https://ejemplo.com/... se responde con CDP Fetch
 // (traceNavigation), que no apaga la caché del navegador (L-038), sin salir a internet.
 import { expect, test, type Browser, type BrowserContextOptions, type Request } from "@playwright/test";
-import { WWW_AUTHENTICATE, adminCredentials } from "./admin-access-checks";
-import { traceNavigation } from "./open-link-checks";
+import { expectNoSessionInvolved, expectSameWithAndWithoutSession, traceNavigation } from "./open-link-checks";
+import { putSessionCookie, createTestSession } from "./session-support";
 import { COPIED_MESSAGE, expectPostSent, trackLinkPosts } from "./shorten-checks";
 
-type Credentials = { username: string; password: string };
 type Created = { shortCode: string; shortUrl: string; longUrl: string; description: string };
 
 /** Ganchos solo para los daños a propósito del tester. La prueba real no pasa ninguno. */
 export type JourneyHooks = {
-  /** Usuario y clave que da el contexto del panel (rojo de control: una clave equivocada). */
-  credentials?: (right: Credentials) => Credentials;
-  /** Opciones del contexto sin clave del paso 1. */
-  noKeyContext?: BrowserContextOptions;
+  /** Token que recibe el contexto del panel (rojo de control: uno que no existe). */
+  token?: (right: string) => string;
+  /** Opciones del contexto sin sesión del paso 1. */
+  noSessionContext?: BrowserContextOptions;
   /** Script que corre en el panel antes de la app. */
   adminInitScript?: () => void;
   /** Opciones del contexto nuevo que abre la dirección corta. */
@@ -35,37 +34,35 @@ export const JOURNEY_DESCRIPTION = "Recorrido JOURNEY-1";
 export async function runJourney(browser: Browser, hooks: JourneyHooks = {}): Promise<void> {
   const contexts: { close: () => Promise<void> }[] = [];
   try {
-    await test.step("1. sin usuario ni clave, el panel los pide y no muestra el formulario (CA-1, TC-005, TC-039)", async () => {
-      const noKey = await browser.newContext(hooks.noKeyContext ?? {});
-      contexts.push(noKey);
-      const page = await noKey.newPage();
+    await test.step("1. sin sesión, el panel lleva a la entrada y no muestra el formulario (CA-29, TC-078)", async () => {
+      const noSession = await browser.newContext(hooks.noSessionContext ?? {});
+      contexts.push(noSession);
+      const page = await noSession.newPage();
       const response = await page.goto("/admin");
       expect(response, "abrir /admin da una respuesta").not.toBeNull();
+      const first = await response!.request().redirectedFrom()?.response();
       expect(
-        { status: response!.status(), wwwAuthenticate: (await response!.allHeaders())["www-authenticate"] },
-        "sin usuario ni clave, /admin responde 401 y pide usuario y clave con WWW-Authenticate exacto (plan §5.4)",
-      ).toEqual({ status: 401, wwwAuthenticate: WWW_AUTHENTICATE });
+        { redirect: first?.status() ?? null, path: new URL(page.url()).pathname },
+        "sin sesión, /admin responde 307 hacia /login (plan VS-002 §5.4)",
+      ).toEqual({ redirect: 307, path: "/login" });
       expect(
         await page.evaluate(() => document.querySelectorAll('[data-testid="shorten-form"]').length),
-        "sin usuario ni clave no aparece shorten-form (CA-1)",
+        "sin sesión no aparece shorten-form (CA-29)",
       ).toBe(0);
     });
 
-    const right = adminCredentials();
-    const credentials = hooks.credentials ? hooks.credentials(right) : right;
-    const admin = await browser.newContext({ httpCredentials: credentials });
+    const right = await createTestSession();
+    const admin = await browser.newContext();
     contexts.push(admin);
+    await putSessionCookie(admin, hooks.token ? hooks.token(right) : right);
     if (hooks.adminInitScript) await admin.addInitScript(hooks.adminInitScript);
     const page = await admin.newPage();
 
-    await test.step("2. entrar al panel con ADMIN_USER y ADMIN_KEY: el navegador responde al 401 con ellos y aparece el formulario (CA-1, TC-006, TC-039)", async () => {
+    await test.step("2. con una sesión, el panel abre y aparece el formulario (CA-31, TC-006)", async () => {
       const response = await page.goto("/admin");
       expect(response, "abrir /admin da una respuesta").not.toBeNull();
-      expect(
-        response!.status(),
-        "JOURNEY-1, entrada al panel con ADMIN_USER y ADMIN_KEY del entorno: se espera 200 (plan §5.4). Un 401 aquí es el rojo de control: el usuario o la clave no son los configurados en el entorno publicado",
-      ).toBe(200);
-      await expect(page.getByTestId("shorten-form"), "con usuario y clave aparece shorten-form (CA-1, plan §5.5)").toBeVisible();
+      expect(new URL(page.url()).pathname, "con sesión se queda en el panel (plan VS-002 §5.4)").toBe("/admin");
+      await expect(page.getByTestId("shorten-form"), "con sesión aparece shorten-form (CA-31)").toBeVisible();
       // React listo (sin peticiones pendientes) antes de escribir y pulsar.
       await page.waitForLoadState("networkidle");
     });
@@ -110,7 +107,7 @@ export async function runJourney(browser: Browser, hooks: JourneyHooks = {}): Pr
       copied = await page.evaluate(() => navigator.clipboard.readText());
     });
 
-    await test.step("5. abrir lo copiado en un navegador nuevo, sin clave: 307 a la longUrl, se llega a ella y nunca se pide la clave (CA-16, TC-041, TC-056)", async () => {
+    await test.step("5. abrir lo copiado en un navegador nuevo, sin sesión: 307 a la longUrl, igual que con sesión y sin cookies (CA-16, CA-39, TC-041, TC-096)", async () => {
       const publicContext = await browser.newContext(hooks.publicContext ?? {});
       contexts.push(publicContext);
       const visitor = await publicContext.newPage();
@@ -126,12 +123,8 @@ export async function runJourney(browser: Browser, hooks: JourneyHooks = {}): Pr
       await expect
         .poll(() => visitor.url(), { message: "el navegador nuevo llega a la longUrl (CA-16)" })
         .toBe(longUrl);
-      const toShort = requests.filter((r) => r.url() === copied);
-      expect(toShort.length, "el navegador nuevo pidió la dirección copiada").toBeGreaterThan(0);
-      for (const r of toShort) {
-        // Se compara "hay o no hay encabezado", nunca su valor: si fallara, el mensaje no muestra usuario ni clave.
-        expect("authorization" in (await r.allHeaders()), "el navegador nuevo no manda usuario ni clave a la dirección corta (C-012)").toBe(false);
-      }
+      await expectNoSessionInvolved(requests, copied);
+      await expectSameWithAndWithoutSession(publicContext.request, copied);
       expect(trace.challenges, "nunca se pide la clave: ninguna respuesta 401 ni WWW-Authenticate (C-012)").toEqual([]);
     });
   } finally {
