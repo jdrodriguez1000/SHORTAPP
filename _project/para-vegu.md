@@ -5,6 +5,7 @@
 > **Para encontrar todo:** `grep -rn "PV-" . --exclude-dir=.git --exclude-dir=node_modules` y `git log --oneline --grep "\[PV-"`.
 
 ## Pilotos activos (desde el 2026-12-10)
+> Veredictos aprobados por el usuario al cerrar VS-002: **D-051** (2026-12-11).
 
 ### PV-P2 — Checkpoint corto entre lotes (D-043)
 | Campo | Qué va |
@@ -21,7 +22,7 @@
 | Campo | Qué va |
 |---|---|
 | Origen | DBG-001, DBG-002 y T-008 se llevaron ~1 día dentro de las slices |
-| Evidencia | **2026-12-10 (lote 5 de VS-002):** 0 casos; nadie propuso tocar CI, guardas, hooks ni agentes. Sigue pendiente un caso de "espera" de antes del piloto: ignorar `web/playwright-report/` en ESLint (L-076), por clasificar con ficha. **2026-12-11 (lotes 6 y 7):** 0 casos que bloquearan; el coder del lote 7 volvió a ver `web/playwright-report/` en ESLint (L-076, 2.ª vez), esperó sin tocar la configuración. El tester de P-8 y el debugger DBG-003 corrieron en paralelo (2 agentes) sin estorbarse. Lo que esperó va a T-018 (mantenimiento tras VS-002). **Cierre de VS-002 (2026-12-11):** 0 casos que bloquearan en toda la slice; esperaron ESLint con `playwright-report` (2 veces, L-076/L-088), la animación en las capturas (3 de 3 lotes), DT-007, DT-008, DT-019, DT-024, DT-025, PV-BIT y los ajustes de la retrospectiva, todos juntos en T-018. Costo de esperar: ruido de ESLint para el coder y que el Manager corriera las capturas del lote 9 (la guarda del coder no las admite); sin retraso medible. Se confirma al cerrar T-018 |
+| Evidencia | **2026-12-10 (lote 5 de VS-002):** 0 casos; nadie propuso tocar CI, guardas, hooks ni agentes. Sigue pendiente un caso de "espera" de antes del piloto: ignorar `web/playwright-report/` en ESLint (L-076), por clasificar con ficha. **2026-12-11 (lotes 6 y 7):** 0 casos que bloquearan; el coder del lote 7 volvió a ver `web/playwright-report/` en ESLint (L-076, 2.ª vez), esperó sin tocar la configuración. El tester de P-8 y el debugger DBG-003 corrieron en paralelo (2 agentes) sin estorbarse. Lo que esperó va a T-018 (mantenimiento tras VS-002). **Cierre de VS-002 (2026-12-11):** 0 casos que bloquearan en toda la slice; esperaron ESLint con `playwright-report` (2 veces, L-076/L-088), la animación en las capturas (3 de 3 lotes), DT-007, DT-008, DT-019, DT-024, DT-025, PV-BIT y los ajustes de la retrospectiva, todos juntos en T-018. Costo de esperar: ruido de ESLint para el coder y que el Manager corriera las capturas del lote 9 (la guarda del coder no las admite); sin retraso medible. **Cierre de T-018 (2026-12-11, PR #8):** el lote de mantenimiento entre slices atendió todo lo que esperó en 1 día (2 lotes + 2 rondas de revisión security ∥ reviewer, sin tocar la app ni la versión). Costo observado: las guardas esperaron una slice entera con opciones abiertas, y la revisión mostró que cerrarlas por el nombre de la opción no basta (L-106); 4 hallazgos quedaron como deuda con disparador "antes de lanzar agentes en la slice siguiente" (DT-034 a DT-037). Confirmado |
 | Veredicto | **Adoptar** (aprobado por el usuario el 2026-12-11) |
 | Destino en VEGU | `orchestrator-playbook` §2 y skill `change-triage` (veredicto "bloquea" frente a "entre slices") |
 | Texto genérico | Durante una slice, la CI, las guardas, los hooks y las definiciones de agentes solo se tocan si **bloquean** el trabajo. Lo demás se anota como deuda técnica, con su ficha `change-triage` (veredicto "bloquea" o "entre slices"), y se hace en un **lote de mantenimiento entre slices**, con el nivel de riesgo que le toque. |
@@ -41,8 +42,8 @@
 | Campo | Qué va |
 |---|---|
 | Origen | El designer recibía todas las capturas del lote (41 en el lote 4 de VS-002) aunque la regla pide solo las que cambiaron |
-| Evidencia | **2026-12-10 (lote 5 de VS-002):** 65 capturas tomadas; el designer recibió 30 (24 nuevas + 6 del estado 2 que cambiaron de hash solo por el cuadro de la animación de la rueda, sin cambio visible) y se omitieron 35 iguales al lote 4. Resultado: 0 bloqueantes, 0 pegas, 0 mejoras; 0 defectos en la prueba en la previsualización. Antes: el lote 4 envió las 41. Observación: una animación cambia el hash sin cambiar la pantalla; si se repite, considerar desactivar animaciones en las capturas. **2026-12-11 (lote 6):** 89 tomadas; al designer 39 (32 nuevas + 7 del estado 2, otra vez solo por la rueda), omitidas 50; 0 bloqueantes, 0 pegas, 0 mejoras. La observación de la animación **se repitió** (2 de 2 lotes): candidata a ficha `change-triage` (desactivar animaciones en las capturas; toca pruebas del tester, entre lotes). **Lote 8:** 96 al designer (48 nuevas, 7 otra vez por la rueda —3 de 3 lotes—, 41 del panel de VS-001 que cambiaron de verdad), 0 bloqueantes; va a T-018. **Lote 9:** 8 al designer, todas nuevas. **Cierre de VS-002 (2026-12-11):** 0 defectos visuales en la aceptación del usuario ni en producción; la animación cambió el hash sin cambio visible en 3 de 3 lotes con pantalla que la mostraban |
-| Veredicto | **Ajustar** (aprobado por el usuario el 2026-12-11): la regla funciona, pero las animaciones cambian el hash sin cambio visible. El ajuste se aplica en T-018 |
+| Evidencia | **2026-12-10 (lote 5 de VS-002):** 65 capturas tomadas; el designer recibió 30 (24 nuevas + 6 del estado 2 que cambiaron de hash solo por el cuadro de la animación de la rueda, sin cambio visible) y se omitieron 35 iguales al lote 4. Resultado: 0 bloqueantes, 0 pegas, 0 mejoras; 0 defectos en la prueba en la previsualización. Antes: el lote 4 envió las 41. Observación: una animación cambia el hash sin cambiar la pantalla; si se repite, considerar desactivar animaciones en las capturas. **2026-12-11 (lote 6):** 89 tomadas; al designer 39 (32 nuevas + 7 del estado 2, otra vez solo por la rueda), omitidas 50; 0 bloqueantes, 0 pegas, 0 mejoras. La observación de la animación **se repitió** (2 de 2 lotes): candidata a ficha `change-triage` (desactivar animaciones en las capturas; toca pruebas del tester, entre lotes). **Lote 8:** 96 al designer (48 nuevas, 7 otra vez por la rueda —3 de 3 lotes—, 41 del panel de VS-001 que cambiaron de verdad), 0 bloqueantes; va a T-018. **Lote 9:** 8 al designer, todas nuevas. **Cierre de VS-002 (2026-12-11):** 0 defectos visuales en la aceptación del usuario ni en producción; la animación cambió el hash sin cambio visible en 3 de 3 lotes con pantalla que la mostraban. **Ajuste aplicado en T-018 (`3b4fb86`, 2026-12-11):** capturas con animaciones desactivadas; la captura de la rueda girando, tomada dos veces, dio **8 de 8 hashes iguales** (antes 8 de 8 distintos; criterio CA-2) |
+| Veredicto | **Ajustar** (aprobado por el usuario el 2026-12-11): la regla funciona, pero las animaciones cambian el hash sin cambio visible. Ajuste aplicado y comprobado en T-018 |
 | Destino en VEGU | `orchestrator-playbook` §2 ("Revisión visual por lote") |
 | Texto genérico | Las capturas de revisión visual se toman con las **animaciones y transiciones desactivadas**, para que una pantalla sin cambio visible dé el mismo hash que en el lote anterior. |
 | Líneas que suma | 1 en el playbook |
@@ -81,6 +82,86 @@
 ### Modo auto y reglas `deny`
 - **Decisión del usuario (2026-12-10):** el piloto se lleva y se gestiona en VEGU; ShortApp no le abre decisión ni lo mide.
 - Si en el trabajo diario aparece algo útil (bloqueos en "Recently blocked" de `/permissions`, agentes que no abren en auto, algo que se coló por las reglas `deny`), se anota aquí como observación, con fecha.
+- **Observación 2026-12-11 (T-018):** (1) las reglas `deny` funcionaron en modo auto: bloquearon al Manager un `grep` que solo listaba los nombres de las claves de `.env.local`. (2) Una regla `Read(/**/…)` en la configuración del proyecto vale solo en la carpeta del proyecto; con agentes en carpetas hermanas (worktrees) hace falta `//**/…` (todo el disco; L-107), ya agregado aquí. (3) Una regla `deny` de lectura no frena a un programa que abre el archivo por dentro (p. ej. `git diff` con una ruta de fuera): las guardas de comandos siguen haciendo falta (L-106).
 
 ## No se prueban todavía
 - P3 (script de verificación del Manager), P4 (lotes más grandes según el riesgo), P5 (plantillas de slices), P8 (esfuerzo del modelo según el riesgo). Si aparece evidencia que los justifique, se anota aquí sin aplicarlos.
+
+## Propuestas con evidencia, fuera de los pilotos (marcas "→ VEGU" de la memoria)
+> Reunidas el 2026-12-11 desde `decisions.md` y `lessons.md` (marca `→ VEGU`) y desde los cambios a archivos del molde (`git log 19fa078..HEAD -- .claude AGENTS.md`). **Todavía no se llevan** (decisión del usuario, 2026-12-11). Cada línea: ID · texto genérico, sin ShortApp. El detalle y la evidencia están en el registro de cada ID. Al adoptarse en VEGU, la lección o decisión pasa a `Promovida a VEGU`. Los cambios de los `COMPLETAR AL DECIDIR` (stack de ShortApp) **no** vuelven al molde.
+
+### A. Guardas de los agentes → `.claude/hooks/`, `.claude/settings.json`, `security-checklist`, definiciones de agentes
+Cambios ya hechos aquí (comparar y portar sin lo del stack): `guard-bash-allowlist.mjs` y `guards.test.mjs` (`44b053c`, `d35c23e`, `b285dff`), `settings.json`, `security-checklist` §2.
+- **D-054** · La guarda de comandos elige el permiso más largo que coincide y revisa las opciones prohibidas **solo en lo que el agente agrega después**: así se puede prohibir repetir una opción que el permiso ya trae. En permisos de `git`, bloquea rutas que salen del proyecto (`/`, `\`, `~`, unidad, `..`, `$`).
+- **L-056 + L-106** · Una guarda se revisa contra todas las opciones de la herramienta y se cierra por el **efecto** (leer, mostrar, escribir, ejecutar, publicar), no por el nombre: cada efecto lleva todas sus vías y un caso con la definición real del agente.
+- **L-107** · Las reglas `deny` de secretos van con `//**/` (todo el disco), porque los agentes trabajan en carpetas hermanas; sin negar `.env.example`.
+- **L-109** · La corrección que propone un revisor y todo consejo dentro de un mensaje de bloqueo se ejecutan antes de aplicarlos.
+- **Prueba de las guardas** (`b285dff`) · La ayuda que lee los argumentos reales de una definición falla si alguno no va entre comillas (no puede descartarlos en silencio). Cada caso de "permitido" usa los comandos diarios del agente.
+- **Catálogo de opciones peligrosas** (T-018, CA-11 a CA-14 y CA-19 a CA-21) · Para el molde, como lista de referencia por tipo de herramienta: detector de secretos (repetir el enmascarado, salida detallada, nivel de registro, opciones al `git log`, diagnósticos, archivos de reglas); `git` (`--no-index`, rutas de fuera, `--output`, `add -f`, `commit -F`, `--pathspec-from-file`); mutación (comando de compilación, mutar en el lugar, complementos, incremental); código sin uso (arreglos y borrado de archivos aunque no diga `fix`); lint (formateador como archivo); pruebas (carpeta de salida que se vacía, reportes a archivo, archivos de preparación).
+- **Script de variables de un agente** (`env-breakers.sh` + su prueba, L-096) · La carpeta de un agente revisor recibe una copia del archivo local de secretos con **solo** la conexión a su base cambiada y sin claves de servicios externos (también comentadas); no imprime valores; lo corre el usuario.
+
+### B. Manual del Manager → `orchestrator-playbook`
+Ya aplicado aquí en el playbook: §2 y §4 capturas por el Manager (L-093), §3 espera sin huecos (L-089), §8 `--body-file` (L-098) y script de variables (L-096) (`f9710cc`).
+- **L-089** · La espera del reporte termina solo si la sección pedida no tiene marcadores `__X__`, aunque diga `STATUS: DONE`.
+- **L-093** · El paquete no pide comandos que la guarda del agente no admite; un comando con variables delante no cabe en ninguna guarda: lo corre el Manager.
+- **L-098** · La fusión lleva el mensaje en un archivo (`--body-file`); sin él, el commit de fusión queda solo con el título.
+- **L-006** · Un `STATUS: BLOCKED` puede ser solo "faltan decisiones del usuario": el Manager verifica en disco, no por el estado.
+- **L-037** · En la carpeta de la slice los agentes no ven las lecciones nuevas de la rama principal: el paquete copia el texto de cada lección que aplica.
+- **L-070** · Cada ruta que nombra un paquete se comprueba con `git ls-files` antes de enviarlo.
+- **L-061, L-065, L-104** · Antes de medir un cambio, confirmar con `git diff` que está aplicado; antes de culpar a un lote por un rojo, medir la rama principal en una carpeta limpia.
+- **L-072** · El Manager no lee el archivo local de secretos: el usuario escribe los valores con un comando que no imprime nada.
+- **L-014** · El rojo de la CI se comprueba en una rama temporal desde el commit en rojo, leyendo **por qué** falla (puede ser de tipos en una copia limpia, no de la prueba).
+- **L-057** · Los ejemplos que el Manager escribe en un contrato se ejecutan uno por uno, las dos mitades de cada igualdad.
+- **L-066** · Al mover una pieza de pantalla compartida, se toman todas las capturas, se pregunta a git qué imágenes de slices anteriores cambiaron y se explica cada cambio.
+- **L-078** · Para investigar un fallo de la CI, el Manager descarga registros y artefactos antes de que venzan y se los da al investigador.
+- **D-047** · Forma de trabajo: 2 o 3 lotes por sesión con checkpoint entre lotes; cierre completo al terminar el día, la slice o cuando el contexto pesa (complementa PV-P2).
+- **D-042** · Cómo se pilotea un cambio al marco: marca `PV-XX` en decisión, archivo y commit; medida de partida; vuelta por `para-vegu.md`.
+
+### C. Definiciones de agentes → `architect`, `designer`, `planner`, `tester`, `coder`
+Ya aplicado aquí: retrospectiva de la primera slice en architect, designer y planner (`21664f8`, **D-029**, comprobada en la segunda slice) y planner con pruebas de concurrencia (`f9710cc`).
+- **D-029** · Architect: pedir las formas equivalentes de una misma entrada. Designer: el estado "texto largo sin espacios". Planner: tipo de contenido y encabezados de seguridad por ruta.
+- **Planner (L-091)** · Toda regla de "como máximo N" o "uno a la vez" sobre datos compartidos lleva una prueba con peticiones a la vez contra la base real; "casi inalcanzable" no vale si la ruta es pública.
+- **L-031** · Las pantallas se estiman desde la maqueta, contando por línea, más un 50 %.
+- **L-023** · Antes de lanzar al tester en paralelo, leer en el plan quién escribe la primera prueba del paso.
+- **L-041** · En un paso que crea una ruta nueva, la prueba de punta a punta se corre en rojo antes de crear el archivo de la ruta.
+- **L-067, L-081** · En un paso de datos, el rojo va en dos tiempos (la tabla no existe → falla por el valor); la aserción del comportamiento va antes de leer una tabla que aún no existe.
+- **L-080** · La referencia temporal con que el tester prueba sus pruebas va dentro de un archivo existente y se retira editando.
+- **L-003, L-063** · Las maquetas aceptan estado, ancho y modo en la dirección; al capturarlas, la ventana es más alta que el marco más alto.
+
+### D. Cómo se escriben las pruebas → `tdd-cycle`, `tester`
+- **L-009, L-024** · Toda prueba de humo lleva su control (el caso malo a propósito); cada daño que prueba una prueba comprueba primero que cambia el resultado.
+- **L-034, L-035** · Se compara con el valor exacto esperado, no un valor con otro; los datos de borde de largo fijo se arman calculados, con una guarda que falla si no cuadran.
+- **L-042, L-062** · Un encabezado secreto se compara por presencia, nunca por valor; la clave de la prueba se separa de la clave de la app.
+- **L-108** · Lo que lee un archivo de configuración se prueba con un archivo inventado, y se comprueba su rojo contra el comportamiento viejo.
+- **L-029, L-039, L-055, L-054, L-036** · Pruebas como lista de casos contra la real, una versión vacía y daños; errores del servidor capturados con el manejador real y la base cerrada; cuerpos sin tipo de contenido; desbordes medidos dentro de la tarjeta; capturas sin `hover` ni foco engañosos.
+- **D-036, D-037, L-083** · Un recurso caro de prueba (una base en memoria) por hook de preparación, cubierto por su límite de tiempo; toda conexión remota con un límite menor que el de la prueba.
+
+### E. Fase 0, walking skeleton y producción → `AGENTS.md`, `engineering.md` PI-4, `roadmap.md`, architect
+- **D-022, L-030 + T-004** · La walking skeleton es un esqueleto mínimo sin reglas del negocio (página → servidor → escribir y leer en la base → CI → previsualización → producción; 3–4 pasos, 1–2 lotes). Pendiente en T-004: medir por lote instalación frente a funcionalidad y redactar el texto exacto de PI-4, la regla 2 del molde de `roadmap.md` y la definición del architect.
+- **L-001, L-004** · En la Fase 0 se pregunta cómo se usa algo, no solo dónde corre; lo que escribe un agente sobre el uso se contrasta con lo que dijo el usuario.
+- **L-060** · El cupo de un servicio externo se cuenta por día, no solo por hora.
+- **L-052** · Los `COMPLETAR AL DECIDIR` de las guardas de revisión se revisan al aprobar el plan de la primera slice, y se le dice al usuario que no están decididos.
+- **D-019, L-018** · Las capturas de revisión salen de la app compilada, en el ancho mínimo de cada tramo.
+- **L-058** · Producción se comprueba con el dominio que asigna la plataforma, nunca con un nombre supuesto.
+- **Notas por herramienta** (solo si el molde tiene notas por stack): **L-005** (el generador del framework ofrece su propio `AGENTS.md`: responder No), **L-007** (cruzar dependencias "peer" con la plantilla del framework), **L-027** (no descargar paquetes para una comprobación de paso), **L-019** (el archivo local de secretos vive en la carpeta de la slice hasta que la rama principal tenga la app).
+
+## Propuestas del usuario sin probar (`temp/my_notes.md`, "Posibles ajustes")
+> Escritas por el usuario; **sin evidencia ni decisión**. Se discuten en VEGU antes de cambiar nada (PI-1). Relación con lo existente, anotada por el Manager el 2026-12-11.
+
+| # | Propuesta | Relación con lo que ya hay |
+|---|---|---|
+| 1 | Renombrar el agente `coder` a `builder` | Solo nombre; toca definiciones, playbook, guardas y reglas del molde |
+| 2 | Trabajar durante horas: que un agente sepa cuánto contexto lleva y, cerca de un límite (p. ej. 400K), cierre su tarea, actualice la memoria y otro agente continúe en un contexto nuevo | Piezas parciales: D-047 (el Manager avisa cuando el contexto pesa y se cierra) y PV-BIT / DT-033 (bitácora del agente + hook tras la compactación). Falta investigar en la documentación vigente qué puede saber un agente de su contexto y cómo se hace el relevo |
+| 3 | Llevar a VEGU el modo auto | Ya decidido: se gestiona en VEGU (ver "Modo auto y reglas `deny`") |
+| 4 | Pasar el architect a una habilidad y hacerlo más robusto en arquitectura (monorepo, microservicios, contenedores, escalabilidad, mantenibilidad) | Sin probar |
+| 5 | Evaluar si el planner debe ser una habilidad | Sin probar |
+| 6 | Evaluar si el designer debe ser una habilidad | Sin probar |
+| 7 | Varias personas en un proyecto: reparto del trabajo, memoria compartida o propia, contexto de cada uno y cómo los coordina la sesión principal | Sin probar; es el cambio más grande. VEGU hoy supone un solo usuario |
+| 8 | Renombrar "lotes" y "pasos", o usarlos en inglés | Solo nombre; toca `engineering.md` (PI-4), playbook, plantillas y agentes |
+
+## Orden sugerido al llevarlo (cuando el usuario lo decida)
+1. Pilotos con veredicto: PV-P2, PV-P6, PV-P7 (opción) y PV-CAP.
+2. Sección A (guardas): protege secretos en cualquier proyecto.
+3. Secciones B y C (playbook y agentes), luego D y E.
+4. PV-P1A, PV-P1B y PV-BIT cuando tengan evidencia; las propuestas del usuario, como discusión aparte.
+
