@@ -25,7 +25,7 @@
 - Opcional: borrar en Resend la clave "Full access" (`RESEND_READ_API_KEY`) y cambiar el `AUTH_HASH_SECRET` del portátil (SEC-2 de VS-002).
 - Comprobar que Neon borró la rama `preview/feature/VS-002-entrar-con-codigo`.
 - Sin decidir: "Atrás" después de entrar en la versión publicada (breaker-user de VS-002).
-- Decidir qué hacer con los 8 "Posibles ajustes" de `temp/my_notes.md` (propuesta: pasarlos a `para-vegu.md`).
+- Llevar a VEGU lo reunido en `_project/para-vegu.md` cuando el usuario lo decida (2026-12-11: "aún no"); ya incluye los 8 "Posibles ajustes" de `temp/my_notes.md` como propuestas sin probar.
 
 ## Por registrar (PV-P2)
 - Nada: este cierre registró D-054, D-055, L-106 a L-109 y DT-034 a DT-039.
