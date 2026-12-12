@@ -16,3 +16,15 @@ Reportes: `_project/mant/T-018/reports/security.md` y `reviewer.md`. Verificado 
 | SEC-6: opciones disimuladas con comillas en medio o `\` | Bajo | Baja | Medio | No | Deuda: próximo lote de mantenimiento | 5 |
 
 **Decisión del usuario (2026-12-11):** ronda 2 con todo lo "Ahora"; SEC-5 y SEC-6 a `tech-debt.md`. Al marcar DT-007 `Atendida` se deja escrito el riesgo ya aceptado de `web/playwright.config.ts` (carga todo `.env.local`). Cuenta: 7 Ahora · 2 Deuda · 0 Descartar.
+
+## Ronda 2 (security y reviewer sobre `8531bb2`, 2026-12-11)
+Reportes: `reports/security-ronda2.md` y `reports/reviewer-ronda2.md`. Todo lo "Ahora" de la ronda 1 quedó cerrado (los dos agentes); CI 48905082259 en verde sobre `8531bb2`. Mutación de `tests/pg-env.ts`: 8 de 8.
+
+| Cambio | Impacto | Prob. | Costo | Urgencia | Veredicto | Regla |
+|---|---|---|---|---|---|---|
+| SEC-8: el coder puede meter `.env.local` en un commit público (`git add -f`, `git commit -F`, `--pathspec-from-file`) | Alto | Baja | Bajo | Sí (coder en VS-003) | Ahora | 4 |
+| REV-R2-1 = nota del security: el mensaje de la guarda aconseja `:/ruta`, que falla con `_project` | Medio | Media | Bajo | Sí | Ahora | 5 + urgencia |
+| SEC-9: falta `Read(//**/.env)` | Bajo | Baja | Bajo | No | Ahora, sale con SEC-8 | atajo |
+| REV-R2-2: `env-breakers.sh` con `## CLAVE=` y valores de varias líneas | Bajo | Baja | Bajo | No | Ahora, sale con SEC-8 | atajo |
+
+**Decisión del usuario (2026-12-11):** sin ronda 3; los cuatro pasan a deuda (`_project/tech-debt.md`, en `main`) con el disparador "antes de lanzar al coder o a un agente revisor en VS-003". Las fichas decían Ahora; el usuario eligió Deuda. Cuenta: 0 Ahora · 4 Deuda · 0 Descartar. REV-4 (a) (la preparación del grupo `pg` sin prueba propia) queda verificada por lectura en CA-17. T-018 cierra la revisión con la ronda 2.
