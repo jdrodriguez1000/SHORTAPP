@@ -10,8 +10,11 @@ import { prepareOwnDbs, prepareSharedDb } from "./create-link-support";
 
 describe("POST /api/links — createLinkHandler (plan VS-001 §5.4)", () => {
   beforeAll(prepareSharedDb);
-  // Los 3 casos de "la creación falla" usan cada uno su propia base.
-  beforeAll(() => prepareOwnDbs(3));
+  // Los 3 casos de "la creación falla" usan cada uno su propia base: una por beforeAll (D-037, T-018), para que
+  // cada base tenga su propio límite de 60 s.
+  beforeAll(() => prepareOwnDbs(1));
+  beforeAll(() => prepareOwnDbs(1));
+  beforeAll(() => prepareOwnDbs(1));
 
   for (const testCase of createLinkCases) {
     it(testCase.name, () => testCase.run({ createLinkHandler }));

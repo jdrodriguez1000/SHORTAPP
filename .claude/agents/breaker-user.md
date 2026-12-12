@@ -6,7 +6,7 @@ model: sonnet
 color: red
 skills:
   - project-context
-# Guardas de ShortApp (D-008, D-023): oculta web/src; reproducciones en web/tests/breakers (solo en su carpeta, no se versionan).
+# Guardas de ShortApp (D-008, D-023, T-018): oculta web/src y los archivos de secretos .env, .env.local, .env.production y .env.development (no .env.example); reproducciones en web/tests/breakers (solo en su carpeta, no se versionan).
 hooks:
   PreToolUse:
     - matcher: "Write|Edit|NotebookEdit"
@@ -17,10 +17,12 @@ hooks:
       hooks:
         - type: command
           command: node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-read-zone.mjs" "web/src" "+web/tests/breakers" "+web/tests/acceptance" "+web/package.json" "+web/vitest.config.mts" "+web/playwright.config.ts" "+web/.env.example" "+web/test-results" "+web/playwright-report"
+        - type: command
+          command: node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-read-zone.mjs" "--direct-only" ".env" ".env.local" ".env.production" ".env.development" "*/.env" "*/.env.local" "*/.env.production" "*/.env.development"
     - matcher: "Bash|PowerShell"
       hooks:
         - type: command
-          command: node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-bash-allowlist.mjs" "npx playwright test" "npx tsc --noEmit" "npx eslint tests" "cd web" "!--fix" "!-o" "!--output-file" "!-c" "!--config" "!--cache" "!-f" "!--format" "!--update-snapshots" "!-u" "npx ctx7@latest" "npx -y ctx7@latest" "git status" "git log --oneline" "git branch --show-current"
+          command: node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-bash-allowlist.mjs" "npx playwright test" "npx tsc --noEmit" "npx eslint tests" "cd web" "!--fix" "!-o" "!--output-file" "!-c" "!--config" "!--cache" "!-f" "!--format" "!--update-snapshots" "!-u" "!--output" "!--reporter" "!--add-reporter" "!--last-failed-file" "npx ctx7@latest" "npx -y ctx7@latest" "git status" "git log --oneline" "git branch --show-current"
 ---
 
 # Breaker-user — intenta ROMPER la app como un usuario real (caja negra)

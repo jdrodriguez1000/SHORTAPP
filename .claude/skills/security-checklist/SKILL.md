@@ -19,13 +19,14 @@ description: How the security agent checks each OWASP row — read-only commands
 | Revisión | Comando | Notas |
 |---|---|---|
 | Secretos en el historial | `gitleaks git --redact --no-banner .` (desde la raíz) | Revisa **todos** los commits, no solo el último. |
-| Secretos en los archivos | `gitleaks dir --redact --no-banner .` (desde la raíz) | Incluye archivos aún sin commit. En ShortApp encuentra valores en archivos **ignorados por git** (`web/.env.local`, `web/.next/`): son esperados y no se suben; confirma con `git status --short --ignored` que cada hallazgo está ignorado. Lo que esté en un archivo versionado sí es hallazgo. |
+| Secretos solo en los commits de la rama | `gitleaks git --redact --no-banner --log-opts=main..HEAD .` | Opcional, para ubicar un hallazgo del historial. Es el único `--log-opts` permitido (T-018). |
+| Secretos en los archivos | `gitleaks dir --redact --no-banner .` (desde la raíz) | Incluye archivos aún sin commit. En ShortApp encuentra valores en archivos **ignorados por git** (`web/.env.local`, `web/.next/`): son esperados y no se suben. **Sin `-v`** (T-018, DT-025: la salida detallada muestra unos 20 caracteres vecinos sin enmascarar), la salida solo da el conteo: para ubicar los hallazgos, corre el mismo comando por carpeta (`gitleaks dir --redact --no-banner web/src`, `… _project`, etc.) y cruza con `git status --short --ignored`. Una carpeta versionada con hallazgos sí es hallazgo. |
 | Dependencias | `npm audit` y `npm audit --omit=dev` (en `web/`) | Lo que llega a producción pesa más. |
 | Origen de una dependencia | `npm ls <paquete>` (en `web/`) | Quién trae un paquete vulnerable. |
 
 - **El detector de secretos siempre enmascara.** Sin esa opción, imprime el secreto completo en pantalla. El hook debe exigirla.
 - Un código de salida de error puede significar "encontró algo" **o** "falló": lee el mensaje antes de concluir.
-- **Prohibido** (el hook lo bloquea): arreglos automáticos de dependencias, opciones que escriben reportes a archivo, que cambian la configuración o que desactivan el enmascarado.
+- **Prohibido** (el hook lo bloquea): arreglos automáticos de dependencias, opciones que escriben reportes a archivo, que cambian la configuración o que desactivan el enmascarado (también repetir `--redact`), `-v`/`--verbose`, `-l`/`--log-level` (en `trace` muestra valores sin enmascarar), `--log-opts`, `--diagnostics` y `git diff --no-index` o rutas fuera del proyecto en git (`/`, `C:`, `~`, `../`: git compararía archivos de fuera aunque no se escriba `--no-index`).
 
 ## 3. Dónde mirar, riesgo por riesgo
 Cada riesgo trae las señales que valen en cualquier stack web; debajo, las del stack del proyecto cuando estén decididas.

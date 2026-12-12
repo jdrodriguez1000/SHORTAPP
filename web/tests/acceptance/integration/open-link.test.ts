@@ -12,8 +12,9 @@ import { openLinkCases } from "./open-link-cases";
 
 describe("GET /{shortCode} — openShortLinkHandler (plan VS-001 §5.4)", () => {
   beforeAll(prepareSharedDb);
-  // Los 2 casos del estado 3 (la base cerrada) usan cada uno su propia base.
-  beforeAll(() => prepareOwnDbs(2));
+  // Los 2 casos del estado 3 (la base cerrada) usan cada uno su propia base: una por beforeAll (D-037, T-018).
+  beforeAll(() => prepareOwnDbs(1));
+  beforeAll(() => prepareOwnDbs(1));
 
   for (const testCase of openLinkCases) {
     it(testCase.name, () => testCase.run({ createLinkHandler, openShortLinkHandler }));
