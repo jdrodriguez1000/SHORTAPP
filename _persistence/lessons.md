@@ -71,7 +71,6 @@
 - L-087 — En Chromium, un campo con valor que recibe el foco ya deja el cursor al final: la prueba de `setSelectionRange` no puede fallar (lote 6).
 - L-088 — Por 2.ª vez, `web/playwright-report/` de una E2E en rojo rompe `npm run lint`; se ataja en el mantenimiento tras VS-002 (T-018).
 - L-092 — Candado consultivo con el pooler de Neon: solo por transacción.
-- L-094 — Un Edit también pierde el espacio cuando el texto viejo termina en espacio.
 - L-095 — En PowerShell `""` borra la variable; para "vacía" se usa un espacio.
 - L-097 — `gitleaks -v` muestra contexto sin enmascarar.
 - L-099 — Stryker con Vitest: los mutantes de constantes de módulo salen como sobrevivientes falsos.
@@ -121,9 +120,6 @@
 - L-078 — Para un debugger de un fallo en la nube (GitHub Actions), el paquete trae los registros **y** la salida de la API (`gh api …/artifacts`), descargados por el Manager antes de que venzan (artefactos: 1 día), porque la guarda del debugger no permite `gh`; sin eso el veredicto se queda en "probable" (DBG-002). → VEGU
 - L-089 — Un agente puede escribir `STATUS: DONE` en un borrador con huecos: la espera también busca marcadores `__X__` y mira el estado del agente (DBG-003). → VEGU
 - L-090 — Una prueba de una regla de diseño usa datos que pasarían sin la regla, y al repetir una corrida con daños se usa el mismo `--repeat-each` (lotes 6 y 7).
-- L-093 — El paquete no pide comandos que la guarda del agente no admite.
-- L-096 — Variables de los breakers con un script que corre el usuario.
-- L-098 — `gh pr merge` necesita el mensaje de fusión aparte.
 - L-100 — Pruebas de carrera: "lanzado de último" no es "llegó de último".
 - L-101 — Dar el tiempo estimado al lanzar cada agente.
 - L-103 — Una decisión sobre cómo se escriben las pruebas (D-037) se aplica también a los archivos viejos: los de VS-001 quedaron con varias bases por `beforeAll` y dejaron la suite en rojo.
@@ -1006,7 +1002,7 @@
 - **Lección:** Antes de enviar un paquete, cada comando se compara con la lista de la guarda del agente (playbook §4); lo que no cabe lo corre el Manager y el paquete lo dice.
 - **Por qué importa:** Un agente bloqueado al final cuesta una vuelta y confunde el estado del lote.
 - **Cómo aplicarla:** Las capturas de cada lote las corre el Manager después del coder (propuesta para el playbook, T-018).
-- **Estado:** Vigente
+- **Estado:** Promovida a playbook §2 y §4 (T-018, PR #8)
 - **Relacionada con:** L-082
 
 ### L-094 — 2026-12-11 — Un Edit también pierde el espacio cuando el texto viejo termina en espacio
@@ -1016,7 +1012,7 @@
 - **Lección:** El control de las uniones después de un Edit es leer el `git diff`, no confiar en el typecheck.
 - **Por qué importa:** Repetido 2 veces: una lección escrita no basta.
 - **Cómo aplicarla:** Atajarlo en el origen en T-018: un formateador o regla de lint (p. ej. `key-spacing`, `comma-spacing`) que lo marque (el reviewer vio también `pgTable,timestamp`).
-- **Estado:** Vigente
+- **Estado:** Promovida a regla de ESLint `key-spacing`/`comma-spacing` (T-018, PR #8)
 - **Relacionada con:** L-082
 
 ### L-095 — 2026-12-11 — En PowerShell `""` borra la variable; para "vacía" se usa un espacio
@@ -1036,7 +1032,7 @@
 - **Lección:** Las variables de las carpetas de breakers y debugger se preparan con un script del usuario, sin claves de servicios reales.
 - **Por qué importa:** Los breakers no deben mandar correos reales ni gastar el cupo; el Manager no debe ver valores.
 - **Cómo aplicarla:** Reusar el script (`env-breakers.sh`, cambiando las ramas) y llevarlo al playbook §8 en T-018.
-- **Estado:** Vigente
+- **Estado:** Promovida a `.claude/scripts/env-breakers.sh` + playbook §8 (T-018, PR #8)
 - **Relacionada con:** D-039, D-023
 
 ### L-097 — 2026-12-11 — `gitleaks -v` muestra contexto sin enmascarar
@@ -1056,7 +1052,7 @@
 - **Lección:** El mensaje de fusión se pasa al comando: `gh pr merge <n> --merge --match-head-commit <hash> --body-file <archivo>`.
 - **Por qué importa:** El historial de git es la memoria ultrafría: el mensaje debe estar en el commit, no solo en GitHub.
 - **Cómo aplicarla:** Corregir el playbook §8 en T-018.
-- **Estado:** Vigente
+- **Estado:** Promovida a playbook §8 (`--body-file`, T-018, PR #8)
 - **Relacionada con:** —
 
 ### L-099 — 2026-12-11 — Stryker con Vitest: los mutantes de constantes de módulo salen como sobrevivientes falsos
