@@ -12,6 +12,7 @@
 - **T-018 completo:** lote 2 (guardas: DT-025, DT-008, DT-007, DT-024) y ronda 2 (git sin rutas de fuera, gitleaks sin `--log-level`, knip sin arreglos, `.env*` negados en todo el disco con `//**/`, `env-breakers.sh` con prueba automática). La guarda de comandos revisa solo lo agregado tras el permiso (D-054). Revisión security ∥ reviewer en 2 rondas: al final 0 Crítica/Alta y 0 Bloqueantes; mutación de `tests/pg-env.ts` 8/8. CI en verde sobre `593fa10`. Criterios, evidencia, fichas y reportes en `_project/mant/T-018/`.
 - **Deuda nueva** (D-055): DT-034 a DT-037 (antes de lanzar agentes en VS-003; la más importante DT-034, `git add -f` del coder) y DT-038, DT-039 (próximo mantenimiento). DT-007/008/024/025 atendidas; L-093/094/096/098 promovidas.
 - `npm test` pasó completo 3 de 3 veces en la sesión (sin el corte de T-020).
+- **VEGU (sin llevar todavía, decisión del usuario):** `_project/para-vegu.md` reúne todo lo que debe ir al molde: pilotos con evidencia cerrada (PV-P6 confirmado, ajuste de PV-CAP aplicado), las 57 marcas `→ VEGU` agrupadas por destino con texto genérico, T-004 y los 8 ajustes de `temp/my_notes.md` como propuestas sin probar (`8224d24`).
 
 ## En curso
 - Nada abierto: sin paneles de agentes, sin ramas.
