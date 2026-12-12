@@ -1,6 +1,6 @@
 # Lecciones aprendidas
 **Última actualización:** 2026-12-11
-**Último ID usado:** L-105
+**Último ID usado:** L-109
 
 > **Reglas del archivo:**
 > - Dos capas: índice por categoría (una línea `L-XXX — lección` por vigente, máx. ~40 líneas) + registro completo (solo se agrega).
@@ -76,6 +76,8 @@
 - L-099 — Stryker con Vitest: los mutantes de constantes de módulo salen como sobrevivientes falsos.
 - L-102 — Vitest pone `BASE_URL="/"`.
 - L-105 — `npx <herramienta>` sin dependencias instaladas descarga otra versión (ESLint 10.17 en vez de la 9.39 del proyecto): medir siempre en una carpeta con `npm ci`.
+- L-106 — Una guarda se cierra por el efecto, no por el nombre de la opción: git compara archivos de fuera sin `--no-index`, knip arregla sin `--fix`, gitleaks muestra valores con `--log-level`, `git add -f` publica un ignorado. → VEGU
+- L-107 — En `settings.json`, `/ruta` es la carpeta del proyecto y `//ruta` es todo el disco: con agentes en carpetas hermanas, la regla con una `/` no las protege. → VEGU
 
 ### Datos y supuestos
 - L-035 — Los datos de borde con largo fijo (151, 2049) se arman con el largo calculado y una guarda que lanza un error si no cuadra: contado a mano salió 153 y la prueba pasaba igual. → VEGU
@@ -124,6 +126,8 @@
 - L-101 — Dar el tiempo estimado al lanzar cada agente.
 - L-103 — Una decisión sobre cómo se escriben las pruebas (D-037) se aplica también a los archivos viejos: los de VS-001 quedaron con varias bases por `beforeAll` y dejaron la suite en rojo.
 - L-104 — Ante un rojo que no parece del cambio, medir `main` en una carpeta limpia antes de culpar o arreglar: separó el fallo heredado (0 de 3 en `main`) del cambio. → VEGU
+- L-108 — Una prueba que depende de un archivo local de secretos puede pasar antes del arreglo (la copia no tenía las claves): se prueba con un archivo inventado.
+- L-109 — La propuesta de arreglo de un revisor y el consejo de un mensaje de bloqueo se ejecutan antes de aplicarlos: el arreglo de jscpd no funcionaba y `:/ruta` falla con `_project`. → VEGU
 
 ## Registro completo
 
@@ -1124,3 +1128,40 @@
 - **Cómo aplicarla:** En la carpeta principal, `grep` en `web/package-lock.json`; los comandos de herramientas, en la carpeta de la rama.
 - **Estado:** Vigente
 - **Relacionada con:** —
+
+### L-106 — 2026-12-11 — Una guarda se cierra por el efecto, no por el nombre de la opción
+- **Categoría:** Herramienta · **Etapa:** Construcción
+- **Qué pasó:** en T-018 se prohibieron `--no-index`, `-v` y `--fix` por su nombre; el security mostró que git compara un archivo de fuera del repositorio sin `--no-index`, que gitleaks con `--log-level=trace` muestra valores, que knip arregla con `--fix-type` y que `git add -f` puede publicar `.env.local`.
+- **Lección:** al prohibir una opción se pregunta de qué otras formas se llega al mismo efecto (leer, mostrar, escribir, publicar) y cada forma lleva su caso con la guarda real.
+- **Por qué importa:** DT-008, DT-025 y DT-007 se habrían marcado atendidas sin estarlo.
+- **Cómo aplicarla:** en cada cambio de guarda, una fila "efecto → todas las vías" en los criterios; pendientes: DT-034 a DT-039.
+- **Estado:** Vigente
+- **Relacionada con:** L-056, D-054, DT-034 → VEGU
+
+### L-107 — 2026-12-11 — En `settings.json`, `/` es la carpeta del proyecto y `//` todo el disco
+- **Categoría:** Herramienta · **Etapa:** Construcción
+- **Qué pasó:** las reglas `Read(/**/.env.local)` protegían solo la carpeta del agente; los agentes trabajan en carpetas hermanas y la principal tiene su propio `.env.local`. La documentación de permisos de Claude Code (Context7) confirma `//` = raíz del disco (en Windows, todas las unidades).
+- **Lección:** una regla de secretos que debe valer en todas las carpetas de trabajo va con `//**/`.
+- **Por qué importa:** con worktrees, un agente podía leer el `.env.local` de la carpeta principal.
+- **Cómo aplicarla:** ya en `settings.json` (T-018 CA-22); falta `//**/.env` (DT-036).
+- **Estado:** Vigente
+- **Relacionada con:** DT-007, DT-036 → VEGU
+
+### L-108 — 2026-12-11 — Una prueba con el archivo local de secretos puede no probar nada
+- **Categoría:** Proceso y memoria · **Etapa:** Construcción
+- **Qué pasó:** la primera prueba de DT-024 exigía que las claves de Resend no llegaran al grupo `pg`; pasó antes del arreglo porque la copia de `.env.local` de esa carpeta no traía esas claves.
+- **Lección:** la prueba de algo que lee un archivo de configuración usa un archivo inventado que la prueba controla, y se comprueba su rojo contra el comportamiento viejo.
+- **Por qué importa:** una prueba que pasa antes del arreglo no respalda nada (PI-5), y no se puede leer el archivo real para saber por qué.
+- **Cómo aplicarla:** extraer la carga a una función que reciba la ruta y el destino (`tests/pg-env.ts`).
+- **Estado:** Vigente
+- **Relacionada con:** DT-024, PI-5
+
+### L-109 — 2026-12-11 — El arreglo propuesto por un revisor y el consejo de un mensaje se ejecutan antes de aplicarlos
+- **Categoría:** Proceso y memoria · **Etapa:** Construcción
+- **Qué pasó:** el arreglo del security para jscpd (permiso exacto) no funcionaba, porque las guardas aceptan opciones agregadas al final; el consejo `:/ruta` que puse en el mensaje de la guarda falla con `_project` (`Unimplemented pathspec magic '_'`), y les pasó a los dos revisores.
+- **Lección:** una propuesta de corrección y todo consejo escrito para un agente se prueban con el mecanismo real y con la carpeta más usada antes de aplicarlos.
+- **Por qué importa:** se corrige dos veces y el agente pierde tiempo con un error nuevo.
+- **Cómo aplicarla:** en los criterios, un caso permitido para cada consejo de un mensaje de bloqueo (DT-035).
+- **Estado:** Vigente
+- **Relacionada con:** D-054, DT-035 → VEGU
+

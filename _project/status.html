@@ -81,7 +81,7 @@
     <div class="card now">
       <p><strong>VS-002 "Entrar con código por correo" terminada y en producción</strong> (slice 2 de 6, versión 0.006.000): <a href="https://shortapp-bice.vercel.app">shortapp-bice.vercel.app</a>.</p>
       <p><strong>Ahora:</strong> el panel pide un código de 6 números que llega a su Gmail; la sesión dura 7 días. Tras 5 códigos equivocados se bloquea 15 minutos, y hay un límite de envíos. La clave temporal de VS-001 ya no existe. La revisión de cierre encontró que con muchas peticiones a la vez se saltaban esas reglas; se corrigió antes de publicar.</p>
-      <p><strong>En curso:</strong> un mantenimiento entre slices (T-018), en 2 lotes. ✓ Lote 1: el revisor de estilo ya no revisa los reportes de pruebas y marca uniones sin espacio; las capturas se toman sin animaciones; mejoras al planner y al manual del Manager. ▸ Lote 2: guardas que impiden a los agentes leer o mostrar las claves secretas. Después, revisión de seguridad y calidad, y su aceptación.</p>
+      <p><strong>Terminado el 11/12/2026:</strong> un mantenimiento entre slices (T-018), aceptado por usted y fusionado sin cambiar la versión (la app no cambia). ✓ El revisor de estilo ya no revisa los reportes de pruebas y marca uniones sin espacio · ✓ las capturas se toman sin animaciones · ✓ guardas que impiden a los agentes leer, mostrar o comparar las claves secretas, revisadas en 2 rondas de seguridad y calidad. Quedan 4 ajustes pequeños de las guardas para antes de construir VS-003.</p>
       <p><strong>Sigue:</strong> VS-003 "Ver mis enlaces".</p>
     </div>
   </section>
@@ -93,7 +93,7 @@
       <li class="done"><span class="mark" aria-label="Terminado">✓</span><span><span class="title">Fase 0 — Entendimiento</span><span class="detail">Qué es ShortApp, para quién, reglas del dominio, valores de referencia y orden de las slices.</span></span></li>
       <li class="done"><span class="mark" aria-label="Terminado">✓</span><span><span class="title">VS-001 — Acortar y abrir un enlace (walking skeleton)</span><span class="detail">Desde el panel publicado (protegido por ahora con usuario y clave temporales), acortar una dirección larga con su descripción, copiar la dirección corta y abrirla desde cualquier dispositivo.</span></span></li>
       <li class="done"><span class="mark" aria-label="Terminado">✓</span><span><span class="title">VS-002 — Entrar con código por correo</span><span class="detail">Entrar al panel con un código de un solo uso que llega al correo; se retira la clave temporal.</span></span></li>
-      <li class="doing"><span class="mark" aria-label="En curso">▸</span><span><span class="title">VS-003 — Ver mis enlaces (después del mantenimiento)</span><span class="detail">Lista paginada de enlaces activos, del más reciente al más antiguo, con Abrir y Copiar.</span></span></li>
+      <li class="doing"><span class="mark" aria-label="En curso">▸</span><span><span class="title">VS-003 — Ver mis enlaces (siguiente: definición)</span><span class="detail">Lista paginada de enlaces activos, del más reciente al más antiguo, con Abrir y Copiar.</span></span></li>
       <li class="todo"><span class="mark" aria-label="Pendiente">○</span><span><span class="title">VS-004 — Buscar enlaces</span><span class="detail">Buscar por descripción y dirección larga, con resultados paginados.</span></span></li>
       <li class="todo"><span class="mark" aria-label="Pendiente">○</span><span><span class="title">VS-005 — Editar un enlace</span><span class="detail">Cambiar la dirección larga o la descripción; la dirección corta sigue igual.</span></span></li>
       <li class="todo"><span class="mark" aria-label="Pendiente">○</span><span><span class="title">VS-006 — Inhabilitar y restaurar</span><span class="detail">Inhabilitar con confirmación, ver los inhabilitados y restaurarlos.</span></span></li>
@@ -118,7 +118,6 @@
       <h3>Decisiones y pruebas que esperan</h3>
       <ul>
                 <li>Opcional: borrar en Resend la clave "Full access" de la prueba publicada (ya no se usa) y cambiar el secreto de huellas de su portátil.</li>
-                <li>Aceptar el mantenimiento T-018 cuando termine su revisión.</li>
                 <li>Decidir si se lanza el investigador de fallos para las pruebas que se cortan a veces en su portátil (también pasa en la versión publicada del código; en GitHub pasan).</li>
       </ul>
     </div>

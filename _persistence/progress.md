@@ -4,28 +4,28 @@
 > **Reglas del archivo:** gerencial, no acumulativo: se **reemplaza** en cada cierre (historial en git). Máx. **50 líneas**. Estructura fija: Última actualización · Dónde estamos · Última sesión · En curso · Próximos pasos (desde `tasks.md`) · Bloqueos / pendientes del usuario · Por registrar (PV-P2, D-043: lo propuesto que espera al cierre completo).
 
 ## Dónde estamos
-- **Fase actual:** entre slices. VS-001 y VS-002 en producción (`v0.006.000`). **T-018 (mantenimiento): lotes 1 y 2 hechos**, CI en verde; falta la revisión. Después VS-003 "Ver mis enlaces".
-- **Producción:** https://shortapp-bice.vercel.app — sin cambios hoy.
-- **Carpetas:** principal (`main`) y `../SHORTAPP-T-018` (rama `chore/T-018-mantenimiento`, subida en `a1e685e`; sin PR todavía).
+- **Fase actual:** entre slices. VS-001 y VS-002 en producción (`v0.006.000`). **T-018 (mantenimiento) terminado y fusionado** (PR #8, `bcfddf5`, sin cambio de versión, D-055). Sigue VS-003 "Ver mis enlaces".
+- **Producción:** https://shortapp-bice.vercel.app — sin cambios (T-018 no toca la app).
+- **Carpetas:** solo la principal (`main`); la de T-018 y su rama se borraron.
 
-## Última sesión (2026-12-11, noche — checkpoint)
-- **T-018 lote 2 hecho** (CI 48899688764 en verde sobre `63fb508`): la guarda de comandos revisa solo lo agregado después del permiso; DT-025 (gitleaks sin `-v`), DT-008 (`--no-index` en 5 agentes), DT-007 (opciones de Stryker, ESLint, knip, jscpd, Playwright y Vitest; breaker-user y tester sin `.env.local`; `settings.json`), DT-024 (`tests/pg-env.ts` con `parseEnv`). Portátil: guardas 18/18, lint, tipos, `npm test` 603/603 (1 corrida), `test:pg` 19/19. Criterios CA-10 a CA-18 y evidencia en `_project/mant/T-018/`.
+## Última sesión (2026-12-11, noche)
+- **T-018 completo:** lote 2 (guardas: DT-025, DT-008, DT-007, DT-024) y ronda 2 (git sin rutas de fuera, gitleaks sin `--log-level`, knip sin arreglos, `.env*` negados en todo el disco con `//**/`, `env-breakers.sh` con prueba automática). La guarda de comandos revisa solo lo agregado tras el permiso (D-054). Revisión security ∥ reviewer en 2 rondas: al final 0 Crítica/Alta y 0 Bloqueantes; mutación de `tests/pg-env.ts` 8/8. CI en verde sobre `593fa10`. Criterios, evidencia, fichas y reportes en `_project/mant/T-018/`.
+- **Deuda nueva** (D-055): DT-034 a DT-037 (antes de lanzar agentes en VS-003; la más importante DT-034, `git add -f` del coder) y DT-038, DT-039 (próximo mantenimiento). DT-007/008/024/025 atendidas; L-093/094/096/098 promovidas.
+- `npm test` pasó completo 3 de 3 veces en la sesión (sin el corte de T-020).
 
 ## En curso
-- T-018: falta la revisión (security ∥ reviewer), PR y aceptación. Sin paneles de agentes abiertos.
+- Nada abierto: sin paneles de agentes, sin ramas.
 
 ## Próximos pasos (desde tasks.md)
-1. **Revisión de T-018:** leer el playbook; security ∥ reviewer en `../SHORTAPP-T-018` (nivel Alto recortado, D-052); PR `chore/T-018-mantenimiento` → `main` con `--body-file`; aceptación del usuario; fusión con `--body-file`; marcar DT-007/008/024/025 `Atendida` y L-093, L-096, L-098, L-094 `Promovida`.
-2. **T-019:** VS-003 "Ver mis enlaces" con el architect; ficha de PV-P1A.
+1. **T-019 — VS-003 "Ver mis enlaces":** lanzar al architect en la carpeta principal (fila de `roadmap.md`; llevar DT-017, BRK-U-3/4/5, Enter sin JavaScript en `/login`, sesión que vence al acortar, `/login` con sesión vigente). Al empezar, ficha de PV-P1A (hasta 3 agentes a la vez).
+2. **Antes de lanzar al coder o a un revisor en VS-003:** mini-lote de mantenimiento con DT-034, DT-035, DT-036 y DT-037 (casos en `guards.test.mjs` y `env-breakers.test.mjs` primero). Abrir sesiones de agente nuevas después de cambiar una guarda.
 3. T-020 (debugger, si el usuario lo aprueba) y T-004 (VEGU) cuando haya un hueco.
 
 ## Bloqueos / pendientes del usuario
-- Opcional: borrar en Resend la clave "Full access" (`RESEND_READ_API_KEY`) y cambiar el `AUTH_HASH_SECRET` del portátil (SEC-2).
+- Opcional: borrar en Resend la clave "Full access" (`RESEND_READ_API_KEY`) y cambiar el `AUTH_HASH_SECRET` del portátil (SEC-2 de VS-002).
 - Comprobar que Neon borró la rama `preview/feature/VS-002-entrar-con-codigo`.
 - Sin decidir: "Atrás" después de entrar en la versión publicada (breaker-user de VS-002).
 - Decidir qué hacer con los 8 "Posibles ajustes" de `temp/my_notes.md` (propuesta: pasarlos a `para-vegu.md`).
 
 ## Por registrar (PV-P2)
-- **Decisión (D-054 propuesta):** T-018 lote 2: `guard-bash-allowlist.mjs` revisa las opciones prohibidas solo en lo que sigue al permiso más largo que coincide (reemplaza la propuesta del security de "token terminado en `=`", que no cubría jscpd `--reporters`); el tester conserva `--reporter` (lo usa; mismo riesgo de fondo aceptado), los breakers no. → VEGU
-- **Lección (propuesta):** una prueba que depende de un archivo local de secretos (`.env.local`) puede pasar antes del arreglo porque la copia de esa carpeta no trae las claves; probar con un archivo inventado. Categoría Pruebas.
-- **Lección (propuesta):** la propuesta de corrección de un agente revisor se verifica contra el mecanismo real antes de aplicarla (el arreglo de jscpd de SEC-4 no funcionaba: las guardas aceptan opciones agregadas al final). Categoría Herramienta y guardas. → VEGU
+- Nada: este cierre registró D-054, D-055, L-106 a L-109 y DT-034 a DT-039.

@@ -1,6 +1,6 @@
 # Decisiones del proyecto
 **Última actualización:** 2026-12-11
-**Último ID usado:** D-053
+**Último ID usado:** D-055
 
 > **Reglas del archivo:**
 > - Dos capas: (1) *Índice de decisiones vigentes*, una línea `D-XXX — decisión`, máx. ~30 líneas, se lee al inicio; (2) *Registro completo*, se consulta por demanda, siempre antes que el resto de la memoria fría.
@@ -55,6 +55,8 @@
 - D-051 — 2026-12-11: veredictos de los pilotos al cerrar VS-002: adoptar PV-P2, PV-P6 y PV-P7 (como opción del usuario); ajustar PV-CAP (capturas sin animaciones). Texto para VEGU en `para-vegu.md`. → VEGU
 - D-052 — 2026-12-11: alcance de T-018 con fichas: grupo 1 (ESLint, capturas, uniones), grupo 2 (DT-025, DT-008, DT-007, DT-024), grupo 3 (planner con concurrencia, playbook §3, §4 y §8, script de breakers); DT-018 y DT-019 siguen como deuda con disparador nuevo; PV-BIT → DT-033. Nivel Alto con revisión recortada a security + reviewer; construye el Manager.
 - D-053 — 2026-12-11: D-037 se aplica también a `create-link.test.ts` y `open-link.test.ts`; el lote 1 de T-018 se commitea con `npm test` 2 de 3 en verde porque `main` da 0 de 3 (decide la CI); el corte intermitente de 15 archivos queda para el debugger (T-020).
+- D-054 — 2026-12-11: `guard-bash-allowlist.mjs` revisa las opciones prohibidas solo en lo que el agente agrega después del permiso más largo que coincide (así se prohíbe repetir `--redact` o `--reporters`); en comandos `git`, bloquea rutas que salen del proyecto; el tester conserva `--reporter`, los breakers no. → VEGU
+- D-055 — 2026-12-11: T-018 fusionado (PR #8, `bcfddf5`) **sin cambio de versión** (la app no cambia); revisión cerrada en la ronda 2; los hallazgos de la ronda 2 (SEC-8, SEC-9, consejo `:/ruta`, bordes de `env-breakers.sh`) y SEC-5/SEC-6 pasan a deuda DT-034 a DT-039 por decisión del usuario (las fichas decían Ahora para 4). DT-034 a DT-037 se atienden antes de lanzar agentes en VS-003.
 
 ## Registro completo (memoria fría — consultar por demanda)
 
@@ -428,3 +430,17 @@
 - **Alternativas descartadas:** lanzar el debugger antes del commit (~1 h más).
 - **Estado:** Vigente
 - **Relacionada con:** D-032, D-036, D-037, L-103, L-104, T-020
+
+### D-054 — 2026-12-11 — La guarda de comandos revisa solo lo agregado; rutas de git dentro del proyecto
+- **Decisión:** `guard-bash-allowlist.mjs` elige el permiso más largo que coincide con el comando y revisa las opciones prohibidas **solo en las palabras que el agente agrega después**; el texto del permiso queda autorizado tal cual (p. ej. `gitleaks git --redact --no-banner --log-opts=main..HEAD`). En permisos que empiezan por `git `, bloquea toda palabra agregada que empiece por `/`, `\`, `~` o una unidad, que tenga `..` como tramo o que contenga `$` (git compara archivos de fuera sin `--no-index`). El tester conserva `--reporter` (lo usa para `dot`/`verbose` y su reporter propio); los breakers no.
+- **Razón:** antes no se podía prohibir repetir una opción que el permiso ya trae (`--redact=0` mostraba el secreto; `--reporters` de jscpd no se podía prohibir porque Stryker lo necesita). La propuesta del security (token terminado en `=`) no cubría jscpd. El tester escribe y corre su propio código: el riesgo de `--reporter` ya estaba aceptado de fondo.
+- **Alternativas descartadas:** parche del token terminado en `=` (dejaba `--reporters` como riesgo aceptado); prohibir `--reporter` también al tester (pierde la salida `dot`/`verbose`).
+- **Estado:** Vigente
+- **Relacionada con:** D-052, DT-007, DT-008, DT-025, L-056, L-106, T-018 → VEGU
+
+### D-055 — 2026-12-11 — T-018 fusionado sin versión; hallazgos de la ronda 2 a deuda
+- **Decisión:** T-018 se fusiona en `main` (PR #8, `bcfddf5`, aceptación del commit `593fa10`, CI en verde) sin subir la versión: la app no cambia, solo las herramientas del proceso. La revisión (security + reviewer, D-052) cierra en la ronda 2: lo "Ahora" de la ronda 1 quedó cerrado. SEC-8 (`git add -f` del coder), SEC-9 (`Read(//**/.env)`), el consejo `:/ruta` del mensaje de la guarda y los bordes de `env-breakers.sh` pasan a DT-034 a DT-037 aunque sus fichas decían Ahora; SEC-5 y SEC-6 a DT-038 y DT-039. DT-007, DT-008, DT-024 y DT-025 quedan atendidas; L-093, L-094, L-096 y L-098 promovidas.
+- **Razón:** el usuario prefirió no abrir una ronda 3; ninguno es Crítico ni Alto y el disparador de DT-034 a DT-037 ("antes de lanzar agentes en VS-003") los ataja antes de que haya riesgo.
+- **Alternativas descartadas:** ronda 3 corta con revisión solo del security (propuesta del Manager); subir la versión a 0.006.001.
+- **Estado:** Vigente
+- **Relacionada con:** D-052, D-054, DT-034 a DT-039, T-018, T-019
