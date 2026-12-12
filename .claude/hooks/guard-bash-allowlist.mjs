@@ -9,7 +9,7 @@
 // piping, redirection or substitution character is rejected.
 //
 // Arguments starting with "!" are FORBIDDEN tokens (options or subcommands that
-// modify files), e.g. "!--fix" "!-o" "!fix". A command is blocked if any word the
+// modify, write, run or show too much), e.g. "!--fix" "!-o" "!fix". A command is blocked if any word the
 // agent ADDS after the allowed prefix (a quoted text is one word; quotes removed)
 // matches one. The prefix itself is never checked, so an option it already carries
 // can be forbidden from being repeated (e.g. "--redact" in gitleaks, T-018):
@@ -78,12 +78,22 @@ if (!prefix) {
 // A quoted text counts as ONE word, so a query like "how to fix X" is not read as the option "fix".
 const added = command.slice(prefix.length);
 const words = (added.match(/"[^"]*"|'[^']*'|\S+/g) ?? []).map((w) => w.replace(/^["']+|["']+$/g, ""));
+// git compares two files outside git's control without --no-index when one path lies outside the
+// repository, so in git commands a path that may leave the project is blocked (T-018, SEC-1):
+// starting with / \\ ~ or a drive (C:), with ".." as a path step, or with $ (a variable).
+const LEAVES_PROJECT = /^[\\/~]|^[A-Za-z]:|(^|[\\/])\.\.([\\/]|$)|\$/;
 for (const word of words) {
+  if (prefix.startsWith("git ") && LEAVES_PROJECT.test(word)) {
+    block(
+      `guard-bash-allowlist: comando bloqueado: "${word}" puede apuntar fuera del proyecto, y git leería ese archivo. ` +
+        "Usa rutas dentro del repositorio (desde web/, escribe :/ruta en vez de ../ruta)."
+    );
+  }
   const token = forbiddenTokens.find((t) => matchesForbidden(word, t));
   if (token) {
     block(
       `guard-bash-allowlist: comando bloqueado: la opción "${word}" está prohibida para este agente ` +
-        `(coincide con "${token}"; modifica archivos o escribe reportes). ` +
+        `(coincide con "${token}"; puede modificar, escribir, ejecutar o mostrar de más). ` +
         "Ejecuta el comando sin ella; si la necesitas, repórtalo al orquestador con STATUS: BLOCKED."
     );
   }

@@ -17,11 +17,11 @@ hooks:
     - matcher: "Read|Grep"
       hooks:
         - type: command
-          command: node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-read-zone.mjs" --direct-only .env .env.local .env.production .env.development "*/.env" "*/.env.local" "*/.env.production" "*/.env.development"
+          command: node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-read-zone.mjs" "--direct-only" ".env" ".env.local" ".env.production" ".env.development" "*/.env" "*/.env.local" "*/.env.production" "*/.env.development"
     - matcher: "Bash|PowerShell"
       hooks:
         - type: command
-          command: node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-bash-allowlist.mjs" "npx -y jscpd@5.4.3 src" "npx -y knip@6.53.0" "npx eslint src --rule" "npx tsc --noEmit" "npx vitest run" "node C:/Users/USUARIO/herramientas/stryker/node_modules/@stryker-mutator/core/bin/stryker.js run --testRunner vitest --reporters clear-text,progress --concurrency 2 --mutate" "cd web" "git status" "git diff" "git log" "git show" "git branch --show-current" "npx ctx7@latest" "npx -y ctx7@latest" "!--fix" "!--write" "!--output" "!-o" "!--output-file" "!--config" "!-c" "!--update" "!-u" "!--cache" "!--no-index" "!-b" "!--buildCommand" "!--inPlace" "!--plugins" "!--appendPlugins" "!--tempDirName" "!--incremental" "!--incrementalFile" "!--reporters" "!-r" "!-f" "!--format" "!--reporter" "!--preprocessor"
+          command: node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-bash-allowlist.mjs" "npx -y jscpd@5.4.3 src" "npx -y knip@6.53.0" "npx eslint src --rule" "npx tsc --noEmit" "npx vitest run" "node C:/Users/USUARIO/herramientas/stryker/node_modules/@stryker-mutator/core/bin/stryker.js run --testRunner vitest --reporters clear-text,progress --concurrency 2 --mutate" "cd web" "git status" "git diff" "git log" "git show" "git branch --show-current" "npx ctx7@latest" "npx -y ctx7@latest" "!--fix" "!--write" "!--output" "!-o" "!--output-file" "!--config" "!-c" "!--update" "!-u" "!--cache" "!--no-index" "!-b" "!--buildCommand" "!--inPlace" "!--plugins" "!--appendPlugins" "!--tempDirName" "!--incremental" "!--incrementalFile" "!--reporters" "!-r" "!-f" "!--format" "!--reporter" "!--preprocessor" "!--fix-type" "!--allow-remove-files"
 ---
 
 # Reviewer — revisa la CALIDAD del código (solo lectura)

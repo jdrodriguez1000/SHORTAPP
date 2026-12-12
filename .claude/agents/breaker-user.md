@@ -6,7 +6,7 @@ model: sonnet
 color: red
 skills:
   - project-context
-# Guardas de ShortApp (D-008, D-023, T-018): oculta web/src y los archivos de secretos (.env*, salvo .env.example); reproducciones en web/tests/breakers (solo en su carpeta, no se versionan).
+# Guardas de ShortApp (D-008, D-023, T-018): oculta web/src y los archivos de secretos .env, .env.local, .env.production y .env.development (no .env.example); reproducciones en web/tests/breakers (solo en su carpeta, no se versionan).
 hooks:
   PreToolUse:
     - matcher: "Write|Edit|NotebookEdit"
@@ -18,7 +18,7 @@ hooks:
         - type: command
           command: node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-read-zone.mjs" "web/src" "+web/tests/breakers" "+web/tests/acceptance" "+web/package.json" "+web/vitest.config.mts" "+web/playwright.config.ts" "+web/.env.example" "+web/test-results" "+web/playwright-report"
         - type: command
-          command: node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-read-zone.mjs" --direct-only .env .env.local .env.production .env.development "*/.env" "*/.env.local" "*/.env.production" "*/.env.development"
+          command: node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-read-zone.mjs" "--direct-only" ".env" ".env.local" ".env.production" ".env.development" "*/.env" "*/.env.local" "*/.env.production" "*/.env.development"
     - matcher: "Bash|PowerShell"
       hooks:
         - type: command

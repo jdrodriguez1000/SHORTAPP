@@ -12,26 +12,27 @@ if [ "$#" -ne 3 ]; then
   echo "Uso: env-breakers.sh <origen .env.local> <destino .env.local> <archivo con la conexión>" >&2
   exit 2
 fi
-origen=$1; destino=$2; conexion_archivo=$3
+source_file=$1; target_file=$2; connection_file=$3
 
-[ -f "$origen" ] || { echo "No existe el archivo de origen." >&2; exit 2; }
-[ -f "$conexion_archivo" ] || { echo "No existe el archivo con la conexión." >&2; exit 2; }
-[ -e "$destino" ] && { echo "El destino ya existe: no se sobrescribe (bórrelo a mano si es de una carpeta de agente)." >&2; exit 2; }
-[ "$(realpath -m "$origen")" != "$(realpath -m "$destino")" ] || { echo "El origen y el destino son el mismo archivo." >&2; exit 2; }
+[ -f "$source_file" ] || { echo "No existe el archivo de origen." >&2; exit 2; }
+[ -f "$connection_file" ] || { echo "No existe el archivo con la conexión." >&2; exit 2; }
+# Also covers "source and target are the same file": the target would already exist.
+[ -e "$target_file" ] && { echo "El destino ya existe: no se sobrescribe (bórrelo a mano si es de una carpeta de agente)." >&2; exit 2; }
 
-conexion=$(head -n 1 "$conexion_archivo" | tr -d '\r')
-case "$conexion" in
+connection=$(head -n 1 "$connection_file" | tr -d '\r')
+case "$connection" in
   postgres://*|postgresql://*) ;;
   *) echo "El archivo con la conexión no empieza por postgres:// o postgresql://." >&2; exit 2 ;;
 esac
 
 tmp=$(mktemp)
 trap 'rm -f "$tmp"' EXIT
-# Se quitan DATABASE_URL (se agrega la nueva al final) y toda clave RESEND_*; lo demás se copia igual.
-grep -v -E '^[[:space:]]*(export[[:space:]]+)?(DATABASE_URL|RESEND_[A-Za-z0-9_]*)[[:space:]]*=' "$origen" | tr -d '\r' > "$tmp" || true
-printf 'DATABASE_URL=%s\n' "$conexion" >> "$tmp"
-mv "$tmp" "$destino"
+# Se quitan DATABASE_URL (se agrega la nueva al final) y toda clave RESEND_*, también comentadas; lo demás se copia igual.
+grep -v -E '^[[:space:]]*(#[[:space:]]*)?(export[[:space:]]+)?(DATABASE_URL|RESEND_[A-Za-z0-9_]*)[[:space:]]*=' "$source_file" | tr -d '\r' > "$tmp" || true
+printf 'DATABASE_URL=%s\n' "$connection" >> "$tmp"
+mv "$tmp" "$target_file"
 trap - EXIT
 
 echo "Listo. Claves escritas en el destino (sin valores):"
-grep -o -E '^[[:space:]]*(export[[:space:]]+)?[A-Za-z_][A-Za-z0-9_]*' "$destino" | sed -E 's/^[[:space:]]*(export[[:space:]]+)?/  /'
+# Solo líneas "CLAVE=": una línea suelta de un valor de varias líneas no se imprime.
+grep -o -E '^[[:space:]]*(export[[:space:]]+)?[A-Za-z_][A-Za-z0-9_]*[[:space:]]*=' "$target_file" | sed -E 's/^[[:space:]]*(export[[:space:]]+)?/  /; s/[[:space:]]*=$//'

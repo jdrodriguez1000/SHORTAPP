@@ -26,7 +26,7 @@ description: How the security agent checks each OWASP row — read-only commands
 
 - **El detector de secretos siempre enmascara.** Sin esa opción, imprime el secreto completo en pantalla. El hook debe exigirla.
 - Un código de salida de error puede significar "encontró algo" **o** "falló": lee el mensaje antes de concluir.
-- **Prohibido** (el hook lo bloquea): arreglos automáticos de dependencias, opciones que escriben reportes a archivo, que cambian la configuración o que desactivan el enmascarado (también repetir `--redact`), `-v`/`--verbose`, `--log-opts`, `--diagnostics` y `git diff --no-index` (lee cualquier archivo del disco).
+- **Prohibido** (el hook lo bloquea): arreglos automáticos de dependencias, opciones que escriben reportes a archivo, que cambian la configuración o que desactivan el enmascarado (también repetir `--redact`), `-v`/`--verbose`, `-l`/`--log-level` (en `trace` muestra valores sin enmascarar), `--log-opts`, `--diagnostics` y `git diff --no-index` o rutas fuera del proyecto en git (`/`, `C:`, `~`, `../`: git compararía archivos de fuera aunque no se escriba `--no-index`).
 
 ## 3. Dónde mirar, riesgo por riesgo
 Cada riesgo trae las señales que valen en cualquier stack web; debajo, las del stack del proyecto cuando estén decididas.

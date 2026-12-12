@@ -18,11 +18,11 @@ hooks:
     - matcher: "Read|Grep"
       hooks:
         - type: command
-          command: node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-read-zone.mjs" --direct-only .env .env.local .env.production .env.development "*/.env" "*/.env.local" "*/.env.production" "*/.env.development"
+          command: node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-read-zone.mjs" "--direct-only" ".env" ".env.local" ".env.production" ".env.development" "*/.env" "*/.env.local" "*/.env.production" "*/.env.development"
     - matcher: "Bash|PowerShell"
       hooks:
         - type: command
-          command: node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-bash-allowlist.mjs" "npm ci" "npm test" "npm run" "npx vitest" "npx playwright test" "npx drizzle-kit generate" "npx tsc" "npx eslint" "cd web" "npx ctx7@latest" "npx -y ctx7@latest" "date" "git status" "git diff" "git log" "git add" "git commit" "git switch" "git branch --show-current" "!--no-index"
+          command: node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-bash-allowlist.mjs" "npm ci" "npm test" "npm run" "npx vitest" "npx playwright test" "npx drizzle-kit generate" "npx tsc" "npx eslint" "cd web" "npx ctx7@latest" "npx -y ctx7@latest" "date" "git status" "git diff" "git log" "git add" "git commit" "git switch" "git branch --show-current" "!--no-index" "!--output"
 ---
 
 # Coder — construye EXACTAMENTE lo planeado, con TDD
