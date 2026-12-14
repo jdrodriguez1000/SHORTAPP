@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { Db } from "@/db/client";
 import { links } from "@/db/schema";
 import { createTestDb } from "@/db/test-db";
@@ -12,24 +12,24 @@ describe("P-1: parsePage", () => {
     expect(PAGE_SIZE).toBe(10);
   });
 
-  const cases: [string[], number][] = [
-    [["2"], 2],
-    [["15"], 15],
-    [[], 1],
-    [["0"], 1],
-    [["-1"], 1],
-    [["02"], 1],
-    [["1.5"], 1],
-    [[" 2"], 1],
-    [["2 "], 1],
-    [["+2"], 1],
-    [["abc"], 1],
-    [[""], 1],
-    [["2", "3"], 1],
-    [["２"], 1],
+  const cases: [string, string[], number][] = [
+    ["TC-118", ["2"], 2],
+    ["TC-118", ["15"], 15],
+    ["TC-118", [], 1],
+    ["TC-118", ["0"], 1],
+    ["TC-118", ["-1"], 1],
+    ["TC-119", ["02"], 1],
+    ["TC-118", ["1.5"], 1],
+    ["TC-119", [" 2"], 1],
+    ["TC-119", ["2 "], 1],
+    ["TC-119", ["+2"], 1],
+    ["TC-118", ["abc"], 1],
+    ["TC-118", [""], 1],
+    ["TC-119", ["2", "3"], 1],
+    ["TC-119", ["２"], 1],
   ];
-  for (const [values, expected] of cases) {
-    it(`TC-118: ${JSON.stringify(values)} gives page ${expected}`, () => {
+  for (const [tc, values, expected] of cases) {
+    it(`${tc}: ${JSON.stringify(values)} gives page ${expected}`, () => {
       expect(parsePage(values)).toBe(expected);
     });
   }
@@ -39,11 +39,15 @@ describe("P-1: listLinks", () => {
   let db: Db;
   let close: () => Promise<void>;
 
-  beforeEach(async () => {
+  beforeAll(async () => {
     ({ db, close } = await createTestDb());
   });
 
-  afterEach(async () => {
+  beforeEach(async () => {
+    await db.delete(links);
+  });
+
+  afterAll(async () => {
     await close();
   });
 
@@ -79,7 +83,7 @@ describe("P-1: listLinks", () => {
     expect([first.page, second.page, third.page]).toStrictEqual([1, 2, 3]);
   });
 
-  it("CA-46: links created at the same instant come with the last saved first", async () => {
+  it("TC-111: links created at the same instant come with the last saved first", async () => {
     await seed(3, () => BASE);
 
     const result = await listLinks(db, 1);
@@ -95,7 +99,7 @@ describe("P-1: listLinks", () => {
     expect(result.links.map((link) => link.description)).toStrictEqual(["Enlace 1", "Enlace 2", "Enlace 3"]);
   });
 
-  it("TC-111: disabled links are not listed or counted", async () => {
+  it("TC-115: disabled links are not listed or counted", async () => {
     await seed(2, (index) => minutesAfter(index));
     await seed(12, (index) => minutesAfter(100 + index), false);
 

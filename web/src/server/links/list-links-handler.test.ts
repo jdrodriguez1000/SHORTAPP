@@ -1,6 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { Db } from "@/db/client";
-import { links } from "@/db/schema";
+import { links, sessions } from "@/db/schema";
 import { createTestDb } from "@/db/test-db";
 import { createSession } from "@/server/auth/session";
 import { listLinksHandler } from "./list-links-handler";
@@ -12,11 +12,16 @@ describe("P-1: listLinksHandler", () => {
   let db: Db;
   let close: () => Promise<void>;
 
-  beforeEach(async () => {
+  beforeAll(async () => {
     ({ db, close } = await createTestDb());
   });
 
-  afterEach(async () => {
+  beforeEach(async () => {
+    await db.delete(links);
+    await db.delete(sessions);
+  });
+
+  afterAll(async () => {
     await close();
   });
 
@@ -43,7 +48,7 @@ describe("P-1: listLinksHandler", () => {
     }
   }
 
-  it("CA-47: without a session it answers 401 UNAUTHORIZED, no-store and no cookies", async () => {
+  it("TC-128: without a session it answers 401 UNAUTHORIZED, no-store and no cookies", async () => {
     await saveLinks(1);
 
     const response = await get("?page=1");
@@ -80,7 +85,7 @@ describe("P-1: listLinksHandler", () => {
     expect(await response.text()).toBe('{"links":[],"page":1,"pageCount":0}');
   });
 
-  it("TC-113: asks for the page of the address", async () => {
+  it("TC-112: asks for the page of the address", async () => {
     await saveLinks(11);
 
     const body = await (await get("?page=2", await signedInToken())).json();
@@ -89,7 +94,7 @@ describe("P-1: listLinksHandler", () => {
     expect(body.links).toHaveLength(1);
   });
 
-  it("TC-118: a repeated or invalid page gives page 1", async () => {
+  it("TC-118 and TC-119: an invalid or repeated page gives page 1", async () => {
     await saveLinks(11);
     const token = await signedInToken();
 
