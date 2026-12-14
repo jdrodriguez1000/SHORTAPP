@@ -116,6 +116,23 @@ body { margin: 0; background: var(--color-bg); color: var(--color-text); font-fa
   font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--color-success); }
 .copy-status:empty { display: none; }
 
+/* LinkList: sección "Mis enlaces" y sus filas (opción A, todo en una columna) */
+.link-section { display: grid; gap: var(--space-3); margin-top: var(--space-5); }
+.link-list-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: var(--space-4); }
+.section-title { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-semibold); border-radius: var(--radius-sm); }
+.section-title:focus { outline: none; }
+.section-title:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: var(--focus-ring-offset); }
+.page-position { margin: 0; font-size: var(--text-sm); color: var(--color-text-muted); }
+.link-list { list-style: none; margin: 0; padding: 0 var(--space-5); display: block; }
+.link-list-empty { margin: 0; color: var(--color-text-muted); }
+.link-row { display: grid; gap: var(--space-1); padding: var(--space-4) 0; }
+.link-row + .link-row { border-top: var(--border-width) solid var(--color-border); }
+.link-description { margin: 0; font-size: var(--text-base); font-weight: var(--weight-semibold); white-space: pre-wrap; overflow-wrap: anywhere; }
+.link-short-url { margin: 0; font-family: var(--font-mono); font-size: var(--text-base); font-weight: var(--weight-semibold); overflow-wrap: anywhere; }
+.link-long-url { margin: 0; font-size: var(--text-sm); color: var(--color-text-muted); overflow-wrap: anywhere; }
+.link-date { margin: 0; font-size: var(--text-sm); color: var(--color-text-muted); }
+.link-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-2); }
+
 /* Celular (< 640 px) */
 @media (max-width: 639px) {
   .app-header { padding: var(--space-3) var(--space-4); }
@@ -127,4 +144,6 @@ body { margin: 0; background: var(--color-bg); color: var(--color-text); font-fa
   .result-row { flex-direction: column; align-items: stretch; }
   .btn-block-mobile { width: 100%; }
   .sent-to-row { flex-direction: column; align-items: flex-start; }
+  .link-list { padding: 0 var(--space-4); }
+  .link-foot { flex-direction: column; align-items: stretch; }
 }

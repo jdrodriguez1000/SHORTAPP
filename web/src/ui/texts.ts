@@ -75,6 +75,14 @@ export const texts = {
     copied: "Dirección corta copiada.",
     descriptionLabel: "Descripción",
   },
+  linkList: {
+    title: "Mis enlaces",
+    position: (page: number, pageCount: number) => `Página ${page} de ${pageCount}`,
+    createdOn: (date: string) => `Creado el ${date}`,
+    loading: "Cargando…",
+    empty: "No hay enlaces para mostrar. Los que acorte aparecerán aquí.",
+    loadFailed: "No se pudieron cargar los enlaces. Recargue la página para volver a intentarlo.",
+  },
   linkNotFound: {
     title: "Enlace no encontrado · ShortApp",
     heading: "Enlace no encontrado",

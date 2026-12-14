@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { AppHeader } from "@/ui/AppHeader";
-import { ShortenForm } from "@/ui/ShortenForm";
+import { AdminPanel } from "@/ui/AdminPanel";
 import { texts } from "@/ui/texts";
+
+// Siempre dinámica: la respuesta lleva no-store y el navegador no la guarda (plan VS-003 §5.2, CA-62).
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: texts.admin.tabTitle,
@@ -18,7 +21,7 @@ export default function AdminPage() {
             {texts.admin.lead}
           </p>
         </div>
-        <ShortenForm />
+        <AdminPanel />
       </main>
     </>
   );
