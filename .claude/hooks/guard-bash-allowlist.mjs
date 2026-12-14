@@ -16,6 +16,8 @@
 //   - "--long"  → the word is "--long" or starts with "--long="
 //   - "-x"      → the word starts with "-x" (covers "-x", "-xvalue", "-x=value")
 //   - "word"    → the word is exactly "word" (subcommands such as "npm audit fix")
+// In "git add" and "git commit" the other spellings git accepts count too (T-021): joined letters
+// ("-vf" = "-v -f") and shortened long options ("--forc" = "--force").
 // Exit codes: 0 = no objection · 2 = block (stderr is shown to the agent).
 
 const args = process.argv.slice(2).map((p) => p.trim()).filter(Boolean);
@@ -26,6 +28,16 @@ function matchesForbidden(word, token) {
   if (token.startsWith("--")) return word === token || word.startsWith(token + "=");
   if (/^-[^-]$/.test(token)) return word.startsWith(token);
   return word === token;
+}
+
+function matchesGitSpelling(word, token) {
+  if (token.startsWith("--")) {
+    const name = word.split("=")[0];
+    return name.length > 2 && token.startsWith(name);
+  }
+  // Letters after "m" are the commit message (-m"feat…"), not options.
+  const letters = /^-([A-Za-z]+)/.exec(word)?.[1].split("m")[0] ?? "";
+  return /^-[^-]$/.test(token) && letters.includes(token[1]);
 }
 
 // ; & | < > ` and $( or ${ and line breaks can chain, redirect or substitute commands.
@@ -82,14 +94,15 @@ const words = (added.match(/"[^"]*"|'[^']*'|\S+/g) ?? []).map((w) => w.replace(/
 // repository, so in git commands a path that may leave the project is blocked (T-018, SEC-1):
 // starting with / \\ ~ or a drive (C:), with ".." as a path step, or with $ (a variable).
 const LEAVES_PROJECT = /^[\\/~]|^[A-Za-z]:|(^|[\\/])\.\.([\\/]|$)|\$/;
+const publishes = prefix === "git add" || prefix === "git commit";
 for (const word of words) {
   if (prefix.startsWith("git ") && LEAVES_PROJECT.test(word)) {
     block(
       `guard-bash-allowlist: comando bloqueado: "${word}" puede apuntar fuera del proyecto, y git leería ese archivo. ` +
-        "Usa rutas dentro del repositorio (desde web/, escribe :/ruta en vez de ../ruta)."
+        "Usa rutas dentro del repositorio (desde web/, escribe \":(top)ruta\" en vez de ../ruta)."
     );
   }
-  const token = forbiddenTokens.find((t) => matchesForbidden(word, t));
+  const token = forbiddenTokens.find((t) => matchesForbidden(word, t) || (publishes && matchesGitSpelling(word, t)));
   if (token) {
     block(
       `guard-bash-allowlist: comando bloqueado: la opción "${word}" está prohibida para este agente ` +
