@@ -18,3 +18,13 @@ Comando: `node --test .claude/hooks/guards.test.mjs .claude/scripts/env-breakers
 |---|---|
 | Rojo (solo pruebas) | 25 pasan, **2 fallan** (CA-32, y CA-33 con CA-34) |
 | Verde | **27 pasan, 0 fallan** |
+
+## Cierre de la revisión (solo security, recorte aprobado por el usuario)
+| Hallazgo | Severidad | Decisión | Estado |
+|---|---|---|---|
+| SEC-1, SEC-2, SEC-3 (ronda 1, preexistentes) | Media, Media, Baja | Ahora (aprobado por el usuario con ficha) | Corregidos; security lo confirmó en la ronda 2 |
+| SEC-4 `git switch -mf` (ronda 2) | Baja, por confirmar | Descartar: no es defecto | El Manager lo probó: git responde `fatal: '-f' cannot be used with '-m'` y el cambio sin guardar sigue ahí |
+
+- **CI (CA-31):** en verde sobre `384dce1`, el último commit que tocó guardas (corridas 49296941547 y 49296953121). Después solo hay documentos de esta carpeta.
+- **Molestia conocida, aceptable:** `git diff -G"process\.env"` se bloquea; sirven Grep o `git log -G`.
+- **Para DT-039:** sumar el mensaje pegado con espacio final (`-m"texto "`).
