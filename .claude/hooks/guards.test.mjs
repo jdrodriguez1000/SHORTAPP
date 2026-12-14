@@ -404,6 +404,51 @@ test("git paths message (CA-28): advises a path form that git accepts", () => {
   assert.ok(stderr.includes('escribe ":(top)ruta" en vez de ../ruta'), stderr);
 });
 
+// T-021 ronda 2 (criterios CA-32 a CA-34).
+test("git diff and .env files (CA-32): cannot show an ignored file from disk", () => {
+  for (const agent of GIT_AGENTS) {
+    const rules = agentGuardArgs(agent, "guard-bash-allowlist.mjs");
+    for (const ok of ["git diff main...HEAD -- web/.env.example", "git diff main...HEAD -- web/src"]) {
+      assert.equal(run("guard-bash-allowlist.mjs", rules, bash(ok)).code, 0, `${agent} ${ok}`);
+    }
+    for (const no of [
+      "git diff HEAD:web/.env.example web/.env.local",
+      "git diff HEAD:VERSION -- web/.env.local",
+      'git diff HEAD:VERSION ":(top)web/.env.local"',
+      "git diff HEAD:VERSION web/.ENV.LOCAL",
+      "git diff HEAD:VERSION web/.env",
+    ]) {
+      assert.ok(blocked(rules, no), `${agent} ${no}`);
+    }
+  }
+});
+
+test("coder git commit template and git switch (CA-33, CA-34)", () => {
+  const rules = agentGuardArgs("coder", "guard-bash-allowlist.mjs");
+  for (const ok of [
+    'npx vitest run -t "nombre"',
+    'git commit -m "test: x"',
+    'git commit -m"test: x"',
+    "git switch main",
+    "git switch -c feature/x",
+  ]) {
+    assert.equal(run("guard-bash-allowlist.mjs", rules, bash(ok)).code, 0, ok);
+  }
+  for (const no of [
+    "git commit -t web/.env.local --cleanup=verbatim",
+    "git commit -qt web/.env.local --allow-empty-message",
+    "git commit --template web/.env.local --trailer Nota:x",
+    "git commit --templ=web/.env.local --cleanup=verbatim",
+    "git switch -f main",
+    "git switch --force main",
+    "git switch --forc main",
+    "git switch --discard-changes main",
+    "git switch --discard main",
+  ]) {
+    assert.ok(blocked(rules, no), no);
+  }
+});
+
 test("every guard fails closed on unreadable input", () => {
   for (const hook of ["guard-write-zone.mjs", "guard-read-zone.mjs", "guard-bash-allowlist.mjs"]) {
     assert.equal(run(hook, ["src"], "esto no es JSON").code, 2, hook);

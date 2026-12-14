@@ -12,7 +12,8 @@ Efecto que se impide: **que el contenido de un archivo ignorado (`web/.env.local
 | `git add -vf` (letras juntas), `--forc`, `--fo` (abreviadas) | Lo agrega | Bloqueada; DT-034 no la nombraba |
 | `git commit -F`, `-qF`, `--file`, `--fil=` | El contenido queda como mensaje del commit | Bloqueada |
 | `--pathspec-from-file`, `--pathspec-from` | El error muestra la línea del archivo | Bloqueada |
-| `git commit -t` / `--template` | Aborta si nadie edita el mensaje | Sin cambio: `-t` es una opción diaria de Vitest |
+| `git commit -t` / `--template` | Solo, aborta; con `--cleanup=verbatim`, `--trailer` o `--allow-empty-message` el contenido queda como mensaje (corregido en la ronda 2, SEC-2) | Bloqueada solo en `git commit`: `-t` es una opción diaria de Vitest |
+| `git diff <commit>:<archivo> web/.env.local` | Muestra el archivo del disco aunque git no lo tenga registrado (ronda 2, SEC-1) | Bloqueada en los cinco agentes |
 | Opción partida con comillas, `\`, llaves o comodines | — | Sigue en DT-039 |
 
 ## Criterios
@@ -23,3 +24,12 @@ Efecto que se impide: **que el contenido de un archivo ignorado (`web/.env.local
 | CA-29 | DT-036 | `settings.json` niega además `Read(//**/.env)` y sigue sin negar `.env.example` | Caso CA-16 ampliado |
 | CA-30 | DT-037 | `env-breakers.sh` no copia claves `RESEND_*` ni `DATABASE_URL` comentadas con varios `#` (`## X=`, `# # X=`); el supuesto "valores de una sola línea" queda escrito en el script | Caso en `env-breakers.test.mjs`; lectura |
 | CA-31 | Base | Las dos suites de guardas en verde y CI en verde sobre el commit final | Salidas y enlace en `evidencia.md` |
+
+## Ronda 2 (hallazgos de security, ronda 1)
+Escritos el 2026-12-14 antes de cambiar nada. El usuario aprobó con ficha corregir los tres ahora y repetir solo security sobre lo nuevo.
+
+| ID | Hallazgo | Criterio de aceptación | Cómo se comprueba |
+|---|---|---|---|
+| CA-32 | SEC-1 | En `git diff`, los cinco agentes no pueden nombrar un archivo `.env*` (tampoco en mayúsculas: Windows no las distingue), salvo `.env.example`. Siguen pasando `git diff main...HEAD -- web/.env.example` y `git diff main...HEAD -- web/src` | Caso con las cinco definiciones reales |
+| CA-33 | SEC-2 | `git commit -t`, `-qt`, `--template` y `--templ=` se bloquean; `npx vitest run -t "nombre"`, `git commit -m "test: x"` y `git commit -m"test: x"` siguen pasando | Caso con `coder.md` |
+| CA-34 | SEC-3 | `git switch` bloquea `-f`, `--force`, `--forc`, `--discard-changes` y `--discard`; `git switch main` y `git switch -c feature/x` siguen pasando | Caso con `coder.md` |
