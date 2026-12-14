@@ -1,6 +1,6 @@
 # Lecciones aprendidas
 **Última actualización:** 2026-12-14
-**Último ID usado:** L-118
+**Último ID usado:** L-124
 
 > **Reglas del archivo:**
 > - Dos capas: índice por categoría (una línea `L-XXX — lección` por vigente, máx. ~40 líneas) + registro completo (solo se agrega).
@@ -83,6 +83,9 @@
 - L-112 — Un `git commit` de prueba sin mensaje abre el editor y deja el comando colgado: correr con `GIT_EDITOR=true` y un límite de tiempo.
 - L-115 — Playwright apaga la memoria de "Atrás/Adelante" del navegador: se simula `pageshow` con `persisted: true` y lo real se confirma en el dispositivo.
 - L-118 — La carpeta principal no tiene `web/node_modules`: para capturar maquetas se instala en la carpeta temporal la misma versión de Playwright del proyecto.
+- L-119 — Antes de borrar la carpeta de una slice, comprobar que `web/.env.local` de la carpeta principal tiene todas las variables de `.env.example`: le faltaban `AUTH_HASH_SECRET` y `AUTHORIZED_EMAIL`. → VEGU
+- L-120 — El Manager no puede copiar `web/.env.local` (permiso denegado): lo corre el usuario con `!`, o un script que no imprime valores. → VEGU
+- L-121 — "La base falla" en una prueba unitaria se simula con un objeto que lanza el error, no con otra base de PGlite dentro del caso.
 
 ### Datos y supuestos
 - L-035 — Los datos de borde con largo fijo (151, 2049) se arman con el largo calculado y una guarda que lanza un error si no cuadra: contado a mano salió 153 y la prueba pasaba igual. → VEGU
@@ -137,6 +140,9 @@
 - L-114 — Una búsqueda que da 0 resultados no prueba nada sin un control: se repite con un texto que sí existe, mismo filtro y misma carpeta (2.ª vez del architect; punto de su lista en T-024). → VEGU
 - L-116 — Cuando una pantalla empieza a mostrar o pedir datos al abrir, se buscan **todas** las capturas que la muestran y las pruebas que cuentan o interceptan esa dirección. → VEGU
 - L-117 — Las preguntas de los agentes llevan un prefijo propio (`Q-n`, `QD-n`, `QP-n`), nunca `P-n`: se confunden con los pasos del esbozo. → VEGU
+- L-122 — Que el plan cite una lección no basta para que el coder la aplique (una base por caso pese a L-064 y L-069): se lleva a un punto de su lista. → VEGU
+- L-123 — Con poca memoria, el sistema detiene las esperas en segundo plano del Manager sin aviso del agente: se espera en primer plano y en tramos cortos, o el usuario avisa con "revisa". → VEGU
+- L-124 — Una prueba de humo puede ir en paralelo con el tester si corre en una carpeta desechable, con otro puerto y sin base (acierto: H-1 de VS-003). → VEGU
 
 ## Registro completo
 
@@ -1254,3 +1260,57 @@
 - **Cómo aplicarla:** `npm i --ignore-scripts @playwright/test@<versión de web/package.json>` en la carpeta temporal; 224 capturas con medidas de desborde en una corrida.
 - **Estado:** Vigente
 - **Relacionada con:** L-003, L-105
+
+### L-119 — 2026-12-14 — Variables locales incompletas en la carpeta principal
+- **Categoría:** Herramienta · **Etapa:** Construcción
+- **Qué pasó:** al copiar `web/.env.local` de la carpeta principal a la de VS-003, faltaban `AUTH_HASH_SECRET` y `AUTHORIZED_EMAIL`, y 9 E2E del lote 1 no corrían. Causa probable, sin confirmar: solo estaban en la carpeta de VS-002, que se borró al cerrar esa slice.
+- **Lección:** el archivo de la carpeta principal es la fuente de cada copia; se revisa antes de borrar la carpeta de una slice.
+- **Por qué importa:** un nombre que falta bloquea al tester y obliga a crear claves nuevas (el portátil quedó con un `AUTH_HASH_SECRET` nuevo, SEC-2 de VS-002 atendida ahí).
+- **Cómo aplicarla:** al limpiar una slice, el usuario corre con `!` un script que solo dice "sí" o "FALTA" por cada nombre de `.env.example`, sin mostrar valores.
+- **Estado:** Vigente
+- **Relacionada con:** L-019, L-120, D-039 → VEGU
+
+### L-120 — 2026-12-14 — El Manager no puede copiar el archivo de claves
+- **Categoría:** Herramienta · **Etapa:** Construcción
+- **Qué pasó:** el plan (§2.4) y el playbook (§8) dicen que el Manager copia `web/.env.local` con `cp`; el permiso lo negó.
+- **Lección:** toda acción que lee ese archivo la corre el usuario con `!` (como ya decía D-039 para los scripts); el Manager le da el comando exacto.
+- **Por qué importa:** el plan y el playbook prometen algo que el Manager no puede hacer.
+- **Cómo aplicarla:** corregir el playbook §8 y el molde del plan (T-024).
+- **Estado:** Vigente
+- **Relacionada con:** D-039, L-019, T-024 → VEGU
+
+### L-121 — 2026-12-14 — Simular "la base falla" sin otra base
+- **Categoría:** Herramienta · **Etapa:** Construcción
+- **Qué pasó:** la prueba del coder que crea una segunda base de PGlite dentro del caso pasó de 5 s con la máquina cargada.
+- **Lección:** un objeto falso cuyo `select` lanza un error prueba lo mismo (que el manejador atrapa el error) y tarda milisegundos.
+- **Por qué importa:** una base dentro del caso cuenta contra el límite del caso (L-064).
+- **Cómo aplicarla:** como en `list-links-handler.test.ts` (`fc69da5`).
+- **Estado:** Vigente
+- **Relacionada con:** L-064, L-069
+
+### L-122 — 2026-12-14 — Una lección citada en el plan no basta
+- **Categoría:** Proceso y memoria · **Etapa:** Construcción
+- **Qué pasó:** P-1 citaba L-059, L-064 y L-069 ("una base por `beforeAll`") y el coder creó una base por caso en `beforeEach`; el Manager lo devolvió como ajuste (`25802c9`: de ~30 s a ~11 s).
+- **Lección:** lo que se repite entre slices se convierte en un punto de la autorrevisión del agente o en una regla automática.
+- **Por qué importa:** las bases por caso agravan los cortes de T-020.
+- **Cómo aplicarla:** evaluar en la retrospectiva de VS-003 un punto en la lista del coder ("bases de prueba: una por hook, nunca por caso").
+- **Estado:** Vigente
+- **Relacionada con:** L-064, L-069, D-036, D-037, T-020 → VEGU
+
+### L-123 — 2026-12-14 — Las esperas en segundo plano se pierden con poca memoria
+- **Categoría:** Proceso y memoria · **Etapa:** Construcción
+- **Qué pasó:** con el coder corriendo pruebas de pantalla, el sistema detuvo por falta de memoria la espera del reporte del Manager; el usuario tuvo que avisar que el coder había terminado.
+- **Lección:** la espera de un reporte no es confiable bajo presión de memoria.
+- **Por qué importa:** sin espera, nadie retoma el trabajo y el usuario queda esperando.
+- **Cómo aplicarla:** si la memoria libre baja, esperar en primer plano y en tramos de menos de 10 minutos, o acordar con el usuario el aviso "revisa".
+- **Estado:** Vigente
+- **Relacionada con:** L-113, T-020 → VEGU
+
+### L-124 — 2026-12-14 — Prueba de humo en paralelo con el tester (acierto)
+- **Categoría:** Proceso y memoria · **Etapa:** Construcción
+- **Qué pasó:** a pedido del usuario, H-1 la hizo un agente en una carpeta desechable (sin rama, puerto 3100, sin base de datos y con el panel abierto sin sesión de forma temporal) mientras el tester escribía el lote 2. Pasó 5 de 5 con su control, el Manager la repitió y no hubo choques.
+- **Lección:** separar carpeta, puerto y base es lo que permite el paralelo; quitar la sesión es válido cuando la pregunta no depende de ella.
+- **Por qué importa:** ahorró unos 20 minutos de espera.
+- **Cómo aplicarla:** el paquete dice qué carpeta, qué puerto y qué no tocar; el Manager repite el resultado antes de aceptarlo.
+- **Estado:** Vigente
+- **Relacionada con:** L-009, D-060, D-061 → VEGU

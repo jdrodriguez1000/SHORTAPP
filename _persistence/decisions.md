@@ -1,6 +1,6 @@
 # Decisiones del proyecto
 **Última actualización:** 2026-12-14
-**Último ID usado:** D-060
+**Último ID usado:** D-061
 
 > **Reglas del archivo:**
 > - Dos capas: (1) *Índice de decisiones vigentes*, una línea `D-XXX — decisión`, máx. ~30 líneas, se lee al inicio; (2) *Registro completo*, se consulta por demanda, siempre antes que el resto de la memoria fría.
@@ -62,6 +62,7 @@
 - D-058 — 2026-12-14: diseño de VS-003 = opción A (columna de 640 px, una sola forma de fila); dirección larga siempre completa; si falla al pasar de página, el aviso reemplaza la lista; ningún mensaje tras cerrar sesión; el control de página que no aplica no existe.
 - D-059 — 2026-12-14: plan de VS-003 (6 lotes, sin dependencias ni cambios de tablas): el navegador pide el listado a `GET /api/links?page=N` ("Cargando…" al abrir); `POST /api/sign-out` borra la fila de la sesión y un rechazo nunca lleva `Set-Cookie`; las E2E con cantidades exactas usan una base en memoria y **nunca vacían `links` en la base real**.
 - D-060 — 2026-12-14: PV-P1A (3 agentes a la vez) **no se activa en VS-003**: haría falta una base por agente y solo serviría desde el lote 4. → VEGU
+- D-061 — 2026-12-14: H-1 pasó ("Atrás" conserva lo escrito): `AdminPanel` va en `admin/page.tsx`, sin `layout.tsx`. M-1 y P-1 del designer del lote 2 → DT-040 y DT-041 (el usuario eligió Deuda para P-1); P-2 → recorrido del lote 6.
 
 ## Registro completo (memoria fría — consultar por demanda)
 
@@ -484,3 +485,10 @@
 - **Alternativas descartadas:** activarlo desde el lote 4 con otra carpeta y otra rama de Neon.
 - **Estado:** Vigente
 - **Relacionada con:** D-042, T-020 → VEGU
+
+### D-061 — 2026-12-14 — H-1 pasa y decisiones del designer del lote 2
+- **Decisión:** (1) la prueba de humo H-1 (plan VS-003 §9, R-1) pasó: (a) y (b) 5 de 5, control 5 de 5, repetida por el Manager con 2 s de espera; `AdminPanel` se construye en `admin/page.tsx` y la salida con `layout.tsx` no se usa. La hizo un agente en una carpeta desechable, en paralelo con el tester del lote 2, a pedido del usuario. (2) Hallazgos del designer del lote 2: M-1 (`aria-busy` en "Cargando…") → DT-040; P-1 (datos distintos en las capturas del estado 11) → DT-041, aunque la ficha decía "Ahora solo si sale con el lote 3"; P-2 (la dirección corta de producción en 1024, 640 y 320 px) → recorrido a mano del lote 6.
+- **Razón:** H-1 era el único riesgo del plan sin respuesta en la documentación; los hallazgos del designer son de impacto bajo.
+- **Alternativas descartadas:** hacer H-1 antes de lanzar al tester (más espera); corregir P-1 con el tester del lote 3.
+- **Estado:** Vigente
+- **Relacionada con:** D-058, D-059, D-060, DT-040, DT-041, L-124

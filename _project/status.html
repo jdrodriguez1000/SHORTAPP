@@ -81,8 +81,8 @@
     <div class="card now">
       <p><strong>VS-002 "Entrar con código por correo" terminada y en producción</strong> (slice 2 de 6, versión 0.006.000): <a href="https://shortapp-bice.vercel.app">shortapp-bice.vercel.app</a>.</p>
       <p><strong>Ahora:</strong> el panel pide un código de 6 números que llega a su Gmail; la sesión dura 7 días. Tras 5 códigos equivocados se bloquea 15 minutos, y hay un límite de envíos. La clave temporal de VS-001 ya no existe. La revisión de cierre encontró que con muchas peticiones a la vez se saltaban esas reglas; se corrigió antes de publicar.</p>
-      <p><strong>Preparado el 14/12/2026:</strong> VS-003 "Ver mis enlaces" (slice 3 de 6). ✓ Qué hará · ✓ cómo se verá · ✓ plan de construcción en 6 lotes, los tres aprobados por usted. La app publicada no cambia todavía.</p>
-      <p><strong>Sigue:</strong> construir el lote 1: el servidor entrega una página de enlaces y la fecha sale en hora de Bogotá.</p>
+      <p><strong>En construcción desde el 14/12/2026:</strong> VS-003 "Ver mis enlaces" (slice 3 de 6), lotes 1 y 2 de 6 terminados. En la versión de prueba, el panel ya muestra "Mis enlaces" debajo del formulario: descripción, dirección corta, dirección larga y fecha, con los avisos de "Cargando…", lista vacía y falla. La app publicada no cambia todavía.</p>
+      <p><strong>Sigue:</strong> lote 3: pasar de página con Anterior y Siguiente, y que el enlace recién acortado aparezca de primero.</p>
     </div>
   </section>
 
@@ -93,7 +93,7 @@
       <li class="done"><span class="mark" aria-label="Terminado">✓</span><span><span class="title">Fase 0 — Entendimiento</span><span class="detail">Qué es ShortApp, para quién, reglas del dominio, valores de referencia y orden de las slices.</span></span></li>
       <li class="done"><span class="mark" aria-label="Terminado">✓</span><span><span class="title">VS-001 — Acortar y abrir un enlace (walking skeleton)</span><span class="detail">Desde el panel publicado (protegido por ahora con usuario y clave temporales), acortar una dirección larga con su descripción, copiar la dirección corta y abrirla desde cualquier dispositivo.</span></span></li>
       <li class="done"><span class="mark" aria-label="Terminado">✓</span><span><span class="title">VS-002 — Entrar con código por correo</span><span class="detail">Entrar al panel con un código de un solo uso que llega al correo; se retira la clave temporal.</span></span></li>
-      <li class="doing"><span class="mark" aria-label="En curso">▸</span><span><span class="title">VS-003 — Ver mis enlaces (lista para construir)</span><span class="detail">Lista paginada de enlaces activos, del más reciente al más antiguo, con Abrir y Copiar, y botón para cerrar la sesión.</span></span></li>
+      <li class="doing"><span class="mark" aria-label="En curso">▸</span><span><span class="title">VS-003 — Ver mis enlaces (en construcción: lote 3 de 6)</span><span class="detail">Lista paginada de enlaces activos, del más reciente al más antiguo, con Abrir y Copiar, y botón para cerrar la sesión.</span></span></li>
       <li class="todo"><span class="mark" aria-label="Pendiente">○</span><span><span class="title">VS-004 — Buscar enlaces</span><span class="detail">Buscar por descripción y dirección larga, con resultados paginados.</span></span></li>
       <li class="todo"><span class="mark" aria-label="Pendiente">○</span><span><span class="title">VS-005 — Editar un enlace</span><span class="detail">Cambiar la dirección larga o la descripción; la dirección corta sigue igual.</span></span></li>
       <li class="todo"><span class="mark" aria-label="Pendiente">○</span><span><span class="title">VS-006 — Inhabilitar y restaurar</span><span class="detail">Inhabilitar con confirmación, ver los inhabilitados y restaurarlos.</span></span></li>
@@ -102,12 +102,12 @@
 
   <section aria-labelledby="slice">
     <h2 id="slice">VS-003 paso a paso</h2>
-    <p class="muted">Definición, diseño y plan aprobados el 14/12/2026. VS-001 terminó el 09/12/2026 con 8 lotes y 2 rondas de revisión; VS-002, el 11/12/2026 con 9 lotes y 1 ronda.</p>
+    <p class="muted">Definición, diseño y plan aprobados el 14/12/2026; lotes 1 y 2 construidos el mismo día, con la revisión del diseño sin bloqueantes. VS-001 terminó el 09/12/2026 con 8 lotes y 2 rondas de revisión; VS-002, el 11/12/2026 con 9 lotes y 1 ronda.</p>
     <ul class="steps">
       <li class="done"><span class="mark" aria-label="Terminado">✓</span><span><span class="title">Definición — qué debe hacer la slice</span><span class="detail">Dos features: ver mis enlaces (F-005) y cerrar sesión (F-006), en 10 pasos. Diez enlaces por página, con la fecha sin hora. Los ajustes de la entrada y del formulario van a un mantenimiento entre VS-003 y VS-004.</span></span></li>
       <li class="done"><span class="mark" aria-label="Terminado">✓</span><span><span class="title">Diseño de las pantallas</span><span class="detail">El listado va debajo del formulario, en la misma columna (opción A). "Cerrar sesión" va arriba a la derecha.</span></span></li>
       <li class="done"><span class="mark" aria-label="Terminado">✓</span><span><span class="title">Plan de trabajo por lotes</span><span class="detail">10 pasos en 6 lotes, sin librerías nuevas ni cambios en las tablas. Las pruebas no tocan sus enlaces.</span></span></li>
-      <li class="doing"><span class="mark" aria-label="En curso">▸</span><span><span class="title">Construcción — 6 lotes (sigue el lote 1)</span><span class="detail">○ Lote 1: el servidor entrega los enlaces y la fecha · ○ 2: ver los enlaces en el panel · ○ 3: pasar de página y enlace nuevo de primero · ○ 4: Copiar y Abrir · ○ 5: terminar la sesión en el servidor · ○ 6: botón Cerrar sesión y recorrido publicado.</span></span></li>
+      <li class="doing"><span class="mark" aria-label="En curso">▸</span><span><span class="title">Construcción — 6 lotes (sigue el lote 3)</span><span class="detail">✓ Lote 1: el servidor entrega los enlaces y la fecha · ✓ 2: ver los enlaces en el panel · ▸ 3: pasar de página y enlace nuevo de primero · ○ 4: Copiar y Abrir · ○ 5: terminar la sesión en el servidor · ○ 6: botón Cerrar sesión y recorrido publicado.</span></span></li>
       <li class="todo"><span class="mark" aria-label="Pendiente">○</span><span><span class="title">Revisión de cierre y producción</span><span class="detail">Nivel esperado: Alto. Incluye un recorrido a mano suyo en portátil y celular.</span></span></li>
     </ul>
   </section>
