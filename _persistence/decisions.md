@@ -1,6 +1,6 @@
 # Decisiones del proyecto
 **Última actualización:** 2026-12-14
-**Último ID usado:** D-056
+**Último ID usado:** D-060
 
 > **Reglas del archivo:**
 > - Dos capas: (1) *Índice de decisiones vigentes*, una línea `D-XXX — decisión`, máx. ~30 líneas, se lee al inicio; (2) *Registro completo*, se consulta por demanda, siempre antes que el resto de la memoria fría.
@@ -58,6 +58,10 @@
 - D-054 — 2026-12-11: `guard-bash-allowlist.mjs` revisa las opciones prohibidas solo en lo que el agente agrega después del permiso más largo que coincide (así se prohíbe repetir `--redact` o `--reporters`); en comandos `git`, bloquea rutas que salen del proyecto; el tester conserva `--reporter`, los breakers no. → VEGU
 - D-055 — 2026-12-11: T-018 fusionado (PR #8, `bcfddf5`) **sin cambio de versión** (la app no cambia); revisión cerrada en la ronda 2; los hallazgos de la ronda 2 (SEC-8, SEC-9, consejo `:/ruta`, bordes de `env-breakers.sh`) y SEC-5/SEC-6 pasan a deuda DT-034 a DT-039 por decisión del usuario (las fichas decían Ahora para 4). DT-034 a DT-037 se atienden antes de lanzar agentes en VS-003.
 - D-056 — 2026-12-14: T-021 fusionado (PR #9, `6e7604f`) sin cambio de versión: DT-034 a DT-037 atendidas; en `git diff` los agentes solo nombran `.env.example`, `git commit` sin `-t`/`-F`, `git switch` sin descartar cambios; revisión de un cambio de guardas recortada a solo security. → VEGU
+- D-057 — 2026-12-14: definición de VS-003 (F-005 y F-006, 10 pasos, Q-0 a Q-10): listado en la pantalla del formulario, fecha sin hora, **Abrir** en pestaña nueva, al crear se vuelve a la página 1, empate → primero el último guardado, página inválida → la primera; cerrar sesión solo en ese navegador y sin confirmación. Los demás pendientes de la entrada y el formulario → lote de mantenimiento entre VS-003 y VS-004 (T-023).
+- D-058 — 2026-12-14: diseño de VS-003 = opción A (columna de 640 px, una sola forma de fila); dirección larga siempre completa; si falla al pasar de página, el aviso reemplaza la lista; ningún mensaje tras cerrar sesión; el control de página que no aplica no existe.
+- D-059 — 2026-12-14: plan de VS-003 (6 lotes, sin dependencias ni cambios de tablas): el navegador pide el listado a `GET /api/links?page=N` ("Cargando…" al abrir); `POST /api/sign-out` borra la fila de la sesión y un rechazo nunca lleva `Set-Cookie`; las E2E con cantidades exactas usan una base en memoria y **nunca vacían `links` en la base real**.
+- D-060 — 2026-12-14: PV-P1A (3 agentes a la vez) **no se activa en VS-003**: haría falta una base por agente y solo serviría desde el lote 4. → VEGU
 
 ## Registro completo (memoria fría — consultar por demanda)
 
@@ -452,3 +456,31 @@
 - **Alternativas descartadas:** breakers y reviewer (la app no cambia; unas 30 líneas de guarda); dejar SEC-1 a SEC-3 como deuda; prohibir `-t` en toda la lista del coder (lo usa a diario en Vitest).
 - **Estado:** Vigente
 - **Relacionada con:** D-054, D-055, DT-034 a DT-037, DT-039, L-106, L-110, L-111, T-021 → VEGU
+
+### D-057 — 2026-12-14 — Definición de VS-003 y lote de mantenimiento de la entrada y el formulario
+- **Decisión:** F-005 (Ver mis enlaces, CA-45 a CA-59) y F-006 (Cerrar sesión, CA-60 a CA-67), esbozo de 10 pasos y recomendaciones Q-0 a Q-10 del architect. Q-0: entran cerrar sesión y BRK-U-5 (lo resuelve el listado); esperan "Ya tengo un código" (DT-017), BRK-U-3, BRK-U-4 y su familia, la sesión que vence al acortar, abrir `/login` con sesión, pegar el correo completo y el aviso si copiar falla → un lote de mantenimiento entre VS-003 y VS-004. Las reglas del listado y del cierre están en las features.
+- **Razón:** el núcleo más los 7 pendientes pasaba de 10 pasos; se recortó el alcance en lugar de juntar pasos. Cerrar sesión entra porque el panel pasa a mostrar todos los enlaces.
+- **Alternativas descartadas:** slice de 8 pasos sin cerrar sesión; fecha con hora (chocaba con C-014); cerrar todas las sesiones a la vez.
+- **Estado:** Vigente
+- **Relacionada con:** C-009, C-012, C-014, C-018, A-004, D-033, DT-017, T-022, T-023
+
+### D-058 — 2026-12-14 — Diseño de VS-003: opción A
+- **Decisión:** el listado va debajo del formulario en la columna de 640 px (opción A). QD-2: la dirección larga se muestra completa aunque tenga 2048 caracteres. QD-3: si falla al pasar de página, el aviso reemplaza la lista. QD-4: se aceptan dos confirmaciones de copiado a la vez; se corrige en el lote de mantenimiento. QD-5: ningún mensaje tras cerrar sesión. Nuevos en el sistema de diseño: `Button` `secondary`, `LinkList`, `LinkRow`, `Pager`, `AppHeader` con acción; fechas `DD/MM/AAAA` con una sola función `formatDate`.
+- **Razón:** una sola forma de fila en todos los anchos; la búsqueda de VS-004 será la forma rápida de encontrar un enlace.
+- **Alternativas descartadas:** opción B (listado de 960 px en tres columnas: 10 enlaces en unos 1.060 px frente a unos 1.700, pero dos formas de fila por construir y probar); recortar la dirección larga con "Ver completa".
+- **Estado:** Vigente
+- **Relacionada con:** D-006, D-007, C-014, D-057
+
+### D-059 — 2026-12-14 — Plan de VS-003: listado pedido por el navegador y cierre que borra la sesión
+- **Decisión:** plan de 6 lotes aprobado. QP-1: el panel abre sin enlaces y el navegador los pide a `GET /api/links?page=N`, con "Cargando…" al abrir (estado agregado a F-005 §5.2); `/admin` responde con `no-store`. QP-2: cerrar sesión borra la fila de `sessions`. QP-3: DT-027 se atiende en P-8 y DT-022 va al mantenimiento. Las E2E con cantidades exactas usan los manejadores reales sobre una base en memoria; está prohibido vaciar `links` en la base real.
+- **Razón:** pasar de página no puede borrar lo escrito en el formulario; una página sin enlaces dentro ayuda a que "Atrás" no los muestre tras cerrar sesión; los enlaces del dueño no se tocan en las pruebas.
+- **Alternativas descartadas:** que el servidor mande la página con los enlaces; cerrar poniendo la hora en `expires_at` (guarda constancia, pero la columna significaría dos cosas); columna propia `closed_at` (exige una migración).
+- **Estado:** Vigente
+- **Relacionada con:** D-025, D-026, D-035, C-005, C-012, C-019, DT-022, DT-027, T-022
+
+### D-060 — 2026-12-14 — PV-P1A no se activa en VS-003
+- **Decisión:** se mantiene el máximo de 2 agentes a la vez durante VS-003.
+- **Razón:** según el plan (§4.1), preparar el lote siguiente mientras se construye solo se puede para los lotes 4, 5 y parte del 6; dos agentes con pruebas de pantalla a la vez se borran las sesiones en la base `dev`, y el portátil ya corta pruebas con carga (T-020).
+- **Alternativas descartadas:** activarlo desde el lote 4 con otra carpeta y otra rama de Neon.
+- **Estado:** Vigente
+- **Relacionada con:** D-042, T-020 → VEGU

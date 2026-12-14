@@ -1,6 +1,6 @@
 # Lecciones aprendidas
 **Última actualización:** 2026-12-14
-**Último ID usado:** L-113
+**Último ID usado:** L-118
 
 > **Reglas del archivo:**
 > - Dos capas: índice por categoría (una línea `L-XXX — lección` por vigente, máx. ~40 líneas) + registro completo (solo se agrega).
@@ -81,6 +81,8 @@
 - L-110 — "Git protege los archivos ignorados" solo vale para `git add`: `git diff <commit>:<archivo> <ruta>` los muestra y `git commit -t` los publica si se suma otra opción. → VEGU
 - L-111 — Al extender una regla de una guarda a otro comando se revisan sus supuestos: `-m` es mensaje en `git commit` y `--merge` en `git switch`. → VEGU
 - L-112 — Un `git commit` de prueba sin mensaje abre el editor y deja el comando colgado: correr con `GIT_EDITOR=true` y un límite de tiempo.
+- L-115 — Playwright apaga la memoria de "Atrás/Adelante" del navegador: se simula `pageshow` con `persisted: true` y lo real se confirma en el dispositivo.
+- L-118 — La carpeta principal no tiene `web/node_modules`: para capturar maquetas se instala en la carpeta temporal la misma versión de Playwright del proyecto.
 
 ### Datos y supuestos
 - L-035 — Los datos de borde con largo fijo (151, 2049) se arman con el largo calculado y una guarda que lanza un error si no cuadra: contado a mano salió 153 y la prueba pasaba igual. → VEGU
@@ -132,6 +134,9 @@
 - L-108 — Una prueba que depende de un archivo local de secretos puede pasar antes del arreglo (la copia no tenía las claves): se prueba con un archivo inventado.
 - L-109 — La propuesta de arreglo de un revisor y el consejo de un mensaje de bloqueo se ejecutan antes de aplicarlos: el arreglo de jscpd no funcionaba y `:/ruta` falla con `_project`. → VEGU
 - L-113 — La espera de un reporte no basta con ver `STATUS:`: un borrador decía `STATUS: BLOCKED — autorrevisión pendiente`; se exige además que el agente esté en `idle` o `done`. → VEGU
+- L-114 — Una búsqueda que da 0 resultados no prueba nada sin un control: se repite con un texto que sí existe, mismo filtro y misma carpeta (2.ª vez del architect; punto de su lista en T-024). → VEGU
+- L-116 — Cuando una pantalla empieza a mostrar o pedir datos al abrir, se buscan **todas** las capturas que la muestran y las pruebas que cuentan o interceptan esa dirección. → VEGU
+- L-117 — Las preguntas de los agentes llevan un prefijo propio (`Q-n`, `QD-n`, `QP-n`), nunca `P-n`: se confunden con los pasos del esbozo. → VEGU
 
 ## Registro completo
 
@@ -1204,3 +1209,48 @@
 - **Cómo aplicarla:** así se hizo en la ronda 2 y funcionó. Falta llevarlo al comando del playbook §3 (propuesta, con ficha).
 - **Estado:** Vigente
 - **Relacionada con:** L-089, L-006, T-021 → VEGU
+
+### L-114 — 2026-12-14 — Una búsqueda con 0 resultados necesita un control
+- **Categoría:** Proceso y memoria · **Etapa:** Construcción
+- **Qué pasó:** el architect escribió que ninguna prueba borra enlaces ("0 resultados"); su filtro no encontraba ningún archivo. Había 33 resultados, uno de ellos sobre `links` en una base en memoria. Según su reporte, ya le había pasado en VS-002.
+- **Lección:** antes de afirmar "no hay", se corre la misma búsqueda con un texto que sí existe.
+- **Por qué importa:** un 0 falso llega al plan como un hecho: aquí tocaba la regla de no borrar enlaces.
+- **Cómo aplicarla:** punto para la lista del architect (§3b) en el próximo mantenimiento del proceso (T-024, con ficha). El Manager repite con otra herramienta toda búsqueda que sustente un "no existe".
+- **Estado:** Vigente
+- **Relacionada con:** L-009, T-024 → VEGU
+
+### L-115 — 2026-12-14 — Playwright no puede probar la memoria de "Atrás"
+- **Categoría:** Herramienta · **Etapa:** Construcción
+- **Qué pasó:** al planear CA-62 (tras cerrar sesión, "Atrás" no muestra los enlaces), la documentación de Playwright 1.64.1 dice que esa memoria (bfcache) está apagada.
+- **Lección:** lo automático simula el evento `pageshow` con `persisted: true`; lo real lo confirma el usuario en su navegador.
+- **Por qué importa:** una prueba en verde de "Atrás" no demuestra que los enlaces no se vean.
+- **Cómo aplicarla:** plan de VS-003: `EXIT-1` en P-9 y el recorrido a mano del lote 6.
+- **Estado:** Vigente
+- **Relacionada con:** CA-62, D-059
+
+### L-116 — 2026-12-14 — Una pantalla que empieza a pedir datos afecta pruebas lejanas
+- **Categoría:** Proceso y memoria · **Etapa:** Construcción
+- **Qué pasó:** el architect nombró 3 archivos de capturas del panel y el planner halló un cuarto. Después, el Manager preguntó por una prueba que cuenta las peticiones del panel, y el planner halló otra que intercepta la misma dirección una sola vez.
+- **Lección:** se buscan todas las capturas que muestran la pantalla y todas las pruebas que cuentan, esperan o interceptan la dirección nueva.
+- **Por qué importa:** son fallos intermitentes o capturas con datos reales en un repositorio público.
+- **Cómo aplicarla:** tabla de cruces del plan de VS-003 §5.9; el planner la hace cuando una pantalla agrega una petición.
+- **Estado:** Vigente
+- **Relacionada con:** L-022, D-059 → VEGU
+
+### L-117 — 2026-12-14 — Prefijo propio para las preguntas de los agentes
+- **Categoría:** Proceso y memoria · **Etapa:** Construcción
+- **Qué pasó:** las preguntas del architect se llamaban `P-n`, igual que los pasos del esbozo; en VS-002 hubo que aclararlo.
+- **Lección:** `Q-n` para el architect, `QD-n` para el designer y `QP-n` para el planner.
+- **Por qué importa:** el usuario aprueba por número: una confusión aprueba otra cosa.
+- **Cómo aplicarla:** el paquete de cada agente pide el prefijo (hecho en VS-003 con el designer y el planner).
+- **Estado:** Vigente
+- **Relacionada con:** D-057, D-058, D-059 → VEGU
+
+### L-118 — 2026-12-14 — Capturar maquetas sin dependencias en la carpeta principal
+- **Categoría:** Herramienta · **Etapa:** Construcción
+- **Qué pasó:** el guion de capturas falló porque `web/node_modules` solo existe en la carpeta de cada slice.
+- **Lección:** se instala en la carpeta temporal `@playwright/test` con la versión exacta del proyecto (usa los navegadores ya descargados).
+- **Por qué importa:** evita instalar en el repositorio y medir con otra versión.
+- **Cómo aplicarla:** `npm i --ignore-scripts @playwright/test@<versión de web/package.json>` en la carpeta temporal; 224 capturas con medidas de desborde en una corrida.
+- **Estado:** Vigente
+- **Relacionada con:** L-003, L-105

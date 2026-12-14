@@ -61,7 +61,8 @@
 |---|---|
 | Origen | Los agentes trabajan en fila aunque no dependan entre sí |
 | Ajuste de ShortApp (D-042) | El tester del lote N+1 trabaja en **su propio worktree**: si escribe en la carpeta del coder del lote N, sus pruebas nuevas (en rojo) dejan en rojo la suite del coder. El Manager trae su commit al cerrar el lote N |
-| Evidencia · Veredicto · Texto genérico · Líneas | Pendientes |
+| Evidencia | **2026-12-14 (VS-003):** no se activa (D-060). Según el plan solo serviría para preparar los lotes 4, 5 y parte del 6; dos agentes con E2E a la vez se borrarían las sesiones de la base `dev`, así que haría falta una base por agente, y el portátil ya corta pruebas con carga (T-020) |
+| Veredicto · Texto genérico · Líneas | Pendientes |
 | Destino en VEGU | `orchestrator-playbook` §2 ("Máximo 2 agentes a la vez") |
 
 ### PV-P1B — Slices independientes en paralelo
