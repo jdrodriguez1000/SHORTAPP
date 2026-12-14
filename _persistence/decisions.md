@@ -1,6 +1,6 @@
 # Decisiones del proyecto
-**Última actualización:** 2026-12-11
-**Último ID usado:** D-055
+**Última actualización:** 2026-12-14
+**Último ID usado:** D-056
 
 > **Reglas del archivo:**
 > - Dos capas: (1) *Índice de decisiones vigentes*, una línea `D-XXX — decisión`, máx. ~30 líneas, se lee al inicio; (2) *Registro completo*, se consulta por demanda, siempre antes que el resto de la memoria fría.
@@ -57,6 +57,7 @@
 - D-053 — 2026-12-11: D-037 se aplica también a `create-link.test.ts` y `open-link.test.ts`; el lote 1 de T-018 se commitea con `npm test` 2 de 3 en verde porque `main` da 0 de 3 (decide la CI); el corte intermitente de 15 archivos queda para el debugger (T-020).
 - D-054 — 2026-12-11: `guard-bash-allowlist.mjs` revisa las opciones prohibidas solo en lo que el agente agrega después del permiso más largo que coincide (así se prohíbe repetir `--redact` o `--reporters`); en comandos `git`, bloquea rutas que salen del proyecto; el tester conserva `--reporter`, los breakers no. → VEGU
 - D-055 — 2026-12-11: T-018 fusionado (PR #8, `bcfddf5`) **sin cambio de versión** (la app no cambia); revisión cerrada en la ronda 2; los hallazgos de la ronda 2 (SEC-8, SEC-9, consejo `:/ruta`, bordes de `env-breakers.sh`) y SEC-5/SEC-6 pasan a deuda DT-034 a DT-039 por decisión del usuario (las fichas decían Ahora para 4). DT-034 a DT-037 se atienden antes de lanzar agentes en VS-003.
+- D-056 — 2026-12-14: T-021 fusionado (PR #9, `6e7604f`) sin cambio de versión: DT-034 a DT-037 atendidas; en `git diff` los agentes solo nombran `.env.example`, `git commit` sin `-t`/`-F`, `git switch` sin descartar cambios; revisión de un cambio de guardas recortada a solo security. → VEGU
 
 ## Registro completo (memoria fría — consultar por demanda)
 
@@ -444,3 +445,10 @@
 - **Alternativas descartadas:** ronda 3 corta con revisión solo del security (propuesta del Manager); subir la versión a 0.006.001.
 - **Estado:** Vigente
 - **Relacionada con:** D-052, D-054, DT-034 a DT-039, T-018, T-019
+
+### D-056 — 2026-12-14 — T-021 fusionado; guardas de git cerradas por el efecto y revisión solo de security
+- **Decisión:** el mini-lote T-021 (DT-034 a DT-037) se fusiona en `main` (PR #9, `6e7604f`, aceptación del commit `78533ca`, CI en verde) sin subir la versión. Nivel Alto con revisión recortada por el usuario a **solo security** (2 rondas). Sus hallazgos SEC-1 a SEC-3, preexistentes, se corrigen en el mismo PR: en `git diff` los cinco agentes solo pueden nombrar `.env.example`; `git commit` no admite `-t`/`--template` ni `-F`/`--file`; `git switch` no puede descartar cambios. En `git add`, `git commit` y `git switch` la guarda reconoce letras juntas y opciones abreviadas. SEC-4 (`git switch -mf`) se descarta: git rechaza la combinación.
+- **Razón:** la app no cambia y todo el riesgo está en si queda otra vía para exponer `web/.env.local`; corregir antes de lanzar agentes en VS-003 evita depender de que cada agente obedezca una instrucción.
+- **Alternativas descartadas:** breakers y reviewer (la app no cambia; unas 30 líneas de guarda); dejar SEC-1 a SEC-3 como deuda; prohibir `-t` en toda la lista del coder (lo usa a diario en Vitest).
+- **Estado:** Vigente
+- **Relacionada con:** D-054, D-055, DT-034 a DT-037, DT-039, L-106, L-110, L-111, T-021 → VEGU

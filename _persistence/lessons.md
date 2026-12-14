@@ -1,6 +1,6 @@
 # Lecciones aprendidas
-**Última actualización:** 2026-12-11
-**Último ID usado:** L-109
+**Última actualización:** 2026-12-14
+**Último ID usado:** L-113
 
 > **Reglas del archivo:**
 > - Dos capas: índice por categoría (una línea `L-XXX — lección` por vigente, máx. ~40 líneas) + registro completo (solo se agrega).
@@ -78,6 +78,9 @@
 - L-105 — `npx <herramienta>` sin dependencias instaladas descarga otra versión (ESLint 10.17 en vez de la 9.39 del proyecto): medir siempre en una carpeta con `npm ci`.
 - L-106 — Una guarda se cierra por el efecto, no por el nombre de la opción: git compara archivos de fuera sin `--no-index`, knip arregla sin `--fix`, gitleaks muestra valores con `--log-level`, `git add -f` publica un ignorado. → VEGU
 - L-107 — En `settings.json`, `/ruta` es la carpeta del proyecto y `//ruta` es todo el disco: con agentes en carpetas hermanas, la regla con una `/` no las protege. → VEGU
+- L-110 — "Git protege los archivos ignorados" solo vale para `git add`: `git diff <commit>:<archivo> <ruta>` los muestra y `git commit -t` los publica si se suma otra opción. → VEGU
+- L-111 — Al extender una regla de una guarda a otro comando se revisan sus supuestos: `-m` es mensaje en `git commit` y `--merge` en `git switch`. → VEGU
+- L-112 — Un `git commit` de prueba sin mensaje abre el editor y deja el comando colgado: correr con `GIT_EDITOR=true` y un límite de tiempo.
 
 ### Datos y supuestos
 - L-035 — Los datos de borde con largo fijo (151, 2049) se arman con el largo calculado y una guarda que lanza un error si no cuadra: contado a mano salió 153 y la prueba pasaba igual. → VEGU
@@ -128,6 +131,7 @@
 - L-104 — Ante un rojo que no parece del cambio, medir `main` en una carpeta limpia antes de culpar o arreglar: separó el fallo heredado (0 de 3 en `main`) del cambio. → VEGU
 - L-108 — Una prueba que depende de un archivo local de secretos puede pasar antes del arreglo (la copia no tenía las claves): se prueba con un archivo inventado.
 - L-109 — La propuesta de arreglo de un revisor y el consejo de un mensaje de bloqueo se ejecutan antes de aplicarlos: el arreglo de jscpd no funcionaba y `:/ruta` falla con `_project`. → VEGU
+- L-113 — La espera de un reporte no basta con ver `STATUS:`: un borrador decía `STATUS: BLOCKED — autorrevisión pendiente`; se exige además que el agente esté en `idle` o `done`. → VEGU
 
 ## Registro completo
 
@@ -1165,3 +1169,38 @@
 - **Estado:** Vigente
 - **Relacionada con:** D-054, DT-035 → VEGU
 
+### L-110 — 2026-12-14 — "Git protege los archivos ignorados" solo vale para `git add`
+- **Categoría:** Herramienta · **Etapa:** Construcción
+- **Qué pasó:** en los criterios de T-021 el Manager escribió que `git commit -t` era seguro porque git aborta; lo probó solo. Security señaló que con `--cleanup=verbatim`, `--trailer` o `--allow-empty-message` sí crea el commit, y que `git diff <commit>:<archivo> web/.env.local` muestra el archivo del disco. Las dos se confirmaron con una clave inventada.
+- **Lección:** cada comando que lee el disco se comprueba por separado, y "la herramienta lo impide" se prueba también junto con las demás opciones permitidas.
+- **Por qué importa:** el repositorio es público: una clave en un mensaje de commit queda expuesta.
+- **Cómo aplicarla:** en la tabla "efecto → todas las vías" de los criterios, la columna "qué hace git" sale de una corrida en un repositorio temporal, sola y combinada.
+- **Estado:** Vigente
+- **Relacionada con:** L-106, D-056, T-021 → VEGU
+
+### L-111 — 2026-12-14 — Una regla extendida a otro comando arrastra sus supuestos
+- **Categoría:** Herramienta · **Etapa:** Construcción
+- **Qué pasó:** la guarda ignora las letras después de la `m` porque en `git commit` ahí empieza el mensaje; al extenderla a `git switch`, donde `-m` es `--merge`, `-mf` dejó de revisarse. No hubo daño: git rechaza `-f` con `-m`.
+- **Lección:** al ampliar una regla a otro comando se revisa qué significa cada letra en ese comando.
+- **Por qué importa:** la regla parece cubrir el comando nuevo y deja un hueco.
+- **Cómo aplicarla:** un caso propio por cada comando que se suma a una regla.
+- **Estado:** Vigente
+- **Relacionada con:** L-106, D-056, T-021 → VEGU
+
+### L-112 — 2026-12-14 — Un `git commit` de prueba sin mensaje cuelga el comando
+- **Categoría:** Herramienta · **Etapa:** Construcción
+- **Qué pasó:** al reproducir SEC-2 sin `GIT_EDITOR`, git abrió el editor configurado (VS Code con `--wait`) y el comando quedó esperando hasta que se detuvo.
+- **Lección:** las pruebas de git que pueden abrir un editor van con `GIT_EDITOR=true` y `timeout`.
+- **Por qué importa:** se pierde tiempo y puede abrir una ventana en el equipo del usuario.
+- **Cómo aplicarla:** `GIT_EDITOR=true timeout 10 git commit …`.
+- **Estado:** Vigente
+- **Relacionada con:** L-110, T-021
+
+### L-113 — 2026-12-14 — La espera de un reporte exige también el estado del agente
+- **Categoría:** Proceso y memoria · **Etapa:** Construcción
+- **Qué pasó:** la espera del playbook §3 terminó con un borrador del security cuya última línea era `STATUS: BLOCKED — autorrevisión pendiente`; el agente seguía en `working`.
+- **Lección:** la espera termina solo si la sección tiene `STATUS:` **y** el agente está en `idle` o `done`; el paquete pide no escribir `STATUS:` hasta terminar la autorrevisión.
+- **Por qué importa:** el Manager podría llevarle al usuario hallazgos sin revisar.
+- **Cómo aplicarla:** así se hizo en la ronda 2 y funcionó. Falta llevarlo al comando del playbook §3 (propuesta, con ficha).
+- **Estado:** Vigente
+- **Relacionada con:** L-089, L-006, T-021 → VEGU
