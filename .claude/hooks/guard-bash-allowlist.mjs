@@ -16,7 +16,7 @@
 //   - "--long"  → the word is "--long" or starts with "--long="
 //   - "-x"      → the word starts with "-x" (covers "-x", "-xvalue", "-x=value")
 //   - "word"    → the word is exactly "word" (subcommands such as "npm audit fix")
-// In "git add" and "git commit" the other spellings git accepts count too (T-021): joined letters
+// In "git add", "git commit" and "git switch" the other spellings git accepts count too (T-021): joined letters
 // ("-vf" = "-v -f") and shortened long options ("--forc" = "--force").
 // Exit codes: 0 = no objection · 2 = block (stderr is shown to the agent).
 
@@ -94,7 +94,12 @@ const words = (added.match(/"[^"]*"|'[^']*'|\S+/g) ?? []).map((w) => w.replace(/
 // repository, so in git commands a path that may leave the project is blocked (T-018, SEC-1):
 // starting with / \\ ~ or a drive (C:), with ".." as a path step, or with $ (a variable).
 const LEAVES_PROJECT = /^[\\/~]|^[A-Za-z]:|(^|[\\/])\.\.([\\/]|$)|\$/;
-const publishes = prefix === "git add" || prefix === "git commit";
+const checksSpelling = ["git add", "git commit", "git switch"].includes(prefix);
+// "git commit -t <file>" can turn a file into the message. It is forbidden here and not in the agent's list
+// because "-t" is an everyday Vitest option (T-021, SEC-2).
+const spelledTokens = prefix === "git commit" ? [...forbiddenTokens, "-t", "--template"] : forbiddenTokens;
+// "git diff <commit>:<file> <path>" shows the file on disk even when git ignores it (T-021, SEC-1).
+const SECRETS_FILE = /\.env(?!\.example$)/i;
 for (const word of words) {
   if (prefix.startsWith("git ") && LEAVES_PROJECT.test(word)) {
     block(
@@ -102,7 +107,15 @@ for (const word of words) {
         "Usa rutas dentro del repositorio (desde web/, escribe \":(top)ruta\" en vez de ../ruta)."
     );
   }
-  const token = forbiddenTokens.find((t) => matchesForbidden(word, t) || (publishes && matchesGitSpelling(word, t)));
+  if (prefix === "git diff" && SECRETS_FILE.test(word)) {
+    block(
+      `guard-bash-allowlist: comando bloqueado: "${word}" es un archivo de claves, y git diff podría mostrar su contenido. ` +
+        "Solo se puede nombrar .env.example."
+    );
+  }
+  const token =
+    forbiddenTokens.find((t) => matchesForbidden(word, t)) ??
+    (checksSpelling ? spelledTokens.find((t) => matchesGitSpelling(word, t)) : undefined);
   if (token) {
     block(
       `guard-bash-allowlist: comando bloqueado: la opción "${word}" está prohibida para este agente ` +
