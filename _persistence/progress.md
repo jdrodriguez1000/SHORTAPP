@@ -17,14 +17,14 @@
 - **T-022** (construcción de VS-003), entre el lote 2 y el lote 3.
 
 ## Próximos pasos (desde tasks.md)
-1. **Decisiones pendientes del usuario** sobre M-1, P-1 y P-2 del designer (fichas abajo, en "Por registrar").
+1. **Lote 3** (abajo). Decisiones del designer ya tomadas: M-1 → DT-040, P-1 → DT-041 (el usuario eligió Deuda), P-2 → recorrido a mano del lote 6.
 2. **Lote 3 (P-4 y P-5):** tester (incluye `expireTestSession`, §5.9) → coder → capturas de los estados 2, 3, 4, 6, 8, 10 y 12 → designer.
 3. Lote 4 (P-6, P-7) puede prepararse en paralelo con el 3 (plan §4.1), solo si el usuario lo pide.
 4. Al cerrar VS-003: T-023 y T-024, antes de VS-004. T-004 y T-020, cuando haya un hueco.
 
 ## Bloqueos / pendientes del usuario
 - Comprobar que `RESEND_API_KEY` esté en `web/.env.local` si quiere recibir el código por correo en la app local (sin verificar; las pruebas no la necesitan).
-- En el lote 6: recorrido a mano en portátil y celular; confirmar que "Atrás" no muestra los enlaces tras cerrar sesión.
+- En el lote 6: recorrido a mano en portátil y celular; confirmar que "Atrás" no muestra los enlaces tras cerrar sesión, y que la dirección corta de producción cabe bien a 1024, 640 y 320 px (P-2 del designer).
 - Las pruebas de pantalla cierran la sesión abierta en la app local.
 - Opcional: borrar en Resend la clave "Full access" (`RESEND_READ_API_KEY`).
 - Comprobar que Neon borró las ramas `preview/` de VS-002 y de `chore/T-021-guardas`, si se crearon.
@@ -39,4 +39,4 @@
 - **Propuesta del tester:** un lugar fijo, ignorado por git, para sus archivos temporales, porque no puede borrarlos → evaluar con ficha en T-024.
 - **T-020 (Fallo repetido):** en el lote 2, `npm test` cortó 6 de 39 archivos ("Hook timed out") en la 1.ª corrida y pasó en la 2.ª. Segundo aviso desde T-018: la propuesta del debugger sigue pendiente del usuario.
 - **Lección (Herramienta):** con poca memoria, el sistema detiene las esperas en segundo plano del Manager (pasó en el lote 2); el usuario avisa con "revisa".
-- **Fichas del designer, lote 2** (pendientes de decisión): M-1 "Cargando…" sin `aria-busy` para lector de pantalla: impacto Bajo, probabilidad Baja, costo Bajo, urgencia no → **Deuda** (disparador: revisión de accesibilidad o usuario con lector), regla 5. P-1 las 8 capturas del estado 11 muestran códigos distintos en la 2.ª fila (contador del apoyo): impacto Bajo (evidencia), probabilidad Alta, costo Bajo (solo pruebas), urgencia no → **Ahora, solo si sale con el tester del lote 3; si no, Deuda**. P-2 las capturas usan `localhost` (27 caracteres), no la dirección de producción (39): no es defecto → **Descartar**, y se agrega al recorrido a mano del lote 6 (dirección corta a 1024, 640 y 320 px).
+- **Fichas del designer, lote 2** (decididas el 2026-12-14: M-1 y P-1 a deuda DT-040 y DT-041; P-2 al recorrido del lote 6): M-1 "Cargando…" sin `aria-busy` para lector de pantalla: impacto Bajo, probabilidad Baja, costo Bajo, urgencia no → **Deuda** (disparador: revisión de accesibilidad o usuario con lector), regla 5. P-1 las 8 capturas del estado 11 muestran códigos distintos en la 2.ª fila (contador del apoyo): impacto Bajo (evidencia), probabilidad Alta, costo Bajo (solo pruebas), urgencia no → **Ahora, solo si sale con el tester del lote 3; si no, Deuda**. P-2 las capturas usan `localhost` (27 caracteres), no la dirección de producción (39): no es defecto → **Descartar**, y se agrega al recorrido a mano del lote 6 (dirección corta a 1024, 640 y 320 px).

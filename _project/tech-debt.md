@@ -1,6 +1,6 @@
 # Deuda técnica
 **Última actualización:** 2026-12-14
-**Último ID usado:** DT-039
+**Último ID usado:** DT-041
 
 > **Reglas del archivo:**
 > - Una fila por hallazgo aceptado como deuda (no bloqueante). Columnas: `ID (DT-XXX)` · `Hallazgo` · `Origen (agente, VS-XXX)` · `Severidad` · `Slice donde se atiende` · `Estado` (`Abierta` / `Atendida`). Los IDs no se reutilizan.
@@ -49,3 +49,5 @@
 | DT-037 | `env-breakers.sh`: (a) una clave con varios `#` (`## RESEND_X=…`) se copia; (b) supone valores de una sola línea: una línea de un valor largo que termine en `=` se imprimiría como si fuera una clave. Usar `(#[[:space:]]*)*` y dejar escrito el supuesto, con un caso en `env-breakers.test.mjs` | reviewer R2-2, T-018 ronda 2 (2026-12-11; usuario: Deuda; del cambio) | Baja | Antes de usar el script con los breakers de VS-003 | Atendida 2026-12-14 en `main` (PR #9, `6e7604f`, Manager, T-021 CA-30) |
 | DT-038 | Vitest acepta otras formas de escribir las opciones prohibidas (`--global-setup`, `--setup-files`, `--outputFile.json=x`); al debugger y al reviewer les faltan `--globalSetup`/`--setupFiles`: bloquear también "opción + punto" en `matchesForbidden` y agregar las formas con guiones | security SEC-5, T-018 ronda 1 (2026-12-11; usuario: Deuda; preexistente) | Baja | Próximo lote de mantenimiento | Abierta |
 | DT-039 | La guarda de comandos compara el texto escrito: una opción partida con comillas en medio, con `\`, con llaves o con comodines (`?`, `*`, también en rutas de git) no coincide con la lista. También un mensaje pegado con espacio final (`-m"texto "`), que puede esconder la opción que sigue (security, T-021) | security SEC-6, T-018 rondas 1 y 2 (2026-12-11; usuario: Deuda; preexistente) | Baja | Próximo lote de mantenimiento | Abierta |
+| DT-040 | "Cargando…" al abrir el listado (`link-list-loading`, `LinkList.tsx`) es un `<p>` sin `aria-busy` ni `role="status"`: un lector de pantalla no se entera de que la lista está cargando. Propuesta: `aria-busy="true"` en la sección mientras carga, como en el estado 6 (M-1) | designer, VS-003 lote 2 (2026-12-14; ficha regla 5, aprobada por el usuario) | Baja | Revisión de accesibilidad, o si el dueño usa lector de pantalla | Abierta |
+| DT-041 | En las capturas del estado 11 de F-005, la dirección corta de la 2.ª fila cambia entre anchos y modos (`Lk0026` … `Lk0040`): el contador de `link-list-support.ts` no vuelve a empezar con `reset`. Que cada captura de un estado use los mismos datos (P-1) | designer, VS-003 lote 2 (2026-12-14; ficha "Ahora solo si sale con el lote 3", el usuario eligió Deuda) | Baja | Próximo cambio de `link-list-support.ts` o de las capturas del listado | Abierta |
