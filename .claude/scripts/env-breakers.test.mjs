@@ -20,6 +20,8 @@ const SOURCE_TEXT = [
   "export RESEND_READ_API_KEY=re_SECRETO_2",
   "# RESEND_OLD_KEY=re_SECRETO_commented",
   "#DATABASE_URL=postgres://SECRETO-commented@host/db",
+  "## RESEND_TWICE=re_SECRETO_commented", // several "#" (T-021, CA-30)
+  "# # DATABASE_URL=postgres://SECRETO-commented@host/db",
   'MULTILINE="first line SECRETO',
   'SECRETO-second-line"',
   "",

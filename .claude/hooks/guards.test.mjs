@@ -303,6 +303,7 @@ test("settings.json (CA-16): denies reading local secrets files everywhere, neve
     "Read(/**/.env.local)",
     "Read(/**/.env.production)",
     "Read(/**/.env.development)",
+    "Read(//**/.env)", // T-021, CA-29
     "Read(//**/.env.local)",
     "Read(//**/.env.*.local)",
     "Read(//**/.env.production)",
@@ -323,6 +324,7 @@ test("git paths (CA-19): git cannot reach files outside the project, everyday gi
       "git diff main...HEAD -- web/src",
       "git diff main..HEAD --name-only",
       "git log --oneline -5",
+      'git diff main...HEAD -- ":(top)_project"', // the advice of the block message (T-021, CA-28)
       ...(agent === "coder" ? [] : ["git show HEAD:web/src/proxy.ts"]), // the coder has no git show
     ]) {
       assert.equal(run("guard-bash-allowlist.mjs", rules, bash(ok)).code, 0, `${agent} ${ok}`);
@@ -361,6 +363,45 @@ test("knip fixes and git --output (CA-21): blocked for the agents that may run t
     const rules = agentGuardArgs(agent, "guard-bash-allowlist.mjs");
     assert.ok(blocked(rules, "git diff main...HEAD --output=web/src/a.ts"), agent);
   }
+});
+
+// T-021 (criterios CA-27 a CA-29, _project/mant/T-021/criterios.md).
+test("coder git add/commit (CA-27): an ignored file cannot reach a commit nor the screen", () => {
+  const rules = agentGuardArgs("coder", "guard-bash-allowlist.mjs");
+  for (const ok of [
+    "git add web/src",
+    "git add -A",
+    'git commit -m "feat(P-1): crea el enlace"',
+    'git commit -m"feat(P-1): crea el enlace"',
+    'git commit -am "fix: corrige el texto"',
+    'npx vitest run -t "nombre"',
+  ]) {
+    assert.equal(run("guard-bash-allowlist.mjs", rules, bash(ok)).code, 0, ok);
+  }
+  for (const no of [
+    "git add -f web/.env.local",
+    "git add --force web/.env.local",
+    "git add -vf web/.env.local",
+    "git add --forc web/.env.local",
+    "git add --fo web/.env.local",
+    "git add --pathspec-from-file=web/.env.local",
+    "git add --pathspec-from web/.env.local",
+    "git commit -F web/.env.local",
+    "git commit -Fweb/.env.local",
+    "git commit -qF web/.env.local",
+    "git commit --file=web/.env.local",
+    "git commit --fil=web/.env.local",
+    "git commit --pathspec-from-file web/.env.local",
+  ]) {
+    assert.ok(blocked(rules, no), no);
+  }
+});
+
+test("git paths message (CA-28): advises a path form that git accepts", () => {
+  const rules = agentGuardArgs("reviewer", "guard-bash-allowlist.mjs");
+  const { code, stderr } = run("guard-bash-allowlist.mjs", rules, bash("git diff main...HEAD -- ../_project"));
+  assert.equal(code, 2);
+  assert.ok(stderr.includes('escribe ":(top)ruta" en vez de ../ruta'), stderr);
 });
 
 test("every guard fails closed on unreadable input", () => {
