@@ -7,6 +7,10 @@
 //   page.route, así que la hoja /styles.css es la de la app compilada.
 // Anchos 1366, 1024, 640 y 320 (D-019); claro y oscuro (prefers-color-scheme emulado).
 // Salida: _project/slices/VS-001/evidence/capturas/lote-7/. No son pruebas de aceptación.
+// VS-003 (plan §5.9, P-3): el estado 10 de F-001 también muestra el panel, que ya trae el listado; usa los enlaces
+// INVENTADOS de la maqueta y los dos envíos del estado (la dirección y su repetida) quedan solo en la base en memoria.
+// Su salida pasa a _project/slices/VS-003/evidence/capturas/lote-6/, para no pisar la evidencia de VS-001. Los estados 2 y 3
+// de F-002 no muestran el panel y siguen en lote-7 de VS-001.
 // Igual que en los lotes anteriores: solo corren con CAPTURES=1 y CI=true (la configuración levanta la app COMPILADA).
 // L-036: antes de cada captura, el mouse se aleja de los controles y se comprueba.
 import { expect, test, type Locator, type Page } from "@playwright/test";
@@ -20,30 +24,39 @@ import {
   skipUnlessCapturesRequested,
   useSizeAndScheme,
 } from "./capture-support";
+import { connectPanelWithInventedLinks } from "./link-list-checks";
+import { createListSupport, type ListSupport } from "./link-list-support";
 import { NOT_FOUND_PATH } from "./open-link-checks";
 import { reachDuplicate } from "./shorten-duplicate-checks";
-import { longUrlInput } from "./shorten-form-checks";
+import { expectLinkListSettled, longUrlInput } from "./shorten-form-checks";
 import { KNOWN_CODE, NOT_FOUND_PAGE, OPEN_FAILED_PAGE } from "../shared/texts-f002";
 
 const OUTPUT_DIR = captureDir("VS-001", "lote-7");
+const PANEL_OUTPUT_DIR = captureDir("VS-003", "lote-6");
 
 type CaptureState = {
   file: string;
+  /** Carpeta de salida del estado: el que muestra el panel va a VS-003 (plan §5.9). */
+  dir: string;
   /** Lleva la pantalla al estado y devuelve el elemento que debe tener el foco, o null si la página no tiene foco. */
-  reach: (page: Page) => Promise<Locator | null>;
+  reach: (page: Page, support: ListSupport) => Promise<Locator | null>;
 };
 
 const states: CaptureState[] = [
   {
     file: "f001-estado-10-aviso-repetida",
-    reach: async (page) => {
+    dir: PANEL_OUTPUT_DIR,
+    reach: async (page, support) => {
+      await connectPanelWithInventedLinks(page, support); // enlaces inventados (plan VS-003 §5.9)
       await reachDuplicate(page);
+      await expectLinkListSettled(page); // el listado ya respondió: no se captura "Cargando…"
       await expect(page.getByTestId("duplicate-alert"), "estado 10").toBeVisible();
       return longUrlInput(page);
     },
   },
   {
     file: "f002-estado-2-enlace-no-encontrado",
+    dir: OUTPUT_DIR,
     reach: async (page) => {
       const response = await page.goto(NOT_FOUND_PATH);
       expect(response?.status(), "solo se captura la página del 404").toBe(404);
@@ -53,6 +66,7 @@ const states: CaptureState[] = [
   },
   {
     file: "f002-estado-3-no-se-pudo-abrir",
+    dir: OUTPUT_DIR,
     reach: async (page) => {
       // Importaciones dentro de la prueba: el archivo carga aunque el módulo de P-9 todavía no exista.
       const { createTestDb } = await import("@/db/test-db");
@@ -75,16 +89,25 @@ const states: CaptureState[] = [
 test.describe("Capturas del lote 7 (aviso de repetida y páginas de F-002)", () => {
   skipUnlessCapturesRequested();
 
+  let support: ListSupport;
+  test.beforeAll(async () => {
+    test.setTimeout(180_000);
+    support = await createListSupport();
+  });
+  test.afterAll(async () => {
+    await support?.close();
+  });
+
   for (const state of states) {
     for (const size of CAPTURE_SIZES) {
       for (const scheme of CAPTURE_SCHEMES) {
         test(`captura ${state.file} — ${size.name} — ${scheme.name}`, async ({ page }) => {
           // Cada captura fija aquí su tamaño, su modo, su estado, su foco, su desplazamiento y el mouse.
           await useSizeAndScheme(page, size, scheme);
-          const focusTarget = await state.reach(page);
+          const focusTarget = await state.reach(page, support);
           await settleFocusAndMouse(page, focusTarget, `foco del ${state.file} (F-001 §5.2)`);
           await expectCompiledApp(page);
-          await saveCapture(page, OUTPUT_DIR, `${state.file}-${size.name}-${scheme.name}`);
+          await saveCapture(page, state.dir, `${state.file}-${size.name}-${scheme.name}`);
         });
       }
     }

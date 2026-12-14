@@ -217,16 +217,51 @@ export async function expectEmptyState(page: Page): Promise<void> {
 }
 
 /**
+ * Desde P-3, abrir el panel pide el listado (plan VS-003 §5.9, cruce 1). Espera a que se vea `link-list` o
+ * `link-list-empty`: ese estado solo existe DESPUÉS de la respuesta, y todas las peticiones de apertura (2 en
+ * `next dev`) salen antes de la primera respuesta. Si aparece `link-list-error-alert` o se queda en
+ * `link-list-loading`, FALLA con un mensaje que lo dice. Toda prueba que cuente peticiones GET a /api/links la llama
+ * antes de contar; `networkidle` solo no basta (React puede tardar más de 500 ms en arrancar).
+ */
+export async function expectLinkListSettled(page: Page): Promise<void> {
+  const read = () =>
+    page.evaluate(() => {
+      const has = (id: string) => document.querySelector(`[data-testid="${id}"]`) !== null;
+      if (has("link-list") || has("link-list-empty")) return "settled";
+      if (has("link-list-error-alert")) return "error";
+      if (has("link-list-loading")) return "loading";
+      return "none";
+    });
+  const deadline = Date.now() + 10_000;
+  let state = await read();
+  while (state !== "settled" && state !== "error" && Date.now() < deadline) {
+    await page.waitForTimeout(50);
+    state = await read();
+  }
+  if (state === "error") {
+    throw new Error("El listado no se cargó: se ve link-list-error-alert en vez de link-list o link-list-empty (plan VS-003 §5.9).");
+  }
+  if (state === "loading") {
+    throw new Error("El listado no respondió: se quedó en link-list-loading (Cargando…) sin llegar a link-list ni link-list-empty (plan VS-003 §5.9).");
+  }
+  if (state === "none") {
+    throw new Error("El panel no muestra el listado: no hay link-list, link-list-empty, link-list-error-alert ni link-list-loading (el panel aún no pide los enlaces, plan VS-003 §3 P-3).");
+  }
+}
+
+/**
  * Enter en "Dirección larga" (F-001 §5.1 y §5.6; plan §5.5): no se envía nada y el foco pasa a "Descripción".
  * Lo escrito se conserva. Registra las peticiones desde que el panel está listo y cierra la ventana con una
  * petición centinela: cualquier petición hecha al pulsar Enter queda registrada antes que la centinela.
+ * VS-003 (§5.9, cruce 1): el panel está listo cuando también respondió el listado; la cuenta empieza ahí.
  */
 export async function expectEnterOnLongUrlMovesFocus(
   page: Page,
   values: { longUrl: string; description: string },
 ): Promise<void> {
-  // El panel debe estar listo (sin peticiones pendientes) antes de pulsar Enter.
+  // El panel debe estar listo (sin peticiones pendientes y con el listado ya respondido) antes de pulsar Enter.
   await page.waitForLoadState("networkidle");
+  await expectLinkListSettled(page);
   await expect(longUrlInput(page), "existe Dirección larga (plan §5.5)").toBeVisible();
   await expect(descriptionInput(page), "existe Descripción (plan §5.5)").toBeVisible();
   const urlBefore = page.url();

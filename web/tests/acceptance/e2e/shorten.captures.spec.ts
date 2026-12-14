@@ -1,7 +1,9 @@
 // Capturas de "Ver la dirección corta y copiarla", para la revisión visual del designer (VS-001, lote 6, paso P-7).
 // Estados de F-001 §5.2: 3 a 9, 11, 12 y 13, cada uno con el foco que dice la tabla, puesto aquí de forma explícita.
 // Anchos 1366, 1024, 640 y 320 (D-019); claro y oscuro (prefers-color-scheme emulado).
-// Salida: _project/slices/VS-001/evidence/capturas/lote-7/ (desde el lote 7; las del lote 6 quedan en lote-6/).
+// Salida: _project/slices/VS-003/evidence/capturas/lote-6/ (VS-003 plan §5.9, P-3: desde que el panel muestra el
+// listado, estas capturas usan los enlaces INVENTADOS de la maqueta, no los de la base `dev`, y no pisan la evidencia
+// de VS-001; los enlaces que crean los estados 12 y 13 también quedan solo en la base en memoria).
 // No son pruebas de aceptación.
 // L-036 (lote 7): antes de cada captura, el mouse se aleja de los controles y se comprueba (los estados 5 a 9 se
 // alcanzan con un clic en Acortar).
@@ -32,7 +34,7 @@ import {
   trackLinkPosts,
   withRun,
 } from "./shorten-checks";
-import { descriptionInput, expectEmptyState, longUrlInput } from "./shorten-form-checks";
+import { descriptionInput, expectEmptyState, expectLinkListSettled, longUrlInput } from "./shorten-form-checks";
 import {
   CAPTURE_SCHEMES,
   CAPTURE_SIZES,
@@ -43,8 +45,10 @@ import {
   skipUnlessCapturesRequested,
   useSizeAndScheme,
 } from "./capture-support";
+import { connectPanelWithInventedLinks } from "./link-list-checks";
+import { createListSupport, type ListSupport } from "./link-list-support";
 
-const OUTPUT_DIR = captureDir("VS-001", "lote-7");
+const OUTPUT_DIR = captureDir("VS-003", "lote-6");
 
 const LONG = "https://www.eltiempo.com/bogota/movilidad/nuevas-rutas-de-transmilenio-para-2027-845123";
 const DESC = "Noticia: nuevas rutas de TransMilenio para 2027";
@@ -175,13 +179,24 @@ const KEYBOARD_STATES = ["estado-4-enviando", "estado-11-error-general", "estado
 test.describe("Capturas de acortar y copiar (lote 6)", () => {
   skipUnlessCapturesRequested();
 
+  let support: ListSupport;
+  test.beforeAll(async () => {
+    test.setTimeout(180_000);
+    support = await createListSupport();
+  });
+  test.afterAll(async () => {
+    await support?.close();
+  });
+
   for (const state of states) {
     for (const size of CAPTURE_SIZES) {
       for (const scheme of CAPTURE_SCHEMES) {
         test(`captura ${state.file} — ${size.name} — ${scheme.name}`, async ({ page }) => {
           // Cada captura fija aquí su tamaño, su modo, su acceso, su estado, su desplazamiento y su foco.
           await useSizeAndScheme(page, size, scheme);
+          await connectPanelWithInventedLinks(page, support); // enlaces inventados (plan VS-003 §5.9)
           await openReadyPanel(page);
+          await expectLinkListSettled(page); // el listado ya respondió: no se captura "Cargando…"
           const focusTarget = await state.reach(page);
           await settleFocusAndMouse(page, focusTarget, `foco del ${state.file} (F-001 §5.2)`);
           if (KEYBOARD_STATES.includes(state.file)) await expectFocusRing(focusTarget);
