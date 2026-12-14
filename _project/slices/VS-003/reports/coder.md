@@ -79,3 +79,57 @@ STATUS: DONE
 - Ninguno.
 
 STATUS: DONE
+
+# Lote 2
+**Fecha:** 2026-12-14 · **Rama:** feature/VS-003-ver-mis-enlaces
+
+## Pasos construidos
+| Paso | Commits (test → feat → refactor) | Casos de prueba cubiertos | Razón del rojo |
+|---|---|---|---|
+| P-3 Ver los enlaces en el panel | `d3a5572` test(acceptance) del tester → `685419f` feat(P-3) → sin refactor (no había nada que limpiar) | TC-114, TC-117, TC-131 (al abrir), base de TC-109; `LIST-1`, `LIST-2`, `LIST-3`, `LIST-4`; QP-1; las 4 pruebas de Enter de `shorten-form.spec.ts` | Corrí `link-list.spec.ts` antes de editar. Falla la aserción de `expectLinkListSettled` (`shorten-form-checks.ts:248`): "El panel no muestra el listado: no hay link-list, link-list-empty, link-list-error-alert ni link-list-loading (el panel aún no pide los enlaces, plan VS-003 §3 P-3)". Es el mismo mensaje en todos los casos que leí (del 6 al 7 y los de `/admin?...`). No es error de import ni de configuración |
+
+## Explicación para el usuario
+### P-3 — Ver los enlaces en el panel
+Al abrir el panel, la pantalla pide al servidor sus enlaces y los muestra debajo del formulario, en una sección llamada "Mis enlaces". Mientras llegan, se ve una tarjeta con "Cargando…" y el formulario ya se puede usar. Si no hay enlaces, sale el mensaje "No hay enlaces para mostrar…". Si la consulta falla, sale un aviso rojo y el formulario sigue sirviendo. Si el servidor dice que ya no hay sesión, la app lleva a la pantalla de entrada. Cada fila muestra la descripción, la dirección corta, la dirección larga y "Creado el DD/MM/AAAA" en hora de Bogotá; todavía sin botones (vienen en lotes siguientes).
+Archivos: `web/src/ui/AdminPanel.tsx` (pide los enlaces y guarda el estado), `web/src/ui/LinkList.tsx` (dibuja la sección, las filas y los estados), `web/src/app/admin/page.tsx` (usa `AdminPanel` y queda siempre dinámica, para que el navegador no guarde el panel), `web/src/ui/texts.ts` y `web/public/styles.css`.
+
+## Estado de las pruebas
+- Cierre del lote: revisión estática ok (`npm run lint`: 0 errores y 2 avisos; `npm run typecheck`: ok) · unitarias e integración **730/730** (`npm test`; en la primera corrida 6 de 39 archivos cortaron con "Hook timed out in 60000ms" = T-020; repetida una vez: 39/39) · E2E del lote **23/23** `link-list.spec.ts` (21 antes rojas y 2 verdes, como dijo el Manager) · E2E afectadas **14/14** `shorten-form.spec.ts` (incluye las 4 de Enter), más `shorten.spec.ts` y `session-access.spec.ts`; las cuatro juntas: **112/112** (`npx playwright test link-list.spec.ts shorten-form.spec.ts shorten.spec.ts session-access.spec.ts --reporter=dot`).
+- El aviso de lint nuevo es el esperado: `AdminPanel.tsx` usa `window.location.assign("/login")` como pide el plan, igual que `LoginScreen.tsx`. No toqué la configuración.
+- `LIST-3` pasó en `next dev`. No lo corrí contra la app compilada: lo corre el Manager.
+
+## Variables de entorno nuevas
+- Ninguna.
+
+## Desviaciones del plan
+- Ninguna. Una nota sobre el rojo: al salir recortada la salida de `--reporter=dot` no vi el conteo final de la corrida roja de `link-list.spec.ts`; el 21 y 2 es el que dio el Manager. Las 4 pruebas de Enter de `shorten-form.spec.ts` tampoco las corrí en rojo antes de editar: solo las corrí en verde, tras el código.
+
+## Fallo sin explicar
+Ninguno.
+
+## Lecciones propuestas
+- Al leer un rojo con `--reporter=dot`, la salida larga se recorta y se pierde el conteo final: correr con `--reporter=line` o pedir solo el resumen. — Me pasó en este lote (la cuenta "N rojos" quedó sin ver).
+- La estimación de ~175 líneas para una pantalla con maqueta salió bien (163 reales): contar clases CSS y atributos por línea, como dice L-031, funciona. — Confirma L-031.
+
+## Autorrevisión
+**Rondas:** 1 (ninguna corrección hizo falta, así que no hubo ronda 2) · **Ronda 1:** 0 ❌ · **Líneas en la carpeta del código:** 163 (estimación del plan: ~175; límite 200). La suite de cierre corrió después de todo el código y de la búsqueda de la lista.
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | TDD visible | ✅ | `d3a5572` (test(acceptance), rojo del tester) → `685419f` feat(P-3). El paso es de pantalla: no escribí otra E2E |
+| 2 | Rojo leído | ✅ con nota | `link-list.spec.ts`: la aserción exacta está en la tabla de arriba. Nota en "Desviaciones": no vi el conteo final ni el rojo de Enter |
+| 3 | Verde fresco | ✅ | Playwright arrancó su servidor en cada corrida (salida `[WebServer]`); typegen y `tsc` corrieron justo antes. Todas las corridas son posteriores al último cambio de código |
+| 4 | Ninguna prueba ablandada | ✅ | `git diff --stat d3a5572 HEAD`: solo 5 archivos, ninguno de pruebas |
+| 5 | Sin "solo esta" ni "saltar" | ✅ | Búsqueda de `.only(`, `.skip(`, `fixme` en `web/src/ui`: 0 resultados (no toqué ningún archivo de prueba) |
+| 6 | Alcance | ✅ | Los 5 archivos están en el mapa de P-3 (§3 y §7.2): `AdminPanel.tsx`, `LinkList.tsx`, `admin/page.tsx`, `texts.ts`, `styles.css`. No agregué Pager, copiar, abrir ni nada de P-4 a P-7 |
+| 7 | Configuración sin tocar | ✅ | El diff no incluye `playwright.config.ts`, `vitest.config.mts`, `next.config.ts`, `ci.yml`, ESLint ni `proxy.ts`. `export const dynamic` es del plan |
+| 8 | Interfaces exactas | ✅ | Todos los `data-testid` de §5.5 que existen en P-3 (`link-list-section`, `link-list-title`, `page-position`, `link-list-loading`, `link-list`, `link-row`, `link-description`, `link-short-url`, `link-long-url`, `link-created-on`, `link-list-empty`, `link-list-error-alert`), `AdminPanel` y `LinkList`; textos de §6; las pruebas los leen y pasan |
+| 9 | Escapes y opciones | ✅ | `…` (U+2026) escrito directo y comprobado por la prueba de texto exacto de "Cargando…"; sin expresiones regulares ni la bandera `i` |
+| 10 | Pantalla (design-system §9, filas 1 a 7) | ✅ | 1 estructura y 2 textos: `LIST-1` y lo de §6; 3 estados de P-3 (cargando, vacío, falla, con enlaces; los de pasar de página son de P-4); 4 fecha con `formatDate`; 5 solo `var(--…)` en `styles.css` y ningún `#` ni `px` en `LinkList.tsx`; 6 el anillo de foco del título usa `--color-focus-ring`, el aviso lleva icono y texto, y no hay controles nuevos; 7 `LIST-2` a 1366 y 320 px y el aspecto a 1366, 640, 639 y 320 px, claro y oscuro: verdes. Las capturas son del Manager |
+| 11 | Refactor solo de lo construido | ✅ | No hubo commits `refactor` |
+| 12 | Sin depuración, TODO, código comentado ni funciones sin usar | ✅ | Búsqueda de `console.`, `TODO`, `FIXME`, `debugger` en `web/src/ui`: 0 resultados. `LinkItem` y `ListState` se importan en `AdminPanel` |
+| 13 | Tamaño | ✅ | `git diff --shortstat d3a5572 HEAD -- src public/styles.css`: 163 inserciones contra ~175 de la estimación (límite 200) |
+| 14 | Prueba del saboteador (razonada, no la ejecuté) | ✅ | P-3: si quito `\|\| "page=1"` en `AdminPanel`, la petición sería `/api/links?` y fallan los casos "abrir /admin" y "abrir /admin?" de `LIST-1`. Si quito `export const dynamic`, falla `LIST-3` contra la app compilada (lo corre el Manager). Si quito `if (!current) return`, la doble carga de `next dev` aplicaría una respuesta vieja; nada lo prueba hoy: lo vigila P-4 ("gana la última") |
+| 15 | Prueba del usuario | ✅ | Ver "Explicación para el usuario": con "enlace", "panel", "listado" y "sesión" del glosario |
+
+STATUS: DONE
