@@ -37,6 +37,9 @@ Usa **siempre** estos nombres en código, tablas, rutas y pruebas. Si necesitas 
 | Código de acceso | `accessCode` | Código de un solo uso enviado por correo para iniciar sesión |
 | Correo autorizado | `authorizedEmail` | El único correo que puede pedir códigos de acceso; se configura como variable de entorno |
 | Sesión | `session` | Acceso al panel después de validar el código de acceso; vence sola |
+| Cerrar sesión | `signOut` | Terminar la sesión del navegador donde se pulsa; las demás siguen (VS-003) |
+| Listado | `linkList` | "Mis enlaces": los enlaces activos en el panel, del más reciente al más antiguo (VS-003) |
+| Página del listado | `page` | Grupo de hasta 10 enlaces del listado (A-004) |
 
 **Sin catálogo:** el producto no tiene datos maestros; los enlaces los crea el usuario.
 

@@ -21,7 +21,7 @@
 | Celular | 320 a 639 px | 390 × 844 | 320 px |
 
 - El contenido del panel ocupa una columna centrada de **640 px como máximo** (`width-content`) en los tramos portátil e intermedio.
-- **Por debajo de 640 px** se aplican las reglas de celular: márgenes de `space-4`, tarjetas con relleno `space-4`, título en `text-xl`, dirección corta en `text-lg` y botones de acción a todo el ancho.
+- **Por debajo de 640 px** se aplican las reglas de celular: márgenes de `space-4`, tarjetas con relleno `space-4`, título en `text-xl`, dirección corta del resultado en `text-lg` y botones de acción a todo el ancho (si hay dos juntos, se reparten el ancho; VS-003).
 
 ## 2. Tokens de color
 Contraste calculado con la fórmula de WCAG 2 y redondeado hacia abajo. Mínimos: **4,5:1** para el texto y **3:1** para los bordes de controles y el foco. El Manager verificó 9 pares con herramienta el 2026-12-06 y coinciden con esta tabla.
@@ -75,14 +75,18 @@ Contraste calculado con la fórmula de WCAG 2 y redondeado hacia abajo. Mínimos
 ## 5. Componentes
 | Componente | Base en la librería | Variantes | Cuándo se usa |
 |---|---|---|---|
-| `AppHeader` | Por decidir (D-004) | con sección ("Panel") · sin sección (páginas públicas) | Barra superior con la marca "ShortApp" |
+| `AppHeader` | Por decidir (D-004) | con sección ("Panel") · sin sección (páginas públicas) · con acción a la derecha (VS-003, solo el panel: "Cerrar sesión") | Barra superior con la marca "ShortApp". La acción es un `Button` `link`; un margen negativo de `space-2` arriba y abajo conserva el alto de la barra con la zona de 44 px completa |
 | `PageTitle` | Por decidir | — | Título `h1` de la pantalla, con texto de apoyo opcional (`text-muted`) |
 | `Card` | Por decidir | — | Agrupa un formulario o un resultado: `surface`, borde `border`, `radius-lg` y relleno `space-5` (`space-4` en celular) |
 | `TextField` | Por decidir | normal · con foco · con error | Campo con etiqueta visible arriba, ayuda abajo y error debajo de la ayuda. Con error: borde `danger` de 2 px, `aria-invalid="true"` y mensaje con icono enlazado por `aria-describedby` |
 | `Button` | Por decidir | `primary` · estado enviando | Una acción principal por tarjeta. Enviando: rueda de carga + texto en gerundio (p. ej. "Acortando…"), `aria-busy="true"` y no acepta otro clic |
 | `Spinner` | Por decidir | — | Rueda de carga dentro de un botón; se queda quieta si el sistema pide reducir el movimiento |
 | `Alert` | Por decidir | `warning` (`role="status"`) · `danger` (`role="alert"`) · `info` (`role="status"`, VS-002) | Mensaje de toda la pantalla, no de un campo: icono + texto, franja izquierda de 4 px. **`info`** es un mensaje neutro, sin color de estado: fondo `bg`, texto `text`, borde `border` y franja `border-input`, icono de sobre (p. ej. el mensaje neutro tras pedir el código, F-003) |
-| `Button` `link` (VS-002) | Propio (variante de `Button`) | — | Acción secundaria con aspecto de enlace: texto `text`, `weight-semibold`, subrayado, sin fondo ni relleno lateral, alto mínimo `size-control` y el mismo anillo de foco. Es un `<button type="button">`, no navega (p. ej. "Cambiar correo") |
+| `Button` `link` (VS-002) | Propio (variante de `Button`) | — | Acción secundaria con aspecto de enlace: texto `text`, `weight-semibold`, subrayado, sin fondo ni relleno lateral, alto mínimo `size-control` y el mismo anillo de foco. Es un `<button type="button">`, no navega (p. ej. "Cambiar correo"). Enviando (VS-003, "Cerrar sesión"): rueda + gerundio, como `primary` |
+| `Button` `secondary` (VS-003) | Propio (variante de `Button`) | normal · cargando (rueda + gerundio) | Acción que se repite o que no es la principal: fondo `bg`, texto `text`, borde `border-input`, relleno lateral `space-4`; con el mouse encima, fondo `border` (texto 13,9 · 14,2; borde 3,8 · 3,0). Si lleva a otra dirección es un `<a>` con este aspecto (**Abrir**, **Anterior**, **Siguiente**); si no, un `<button type="button">` (**Copiar** en una fila) |
+| `LinkList` (VS-003) | Propio (sobre `Card`) | con enlaces · vacío · no se pudieron cargar | Sección "Mis enlaces": título `h2` en `text-lg`, posición "Página 1 de 3" a la derecha (`text-sm`, `text-muted`) y una `Card` con las filas, separadas por una línea `border` |
+| `LinkRow` (VS-003) | Propio | normal · copiada | Un enlace del listado: descripción (`h3`, `text-base`, `weight-semibold`), dirección corta, dirección larga, fecha y los botones **Abrir** y **Copiar**; confirmación `role="status"` al final. En celular la fecha va encima de los botones |
+| `Pager` (VS-003) | Propio (sobre `Button` `secondary`) | primera · intermedia · última | **Anterior** a la izquierda y **Siguiente** a la derecha, debajo de la lista. El control que no aplica no existe; con una sola página no hay `Pager` |
 | `SentToEmail` (VS-002) | Propio | — | Correo escrito en la pantalla del código: etiqueta "Correo" (`text-sm`, `weight-semibold`, `text-muted`) y debajo el correo (`text-base`, `weight-semibold`, pasa de línea en cualquier carácter) junto a un `Button` `link`; por debajo de 640 px el botón va debajo del correo |
 | `ShortUrlResult` | Propio (sobre `Card` y `Button`) | sin copiar · copiada | Resultado de acortar: título con icono de éxito, dirección corta en `font-mono`, botón **Copiar** y confirmación `role="status"` |
 | `MessagePage` | Propio | — | Página pública de un solo mensaje (p. ej. "Enlace no encontrado"): `AppHeader` sin sección + `PageTitle` + texto, en una columna de `width-message` |
@@ -92,11 +96,11 @@ Iconos: trazos simples de 20 px que toman el color del texto (`currentColor`): e
 ## 6. Valores del dominio
 | Valor | Cómo se muestra | Cómo se ingresa |
 |---|---|---|
-| Dirección corta (`shortUrl`) | Completa, con `https://`: dirección pública de la app + `/` + código. Va en `font-mono` y `weight-semibold`, `text-xl` (`text-lg` en celular). **Nunca se recorta con "…"**: si no cabe, pasa a la línea siguiente en cualquier carácter. Respeta mayúsculas y minúsculas | No se ingresa (la genera la app) |
+| Dirección corta (`shortUrl`) | Completa, con `https://`: dirección pública de la app + `/` + código. Va en `font-mono` y `weight-semibold`, `text-xl` (`text-lg` en celular); en una fila del listado, `text-base` en todos los anchos (VS-003). **Nunca se recorta con "…"**: si no cabe, pasa a la línea siguiente en cualquier carácter. Respeta mayúsculas y minúsculas | No se ingresa (la genera la app) |
 | Código corto (`shortCode`) | Dentro de la dirección corta; si alguna vez se muestra solo, en `font-mono` | No se ingresa (C-003) |
-| Dirección larga (`longUrl`) | Tal como se guardó. Si se muestra (VS-003 en adelante), en `text-sm`, pasando de línea en cualquier carácter | Campo de texto de una línea: `type="text"`, `inputmode="url"`, `autocomplete="off"`, `autocapitalize="none"`, `spellcheck="false"`. **Sin `maxlength`**: el límite se avisa con mensaje, nunca recortando en silencio. El formulario lleva `novalidate`, para que los mensajes del navegador no tapen los de la app |
-| Descripción (`description`) | Tal como se guardó, en texto normal; pasa de línea por palabras | Campo de texto de una línea (`type="text"`), sin `maxlength`, por la misma razón |
-| Fechas (`createdAt`, `updatedAt`) | `DD/MM/AAAA HH:mm` (24 h), en hora de Bogotá (`America/Bogota`), con **una sola función** `formatDateTime`. Ejemplo: `31/12/2026 23:30`. Se muestran desde VS-003 | No se ingresan |
+| Dirección larga (`longUrl`) | Tal como se guardó y completa, sin "…". En el listado (VS-003), en `text-sm` y `text-muted`, pasando de línea en cualquier carácter | Campo de texto de una línea: `type="text"`, `inputmode="url"`, `autocomplete="off"`, `autocapitalize="none"`, `spellcheck="false"`. **Sin `maxlength`**: el límite se avisa con mensaje, nunca recortando en silencio. El formulario lleva `novalidate`, para que los mensajes del navegador no tapen los de la app |
+| Descripción (`description`) | Tal como se guardó, en texto normal (en el listado, `weight-semibold` y con sus espacios repetidos); pasa de línea por palabras y, si una palabra no cabe, en cualquier carácter | Campo de texto de una línea (`type="text"`), sin `maxlength`, por la misma razón |
+| Fechas (`createdAt`, `updatedAt`) | `DD/MM/AAAA`, **sin hora** (C-014), con el día y el mes de dos cifras, en hora de Bogotá (`America/Bogota`) y con **una sola función** `formatDate`. Ejemplo: `31/12/2026`. En el listado va precedida de "Creado el". `createdAt` se muestra desde VS-003; `updatedAt`, desde VS-005 | No se ingresan |
 | Límites en los mensajes (150, 2048) | Cifras fijas escritas tal cual en el texto aprobado, sin separador de miles: "150", "2048" | — |
 | Hora fija en un mensaje (VS-002) | `HH:mm` de 24 h, en hora de Colombia, dicho en el texto: "desde las 19:00, hora de Colombia" | — |
 | Correo (`authorizedEmail` y el escrito) (VS-002) | Tal como se escribió, sin los espacios de los extremos y con sus mayúsculas; pasa de línea en cualquier carácter | Campo de una línea: `type="text"` (no `email`), `inputmode="email"`, `autocomplete="email"`, `autocapitalize="none"`, `spellcheck="false"`, sin `maxlength` |
@@ -105,7 +109,8 @@ Iconos: trazos simples de 20 px que toman el color del texto (`currentColor`): e
 No hay valores en cero ni negativos, ni moneda.
 
 ## 7. Navegación
-- **Panel (VS-001):** una sola pantalla, "Acortar un enlace", bajo `AppHeader` con la sección "Panel". No hay menú. Cuando lleguen más pantallas (VS-003 en adelante), su navegación se diseña y se agrega aquí.
+- **Panel (VS-001):** una sola pantalla, "Acortar un enlace", bajo `AppHeader` con la sección "Panel". No hay menú. Cuando lleguen más pantallas, su navegación se diseña y se agrega aquí.
+- **Panel (desde VS-003):** sigue siendo una sola pantalla, con un solo `h1`. Debajo del formulario y de su resultado va `LinkList` ("Mis enlaces"), con `Pager` para pasar de página. "Cerrar sesión" va a la derecha de `AppHeader`.
 - **Páginas públicas** ("Enlace no encontrado" y, en VS-006, "Enlace inhabilitado"): `MessagePage`, sin enlaces al panel ni a otras páginas.
 - **Acceso al panel (VS-001):** lo pide la ventana propia del navegador (autenticación básica, D-003). Esa ventana no es parte de este sistema: su aspecto y sus textos los pone el navegador. *(Se retira con VS-002.)*
 - **Acceso al panel (desde VS-002):** sin sesión, el panel muestra la pantalla de entrada "Entrar al panel" (`AppHeader` sin sección, columna de `width-message`), con dos pasos en la misma página: pedir el código y escribirlo (F-003, F-004). Al entrar se ve el panel.
@@ -113,8 +118,8 @@ No hay valores en cero ni negativos, ni moneda.
 
 ## 8. Textos
 - **Trato de usted**, en español de Colombia: "Escriba", "Revise", "inténtelo".
-- **Verbos de las acciones** (el mismo en toda la app): **Acortar**, **Copiar**; desde VS-002, **Enviar** ("Enviar código"), **Entrar** y **Cambiar** ("Cambiar correo"). Reservados para las siguientes slices: **Abrir**, **Buscar**, **Guardar**, **Inhabilitar**, **Restaurar** y **Cancelar**.
-- **Botones:** un verbo en infinitivo, sin punto. **Mientras se envía:** el gerundio con puntos suspensivos de un solo carácter ("Acortando…").
+- **Verbos de las acciones** (el mismo en toda la app): **Acortar**, **Copiar**; desde VS-002, **Enviar** ("Enviar código"), **Entrar** y **Cambiar** ("Cambiar correo"); desde VS-003, **Abrir** y **Cerrar** ("Cerrar sesión"). Reservados para las siguientes slices: **Buscar**, **Guardar**, **Inhabilitar**, **Restaurar** y **Cancelar**.
+- **Botones:** un verbo en infinitivo, sin punto; la excepción es `Pager` ("Anterior", "Siguiente"; VS-003). **Si un botón se repite en una lista,** su nombre accesible es el verbo, dos puntos y la descripción de su fila ("Copiar: Lista de mercado"). **Mientras se envía:** el gerundio con puntos suspensivos de un solo carácter ("Acortando…").
 - **Títulos:** sin punto final. **Ayudas de campo:** frase corta, sin punto final.
 - **Mensajes de error:** frase completa con punto final. Dicen qué pasó y, si no es obvio, qué hacer ("La dirección larga no es válida. Debe empezar por…"). No culpan al usuario y no muestran códigos técnicos.
 - **Confirmaciones:** breves, con punto final ("Dirección corta copiada.").
@@ -138,3 +143,5 @@ No hay valores en cero ni negativos, ni moneda.
 | 2026-12-06 | Creación a partir de la alternativa C "Grafito": modo claro y oscuro, letra del sistema, trato de usted, portátil primero | Elección del usuario entre las alternativas A, B y C (VS-001) |
 | 2026-12-06 | Se agregan `danger-surface`, `danger-border`, `width-message` y los componentes `ShortUrlResult` y `MessagePage` | Los necesitan el error general de F-001 y las páginas públicas de F-002 |
 | 2026-12-10 | **Aprobado por el usuario el 2026-12-10 (VS-002):** `Alert` `info`, `Button` `link`, `SentToEmail`, icono de sobre, verbos Enviar, Entrar y Cambiar, hora fija, correo y código de acceso en Valores del dominio, y acceso al panel en Navegación. Sin tokens nuevos | Pantalla de entrada con código por correo (F-003, F-004) |
+| 2026-12-14 | **Fechas sin hora** (`DD/MM/AAAA`, función `formatDate`), aprobado por el usuario (Q-2 de VS-003). Antes: `DD/MM/AAAA HH:mm` | Chocaba con C-014 |
+| 2026-12-14 | **Aprobado por el usuario el 2026-12-14 (VS-003):** `Button` `secondary`, `LinkList`, `LinkRow`, `Pager`, `AppHeader` con acción, `Button` `link` enviando, verbos Abrir y Cerrar, nombre accesible de los botones repetidos, tamaño de la dirección corta en el listado, corte de línea de la descripción y navegación del panel. Sin tokens nuevos; el listado va en la columna de 640 px (opción A) | Ver mis enlaces y cerrar sesión (F-005, F-006) |

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<title>ShortApp · Maqueta F-005 — Opción B</title>
+<!--
+  La opción B vive en mockup-a.html con ?opcion=b, para que las dos opciones tengan siempre los mismos
+  datos, textos y estados. Este archivo solo la abre y conserva los demás parámetros
+  (estado, ancho, modo y limpio: ver mockup-a.html).
+-->
+<script>
+const query = new URLSearchParams(location.search);
+query.set('opcion', 'b');
+location.replace('mockup-a.html?' + query);
+</script>
+</head>
+<body><p><a href="mockup-a.html?opcion=b">Abrir la opción B</a></p></body>
+</html>

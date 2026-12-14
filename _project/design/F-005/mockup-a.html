@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShortApp · Maqueta F-005 — Ver mis enlaces</title>
+<!--
+  Muestra TODOS los estados, uno debajo de otro, sin pulsar nada.
+  Parámetros de la dirección (todos opcionales):
+    ?estado=1…12      un solo estado (sin él, todos)
+    &ancho=1366       1366 (por defecto), 1024, 640 o 320
+    &modo=claro       claro (por defecto) u oscuro
+    &opcion=a         a (por defecto: columna de 640 px) o b (listado ancho); mockup-b.html abre la b
+    &limpio=1         quita la barra, los rótulos y la línea del borde de la ventana
+  Cada marco tiene id="marco-N", para capturarlo solo.
+-->
+<style>
+/* ============================================================
+   TOKENS — copia de _project/design-system.md ("Grafito")
+   ============================================================ */
+.theme-light {
+  --color-bg: #FFFFFF; --color-surface: #FAFAFA; --color-text: #18181B; --color-text-muted: #52525B;
+  --color-border: #E4E4E7; --color-border-input: #71717A;
+  --color-primary: #18181B; --color-primary-hover: #3F3F46; --color-primary-foreground: #FFFFFF;
+  --color-danger: #B91C1C; --color-danger-surface: #FEF2F2; --color-danger-border: #FCA5A5;
+  --color-warning-text: #92400E; --color-warning-surface: #FFFBEB; --color-warning-border: #F59E0B;
+  --color-success: #15803D; --color-focus-ring: #6D28D9; --shadow-card: none;
+}
+.theme-dark {
+  --color-bg: #09090B; --color-surface: #18181B; --color-text: #FAFAFA; --color-text-muted: #A1A1AA;
+  --color-border: #27272A; --color-border-input: #71717A;
+  --color-primary: #FAFAFA; --color-primary-hover: #E4E4E7; --color-primary-foreground: #18181B;
+  --color-danger: #F87171; --color-danger-surface: #450A0A; --color-danger-border: #991B1B;
+  --color-warning-text: #FCD34D; --color-warning-surface: #422006; --color-warning-border: #B45309;
+  --color-success: #4ADE80; --color-focus-ring: #A78BFA; --shadow-card: none;
+}
+.theme-light, .theme-dark {
+  --font-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-sans);
+  --font-mono: "Cascadia Mono", Consolas, ui-monospace, "SF Mono", Menlo, monospace;
+  --text-sm: 0.875rem; --text-base: 1rem; --text-lg: 1.125rem; --text-xl: 1.375rem; --text-2xl: 1.75rem;
+  --weight-regular: 400; --weight-semibold: 600; --weight-title: 600;
+  --tracking-title: -0.02em; --leading-tight: 1.2; --leading-normal: 1.5;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px; --space-7: 48px;
+  --radius-sm: 4px; --radius-md: 6px; --radius-lg: 8px;
+  --border-width: 1px; --border-width-strong: 2px; --border-width-accent: 4px;
+  --focus-ring-width: 2px; --focus-ring-offset: 2px;
+  --size-control: 44px; --size-icon: 20px; --width-content: 640px; --width-message: 480px;
+  /* Solo opción B, sin aprobar: 960 px de tarjeta + 2 × space-5 */
+  --width-content-wide: 1008px;
+}
+
+/* ============================================================
+   COMPONENTES YA CONSTRUIDOS (iguales a web/public/styles.css)
+   ============================================================ */
+.app { background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans);
+  font-size: var(--text-base); line-height: var(--leading-normal); }
+.app *, .app *::before, .app *::after { box-sizing: border-box; }
+.app-header { display: flex; align-items: baseline; gap: var(--space-3);
+  padding: var(--space-4) var(--space-5); border-bottom: var(--border-width) solid var(--color-border); }
+.brand { font-family: var(--font-display); font-size: var(--text-lg); font-weight: var(--weight-semibold); letter-spacing: var(--tracking-title); }
+.header-meta { font-size: var(--text-sm); color: var(--color-text-muted); }
+.app-main { max-width: var(--width-content); margin: 0 auto; display: grid; gap: var(--space-5);
+  padding: var(--space-6) var(--space-5) var(--space-7); }
+.intro { display: grid; gap: var(--space-2); }
+.title { margin: 0; font-family: var(--font-display); font-size: var(--text-2xl); font-weight: var(--weight-title);
+  line-height: var(--leading-tight); letter-spacing: var(--tracking-title); }
+.lead { margin: 0; color: var(--color-text-muted); }
+.card { background: var(--color-surface); border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-card); padding: var(--space-5); display: grid; gap: var(--space-4); }
+.field { display: grid; gap: var(--space-2); }
+.field-label { font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+.input { width: 100%; min-height: var(--size-control); padding: 0 var(--space-3); font: inherit;
+  color: var(--color-text); background: var(--color-bg);
+  border: var(--border-width) solid var(--color-border-input); border-radius: var(--radius-md); }
+.input:focus-visible, .input.is-focus { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: var(--focus-ring-offset); }
+.field-help { margin: 0; font-size: var(--text-sm); color: var(--color-text-muted); }
+.icon { width: var(--size-icon); height: var(--size-icon); flex: none; }
+.actions { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.btn { min-height: var(--size-control); padding: 0 var(--space-5); display: inline-flex; align-items: center; justify-content: center;
+  gap: var(--space-2); font: inherit; font-weight: var(--weight-semibold); border: none; border-radius: var(--radius-md); cursor: pointer; }
+.btn-primary { background: var(--color-primary); color: var(--color-primary-foreground); }
+.btn-primary:hover { background: var(--color-primary-hover); }
+.btn-link { padding: 0; background: none; color: var(--color-text); text-decoration: underline; }
+.btn:focus-visible, .btn.is-focus { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: var(--focus-ring-offset); }
+.btn[aria-busy="true"] { cursor: progress; }
+.spinner { width: var(--size-icon); height: var(--size-icon); border-radius: 50%;
+  border: var(--border-width-strong) solid currentColor; border-top-color: transparent; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; border-top-color: currentColor; } }
+.alert { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-4);
+  border-radius: var(--radius-md); border: var(--border-width) solid; border-left-width: var(--border-width-accent); }
+.alert p { margin: 0; }
+.alert-warning { background: var(--color-warning-surface); color: var(--color-warning-text); border-color: var(--color-warning-border); }
+.alert-danger { background: var(--color-danger-surface); color: var(--color-danger); border-color: var(--color-danger-border); }
+.result-title { margin: 0; display: flex; align-items: center; gap: var(--space-2);
+  font-size: var(--text-lg); font-weight: var(--weight-semibold); }
+.result-title .icon { color: var(--color-success); }
+.result-label { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--color-text-muted); }
+.result-block { display: grid; gap: var(--space-2); }
+.result-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
+.short-url { font-family: var(--font-mono); font-size: var(--text-xl); font-weight: var(--weight-semibold); overflow-wrap: anywhere; min-width: 0; }
+.result-desc { margin: 0; overflow-wrap: anywhere; }
+.copy-status { margin: 0; display: flex; align-items: center; gap: var(--space-2);
+  font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--color-success); }
+.copy-status:empty { display: none; }
+
+/* ============================================================
+   NUEVO VS-003
+   ============================================================ */
+/* Button variante secondary: Abrir, Copiar (en una fila), Anterior y Siguiente */
+.btn-secondary { padding: 0 var(--space-4); background: var(--color-bg); color: var(--color-text); text-decoration: none;
+  border: var(--border-width) solid var(--color-border-input); }
+.btn-secondary:hover { background: var(--color-border); }
+/* AppHeader con acción (F-006). El margen negativo deja la cabecera con el alto de hoy y la zona de 44 px completa */
+.header-action { align-self: center; margin: calc(-1 * var(--space-2)) 0 calc(-1 * var(--space-2)) auto; }
+
+/* LinkList */
+.link-section { display: grid; gap: var(--space-3); margin-top: var(--space-5); }
+.link-list-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: var(--space-4); }
+.section-title { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-semibold); border-radius: var(--radius-sm); }
+.section-title:focus { outline: none; }
+.section-title:focus-visible, .section-title.is-focus { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: var(--focus-ring-offset); }
+.page-position { margin: 0; font-size: var(--text-sm); color: var(--color-text-muted); }
+.link-list { list-style: none; margin: 0; padding: 0 var(--space-5); display: block; }
+.link-list-empty { margin: 0; color: var(--color-text-muted); }
+
+/* LinkRow (opción A: todo en una columna) */
+.link-row { display: grid; gap: var(--space-1); padding: var(--space-4) 0; }
+.link-row + .link-row { border-top: var(--border-width) solid var(--color-border); }
+.link-description { margin: 0; font-size: var(--text-base); font-weight: var(--weight-semibold); white-space: pre-wrap; overflow-wrap: anywhere; }
+.link-short-url { margin: 0; font-family: var(--font-mono); font-size: var(--text-base); font-weight: var(--weight-semibold); overflow-wrap: anywhere; }
+.link-long-url { margin: 0; font-size: var(--text-sm); color: var(--color-text-muted); overflow-wrap: anywhere; }
+.link-date { margin: 0; font-size: var(--text-sm); color: var(--color-text-muted); }
+.link-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-2); }
+.link-actions { display: flex; gap: var(--space-2); }
+
+/* Pager: Anterior a la izquierda, Siguiente siempre a la derecha */
+.pager { display: flex; gap: var(--space-2); }
+.pager-next { margin-left: auto; }
+
+/* Celular (< 640 px). En el código, @media (max-width: 639px) */
+@container (max-width: 639px) {
+  .app-header { padding: var(--space-3) var(--space-4); }
+  .app-main { padding: var(--space-5) var(--space-4) var(--space-6); }
+  .card { padding: var(--space-4); }
+  .title { font-size: var(--text-xl); }
+  .short-url { font-size: var(--text-lg); }
+  .result-row { flex-direction: column; align-items: stretch; }
+  .btn-block-mobile { width: 100%; }
+  .link-list { padding: 0 var(--space-4); }
+  .link-foot { flex-direction: column; align-items: stretch; }
+  .link-actions .btn { flex: 1 1 0; }
+  .pager .btn { flex: 1 1 auto; }
+  .pager-next { margin-left: 0; }
+}
+
+/* ---------- Solo opción B: listado de 960 px desde 1024 px ---------- */
+.list-wide { max-width: var(--width-content-wide); margin: 0 auto; padding: 0 var(--space-5) var(--space-7); }
+.list-wide .link-section { margin-top: 0; }
+.link-cell { display: grid; gap: var(--space-1); align-content: start; min-width: 0; }
+.link-row-wide .link-actions { margin-top: var(--space-2); }
+@container (max-width: 639px) { .list-wide { padding: 0 var(--space-4) var(--space-6); } }
+@container (min-width: 1024px) {
+  .link-row-wide { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) auto; column-gap: var(--space-5); }
+  .link-row-wide .link-actions { margin-top: 0; align-items: start; }
+  .link-row-wide .copy-status { grid-column: 2 / -1; }
+}
+
+/* ============================================================
+   VISOR (no es parte del diseño)
+   ============================================================ */
+body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: #D4D4D8; color: #18181B; }
+.viewer-bar { padding: 12px 20px; background: #18181B; color: #FAFAFA; display: grid; gap: 8px; font-size: 13px; }
+.viewer-bar h1 { margin: 0; font-size: 16px; }
+.viewer-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.viewer-row strong { min-width: 60px; }
+.viewer-row a { padding: 5px 10px; border: 1px solid #A1A1AA; border-radius: 6px; color: #FAFAFA; text-decoration: none; }
+.viewer-row a[aria-current] { background: #FAFAFA; color: #18181B; }
+.viewer-stage { padding: 16px 20px 40px; }
+.viewer-label { margin: 24px 0 8px; font-size: 14px; max-width: 900px; }
+.device { position: relative; container-type: inline-size; overflow: auto; outline: 1px solid #52525B;
+  display: grid; grid-template-columns: minmax(0, 1fr); }
+.fold { position: absolute; left: 0; right: 0; border-top: 2px dashed #A1A1AA; pointer-events: none; }
+.limpio .viewer-bar, .limpio .viewer-label, .limpio .fold { display: none; }
+.limpio .viewer-stage { padding: 0; }
+</style>
+</head>
+<body>
+<div class="viewer-bar" id="bar"></div>
+<div class="viewer-stage" id="stage"></div>
+
+<script>
+/* ---------- Textos exactos (iguales a F-005 §5.3; los del formulario, a F-001 §5.3) ---------- */
+const T = {
+  section: 'Panel', signOut: 'Cerrar sesión',
+  title: 'Acortar un enlace',
+  lead: 'Escriba la dirección larga y una descripción. ShortApp le entrega una dirección corta para copiar y compartir.',
+  urlLabel: 'Dirección larga', urlHelp: 'Debe empezar por http:// o https://',
+  descLabel: 'Descripción', descHelp: 'Obligatoria, hasta 150 caracteres',
+  submit: 'Acortar',
+  dupStrong: 'Esta dirección larga ya está guardada.', dupRest: 'No se creó un enlace nuevo.',
+  resultTitle: 'Enlace creado', shortLabel: 'Dirección corta',
+  /* VS-003 */
+  listTitle: 'Mis enlaces',
+  position: (p, n) => `Página ${p} de ${n}`,
+  created: d => `Creado el ${d}`,
+  open: 'Abrir', copy: 'Copiar',
+  openName: d => `Abrir: ${d} (pestaña nueva)`,
+  copyName: d => `Copiar: ${d}`,
+  copied: 'Dirección corta copiada.',
+  prev: 'Anterior', next: 'Siguiente', prevName: 'Página anterior', nextName: 'Página siguiente',
+  pagerName: 'Páginas de Mis enlaces',
+  loading: 'Cargando…',
+  empty: 'No hay enlaces para mostrar. Los que acorte aparecerán aquí.',
+  failed: 'No se pudieron cargar los enlaces. Recargue la página para volver a intentarlo.'
+};
+
+/* ---------- Datos inventados (dominios reservados para ejemplos). La dirección corta mide 39 caracteres, como la de producción ---------- */
+const HOST = 'https://shortapp-demo.ej.example/';
+const L = (desc, url, code, date) => ({ desc, url, short: HOST + code, date });
+const LINKS = [
+  L('Acta de la reunión de planeación, diciembre de 2026', 'https://docs.example.com/equipo/planeacion/2026/diciembre/acta-reunion-planeacion-final?version=3&vista=lectura', 'aB3xY9', '14/12/2026'),
+  L('Receta del ajiaco de la abuela', 'https://www.example.org/recetas/ajiaco-santafereno', 'Qm7TzK', '13/12/2026'),
+  L('<b>Año</b> & "ñ": prueba de signos', 'https://www.example.com/buscar?q=a%C3%B1o&orden=fecha', 'p0LwE4', '11/12/2026'),
+  L('Horarios de la biblioteca', 'https://biblioteca.example.org/sedes/norte/horarios', 'Zk81sN', '10/12/2026'),
+  L('Curso de fotografía: módulo 4, retratos con luz natural', 'https://cursos.example.com/fotografia/modulo-4/retratos-con-luz-natural/leccion-2#ejercicio', 'h5VbRj', '08/12/2026'),
+  L('Lista de mercado compartida', 'https://notas.example.com/l/mercado', 'T2yUcA', '05/12/2026'),
+  L('Manual de la cafetera', 'https://soporte.example.com/manuales/cafetera-modelo-12.pdf', 'x9GdMe', '30/11/2026'),
+  L('Mapa del sendero del domingo', 'https://mapas.example.org/senderos/cerros-orientales/ruta-5?capa=relieve', 'W4nFqH', '27/11/2026'),
+  L('Formulario de inscripción a la carrera', 'https://www.example.org/carrera-10k/inscripcion', 'r6JtXo', '21/11/2026'),
+  L('Video: cómo cambiar una llanta', 'https://videos.example.com/ver/como-cambiar-una-llanta', 'B8iCvL', '18/11/2026'),
+  L('Presupuesto del viaje a la costa', 'https://hojas.example.com/d/presupuesto-viaje-costa/editar', 'e1SaPw', '15/11/2026'),
+  L('Artículo sobre huertas en balcones', 'https://revista.example.org/hogar/huertas-en-balcones', 'K7mZdU', '12/11/2026'),
+  L('Plantilla de informe mensual', 'https://docs.example.com/plantillas/informe-mensual', 'v3HrYb', '09/11/2026'),
+  L('Cartelera de cine', 'https://cine.example.com/cartelera?ciudad=bogota', 'N5oQgT', '03/11/2026'),
+  L('Partitura de guitarra', 'https://musica.example.org/partituras/guitarra/pasillo-en-la-menor', 'f2XkEs', '31/10/2026'),
+  L('Guía de trámites', 'https://tramites.example.org/guia', 'C9uWlJ', '28/10/2026'),
+  L('Tabla de conversiones de cocina', 'https://www.example.org/cocina/conversiones', 'y4DpRi', '22/10/2026'),
+  L('Álbum de fotos del paseo', 'https://fotos.example.com/album/paseo-octubre', 'G6aVnM', '19/10/2026'),
+  L('Noticias del barrio', 'https://barrio.example.org/noticias', 'j8TzHc', '11/10/2026'),
+  L('Comparador de planes de celular', 'https://www.example.com/comparador/planes-celular', 'S3eLqO', '05/10/2026'),
+  L('Primer enlace de prueba', 'https://example.com/', 'u7BxFk', '01/10/2026')
+];
+const NEW = L('Programa del congreso de marzo', 'https://congreso.example.org/2027/programa', 'D5wKyP', '14/12/2026');
+/* Texto largo sin espacios: 150 y 2048 caracteres exactos */
+const LONGEST = L('Descripcionsinespacios'.repeat(7).slice(0, 150),
+  ('https://example.com/' + 'informeanualdeactividades'.repeat(90)).slice(0, 2048), 'M2cRtZ', '12/12/2026');
+
+const ICON = {
+  error: '<svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 5.5v5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14.2" r="1.2" fill="currentColor"/></svg>',
+  warning: '<svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5 18.5 17h-17z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 7.5v4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14.4" r="1.1" fill="currentColor"/></svg>',
+  check: '<svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m6 10.2 2.7 2.7L14 7.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+/* ---------- Parámetros ---------- */
+const query = new URLSearchParams(location.search);
+const WIDTHS = { 1366: 768, 1024: 768, 640: 900, 320: 568 };
+const view = {
+  estado: query.get('estado') || '',
+  ancho: WIDTHS[query.get('ancho')] ? query.get('ancho') : '1366',
+  modo: query.get('modo') === 'oscuro' ? 'oscuro' : 'claro',
+  opcion: query.get('opcion') === 'b' ? 'b' : 'a'
+};
+
+/* ---------- Piezas ---------- */
+function field(p, id, label, help, value, focus) {
+  return `<div class="field">
+    <label class="field-label" for="${p}-${id}">${label}</label>
+    <input class="input${focus ? ' is-focus' : ''}" id="${p}-${id}" type="text" value="${esc(value || '')}" aria-describedby="${p}-${id}-help">
+    <p class="field-help" id="${p}-${id}-help">${help}</p>
+  </div>`;
+}
+function resultCard(p) {
+  return `<section class="card" aria-labelledby="${p}-result">
+    <h2 class="result-title" id="${p}-result">${ICON.check}${T.resultTitle}</h2>
+    <div class="result-block">
+      <p class="result-label">${T.shortLabel}</p>
+      <div class="result-row">
+        <span class="short-url" id="${p}-short">${NEW.short}</span>
+        <button class="btn btn-primary btn-block-mobile is-focus" type="button" aria-describedby="${p}-short">${T.copy}</button>
+      </div>
+    </div>
+    <div class="result-block"><p class="result-label">${T.descLabel}</p><p class="result-desc">${esc(NEW.desc)}</p></div>
+  </section>`;
+}
+/* Abrir es un enlace (navega); Copiar es un botón */
+function rowActions(link, shortId, focusCopy) {
+  return `<div class="link-actions">
+    <a class="btn btn-secondary" href="${link.short}" target="_blank" rel="noopener" aria-label="${esc(T.openName(link.desc))}" aria-describedby="${shortId}">${T.open}</a>
+    <button class="btn btn-secondary${focusCopy ? ' is-focus' : ''}" type="button" aria-label="${esc(T.copyName(link.desc))}" aria-describedby="${shortId}">${T.copy}</button>
+  </div>`;
+}
+function row(p, link, i, s) {
+  const shortId = `${p}-row-${i}-short`;
+  const copied = s.copied === i;
+  const desc = `<h3 class="link-description">${esc(link.desc)}</h3>`;
+  const short = `<p class="link-short-url" id="${shortId}">${link.short}</p>`;
+  const long = `<p class="link-long-url">${esc(link.url)}</p>`;
+  const date = `<p class="link-date">${T.created(link.date)}</p>`;
+  const status = `<p class="copy-status" role="status">${copied ? ICON.check + '<span>' + T.copied + '</span>' : ''}</p>`;
+  if (view.opcion === 'b') {
+    return `<li class="link-row link-row-wide"><div class="link-cell">${desc}${long}</div><div class="link-cell">${short}${date}</div>${rowActions(link, shortId, copied)}${status}</li>`;
+  }
+  return `<li class="link-row">${desc}${short}${long}<div class="link-foot">${date}${rowActions(link, shortId, copied)}</div>${status}</li>`;
+}
+function pager(s) {
+  const busy = `<span class="spinner" aria-hidden="true"></span>${T.loading}`;
+  const prev = s.page > 1 ? `<a class="btn btn-secondary" href="#" aria-label="${T.prevName}">${T.prev}</a>` : '';
+  let next = '';
+  if (s.page < s.pages) {
+    next = s.loading
+      ? `<a class="btn btn-secondary pager-next is-focus" href="#" aria-busy="true" aria-disabled="true">${busy}</a>`
+      : `<a class="btn btn-secondary pager-next" href="#" aria-label="${T.nextName}">${T.next}</a>`;
+  }
+  return prev || next ? `<nav class="pager" aria-label="${T.pagerName}">${prev}${next}</nav>` : '';
+}
+function linkSection(p, s) {
+  let body;
+  if (s.list === 'failed') body = `<div class="alert alert-danger" role="alert">${ICON.error}<p>${T.failed}</p></div>`;
+  else if (s.list === 'empty') body = `<div class="card"><p class="link-list-empty">${T.empty}</p></div>`;
+  else body = `<ul class="card link-list" aria-labelledby="${p}-list"${s.loading ? ' aria-busy="true"' : ''}>${s.list.map((l, i) => row(p, l, i, s)).join('')}</ul>${pager(s)}`;
+  const position = Array.isArray(s.list) ? `<p class="page-position" id="${p}-position">${T.position(s.page, s.pages)}</p>` : '';
+  return `<section class="link-section" aria-labelledby="${p}-list">
+    <div class="link-list-head">
+      <h2 class="section-title${s.focus === 'list' ? ' is-focus' : ''}" id="${p}-list" tabindex="-1"${position ? ` aria-describedby="${p}-position"` : ''}>${T.listTitle}</h2>${position}
+    </div>
+    ${body}
+  </section>`;
+}
+function panel(p, s) {
+  const form = `<div class="intro"><h1 class="title">${T.title}</h1><p class="lead">${T.lead}</p></div>
+    <form class="card" novalidate onsubmit="return false">
+      ${field(p, 'longUrl', T.urlLabel, T.urlHelp, s.url, s.focus === 'url')}
+      ${field(p, 'description', T.descLabel, T.descHelp, s.desc)}
+      <div class="actions"><button class="btn btn-primary btn-block-mobile" type="submit">${T.submit}</button></div>
+    </form>
+    ${s.dup ? `<div class="alert alert-warning" role="status">${ICON.warning}<p><strong>${T.dupStrong}</strong> ${T.dupRest}</p></div>` : ''}
+    ${s.result ? resultCard(p) : ''}`;
+  const main = view.opcion === 'b'
+    ? `<main><div class="app-main">${form}</div><div class="list-wide">${linkSection(p, s)}</div></main>`
+    : `<main class="app-main">${form}${linkSection(p, s)}</main>`;
+  return `<div class="app">
+    <header class="app-header"><span class="brand">ShortApp</span><span class="header-meta">${T.section}</span><button class="btn btn-link header-action" type="button">${T.signOut}</button></header>
+    ${main}
+  </div>`;
+}
+
+/* ---------- Estados (iguales a F-005 §5.2) ---------- */
+const page = n => LINKS.slice((n - 1) * 10, n * 10);
+const STATES = [
+  ['Una sola página', 'Abrir el panel con 1 a 10 enlaces activos (aquí, 3). Sin Anterior ni Siguiente. Foco en "Dirección larga".', { list: LINKS.slice(0, 3), page: 1, pages: 1, focus: 'url' }],
+  ['Primera página de varias', 'Abrir el panel con más de 10 enlaces (aquí, 21). Solo Siguiente. Foco en "Dirección larga".', { list: page(1), page: 1, pages: 3, focus: 'url' }],
+  ['Página intermedia', 'Pulsar Siguiente o Anterior y llegar a una página que no es la primera ni la última. Foco en el título "Mis enlaces".', { list: page(2), page: 2, pages: 3, focus: 'list' }],
+  ['Última página', 'Pulsar Siguiente hasta la última (aquí, con 1 enlace). Solo Anterior. Foco en el título "Mis enlaces".', { list: page(3), page: 3, pages: 3, focus: 'list' }],
+  ['Vacío', 'Abrir el panel sin enlaces activos (0 enlaces, o todos inhabilitados). Foco en "Dirección larga".', { list: 'empty', focus: 'url' }],
+  ['Cargando otra página', 'Pulsar Siguiente (o Anterior) y mientras llega la respuesta. Los enlaces de la página actual siguen a la vista. Foco en el control pulsado.', { list: page(1), page: 1, pages: 3, loading: true }],
+  ['No se pudieron cargar, al abrir', 'La consulta de los enlaces falla al abrir o recargar el panel. Foco en "Dirección larga".', { list: 'failed', focus: 'url' }],
+  ['No se pudieron cargar, al pasar de página', 'La consulta falla al pulsar Anterior o Siguiente. El aviso reemplaza la lista; lo escrito en el formulario sigue. Foco en el título "Mis enlaces".', { list: 'failed', focus: 'list', url: 'https://www.example.org/agenda/febrero', desc: 'Agenda de febrero' }],
+  ['Copiada', 'Pulsar Copiar en una fila (aquí, la segunda) y que el portapapeles acepte el texto. Foco en ese Copiar.', { list: LINKS.slice(0, 3), page: 1, pages: 1, copied: 1 }],
+  ['Enlace recién creado', 'Acortar con éxito desde cualquier página: resultado de F-001 y listado en la página 1, con el nuevo de primero. Foco en Copiar del resultado.', { list: [NEW, ...LINKS.slice(0, 9)], page: 1, pages: 3, result: true }],
+  ['Texto largo sin espacios', 'Un enlace con descripción de 150 caracteres y dirección larga de 2048, sin espacios. Todo completo, sin ensanchar la página.', { list: [LONGEST, LINKS[1]], page: 1, pages: 1, focus: 'url' }],
+  ['Acortar sin éxito desde la página 2', 'Error de campo, aviso de repetida (aquí) o error general. El listado no cambia. Foco según F-001.', { list: page(2), page: 2, pages: 3, dup: true, focus: 'url', url: 'https://www.example.org/recetas/ajiaco-santafereno', desc: 'Receta del ajiaco' }]
+];
+
+/* ---------- Visor ---------- */
+function viewerRow(key, label, options) {
+  return `<div class="viewer-row"><strong>${label}</strong>${options.map(([v, text]) => {
+    const q = new URLSearchParams({ ...view, [key]: v });
+    return `<a href="?${q}"${view[key] === v ? ' aria-current="true"' : ''}>${text}</a>`;
+  }).join('')}</div>`;
+}
+document.getElementById('bar').innerHTML = `<h1>Maqueta F-005 — Ver mis enlaces · Opción ${view.opcion.toUpperCase()}</h1>`
+  + viewerRow('opcion', 'Opción', [['a', 'A · Columna de 640 px (recomendada)'], ['b', 'B · Listado ancho desde 1024 px']])
+  + viewerRow('estado', 'Estado', [['', 'Todos'], ...STATES.map((s, i) => [String(i + 1), `${i + 1} · ${s[0]}`])])
+  + viewerRow('ancho', 'Ancho', ['1366', '1024', '640', '320'].map(w => [w, w + ' px']))
+  + viewerRow('modo', 'Modo', [['claro', 'Claro'], ['oscuro', 'Oscuro']])
+  + '<div>El contorno violeta marca dónde queda el foco. La línea punteada marca hasta dónde se ve sin desplazarse.</div>';
+const height = WIDTHS[view.ancho];
+document.getElementById('stage').innerHTML = STATES.map(([name, why, s], i) => {
+  const n = i + 1;
+  if (view.estado && view.estado !== String(n)) return '';
+  return `<p class="viewer-label"><strong>Estado ${n} · ${name}</strong> — ${esc(why)}</p>
+    <div class="device ${view.modo === 'oscuro' ? 'theme-dark' : 'theme-light'}" id="marco-${n}" style="width:${view.ancho}px;min-height:${height}px">
+      ${panel('e' + n, s)}<div class="fold" style="top:${height}px" aria-hidden="true"></div>
+    </div>`;
+}).join('');
+if (query.get('limpio') === '1') document.body.classList.add('limpio');
+document.addEventListener('click', e => { if (e.target.closest('.device a')) e.preventDefault(); });
+</script>
+</body>
+</html>
