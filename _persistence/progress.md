@@ -4,30 +4,36 @@
 > **Reglas del archivo:** gerencial, no acumulativo: se **reemplaza** en cada cierre (historial en git). Máx. **50 líneas**. Estructura fija: Última actualización · Dónde estamos · Última sesión · En curso · Próximos pasos (desde `tasks.md`) · Bloqueos / pendientes del usuario · Por registrar (PV-P2, D-043: lo propuesto que espera al cierre completo).
 
 ## Dónde estamos
-- **Fase actual:** VS-003 "Ver mis enlaces" (slice 3 de 6) **definida, diseñada y planeada; construcción sin empezar**. VS-001 y VS-002 en producción (`v0.006.000`).
-- **Producción:** https://shortapp-bice.vercel.app — sin cambios en esta sesión (solo documentos).
-- **Carpetas:** solo la principal (`main`); la rama y la carpeta de VS-003 aún no existen. Sin paneles de agentes.
+- **Fase actual:** VS-003 "Ver mis enlaces" (slice 3 de 6) **en construcción: lote 1 de 6 terminado** (P-1 y P-2). VS-001 y VS-002 en producción (`v0.006.000`).
+- **Producción:** https://shortapp-bice.vercel.app — sin cambios en esta sesión.
+- **Carpetas:** la principal (`main`) y `../SHORTAPP-VS-003` (rama `feature/VS-003-ver-mis-enlaces`, subida a GitHub, último commit `7ef2dcf`). Sin paneles de agentes.
 
-## Última sesión (2026-12-14, la segunda del día)
-- **Definición** (architect, 1 corrección): F-005 y F-006, CA-45 a CA-67, TC-109 a TC-146, 10 pasos; Q-0 a Q-10 aprobadas (D-057).
-- **Diseño** (designer): opción A, 12 estados del listado y 4 de cerrar sesión; 224 capturas de las maquetas medidas sin desbordes (D-058).
-- **Plan** (planner, 1 corrección): 6 lotes de ~85 a ~175 líneas, sin dependencias ni cambios de tablas; QP-1 a QP-3 aprobadas (D-059).
-- PV-P1A no se activa en esta slice (D-060). `roadmap.md`: VS-002 figura Terminada y VS-003 Definida.
+## Última sesión (2026-12-14, la tercera del día; checkpoint, sin cierre completo)
+- **Lote 1 de VS-003:** `GET /api/links?page=N` entrega los enlaces activos de a 10, solo con sesión, y `formatDate` da la fecha en hora de Bogotá. 102 líneas (estimación ~115).
+- **Pruebas:** tester 107 casos (rojo confirmado por el Manager, `892cda7`); cierre del coder `npm test` 730/730, E2E del lote 14/14 y `shorten.spec.ts` 36/36.
+- **CI:** verde en `ab36804` (730 unitarias, 19 pg, 224 E2E, 269 omitidas = las mismas de `main`). Después solo hubo un ajuste de pruebas del coder (una base por grupo, IDs de TC) y documentos.
 
 ## En curso
-- Nada abierto.
+- **T-022** (construcción de VS-003), entre el lote 1 y el lote 2.
 
 ## Próximos pasos (desde tasks.md)
-1. **T-022 — lote 1 de VS-003 (P-1 y P-2):** leer el playbook; `git worktree add ../SHORTAPP-VS-003 -b feature/VS-003-ver-mis-enlaces main`, `npm ci` y copiar `web/.env.local` sin mostrarlo (plan §2.4); lanzar al tester (trabajo A, 15–30 min) y, con el rojo verificado y su commit, al coder.
-2. **Antes del lote 2:** prueba de humo H-1 del Manager (plan §9, R-1): "Atrás" conserva lo escrito. Si falla, hay salida prevista en el plan.
-3. Al cerrar VS-003: T-023 (entrada y formulario) y T-024 (proceso), antes de VS-004. T-004 y T-020, cuando haya un hueco.
+1. **Confirmar la CI de `7ef2dcf`** en verde: `gh run list --branch feature/VS-003-ver-mis-enlaces`. El lote 2 no arranca con ella en rojo.
+2. **Prueba de humo H-1 del Manager** (plan §9, R-1), todavía sin hacer: "Atrás" conserva lo escrito. Si falla, se usa la salida del plan (`admin/layout.tsx`) y se anota ahí.
+3. **Lote 2 (P-3):** tester (pruebas, capturas y ajustes de §5.9) → rojo de control de `LIST-3` contra la app compilada (Manager) → coder → capturas → designer.
+4. Al cerrar VS-003: T-023 y T-024, antes de VS-004. T-004 y T-020, cuando haya un hueco.
 
 ## Bloqueos / pendientes del usuario
+- Comprobar que `RESEND_API_KEY` esté en `web/.env.local` si quiere recibir el código por correo en la app local (sin verificar; las pruebas no la necesitan).
 - En el lote 6: recorrido a mano en portátil y celular; confirmar que "Atrás" no muestra los enlaces tras cerrar sesión.
-- Saber que las pruebas de pantalla cierran la sesión abierta en la app local.
-- Opcional: borrar en Resend la clave "Full access" (`RESEND_READ_API_KEY`) y cambiar el `AUTH_HASH_SECRET` del portátil (SEC-2 de VS-002).
-- Comprobar que Neon borró la rama `preview/feature/VS-002-entrar-con-codigo` y la de `chore/T-021-guardas` si se creó.
-- Sin decidir: "Atrás" después de **entrar** en la versión publicada (breaker-user de VS-002); lanzar el debugger (T-020); cuándo llevar `para-vegu.md` a VEGU (recomendación: al cerrar VS-003).
+- Las pruebas de pantalla cierran la sesión abierta en la app local.
+- Opcional: borrar en Resend la clave "Full access" (`RESEND_READ_API_KEY`).
+- Comprobar que Neon borró las ramas `preview/` de VS-002 y de `chore/T-021-guardas`, si se crearon.
+- Sin decidir: "Atrás" después de **entrar** en la versión publicada; lanzar el debugger (T-020); cuándo llevar `para-vegu.md` a VEGU (recomendación: al cerrar VS-003).
 
 ## Por registrar (PV-P2)
-- Nada: este cierre registró D-057 a D-060 y L-114 a L-118.
+- **Tarea:** T-022 pasa a `In Progress`.
+- **Lección (Herramienta):** a `web/.env.local` de la carpeta principal le faltaban `AUTH_HASH_SECRET` y `AUTHORIZED_EMAIL` y 9 E2E no corrían; causa probable, sin confirmar: solo estaban en la carpeta borrada de VS-002. Antes de borrar la carpeta de una slice, comprobar que la principal tiene todas las variables de `.env.example`. El usuario agregó las dos (secreto nuevo en el portátil: SEC-2 atendida ahí).
+- **Lección (Herramienta):** el Manager no puede copiar `.env.local` (permiso denegado): lo corre el usuario con `!`. Ajustar playbook §8 y plan §2.4 → candidata a T-024.
+- **Lección (Pruebas):** "la base falla" en una prueba unitaria se simula con un objeto que lanza el error, no con otra base en memoria (pasó de 5 s).
+- **Lección (Pruebas):** el plan citaba L-064 y L-069 y el coder igual creó una base por caso: evaluar un punto en su lista (retrospectiva de VS-003).
+- **Propuesta del tester:** un lugar fijo, ignorado por git, para sus archivos temporales, porque no puede borrarlos → evaluar con ficha en T-024.
