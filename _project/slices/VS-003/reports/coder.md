@@ -58,3 +58,24 @@ Ahora el servidor sabe responder a "dame los enlaces". `listLinks` (en `web/src/
 | 15 | Prueba del usuario | ✅ | Ver "Explicación para el usuario": cada función en 2–5 frases, con los nombres del glosario |
 
 STATUS: DONE
+
+# Lote 1 - ajuste
+**Fecha:** 2026-12-14 · **Commit de código:** `25802c9` `test(P-1): una base por grupo e IDs de los casos` · El código de la app no se tocó.
+
+## Qué cambió (solo en mis dos archivos de prueba)
+1. **Una base por grupo (L-059, L-064, L-069):** `list-links.test.ts` y `list-links-handler.test.ts` crean la base en `beforeAll`, la cierran en `afterAll` y vacían en `beforeEach` las tablas que usan de esa base en memoria: `links` en la de `listLinks`; `links` y `sessions` en la del manejador (patrón de `session.test.ts`).
+2. **IDs según F-005** (solo nombres):
+   - `list-links.test.ts`: inhabilitados TC-111 → **TC-115**; empate "mismo instante" CA-46 → **TC-111**; `parsePage`: `02`, ` 2`, `2 `, `+2`, `２` y dos números pasan a **TC-119**; el resto sigue en TC-118.
+   - `list-links-handler.test.ts`: "sin sesión 401" CA-47 → **TC-128**; "pide la página de la dirección" TC-113 → **TC-112**; el caso de página inválida o repetida se llama **TC-118 y TC-119** (es una sola prueba con un bucle).
+
+## Mismas aserciones y misma cantidad de casos
+- Antes y después: `list-links.test.ts` **22** casos y `list-links-handler.test.ts` **7**, total **29** (`npx vitest run` de ambos: 29/29). Ninguna aserción cambió ni se quitó. Las fechas, los datos y los textos esperados son los mismos; solo cambian dónde se crea la base, qué se vacía y los nombres.
+- Efecto lateral: los dos archivos pasan de ~30 s a ~11 s en conjunto.
+
+## Estado de las pruebas
+- `npm run lint`: 0 errores (el mismo aviso anterior de `LoginScreen.tsx`) · `npm run typecheck`: ok · `npm test`: **730/730** (39 archivos).
+
+## Fallo sin explicar
+- Ninguno.
+
+STATUS: DONE
