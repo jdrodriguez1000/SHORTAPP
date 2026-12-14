@@ -4,6 +4,9 @@
 # DATABASE_URL por la conexión de la rama de Neon del agente y quitando las claves de Resend (RESEND_*),
 # para que el agente no mande correos reales ni vea esas claves. Nunca imprime valores: solo nombres de claves.
 #
+# Supone que cada valor del origen ocupa UNA sola línea: en un valor de varias líneas, una línea suelta que
+# parezca "ALGO=" se imprimiría como nombre de clave (T-021, DT-037).
+#
 # Uso: bash .claude/scripts/env-breakers.sh <origen .env.local> <destino .env.local> <archivo con la conexión>
 #   <archivo con la conexión>: una sola línea, la que el Manager guardó con `neonctl connection-string … > archivo`.
 set -euo pipefail
@@ -28,7 +31,7 @@ esac
 tmp=$(mktemp)
 trap 'rm -f "$tmp"' EXIT
 # Se quitan DATABASE_URL (se agrega la nueva al final) y toda clave RESEND_*, también comentadas; lo demás se copia igual.
-grep -v -E '^[[:space:]]*(#[[:space:]]*)?(export[[:space:]]+)?(DATABASE_URL|RESEND_[A-Za-z0-9_]*)[[:space:]]*=' "$source_file" | tr -d '\r' > "$tmp" || true
+grep -v -E '^[[:space:]]*(#[[:space:]]*)*(export[[:space:]]+)?(DATABASE_URL|RESEND_[A-Za-z0-9_]*)[[:space:]]*=' "$source_file" | tr -d '\r' > "$tmp" || true
 printf 'DATABASE_URL=%s\n' "$connection" >> "$tmp"
 mv "$tmp" "$target_file"
 trap - EXIT
