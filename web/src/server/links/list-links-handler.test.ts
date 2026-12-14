@@ -100,11 +100,14 @@ describe("P-1: listLinksHandler", () => {
   });
 
   it("P-1: a database that fails answers 500 INTERNAL_ERROR with no cookies", async () => {
-    const closedDb = await createTestDb();
-    await closedDb.close();
+    const brokenDb = {
+      select: () => {
+        throw new Error("database down");
+      },
+    } as unknown as Db;
     const request = new Request("https://app.test/api/links?page=1", { headers: { Cookie: "shortapp_session=token" } });
 
-    const response = await listLinksHandler(request, { db: closedDb.db, hashSecret: HASH_SECRET, now: () => NOW });
+    const response = await listLinksHandler(request, { db: brokenDb, hashSecret: HASH_SECRET, now: () => NOW });
 
     expect(response.status).toBe(500);
     expect(await response.text()).toBe('{"error":"INTERNAL_ERROR"}');
