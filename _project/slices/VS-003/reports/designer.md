@@ -74,3 +74,115 @@ No aplica (trabajo B).
 | 16 | Prueba del usuario real | ✅ | "Abre el panel, ve sus enlaces más recientes y con un clic en **Copiar** tiene la dirección corta lista para pegar". Cumple los principios 2 (pocos pasos) y 3 (dirección corta siempre completa) |
 
 STATUS: DONE
+
+# Lote 2 - revision visual
+**Fecha:** 2026-12-14 · **Trabajo:** Revisión visual · **Lote:** 2 (paso P-3)
+
+## Resumen
+Revisé las 40 capturas de `evidence/capturas/lote-2/`: F-005 estados 1, 5, 7, 11 y "cargando al abrir", a 1366, 1024, 640 y 320 px, en claro y en oscuro. Las comparé con F-005 §5 (opción A), con el bloque "NUEVO VS-003" de `mockup-a.html` y con `design-system.md`. **No hay bloqueantes.** Quedan 1 mejora futura y 2 pegas menores de la evidencia. Para lo que una captura no muestra, también leí `web/src/ui/LinkList.tsx`, `texts.ts`, el `role` de `Alert.tsx` y las clases nuevas de `web/public/styles.css`. Las clases `link-*`, `section-title` y `page-position` son iguales, línea por línea, a las de la maqueta.
+
+## Archivos creados o modificados
+- `_project/slices/VS-003/reports/designer.md`: esta sección, agregada al final.
+
+## Cómo revisar
+- Abrir, una al lado de la otra, `f005-estado-1-una-sola-pagina-1366-claro.png` y `mockup-a.html?estado=1&ancho=1366&limpio=1`. Las dos deberían verse iguales, salvo los botones **Abrir** y **Copiar**, que llegan en el lote 4.
+- A 320 px, mirar `f005-estado-11-texto-largo-320-*.png`: ningún texto se sale de la tarjeta.
+
+## Hallazgos (solo en revisión visual)
+| # | Pantalla | Hallazgo | Severidad |
+|---|---|---|---|
+| M-1 | Cargando al abrir (todas las capturas `f005-cargando-al-abrir-*`) | Coincide con el diseño (§5.2, nota QP-1: tarjeta con `Cargando…`, la letra del estado 5, sin "Página…"). El diseño no dice cómo se entera un lector de pantalla de que la lista está cargando. En el código es un `<p>` sin `role="status"` ni `aria-busy`. Propuesta para más adelante: `aria-busy="true"` en la sección mientras carga, como en el estado 6 | Mejora futura (no estaba en el diseño aprobado) |
+| P-1 | Estado 11, segunda fila (las 8 capturas `f005-estado-11-*`) | La dirección corta de la segunda fila cambia entre capturas (`Lk0026` en 1366 claro, `Lk0028` en 1366 oscuro… hasta `Lk0040` en 320 oscuro): cada captura salió de una base con datos nuevos. No afecta el diseño, pero las 8 capturas no muestran exactamente el mismo enlace | Pega menor (evidencia) |
+| P-2 | Estados 1 y 11, todas las anchuras | La dirección corta de las capturas es `http://localhost:3000/XXXXXX` (27 caracteres), no la de producción (39 caracteres, §5.5). Por eso estas capturas no confirman que la de producción cabe en una línea a 1024 y 640 px ni que ocupa dos líneas a 320 px. A 320 px, la de localhost deja un solo carácter en la segunda línea (`…/T2yUc` / `A`), lo que el diseño permite ("pasa de línea en cualquier carácter"). Se confirma en la vista previa (preview) | Pega menor (evidencia) |
+
+### Matriz completa: filas de la tabla del skill (§9) × estado × ancho
+Cada celda cubre los dos modos, claro y oscuro (C/O). ✅ = coincide con el diseño aprobado. "n/a" = en ese estado no hay nada que comparar en esa fila.
+
+**Estado 1 · Una sola página** (3 enlaces, "Página 1 de 1", sin Pager)
+| Fila | 1366 | 1024 | 640 | 320 | Evidencia |
+|---|---|---|---|---|---|
+| 1 Estructura y orden | ✅ C/O | ✅ C/O | ✅ C/O | ✅ C/O | El formulario va arriba, "Mis enlaces" (h2) a la izquierda y "Página 1 de 1" a la derecha. Cada fila: descripción → dirección corta → dirección larga → "Creado el…". Separadores `border` entre filas, sin Pager. Las filas no tienen botones (son del lote 4: no es hallazgo) |
+| 2 Textos exactos | ✅ | ✅ | ✅ | ✅ | `Mis enlaces`, `Página 1 de 1`, `Creado el 14/12/2026`. `<b>Año</b> & "ñ"` se ve como texto. "Dos  espacios  seguidos" conserva los dos espacios (`pre-wrap`) |
+| 3 Estado construido | ✅ | ✅ | ✅ | ✅ | El foco está en "Dirección larga" (anillo violeta), como pide §5.2 |
+| 4 Valores del dominio | ✅ | ✅ | ✅ | ✅ | Fecha `DD/MM/AAAA` sin hora. Dirección corta completa, en `font-mono` semibold `text-base`, sin "…". Dirección larga completa en `text-sm` `text-muted` |
+| 5 Tokens | ✅ | ✅ | ✅ | ✅ | `styles.css` 120-134 y 147-148 son iguales a la maqueta, todo con `var(--…)`. Tarjeta `surface` con borde `border` en los dos modos |
+| 6 Accesibilidad | ✅ | ✅ | ✅ | ✅ | Pares ya verificados: `text` y `text-muted` sobre `surface` (16,9 · 16,9 y 7,4 · 6,9). Foco visible. No hay controles nuevos en este lote (los 44 px no aplican todavía) |
+| 7 Anchos sin desborde | ✅ | ✅ | ✅ | ✅ | A 320 px, la dirección corta y la larga pasan de línea dentro de la tarjeta. Nada se sale |
+| 8 Detalles finos | ✅ | ✅ | ✅ | ✅ | Espacios iguales a la maqueta: `space-5` + `space-5` antes del título, `space-2` sobre la fecha |
+
+**Estado 5 · Vacío**
+| Fila | 1366 | 1024 | 640 | 320 | Evidencia |
+|---|---|---|---|---|---|
+| 1 Estructura | ✅ C/O | ✅ C/O | ✅ C/O | ✅ C/O | Título y mensaje dentro de una tarjeta. Sin "Página…", sin filas y sin Pager |
+| 2 Textos | ✅ | ✅ | ✅ | ✅ | `No hay enlaces para mostrar. Los que acorte aparecerán aquí.` (CA-48), con tildes y punto final. A 320 px ocupa 2 líneas |
+| 3 Estado | ✅ | ✅ | ✅ | ✅ | El foco está en "Dirección larga" y el formulario sirve |
+| 4 Valores | n/a | n/a | n/a | n/a | Sin valores del dominio |
+| 5 Tokens | ✅ | ✅ | ✅ | ✅ | `.card` y `.link-list-empty` (`text-muted`) |
+| 6 Accesibilidad | ✅ | ✅ | ✅ | ✅ | `text-muted` sobre `surface` 7,4 · 6,9 |
+| 7 Anchos | ✅ | ✅ | ✅ | ✅ | Sin desborde. La tarjeta usa `space-4` en celular |
+| 8 Finos | ✅ | ✅ | ✅ | ✅ | — |
+
+**Estado 7 · No se pudieron cargar, al abrir**
+| Fila | 1366 | 1024 | 640 | 320 | Evidencia |
+|---|---|---|---|---|---|
+| 1 Estructura | ✅ C/O | ✅ C/O | ✅ C/O | ✅ C/O | `Alert` `danger` en el lugar de la lista. Sin mensaje de vacío, sin "Página…", sin filas y sin Pager |
+| 2 Textos | ✅ | ✅ | ✅ | ✅ | `No se pudieron cargar los enlaces. Recargue la página para volver a intentarlo.` (CA-57): 2 líneas en portátil, 3 a 320 px |
+| 3 Estado | ✅ | ✅ | ✅ | ✅ | El foco está en "Dirección larga" y el formulario sirve |
+| 4 Valores | n/a | n/a | n/a | n/a | — |
+| 5 Tokens | ✅ | ✅ | ✅ | ✅ | `danger-surface`, `danger-border`, franja `border-width-accent` y texto `danger` en los dos modos |
+| 6 Accesibilidad | ✅ | ✅ | ✅ | ✅ | Icono de error + texto (nunca solo color). `danger` sobre `danger-surface` 5,9 · 5,8. `role="alert"` (`Alert.tsx`:46) |
+| 7 Anchos | ✅ | ✅ | ✅ | ✅ | El texto pasa de línea junto al icono, sin desborde |
+| 8 Finos | ✅ | ✅ | ✅ | ✅ | — |
+
+**Estado 11 · Texto largo sin espacios** (descripción de 150 caracteres y dirección larga de 2048)
+| Fila | 1366 | 1024 | 640 | 320 | Evidencia |
+|---|---|---|---|---|---|
+| 1 Estructura | ✅ C/O | ✅ C/O | ✅ C/O | ✅ C/O | Las dos filas en el orden de 5.1. La segunda fila no se mueve de lugar |
+| 2 Textos | ✅ | ✅ | ✅ | ✅ | Los dos textos completos, sin "…". Termina en `…Descripcionsinespa` y `…aldeactividadesinf`, como los datos de 150 y 2048 caracteres |
+| 3 Estado | ✅ | ✅ | ✅ | ✅ | "Página 1 de 1" y el foco en "Dirección larga" |
+| 4 Valores | ✅ | ✅ | ✅ | ✅ | Dirección corta y larga completas; fecha `12/12/2026` |
+| 5 Tokens | ✅ | ✅ | ✅ | ✅ | `overflow-wrap: anywhere` en descripción, dirección corta y dirección larga |
+| 6 Accesibilidad | ✅ | ✅ | ✅ | ✅ | Los mismos pares del estado 1 |
+| 7 Anchos | ✅ | ✅ | ✅ | ✅ | La página no se ensancha. La descripción ocupa 3 líneas en portátil y 5 a 320 px (el diseño decía "unas 6": depende de la letra). La dirección larga ocupa 26 líneas en portátil (unos 546 px; el diseño estimaba "cerca de 590") y unas 57 a 320 px (el diseño estimaba "unas 60"). Todo dentro de lo previsto |
+| 8 Finos | ✅ | ✅ | ✅ | ✅ | — |
+
+**Cargando al abrir** (QP-1)
+| Fila | 1366 | 1024 | 640 | 320 | Evidencia |
+|---|---|---|---|---|---|
+| 1 Estructura | ✅ C/O | ✅ C/O | ✅ C/O | ✅ C/O | El título y una tarjeta con el mensaje. Sin filas, sin "Página…" y sin Pager. La tarjeta y la letra son las del estado 5 (`MessageCard` compartido) |
+| 2 Textos | ✅ | ✅ | ✅ | ✅ | `Cargando…` con un solo carácter "…" (`texts.ts`:82; en la captura no se distingue) |
+| 3 Estado | ✅ | ✅ | ✅ | ✅ | El foco está en "Dirección larga" y el formulario sirve |
+| 4 Valores | n/a | n/a | n/a | n/a | — |
+| 5 Tokens | ✅ | ✅ | ✅ | ✅ | `.card` y `.link-list-empty` |
+| 6 Accesibilidad | ✅ | ✅ | ✅ | ✅ | `text-muted` sobre `surface`. Cómo se anuncia al lector de pantalla: ver M-1 (no estaba en el diseño) |
+| 7 Anchos | ✅ | ✅ | ✅ | ✅ | Sin desborde |
+| 8 Finos | ✅ | ✅ | ✅ | ✅ | — |
+
+### Lo que una captura no puede mostrar (para el dispositivo real o la vista previa)
+- **La letra real del portátil:** Segoe UI en el texto, y Cascadia Mono o Consolas en la dirección corta. En las capturas la letra de ancho fijo parece Cascadia Mono.
+- **La dirección corta de producción** (39 caracteres): que quepa en una línea a 1024 y 640 px y ocupe dos a 320 px (P-2).
+- **Con un lector de pantalla:**
+  - que el aviso del estado 7 se anuncie solo (`role="alert"`);
+  - que "Mis enlaces" se lea con "Página 1 de 1" (`aria-describedby`);
+  - que cada descripción se anuncie como encabezado de nivel 3.
+- **Al abrir el panel:** que el foco no se mueva de "Dirección larga" cuando la lista termina de cargar, y que el paso de "Cargando…" a la lista no haga saltar la vista.
+- **La página ampliada al 200 %:** sin desplazamiento horizontal con el texto del estado 11.
+- **Con sus enlaces reales:** si las filas quedan demasiado altas para encontrar un enlace de un vistazo (QD-1). Se juzga mejor cuando lleguen los botones (lote 4).
+
+## Preguntas para el usuario
+- Ninguna en este lote.
+
+## Decisiones o lecciones propuestas
+- **Lección:** las capturas de un estado deberían salir de los mismos datos en todos los anchos y modos (P-1), y con una dirección pública del largo de la de producción (P-2). Así comprueban las cuentas de "cabe" de §5.5 — sin eso, la cuenta del ancho queda sin verificar.
+
+## Autorrevisión
+**Trabajo:** C · **Rondas:** 1 (ronda única)
+
+| # | Punto | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | Cada fila de la tabla §9 en cada estado y cada ancho, con la matriz completa | ✅ | 5 matrices (5 estados × 4 anchos × 8 filas, claro y oscuro): las 40 capturas abiertas una por una |
+| 2 | Cada hallazgo cita la captura y lo que dice el diseño | ✅ | M-1: captura `f005-cargando-al-abrir-*` + §5.2 QP-1. P-1: los códigos `Lk0026`–`Lk0040` + §5.2 estado 11. P-2: estados 1 y 11 + §5.5 |
+| 3 | Ningún bloqueante se basa en algo ajeno al diseño aprobado | ✅ | 0 bloqueantes. M-1 queda como mejora futura porque el diseño no fijaba cómo se anuncia el "Cargando…" al abrir |
+| 4 | Lo que la captura no muestra, listado para el dispositivo real | ✅ | 6 puntos en "Lo que una captura no puede mostrar" |
+
+STATUS: DONE
