@@ -8,7 +8,7 @@
 - **Llevado a VEGU:** nada todavía. El usuario decide cuándo (2026-12-11: "aún no").
 - **Listo para llevar:** pilotos PV-P2, PV-P6, PV-P7 (opción) y PV-CAP; secciones A a E.
 - **Sin evidencia aún:** PV-P1A, PV-P1B, PV-BIT, T-004 (texto de la walking skeleton) y las 8 propuestas del usuario.
-- **Nuevas (2026-12-15):** propuestas F (perfil de proceso según el tamaño del proyecto) y G (proceso mínimo que crece por evidencia; la recomendada). El usuario la quiere analizar más adelante, con VS-003 suspendida.
+- **Nuevas (2026-12-15):** propuestas F, G y G.1, y la **decisión del usuario: un solo VEGU con niveles Lite, Intermedio y Full** (sección "Un solo VEGU con niveles", borrador sin aprobar). VS-003 suspendida mientras tanto (D-062).
 - **Recomendación del Manager (sin decidir):** llevarlo al cerrar VS-003, cuando se sepa si las guardas nuevas estorban en el trabajo diario; si antes nace otro proyecto, adelantar la sección A.
 
 ## Pilotos activos (desde el 2026-12-10)
@@ -219,6 +219,39 @@ Referencia para una app pequeña (un usuario, sin dinero), con lo medido en Shor
 | Revisiones | Security y breakers solo si toca acceso o datos; reviewer al cerrar la slice | Casi todo Alto |
 | Memoria | Progreso, decisiones y un README de cómo correr la app | 6 archivos, 124 lecciones |
 | Proceso | ≤ 30 % de los commits | 59 % |
+
+## Decisión del usuario — Un solo VEGU con niveles (2026-12-15)
+> **Decidido:** no se crea un método aparte ("VEGU Lite" o "VEGU 3.0" descartados). Hay **un solo VEGU** que sabe, por dentro, si un proyecto va en nivel **Lite**, **Intermedio** o **Full**. Las propuestas F, G y G.1 son insumos de este diseño. Lo de abajo es el **borrador del Manager**, sin aprobar.
+
+**Cómo se elige el nivel (borrador).** En la Fase 0 (T-001) el Manager hace 5 preguntas y propone el nivel; el usuario lo aprueba y queda como decisión del proyecto, revisable al cerrar cada slice:
+1. ¿Quién la usa? (solo el dueño · un grupo conocido · público)
+2. ¿Maneja dinero o datos personales de terceros?
+3. ¿Cuántas personas desarrollan? (una · varias)
+4. ¿Qué pasa si falla en producción? (molestia · pérdida de trabajo o datos · daño a terceros o dinero)
+5. ¿Cuánto debe vivir? (prueba o uso personal · años)
+
+Regla: si alguna respuesta cae en la columna de la derecha → **Full**; si todas caen a la izquierda → **Lite**; lo demás → **Intermedio**. Ante la duda se sube (como en `risk-levels.md`).
+
+**Qué cambia por nivel (borrador).**
+
+| Pieza | Lite | Intermedio | Full (el VEGU 2.0 de hoy) |
+|---|---|---|---|
+| Base (prueba primero, CI, rama + PR, verificación del Manager, aceptación) | Sí | Sí | Sí |
+| Agentes | coder + tester independiente | + planner, designer, reviewer | Todos |
+| Breakers y security | Solo si la entrega toca acceso o sesiones | Según `risk-levels.md`, solo nivel Alto | Según `risk-levels.md` completo |
+| Mutación | No | Informe al cerrar la slice | Informe por revisión |
+| Capturas y revisión visual | Al cerrar la slice, 2 anchos, 1 modo | Al cerrar la slice, anchos del sistema | Por lote |
+| Tamaño de lote | ~400 líneas, 1–3 lotes por slice | ~300 líneas | ~200 líneas |
+| Documentos de la slice | Una página (qué, criterios, decisiones) | Definición + plan corto | Definición, diseño, plan y reportes |
+| Autorrevisiones | ≤ 8 puntos | ≤ 12 puntos | Lista completa |
+| Memoria | progress, tasks, decisions | + lessons | Los 6 archivos + página de avance |
+| Metas G.1 | Pruebas ≤ 2× código; proceso ≤ 30 % de commits | ≤ 3×; ≤ 40 % | Sin tope, se mide |
+
+**Dentro de cada nivel rige la G:** un control fuera del nivel entra solo con evidencia (un defecto que se escapó) y trae vencimiento (3 slices sin atrapar nada → sale). Si un proyecto acumula controles de un nivel superior, el Manager propone subir de nivel; si en 3 slices no hubo escapes, puede proponer bajar.
+
+**Cómo se construye en VEGU (borrador).** Un solo juego de archivos; cada regla o punto que no aplica a todos lleva una marca de nivel (p. ej. `[Full]`, `[Intermedio+]`), y el nivel del proyecto se anota en `AGENTS.md` §1. Alternativa: archivos por nivel (más simples de leer, pero tres copias que mantener). Recomendación: marcas.
+
+**ShortApp:** con las 5 preguntas sale **Lite** (solo el dueño la usa, sin dinero, un desarrollador, una falla es una molestia; la pregunta 2 queda en duda por el correo autorizado). Candidato a ser el primer proyecto que lo prueba, al retomar VS-003.
 
 ## Orden sugerido al llevarlo (cuando el usuario lo decida)
 1. Pilotos con veredicto: PV-P2, PV-P6, PV-P7 (opción) y PV-CAP.
