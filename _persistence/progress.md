@@ -15,7 +15,7 @@
 - El usuario detuvo al tester (~60 min) y suspendió VS-003 (D-062).
 
 ## En curso
-- Nada en construcción. Pendiente la decisión sobre un método nuevo y liviano.
+- Nada en construcción. Diseño de VEGU con niveles (borrador por revisar).
 
 ## Próximos pasos
 1. **Diseñar VEGU con niveles** (decisión del usuario 2026-12-15: un solo VEGU, niveles Lite, Intermedio y Full; nada de método aparte). Borrador en `para-vegu.md`, sección "Un solo VEGU con niveles": revisar con el usuario las 5 preguntas, la tabla por nivel y marcas frente a archivos por nivel.
