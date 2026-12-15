@@ -201,6 +201,25 @@ Ya aplicado aquí: retrospectiva de la primera slice en architect, designer y pl
 | Veredicto | Sin decidir |
 | Líneas que suma | Por estimar; la meta es restar |
 
+### G.1 — Nivel de referencia (2026-12-15)
+**Regla:** toda pieza que no es código existe solo si responde una pregunta que alguien va a hacer de verdad (prueba → "¿sigue funcionando?"; documento → "¿qué hace y por qué así?"; memoria → "¿dónde quedamos?"). Si nadie la hace, la pieza sobra. El código se construye igual; lo que se acota es lo de alrededor, con una **meta numérica** por pieza que se mide al cerrar cada slice y, si se pasa, se poda antes de seguir.
+
+Referencia para una app pequeña (un usuario, sin dinero), con lo medido en ShortApp para comparar:
+
+| Pieza | Nivel coherente | ShortApp (2026-12-15) |
+|---|---|---|
+| Código | Slices pequeñas, prueba primero, PR | Igual: bien |
+| Pruebas unitarias | Cada regla del negocio con sus bordes (validación, fechas, código corto) | Bien |
+| Pruebas del servidor | Cada ruta de la API: el caso que funciona y cada código de error | Bien |
+| Pruebas de punta a punta | 1 por historia del usuario + 1 por rechazo importante (≈ 3–6 por slice) | Decenas por lote |
+| Proporción pruebas : código | 1 a 2 veces | 7,3 veces |
+| Capturas y revisión visual | Una vez al cerrar la slice, dispositivo principal y celular | Cada lote, 4 anchos × 2 modos |
+| Documento de la slice | Una página: qué hace, criterios de aceptación, decisiones | Definición + diseño + plan + 5 o más reportes |
+| Plan | Lista de pasos con su prueba (≈ media página) | Más de 500 líneas |
+| Revisiones | Security y breakers solo si toca acceso o datos; reviewer al cerrar la slice | Casi todo Alto |
+| Memoria | Progreso, decisiones y un README de cómo correr la app | 6 archivos, 124 lecciones |
+| Proceso | ≤ 30 % de los commits | 59 % |
+
 ## Orden sugerido al llevarlo (cuando el usuario lo decida)
 1. Pilotos con veredicto: PV-P2, PV-P6, PV-P7 (opción) y PV-CAP.
 2. Sección A (guardas): protege secretos en cualquier proyecto.
