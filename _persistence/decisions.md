@@ -1,6 +1,6 @@
 # Decisiones del proyecto
 **Última actualización:** 2026-12-15
-**Último ID usado:** D-062
+**Último ID usado:** D-063
 
 > **Reglas del archivo:**
 > - Dos capas: (1) *Índice de decisiones vigentes*, una línea `D-XXX — decisión`, máx. ~30 líneas, se lee al inicio; (2) *Registro completo*, se consulta por demanda, siempre antes que el resto de la memoria fría.
@@ -64,6 +64,7 @@
 - D-060 — 2026-12-14: PV-P1A (3 agentes a la vez) **no se activa en VS-003**: haría falta una base por agente y solo serviría desde el lote 4. → VEGU
 - D-061 — 2026-12-14: H-1 pasó ("Atrás" conserva lo escrito): `AdminPanel` va en `admin/page.tsx`, sin `layout.tsx`. M-1 y P-1 del designer del lote 2 → DT-040 y DT-041 (el usuario eligió Deuda para P-1); P-2 → recorrido del lote 6.
 - D-062 — 2026-12-15: VS-003 (T-022) **suspendida** en el lote 3, con el trabajo A del tester sin terminar ni verificar en disco (sin commit), para repensar VEGU: propuestas F, G y G.1 en `para-vegu.md`; se evalúa un método nuevo y liviano aparte. Se retoma con el mismo ID.
+- D-063 — 2026-12-15: **un solo VEGU con niveles** Lite, Intermedio y Full, elegidos en la Fase 0 (no un método aparte); se rediseña en `C:\Users\USUARIO\Documents\VEGU`. Todo sigue como propuesta: borrador en `para-vegu.md`. → VEGU
 
 ## Registro completo (memoria fría — consultar por demanda)
 
@@ -500,3 +501,10 @@
 - **Alternativas descartadas:** terminar el lote 3 antes de suspender; hacer commit del trabajo sin verificar del tester.
 - **Estado:** Vigente
 - **Relacionada con:** D-059, T-020, T-023, T-024, `_project/para-vegu.md` (propuestas F, G, G.1)
+
+### D-063 — 2026-12-15 — Un solo VEGU con niveles
+- **Decisión:** no se crea un método aparte ("VEGU Lite" o "VEGU 3.0"). VEGU será uno solo y sabrá por dentro si un proyecto va en nivel **Lite**, **Intermedio** o **Full**. El rediseño se trabaja en una sesión propia en `C:\Users\USUARIO\Documents\VEGU` (carpeta creada por el usuario, vacía), que lee ShortApp solo como fuente. El contenido (preguntas para elegir el nivel, tabla por nivel, marcas en los archivos) es un **borrador sin aprobar** en `_project/para-vegu.md`, sección "Un solo VEGU con niveles", con las propuestas F, G y G.1 como insumos.
+- **Razón:** el usuario no quiere desviarse manteniendo dos métodos; quiere que el mismo método se adapte al proyecto.
+- **Alternativas descartadas:** método liviano aparte en otro repositorio (recomendación inicial del Manager); podar VEGU 2.0 sin niveles.
+- **Estado:** Vigente
+- **Relacionada con:** D-042, D-062, L-125 → VEGU

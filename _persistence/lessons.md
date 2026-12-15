@@ -1,6 +1,6 @@
 # Lecciones aprendidas
-**Última actualización:** 2026-12-14
-**Último ID usado:** L-124
+**Última actualización:** 2026-12-15
+**Último ID usado:** L-125
 
 > **Reglas del archivo:**
 > - Dos capas: índice por categoría (una línea `L-XXX — lección` por vigente, máx. ~40 líneas) + registro completo (solo se agrega).
@@ -143,6 +143,7 @@
 - L-122 — Que el plan cite una lección no basta para que el coder la aplique (una base por caso pese a L-064 y L-069): se lleva a un punto de su lista. → VEGU
 - L-123 — Con poca memoria, el sistema detiene las esperas en segundo plano del Manager sin aviso del agente: se espera en primer plano y en tramos cortos, o el usuario avisa con "revisa". → VEGU
 - L-124 — Una prueba de humo puede ir en paralelo con el tester si corre en una carpeta desechable, con otro puerto y sin base (acierto: H-1 de VS-003). → VEGU
+- L-125 — Medir el proceso contra el código (líneas de pruebas y documentos por línea de app, % de commits de proceso): sin esa medida, el proceso creció hasta 7,3× y 59 % sin que nadie lo viera. El nivel de proceso se decide en la Fase 0. → VEGU
 
 ## Registro completo
 
@@ -1314,3 +1315,12 @@
 - **Cómo aplicarla:** el paquete dice qué carpeta, qué puerto y qué no tocar; el Manager repite el resultado antes de aceptarlo.
 - **Estado:** Vigente
 - **Relacionada con:** L-009, D-060, D-061 → VEGU
+
+### L-125 — 2026-12-15 — El proceso creció sin que nadie lo midiera
+- **Categoría:** Proceso y memoria · **Etapa:** Construcción
+- **Qué pasó:** a mitad de VS-003 el usuario preguntó si había sobreingeniería. Medido con `git ls-files` y `git log`: app 1.873 líneas, pruebas 13.702 (7,3×), documentos de `_project/` 12.935, 59 % de los commits eran de documentos o cierres. Ninguna métrica de slice lo mostraba: se medían rondas, hallazgos y líneas por lote, no el peso del proceso frente al producto.
+- **Lección:** lo que no se mide crece; cada control nuevo tenía una buena razón, pero nadie miraba la suma. El nivel de proceso debe elegirse según el proyecto (Fase 0) y vigilarse con metas numéricas.
+- **Por qué importa:** el usuario suspendió la slice para repensar el método (D-062, D-063).
+- **Cómo aplicarla:** al cerrar cada slice, sumar a sus métricas la proporción pruebas:código, líneas de documentos y % de commits de proceso, y compararlas con las metas del nivel (`para-vegu.md`, G.1).
+- **Estado:** Vigente
+- **Relacionada con:** D-062, D-063, `_project/para-vegu.md` (F, G, G.1) → VEGU
