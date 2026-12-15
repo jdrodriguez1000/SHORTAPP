@@ -8,6 +8,7 @@
 - **Llevado a VEGU:** nada todavía. El usuario decide cuándo (2026-12-11: "aún no").
 - **Listo para llevar:** pilotos PV-P2, PV-P6, PV-P7 (opción) y PV-CAP; secciones A a E.
 - **Sin evidencia aún:** PV-P1A, PV-P1B, PV-BIT, T-004 (texto de la walking skeleton) y las 8 propuestas del usuario.
+- **Nueva (2026-12-15):** propuesta F, perfil de proceso según el tamaño del proyecto. El usuario la quiere analizar más adelante, con VS-003 suspendida.
 - **Recomendación del Manager (sin decidir):** llevarlo al cerrar VS-003, cuando se sepa si las guardas nuevas estorban en el trabajo diario; si antes nace otro proyecto, adelantar la sección A.
 
 ## Pilotos activos (desde el 2026-12-10)
@@ -169,6 +170,21 @@ Ya aplicado aquí: retrospectiva de la primera slice en architect, designer y pl
 | 6 | Evaluar si el designer debe ser una habilidad | Sin probar |
 | 7 | Varias personas en un proyecto: reparto del trabajo, memoria compartida o propia, contexto de cada uno y cómo los coordina la sesión principal | Sin probar; es el cambio más grande. VEGU hoy supone un solo usuario |
 | 8 | Renombrar "lotes" y "pasos", o usarlos en inglés | Solo nombre; toca `engineering.md` (PI-4), playbook, plantillas y agentes |
+
+## Propuesta F — Perfil de proceso según el tamaño del proyecto (2026-12-15, sin decidir)
+> Nace de una pregunta del usuario el 2026-12-15 ("¿VEGU favorece la sobreingeniería?"). El Manager respondió: **sí, en el proceso, no en el código**. Se analiza más adelante, antes de llevar lo demás (puede cambiar el orden de abajo).
+
+| Campo | Qué va |
+|---|---|
+| Origen | ShortApp es un acortador de enlaces de **un solo usuario**, sin dinero ni datos de terceros, y paga la misma base que un sistema crítico. `risk-levels.md` dice que "la base nunca se recorta en ningún nivel", y los niveles solo gradúan las revisiones extra. En una app con servidor y base, casi toda entrega sale Alta |
+| Evidencia (medida el 2026-12-15, `git ls-files` + `wc -l`, `git log`) | Código de la app (`web/src` sin pruebas + `styles.css`): **1.873 líneas**. Pruebas: **13.702** (7,3 veces la app). Documentos de `_project/`: **12.935**. Memoria `_persistence/`: 1.948. Definiciones de agentes y skills: 2.419. Commits: 283 en total, **28 `feat`** y **168 de documentos o cierres (59 %)**. VS-003 ("ver mis enlaces": listar, paginar, copiar, abrir, cerrar sesión) quedó en **6 lotes**, cada uno con tester, coder, capturas en 4 anchos × 2 modos y designer. Memoria: 61 decisiones, 124 lecciones, listas de autorrevisión de 15–16 puntos por agente |
+| Diagnóstico | (1) **Base fija:** la cantidad de agentes, capturas y revisiones no depende del proyecto. (2) **Las listas solo crecen:** cada error suma un punto, una lección o una decisión; la poda (retrospectiva, pregunta 2) existe pero casi no ocurre. (3) **Costo fijo por sesión:** memoria de 6 archivos, checkpoints, fichas, página de avance, métricas y pilotos, haya mucho o poco producto. (4) Los **principios** sí cuidan la simplicidad del código (PI-2, PI-3); el exceso está en la ceremonia alrededor |
+| Propuesta | Elegir en la Fase 0 (T-001) un **perfil de proceso**, registrado como decisión y revisable: **Ligero** (personal o interno, pocos usuarios, sin dinero ni datos sensibles) y **Completo** (el proceso actual: usuarios externos, dinero, datos personales de terceros o varios desarrolladores). Diferencias del Ligero, a discutir: (a) sin breakers salvo en acceso y sesiones; reviewer y security al cierre de la slice, no por ronda; mutación opcional; (b) capturas y designer **solo al cierre de la slice**, en 2 anchos (principal y celular) y un modo; (c) lotes de hasta ~400 líneas y una slice de 1–3 lotes; (d) autorrevisiones de ≤ 8 puntos por agente; (e) memoria mínima (`progress`, `tasks`, `decisions`, `lessons`) sin página de avance ni pilotos; (f) toda lección nueva debe **reemplazar o fusionar** una existente si la lista pasa de un tope. Lo que **no** se recorta en ningún perfil: pruebas primero (PI-5), CI en verde, rama + PR, verificación del Manager y aceptación del usuario |
+| Contra principal | Con menos revisión se escapan más defectos a la aceptación; y medir la metodología pierde rigor frente a VS-001 y VS-002 |
+| Cómo probarlo | Como piloto `PV-LIG` en las slices restantes de ShortApp (VS-003 en adelante), midiendo lo mismo que hoy: horas por slice, defectos que llegan a la aceptación o a producción, y líneas de proceso por línea de app. Si los defectos no suben, adoptar |
+| Destino en VEGU | `AGENTS.md` (Fase 0: elegir perfil), `risk-levels.md` (la base por perfil), `engineering.md` PI-4 (tamaño de lote por perfil), `orchestrator-playbook` §2 y las definiciones de agentes (lista corta y lista completa) |
+| Veredicto | Sin decidir: se analiza con el usuario más adelante |
+| Líneas que suma | Por estimar; la meta es que el perfil Ligero **reste** líneas al molde que se copia |
 
 ## Orden sugerido al llevarlo (cuando el usuario lo decida)
 1. Pilotos con veredicto: PV-P2, PV-P6, PV-P7 (opción) y PV-CAP.
