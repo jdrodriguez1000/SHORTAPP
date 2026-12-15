@@ -18,15 +18,16 @@
 - Nada en construcción. Pendiente la decisión sobre un método nuevo y liviano.
 
 ## Próximos pasos
-1. **Decidir el método nuevo:** recomendación del Manager: repositorio aparte, nombre "VEGU Lite" (no reemplaza a VEGU 2.0), base fija + G/G.1 + solo lo probado de VEGU 2.0 (guardas de secretos, PV-P2, tutor por hitos); probarlo en un proyecto nuevo y pequeño, no a mitad de VS-003.
-2. Decidir si ShortApp termina con VEGU 2.0 o se pasa al método nuevo desde VS-004.
+1. **Diseñar VEGU con niveles** (decisión del usuario 2026-12-15: un solo VEGU, niveles Lite, Intermedio y Full; nada de método aparte). Borrador en `para-vegu.md`, sección "Un solo VEGU con niveles": revisar con el usuario las 5 preguntas, la tabla por nivel y marcas frente a archivos por nivel.
+2. Decidir si ShortApp pasa a nivel Lite al retomar VS-003 (el borrador lo clasifica Lite).
 3. Al retomar VS-003 (T-022, mismo ID): tester nuevo revisa y termina el trabajo A del lote 3 en disco, borra los `tmp-*`; Manager verifica el rojo y hace el commit → coder. Anotar en el reporte de la slice que el debugger de T-020 no se lanzó (2.ª aparición, decisión del usuario del 2026-12-15).
 
 ## Bloqueos / pendientes del usuario
-- Nombre y lugar del método nuevo (pregunta abierta: "VEGU Lite", "VEGU 3.0" u otro).
+- Aprobar o ajustar el borrador de niveles de VEGU.
 - Debugger de T-020: sin lanzar por decisión del usuario; se vuelve a proponer si el corte reaparece.
 - Comprobar `RESEND_API_KEY` en `web/.env.local` si quiere el código por correo en la app local.
 - Opcional: borrar en Resend la clave "Full access"; comprobar que Neon borró las ramas `preview/` de VS-002 y de `chore/T-021-guardas`.
 
 ## Por registrar (PV-P2)
+- D-063 (2026-12-15): un solo VEGU con niveles Lite, Intermedio y Full, elegidos en la Fase 0; se descarta un método aparte. Insumos: propuestas F, G y G.1.
 - Lección candidata: preguntar el nivel de proceso adecuado al tamaño del proyecto en la Fase 0 (relacionada con las propuestas F y G).
