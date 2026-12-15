@@ -1,6 +1,6 @@
 # Decisiones del proyecto
-**Última actualización:** 2026-12-14
-**Último ID usado:** D-061
+**Última actualización:** 2026-12-15
+**Último ID usado:** D-062
 
 > **Reglas del archivo:**
 > - Dos capas: (1) *Índice de decisiones vigentes*, una línea `D-XXX — decisión`, máx. ~30 líneas, se lee al inicio; (2) *Registro completo*, se consulta por demanda, siempre antes que el resto de la memoria fría.
@@ -63,6 +63,7 @@
 - D-059 — 2026-12-14: plan de VS-003 (6 lotes, sin dependencias ni cambios de tablas): el navegador pide el listado a `GET /api/links?page=N` ("Cargando…" al abrir); `POST /api/sign-out` borra la fila de la sesión y un rechazo nunca lleva `Set-Cookie`; las E2E con cantidades exactas usan una base en memoria y **nunca vacían `links` en la base real**.
 - D-060 — 2026-12-14: PV-P1A (3 agentes a la vez) **no se activa en VS-003**: haría falta una base por agente y solo serviría desde el lote 4. → VEGU
 - D-061 — 2026-12-14: H-1 pasó ("Atrás" conserva lo escrito): `AdminPanel` va en `admin/page.tsx`, sin `layout.tsx`. M-1 y P-1 del designer del lote 2 → DT-040 y DT-041 (el usuario eligió Deuda para P-1); P-2 → recorrido del lote 6.
+- D-062 — 2026-12-15: VS-003 (T-022) **suspendida** en el lote 3, con el trabajo A del tester sin terminar ni verificar en disco (sin commit), para repensar VEGU: propuestas F, G y G.1 en `para-vegu.md`; se evalúa un método nuevo y liviano aparte. Se retoma con el mismo ID.
 
 ## Registro completo (memoria fría — consultar por demanda)
 
@@ -492,3 +493,10 @@
 - **Alternativas descartadas:** hacer H-1 antes de lanzar al tester (más espera); corregir P-1 con el tester del lote 3.
 - **Estado:** Vigente
 - **Relacionada con:** D-058, D-059, D-060, DT-040, DT-041, L-124
+
+### D-062 — 2026-12-15 — Suspender VS-003 para repensar VEGU
+- **Decisión:** T-022 (VS-003 "Ver mis enlaces") queda `Suspended` en el lote 3. El tester se detuvo a pedido del usuario a los ~60 min, sin reporte; sus archivos (`link-list-paging.spec.ts`, `link-list-create.spec.ts`, sus apoyos, `expireTestSession`, estados de capturas del lote 3 y 4 temporales `tmp-*`) quedan **sin commit** en `../SHORTAPP-VS-003`. Al retomar: un tester nuevo los revisa, termina el trabajo A del lote 3 y borra los temporales; luego sigue el plan (Manager verifica el rojo → coder). El debugger de T-020 no se lanzó (decisión del usuario del mismo día, 2.ª aparición del corte): se anota en el reporte de la slice al retomar.
+- **Razón:** el usuario preguntó si el proceso es sobreingeniería; el Manager respondió que sí, en el proceso y no en el código (pruebas 7,3 veces la app, 59 % de commits de documentos). El usuario quiere centrarse en mejorar VEGU antes de seguir.
+- **Alternativas descartadas:** terminar el lote 3 antes de suspender; hacer commit del trabajo sin verificar del tester.
+- **Estado:** Vigente
+- **Relacionada con:** D-059, T-020, T-023, T-024, `_project/para-vegu.md` (propuestas F, G, G.1)
