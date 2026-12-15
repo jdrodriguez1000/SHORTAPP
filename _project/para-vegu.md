@@ -8,7 +8,7 @@
 - **Llevado a VEGU:** nada todavía. El usuario decide cuándo (2026-12-11: "aún no").
 - **Listo para llevar:** pilotos PV-P2, PV-P6, PV-P7 (opción) y PV-CAP; secciones A a E.
 - **Sin evidencia aún:** PV-P1A, PV-P1B, PV-BIT, T-004 (texto de la walking skeleton) y las 8 propuestas del usuario.
-- **Nueva (2026-12-15):** propuesta F, perfil de proceso según el tamaño del proyecto. El usuario la quiere analizar más adelante, con VS-003 suspendida.
+- **Nuevas (2026-12-15):** propuestas F (perfil de proceso según el tamaño del proyecto) y G (proceso mínimo que crece por evidencia; la recomendada). El usuario la quiere analizar más adelante, con VS-003 suspendida.
 - **Recomendación del Manager (sin decidir):** llevarlo al cerrar VS-003, cuando se sepa si las guardas nuevas estorban en el trabajo diario; si antes nace otro proyecto, adelantar la sección A.
 
 ## Pilotos activos (desde el 2026-12-10)
@@ -185,6 +185,21 @@ Ya aplicado aquí: retrospectiva de la primera slice en architect, designer y pl
 | Destino en VEGU | `AGENTS.md` (Fase 0: elegir perfil), `risk-levels.md` (la base por perfil), `engineering.md` PI-4 (tamaño de lote por perfil), `orchestrator-playbook` §2 y las definiciones de agentes (lista corta y lista completa) |
 | Veredicto | Sin decidir: se analiza con el usuario más adelante |
 | Líneas que suma | Por estimar; la meta es que el perfil Ligero **reste** líneas al molde que se copia |
+
+## Propuesta G — Proceso mínimo que crece por evidencia (2026-12-15, sin decidir)
+> Alternativa a la F, pedida por el usuario el mismo día ("¿existe otra forma de construir código sin caer en sobreingeniería?"). Se comparan juntas. **Recomendación del Manager: G**, porque ataca la causa (controles que se acumulan y no salen) y no obliga a acertar un perfil al inicio.
+
+| Campo | Qué va |
+|---|---|
+| Origen | Igual que la F: hoy VEGU empieza con todos los controles y casi nunca quita ninguno |
+| Evidencia | La de la F (59 % de commits de documentos o cierres; pruebas 7,3 veces la app) |
+| Propuesta | (1) **Base mínima fija:** prueba primero, CI en verde, rama + PR, aceptación del usuario; un agente construye y otro, independiente, escribe las pruebas de aceptación. (2) **Controles por evidencia:** breakers, reviewer, security, capturas y designer entran solo si la slice toca un riesgo nombrado (acceso y sesiones, datos de terceros, dinero) o si un defecto se escapó; cada control nuevo trae **vencimiento**: si en 3 slices no atrapó nada, sale. (3) **Presupuesto de proceso:** documentos, memoria y revisiones ≤ ~30 % del tiempo o de los commits; si se pasa, se poda antes de seguir. (4) **Pruebas donde duelen:** reglas del negocio y recorridos principales, no cada estado en cada ancho. (5) **Memoria mínima:** git, progreso y decisiones caras de revertir; una lección que no se vuelve prueba o regla automática no se guarda |
+| Diferencia con la F | La F pone perfiles sobre el mismo proceso grande; la G hace que el proceso crezca solo con evidencia y se encoja con vencimientos |
+| Contra principal | Algunos defectos llegan primero a la aceptación del usuario, antes de que exista el control que los atrapa. Bajo costo en una app personal; alto con usuarios externos |
+| Cómo probarlo | Piloto en las slices restantes de ShortApp, midiendo horas por slice, defectos que llegan a la aceptación o a producción y proporción de commits de proceso |
+| Destino en VEGU | `risk-levels.md` (la base y los disparadores), `engineering.md`, `orchestrator-playbook` §2 y §9 (vencimiento de controles en la retrospectiva), `AGENTS.md` §2 (memoria) |
+| Veredicto | Sin decidir |
+| Líneas que suma | Por estimar; la meta es restar |
 
 ## Orden sugerido al llevarlo (cuando el usuario lo decida)
 1. Pilotos con veredicto: PV-P2, PV-P6, PV-P7 (opción) y PV-CAP.
